@@ -2,10 +2,9 @@ import { memo, useEffect, useRef } from 'react';
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Line, Path } from 'react-native-svg';
 import { NAMA_WEWARAN } from '@/mesin';
-import { BIDANG, warna } from '@/tema';
+import { BIDANG, useGaya, useTema, type Tema } from '@/tema';
 
 const { cx, cy, lebar: LB, tinggi: TB } = BIDANG;
-const WARNA = [warna.kuning, warna.ringPutih, warna.merah];
 /** Pusat kotak label, titik ujung garis, dan sudut segmen hari ini (derajat dari jam 12). Dari demo. */
 const KOTAK = [[195, 411], [330, 411], [60, 411], [342, 368], [48, 368], [342, 62], [48, 62], [330, 19], [60, 19], [195, 19]];
 const JANGKAR = [[195, 392], [290, 392], [100, 392], [305, 349], [85, 349], [305, 81], [85, 81], [290, 38], [100, 38], [195, 38]];
@@ -38,9 +37,8 @@ function geometri(k: number) {
   return { r, n, langkah, celah, mulai };
 }
 
-const Pita = memo(function Pita({ k, lebar }: { k: number; lebar: number }) {
+const Pita = memo(function Pita({ k, lebar, c }: { k: number; lebar: number; c: string }) {
   const { r, n, langkah, celah, mulai } = geometri(k);
-  const c = WARNA[k % 3];
   return (
     <Svg width={lebar} height={(lebar * TB) / LB} viewBox={`0 0 ${LB} ${TB}`}>
       {n === 1 ? (
@@ -69,6 +67,11 @@ const kurva = Easing.bezier(0.2, 0.8, 0.2, 1);
  * Animasi masuk ~0,9 dtk: ring berputar dari -25°, lalu label muncul berurutan 10,8,6,4,2,1,3,5,7,9.
  */
 export function Ring10({ lebar, wewaran, gerak }: { lebar: number; wewaran: string[]; gerak: boolean }) {
+  const t = useTema();
+  const w = t.w;
+  const gaya = useGaya(buatGaya);
+  const WARNA = [w.kuning, w.ringPutih, w.merah];
+  const lbl = (k: number) => w.label10 ?? WARNA[k % 3];
   const s = lebar / LB;
   const px = (v: number) => v * s;
   const ring = useRef(Array.from({ length: 10 }, () => new Animated.Value(gerak ? 0 : 1))).current;
@@ -121,7 +124,7 @@ export function Ring10({ lebar, wewaran, gerak }: { lebar: number; wewaran: stri
             },
           ]}
         >
-          <Pita k={k} lebar={lebar} />
+          <Pita k={k} lebar={lebar} c={WARNA[k % 3]} />
         </Animated.View>
       ))}
 
@@ -134,14 +137,14 @@ export function Ring10({ lebar, wewaran, gerak }: { lebar: number; wewaran: stri
           <Animated.View key={`g${k}`} style={[StyleSheet.absoluteFill, { opacity: v }]} pointerEvents="none">
             <Svg width={lebar} height={px(TB)} viewBox={`0 0 ${LB} ${TB}`}>
               <Line x1={dx} y1={dy} x2={ax} y2={ay} stroke={c} strokeWidth={1.5} />
-              <Circle cx={dx} cy={dy} r={3.5} fill={c} stroke={warna.bg} strokeWidth={1} />
+              <Circle cx={dx} cy={dy} r={3.5} fill={c} stroke={w.bg} strokeWidth={1} />
             </Svg>
           </Animated.View>
         );
       })}
 
       {label.map((v, k) => {
-        const c = WARNA[k % 3];
+        const c = lbl(k);
         const [bx, by] = KOTAK[k];
         return (
           <Animated.View
@@ -177,12 +180,14 @@ export function Ring10({ lebar, wewaran, gerak }: { lebar: number; wewaran: stri
   );
 }
 
-const gaya = StyleSheet.create({
+const buatGaya = (t: Tema) => {
+  const w = t.w;
+  return StyleSheet.create({
   kotak: {
     position: 'absolute',
     height: 36,
     paddingHorizontal: 4,
-    backgroundColor: warna.bg,
+    backgroundColor: w.bg,
     borderRadius: 10,
     borderWidth: 1.5,
     alignItems: 'center',
@@ -198,6 +203,7 @@ const gaya = StyleSheet.create({
     justifyContent: 'center',
   },
   teksNomor: { fontSize: 11, fontWeight: '700', lineHeight: 13 },
-  wara: { color: warna.fg2, fontSize: 11, lineHeight: 15 },
+  wara: { color: w.fg2, fontSize: 11, lineHeight: 15 },
   nilai: { fontSize: 13, fontWeight: '700', lineHeight: 15 },
 });
+};

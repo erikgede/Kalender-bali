@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
-import { BIDANG, warna } from '@/tema';
+import { BIDANG, useGaya, type Tema } from '@/tema';
 
 const { cx, cy } = BIDANG;
 
@@ -9,6 +9,7 @@ const { cx, cy } = BIDANG;
  * lancip ke luar, titik detik merah halus. Hanya komponen ini yang diperbarui tiap detik.
  */
 export function Jam({ skala, gerak }: { skala: number; gerak: boolean }) {
+  const gaya = useGaya(buatGaya);
   const [kini, setKini] = useState(() => new Date());
   useEffect(() => {
     const t = setInterval(() => setKini(new Date()), gerak ? 1000 : 10_000);
@@ -98,7 +99,9 @@ export function Jam({ skala, gerak }: { skala: number; gerak: boolean }) {
   );
 }
 
-const gaya = StyleSheet.create({
+const buatGaya = (t: Tema) => {
+  const w = t.w;
+  return StyleSheet.create({
   segitiga: {
     position: 'absolute',
     top: 0,
@@ -106,26 +109,27 @@ const gaya = StyleSheet.create({
     height: 0,
     borderLeftColor: 'transparent',
     borderRightColor: 'transparent',
-    borderBottomColor: warna.fg,
+    borderBottomColor: w.fg,
   },
-  menit: { position: 'absolute', textAlign: 'center', fontWeight: '700', color: warna.bg },
+  menit: { position: 'absolute', textAlign: 'center', fontWeight: '700', color: w.bg },
   detik: {
     position: 'absolute',
     borderRadius: 99,
-    backgroundColor: warna.merah,
-    shadowColor: warna.merah,
+    backgroundColor: w.merah,
+    shadowColor: w.merah,
     shadowOpacity: 0.7,
     shadowRadius: 4,
   },
   kotakJam: {
     position: 'absolute',
     borderRadius: 4,
-    backgroundColor: warna.amber,
+    backgroundColor: w.amber,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: warna.amber,
+    shadowColor: w.amber,
     shadowOpacity: 0.55,
     shadowRadius: 8,
   },
-  teksJam: { fontWeight: '700', color: warna.gelapTeks },
+  teksJam: { fontWeight: '700', color: w.gelapTeks },
 });
+};

@@ -12,8 +12,10 @@ import {
   tambahHari,
   type Tanggal,
 } from '@/mesin';
+import { BilahAtas } from '@/komponen/BilahAtas';
 import { useKalender } from '@/state/kalender';
-import { warna } from '@/tema';
+import { useEja } from '@/state/pengaturan';
+import { useGaya, useTema, type Tema } from '@/tema';
 
 const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
@@ -23,6 +25,10 @@ const HARI_PENDEK = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
 export default function Bulan() {
   const { hariIni, tanggal, setGeser } = useKalender();
   const atas = useSafeAreaInsets().top;
+  const t = useTema();
+  const w = t.w;
+  const gaya = useGaya(buatGaya);
+  const eja = useEja();
   const [bulan, setBulan] = useState({ tahun: tanggal.tahun, bulan: tanggal.bulan });
   const [pilih, setPilih] = useState<Tanggal>(tanggal);
 
@@ -57,7 +63,8 @@ export default function Bulan() {
   const sakaInfo = hitungHari({ ...bulan, hari: 15 }).sasih;
 
   return (
-    <View style={[gaya.akar, { paddingTop: atas + 8 }]} {...pan.panHandlers}>
+    <View style={[gaya.akar, { paddingTop: atas }]} {...pan.panHandlers}>
+      <BilahAtas />
       <View style={gaya.kepala}>
         <View style={{ flex: 1 }}>
           <Text style={gaya.judul} accessibilityRole="header">
@@ -69,10 +76,10 @@ export default function Bulan() {
           </View>
         </View>
         <Pressable accessibilityLabel="Bulan sebelumnya" onPress={() => pindah(-1)} style={gaya.navBtn} hitSlop={6}>
-          <IkonPanah warna={warna.merah} arah="kiri" tinggi={18} />
+          <IkonPanah warna={w.merah} arah="kiri" tinggi={18} />
         </Pressable>
         <Pressable accessibilityLabel="Bulan berikutnya" onPress={() => pindah(1)} style={gaya.navBtn} hitSlop={6}>
-          <IkonPanah warna={warna.merah} arah="kanan" tinggi={18} />
+          <IkonPanah warna={w.merah} arah="kanan" tinggi={18} />
         </Pressable>
       </View>
 
@@ -84,7 +91,7 @@ export default function Bulan() {
           </View>
           {HARI_PENDEK.map((d, i) => (
             <View key={d} style={gaya.sel}>
-              <Text style={[gaya.labelHari, i === 0 && { color: warna.minggu }]}>{d}</Text>
+              <Text style={[gaya.labelHari, i === 0 && { color: w.minggu }]}>{d}</Text>
             </View>
           ))}
           <View style={gaya.selKaki}>
@@ -118,15 +125,15 @@ export default function Bulan() {
                     <Text
                       style={[
                         gaya.angka,
-                        merah && { color: warna.minggu },
+                        merah && { color: w.minggu },
                         luar && { opacity: 0.3 },
-                        kini && { color: warna.bg, fontWeight: '700' },
+                        kini && { color: w.bg, fontWeight: '700' },
                       ]}
                     >
                       {h.tanggal.hari}
                     </Text>
                     {(h.sasih.purnama || h.sasih.tilem) && (
-                      <View style={[gaya.bulat, { backgroundColor: h.sasih.purnama ? warna.purnama : warna.tilem }, luar && { opacity: 0.3 }]} />
+                      <View style={[gaya.bulat, { backgroundColor: h.sasih.purnama ? w.purnama : w.tilem }, luar && { opacity: 0.3 }]} />
                     )}
                   </View>
                   <View style={[gaya.titik, { opacity: titik ? (luar ? 0.3 : 1) : 0 }]} />
@@ -145,14 +152,14 @@ export default function Bulan() {
           {HARI[hariDalamMinggu(pilih)]}, {pilih.hari} {BULAN[pilih.bulan - 1]} {pilih.tahun}
         </Text>
         <Text style={gaya.panelSub}>
-          {hp.wewaran[6]} {hp.wewaran[4]} {hp.wuku} · Urip {hp.pawukon.urip} · Sasih {hp.sasih.sasih}
+          {hp.wewaran[6]} {eja(hp.wewaran[4])} {hp.wuku} · Urip {hp.pawukon.urip} · Sasih {hp.sasih.sasih}
           {hp.sasih.nampih ? ' (nampih)' : ''}
           {hp.sasih.perkiraan ? ' (perkiraan)' : ''}
         </Text>
         {hp.rahinan.length ? (
           hp.rahinan.map((r) => (
             <Text key={r.nama} style={gaya.rahinan}>
-              • {r.nama}
+              • {eja(r.nama)}
               {r.perkiraan ? <Text style={gaya.perk}>  perkiraan</Text> : null}
             </Text>
           ))
@@ -160,7 +167,7 @@ export default function Bulan() {
           <Text style={gaya.kosong}>Tidak ada rahinan</Text>
         )}
         {hp.libur.map((l) => (
-          <Text key={l.nama} style={[gaya.rahinan, { color: warna.minggu }]}>
+          <Text key={l.nama} style={[gaya.rahinan, { color: w.minggu }]}>
             • {l.nama}
             {l.cutiBersama ? ' (cuti bersama)' : ''}
           </Text>
@@ -188,9 +195,9 @@ export default function Bulan() {
           )}
         </View>
         <View style={gaya.legenda}>
-          <View style={[gaya.bulatLegenda, { backgroundColor: warna.purnama }]} />
+          <View style={[gaya.bulatLegenda, { backgroundColor: w.purnama }]} />
           <Text style={gaya.legendaTeks}>Purnama</Text>
-          <View style={[gaya.bulatLegenda, { backgroundColor: warna.tilem }]} />
+          <View style={[gaya.bulatLegenda, { backgroundColor: w.tilem }]} />
           <Text style={gaya.legendaTeks}>Tilem</Text>
           <View style={[gaya.titik, { opacity: 1 }]} />
           <Text style={gaya.legendaTeks}>Rahinan</Text>
@@ -200,41 +207,43 @@ export default function Bulan() {
   );
 }
 
-const SEL = 50;
-const gaya = StyleSheet.create({
-  akar: { flex: 1, backgroundColor: warna.bg },
+const buatGaya = (t: Tema) => {
+  const w = t.w;
+  return StyleSheet.create({
+  akar: { flex: 1, backgroundColor: w.bg },
   kepala: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, marginBottom: 10 },
-  judul: { color: warna.fg, fontSize: 28, fontWeight: '700' },
+  judul: { color: w.fg, fontSize: t.fs(28), fontWeight: '700' },
   sakaBaris: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 },
-  saka: { color: warna.abu, fontSize: 13 },
-  lencana: { fontSize: 11, color: warna.amber, borderWidth: 1, borderColor: warna.amber, borderRadius: 6, paddingHorizontal: 5 },
+  saka: { color: w.abu, fontSize: 13 },
+  lencana: { fontSize: 11, color: w.amber, borderWidth: 1, borderColor: w.amber, borderRadius: 6, paddingHorizontal: 5 },
   navBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  grid: { flexDirection: 'row', borderTopWidth: 1, borderTopColor: warna.garis2, marginHorizontal: 4 },
+  grid: { flexDirection: 'row', borderTopWidth: 1, borderTopColor: w.garis2, marginHorizontal: 4 },
   kolomLabel: { width: 44 },
-  kolom: { flex: 1, borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: warna.garis2 },
-  selKepala: { height: 44, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 2, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: warna.garis2 },
+  kolom: { flex: 1, borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: w.garis2 },
+  selKepala: { height: 44, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 2, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: w.garis2 },
   selKaki: { height: 26, justifyContent: 'center', alignItems: 'center' },
-  sel: { height: SEL, alignItems: 'center', justifyContent: 'center', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: warna.garis },
-  labelKecil: { color: warna.abu, fontSize: 11 },
-  labelHari: { color: warna.abu, fontSize: 12 },
-  wuku: { color: warna.fg, fontSize: 11, fontWeight: '700' },
-  bhatara: { color: warna.abu, fontSize: 11 },
+  sel: { height: 50, alignItems: 'center', justifyContent: 'center', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: w.garis },
+  labelKecil: { color: w.abu, fontSize: 11 },
+  labelHari: { color: w.abu, fontSize: 12 },
+  wuku: { color: w.fg, fontSize: 11, fontWeight: '700' },
+  bhatara: { color: w.abu, fontSize: 11 },
   angkaWadah: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  hariIni: { backgroundColor: warna.fg },
-  dipilih: { borderWidth: 1.5, borderColor: warna.amber },
-  angka: { color: warna.fg, fontSize: 17, fontVariant: ['tabular-nums'] },
+  hariIni: { backgroundColor: w.fg },
+  dipilih: { borderWidth: 1.5, borderColor: w.amber },
+  angka: { color: w.fg, fontSize: 17, fontVariant: ['tabular-nums'] },
   bulat: { position: 'absolute', right: -3, top: -1, width: 8, height: 8, borderRadius: 4 },
-  titik: { width: 4, height: 4, borderRadius: 2, backgroundColor: warna.merah, marginTop: 2 },
+  titik: { width: 4, height: 4, borderRadius: 2, backgroundColor: w.merah, marginTop: 2 },
   panel: { flex: 1, paddingHorizontal: 16, paddingTop: 12 },
-  panelJudul: { color: warna.fg, fontSize: 16, fontWeight: '700' },
-  panelSub: { color: warna.abu, fontSize: 13 },
-  rahinan: { color: warna.fg, fontSize: 14 },
-  perk: { color: warna.amber, fontSize: 11 },
-  kosong: { color: warna.abuGelap, fontSize: 13 },
+  panelJudul: { color: w.fg, fontSize: t.fs(16), fontWeight: '700' },
+  panelSub: { color: w.abu, fontSize: t.fs(13) },
+  rahinan: { color: w.fg, fontSize: t.fs(14) },
+  perk: { color: w.amber, fontSize: 11 },
+  kosong: { color: w.abuGelap, fontSize: t.fs(13) },
   aksi: { flexDirection: 'row', gap: 8, marginTop: 8 },
-  tombol: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 99, borderWidth: 1, borderColor: warna.amber },
-  tombolTeks: { color: warna.amber, fontSize: 13, fontWeight: '600' },
+  tombol: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 99, borderWidth: 1, borderColor: w.amber },
+  tombolTeks: { color: w.amber, fontSize: t.fs(13), fontWeight: '600' },
   legenda: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10 },
   bulatLegenda: { width: 8, height: 8, borderRadius: 4 },
-  legendaTeks: { color: warna.abu, fontSize: 11, marginRight: 6 },
+  legendaTeks: { color: w.abu, fontSize: 11, marginRight: 6 },
 });
+};

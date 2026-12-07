@@ -1,0 +1,50 @@
+import { TabList, TabSlot, TabTrigger, Tabs } from 'expo-router/ui';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Dock } from '@/komponen/Dock';
+import { MenuSamping } from '@/komponen/MenuSamping';
+import { PanelCari } from '@/komponen/PanelCari';
+import { PanelPengaturan } from '@/komponen/PanelPengaturan';
+import { PanelTambah } from '@/komponen/PanelTambah';
+import { useKalender } from '@/state/kalender';
+import { useTema } from '@/tema';
+
+export default function TataLetakTab() {
+  const { panel, setPanel, menu, tambah, setTambah } = useKalender();
+  const { w } = useTema();
+  const atas = useSafeAreaInsets().top;
+  return (
+    <View style={[gaya.akar, { backgroundColor: w.bg }]}>
+      <Tabs style={gaya.akar}>
+        <View style={gaya.akar}>
+          <TabSlot style={gaya.akar} />
+          {/* Panel Cari / Pengaturan mengambang di atas dock; layar di belakang tidak bergeser. */}
+          {panel && (
+            <View style={[StyleSheet.absoluteFill, { top: atas + 150 }]} pointerEvents="box-none">
+              {panel === 'cari' ? <PanelCari tutup={() => setPanel(null)} /> : <PanelPengaturan tutup={() => setPanel(null)} />}
+            </View>
+          )}
+        </View>
+        {/* Pemicu tersembunyi untuk mendaftarkan rute; tampilan dock ada di <Dock />. */}
+        <TabList style={gaya.sembunyi}>
+          <TabTrigger name="index" href="/" />
+          <TabTrigger name="bulan" href="/bulan" />
+        </TabList>
+        <Dock />
+      </Tabs>
+      {tambah && (
+        <>
+          <Pressable style={[StyleSheet.absoluteFill, gaya.redup]} onPress={() => setTambah(false)} accessibilityLabel="Tutup" />
+          <PanelTambah tutup={() => setTambah(false)} />
+        </>
+      )}
+      {menu && <MenuSamping />}
+    </View>
+  );
+}
+
+const gaya = StyleSheet.create({
+  akar: { flex: 1 },
+  sembunyi: { display: 'none' },
+  redup: { backgroundColor: 'rgba(0,0,0,0.5)' },
+});

@@ -99,3 +99,28 @@ export function IkonLonceng({ warna, ukuran = 12 }: P) {
     </Svg>
   );
 }
+
+/** Ikon garis sederhana dari satu path SVG (viewBox 24). */
+export function IkonGaris({ d, warna, ukuran = 20 }: P & { d: string }) {
+  return (
+    <Svg width={ukuran} height={ukuran} viewBox="0 0 24 24">
+      <Path d={d} stroke={warna} strokeWidth={1.8} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+}
+
+export const PATH = {
+  lonceng: 'M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4',
+  bulan: 'M12 3a9 9 0 1 0 9 9A7 7 0 0 1 12 3z',
+  kalender: 'M3 5h18v16H3zM3 10h18M8 2v5M16 2v5M8 15h3',
+  kue: 'M4 21h16M5 21v-7h14v7M8 14V11M12 14V11M16 14V11M8 8.5c0-1 1-1.5 0-3M12 8.5c0-1 1-1.5 0-3M16 8.5c0-1 1-1.5 0-3',
+  pura: 'M12 2l3 5H9zM7 7h10l2 4H5zM5 11h14v10H5zM10 21v-5h4v5',
+  buku: 'M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h6',
+  tanya: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01',
+  pesan: 'M4 5h16v11H9l-5 4z',
+  hati: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z',
+  info: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v6M12 7.5v.5',
+  silang: 'M5 5l14 14M19 5L5 19',
+  kembali: 'M15 4l-8 8 8 8',
+  rumah: 'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10',
+} as const;
