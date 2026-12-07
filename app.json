@@ -1,0 +1,45 @@
+{
+  "expo": {
+    "name": "Kalender Bali",
+    "slug": "kalender-bali",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "kalenderbali",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#000000",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "id.blibali.kalenderbali"
+    },
+    "android": {
+      "package": "id.blibali.kalenderbali",
+      "adaptiveIcon": {
+        "backgroundColor": "#000000",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "output": "single",
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#000000",
+          "image": "./assets/logo.png",
+          "imageWidth": 96
+        }
+      ]
+    ],
+    "experiments": {
+      "baseUrl": "/Kalender-bali/app"
+    }
+  }
+}
