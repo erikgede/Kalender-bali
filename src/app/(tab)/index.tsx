@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Animated,
-  Easing,
   PanResponder,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -65,27 +64,10 @@ export default function Beranda() {
     : lebarMaks;
   const s = lebar / BIDANG.lebar;
 
-  // Animasi ganti hari: masuk dari arah geser.
-  const masuk = useRef(new Animated.Value(1)).current;
-  const arah = useRef(1);
   // Di web, klik bisa tetap terpicu setelah geser; abaikan ketukan sesaat sesudah geser.
   const terakhirGeser = useRef(0);
-  const gantiHari = useCallback(
-    (d: number) => {
-      arah.current = d;
-      setGeser((g) => g + d);
-      if (gerak) {
-        masuk.setValue(0);
-        Animated.timing(masuk, {
-          toValue: 1,
-          duration: 280,
-          easing: Easing.bezier(0.2, 0.8, 0.2, 1),
-          useNativeDriver: true,
-        }).start();
-      }
-    },
-    [gerak, masuk, setGeser],
-  );
+  // Ganti hari tanpa menggeser ring (sama dengan demo): ring tetap di tempat, hanya isinya berganti.
+  const gantiHari = useCallback((d: number) => setGeser((g) => g + d), [setGeser]);
 
   // Geser: jari ke KIRI = hari berikutnya, jari ke KANAN = hari sebelumnya. Tidak pernah pindah ke mode bulan.
   const pan = useMemo(
@@ -112,28 +94,15 @@ export default function Beranda() {
 
   return (
     <View
-      style={[gaya.akar, { paddingTop: atas }]}
+      // touchAction: browser HP tidak ikut menggeser halaman ke samping saat jari menggeser hari.
+      style={[gaya.akar, { paddingTop: atas }, Platform.OS === 'web' && ({ touchAction: 'pan-y' } as object)]}
       onLayout={(e: LayoutChangeEvent) => setTinggi(e.nativeEvent.layout.height - atas)}
       {...pan.panHandlers}
     >
       <BilahAtas />
 
       <View style={{ width, height: BIDANG.tinggi * s, alignItems: 'center' }}>
-        <Animated.View
-          style={{
-            width: lebar,
-            height: BIDANG.tinggi * s,
-            opacity: masuk.interpolate({ inputRange: [0, 1], outputRange: [0.35, 1] }),
-            transform: [
-              {
-                translateX: masuk.interpolate({
-                  inputRange: [0, 1],
-                  outputRange: [lebar * (arah.current > 0 ? 0.34 : -0.26), 0],
-                }),
-              },
-            ],
-          }}
-        >
+        <View style={{ width: lebar, height: BIDANG.tinggi * s }}>
           <Pressable
             style={StyleSheet.absoluteFill}
             onPress={() => Date.now() - terakhirGeser.current > 350 && setRing(ring === '3' ? '10' : '3')}
@@ -174,7 +143,7 @@ export default function Beranda() {
               </View>
             </View>
           </Pressable>
-        </Animated.View>
+        </View>
 
         <Pressable accessibilityLabel="Hari sebelumnya" onPress={() => gantiHari(-1)} style={[gaya.panah, { left: 0, top: (BIDANG.cy - 22) * s }]} hitSlop={8}>
           <IkonPanah warna={w.fg} arah="kiri" />
