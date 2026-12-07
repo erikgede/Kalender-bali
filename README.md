@@ -3,7 +3,7 @@ Futuristik Kalender Bali yang cepat dan akurat, untuk IOS, Android, dan web
 
 ## Demo (GitHub Pages)
 
-Demo bisa dibuka tanpa login: **https://erikgede.github.io/kalender-bali/**
+Demo bisa dibuka tanpa login: **https://erikgede.github.io/Kalender-bali/**
 
 - Semua file demo ada di folder `docs/` (tidak mengganggu kode aplikasi Expo nanti).
 - `docs/index.html` langsung membuka beranda (`Main.dc.html`).
