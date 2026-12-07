@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Animated,
   Easing,
-  Image,
   PanResponder,
   Pressable,
   StyleSheet,
@@ -12,26 +11,49 @@ import {
   type LayoutChangeEvent,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { IkonMenu, IkonPanah, IkonTambah } from '@/komponen/Ikon';
+import { BilahAtas, TINGGI_ATAS } from '@/komponen/BilahAtas';
+import { IkonPanah } from '@/komponen/Ikon';
 import { Jam } from '@/komponen/Jam';
 import { KartuRahinan } from '@/komponen/KartuRahinan';
 import { Ring3 } from '@/komponen/Ring3';
 import { Ring10 } from '@/komponen/Ring10';
 import { hitungHari } from '@/mesin';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useKalender } from '@/state/kalender';
-import { BIDANG, warna } from '@/tema';
+import { usePengaturan } from '@/state/pengaturan';
+import { BIDANG, useGaya, useTema, type Tema } from '@/tema';
 
 const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-const TINGGI_ATAS = 64;
 const RUANG_KARTU = 150;
 
 export default function Beranda() {
-  const { tanggal, geser, setGeser, ring, setRing, kurangiGerak } = useKalender();
+  const { tanggal, geser, setGeser, ring, setRing } = useKalender();
+  const t = useTema();
+  const w = t.w;
+  const gaya = useGaya(buatGaya);
   const atas = useSafeAreaInsets().top;
   const { width } = useWindowDimensions();
   const [tinggi, setTinggi] = useState(0);
   const [tahan, setTahan] = useState(false);
-  const gerak = !kurangiGerak;
+  const gerak = t.gerak;
+  const { petunjukUlang } = usePengaturan();
+
+  // Info gestur geser tampil sekali saat pertama buka (atau setelah "Ulang" di Pengaturan).
+  const [infoGeser, setInfoGeser] = useState(false);
+  useEffect(() => {
+    let batal = false;
+    let jeda: ReturnType<typeof setTimeout> | undefined;
+    AsyncStorage.getItem('kb-hint-geser').then((v) => {
+      if (batal || (v && +v >= petunjukUlang)) return;
+      setInfoGeser(true);
+      AsyncStorage.setItem('kb-hint-geser', String(Date.now())).catch(() => {});
+      jeda = setTimeout(() => setInfoGeser(false), 3200);
+    });
+    return () => {
+      batal = true;
+      if (jeda) clearTimeout(jeda);
+    };
+  }, [petunjukUlang]);
 
   const h = useMemo(() => hitungHari(tanggal), [tanggal]);
   const sepuluh = ring === '10' || tahan;
@@ -70,6 +92,7 @@ export default function Beranda() {
     () =>
       PanResponder.create({
         onMoveShouldSetPanResponderCapture: (_, g) => Math.abs(g.dx) > 12 && Math.abs(g.dx) > Math.abs(g.dy) * 1.2,
+        onPanResponderGrant: () => setInfoGeser(false),
         onPanResponderRelease: (_, g) => {
           terakhirGeser.current = Date.now();
           if (Math.abs(g.dx) > 40 && Math.abs(g.dx) > Math.abs(g.dy) * 1.2) gantiHari(g.dx < 0 ? 1 : -1);
@@ -93,19 +116,7 @@ export default function Beranda() {
       onLayout={(e: LayoutChangeEvent) => setTinggi(e.nativeEvent.layout.height - atas)}
       {...pan.panHandlers}
     >
-      <View style={gaya.atas}>
-        <Pressable accessibilityLabel="Menu (segera)" disabled style={gaya.tombolAtas}>
-          <View style={gaya.redup}>
-            <IkonMenu warna={warna.fg} />
-          </View>
-        </Pressable>
-        <Image source={require('@/assets/logo.png')} style={gaya.logo} resizeMode="contain" accessibilityLabel="Logo Bli Bali" />
-        <Pressable accessibilityLabel="Tambah (segera)" disabled style={gaya.tombolAtas}>
-          <View style={gaya.redup}>
-            <IkonTambah warna={warna.fg} />
-          </View>
-        </Pressable>
-      </View>
+      <BilahAtas />
 
       <View style={{ width, height: BIDANG.tinggi * s, alignItems: 'center' }}>
         <Animated.View
@@ -158,7 +169,7 @@ export default function Beranda() {
               <Text style={[gaya.bulan, { fontSize: 16 * s }]}>{tanggal.tahun}</Text>
               <View style={[gaya.titikBaris, { gap: 7 * s, marginTop: 3 * s }]}>
                 {titikRahinan.slice(0, 4).map((r) => (
-                  <View key={r.nama} style={{ width: 8 * s, height: 8 * s, borderRadius: 4 * s, backgroundColor: warna.merah }} />
+                  <View key={r.nama} style={{ width: 8 * s, height: 8 * s, borderRadius: 4 * s, backgroundColor: w.merah }} />
                 ))}
               </View>
             </View>
@@ -166,12 +177,18 @@ export default function Beranda() {
         </Animated.View>
 
         <Pressable accessibilityLabel="Hari sebelumnya" onPress={() => gantiHari(-1)} style={[gaya.panah, { left: 0, top: (BIDANG.cy - 22) * s }]} hitSlop={8}>
-          <IkonPanah warna={warna.fg} arah="kiri" />
+          <IkonPanah warna={w.fg} arah="kiri" />
         </Pressable>
         <Pressable accessibilityLabel="Hari berikutnya" onPress={() => gantiHari(1)} style={[gaya.panah, { right: 0, top: (BIDANG.cy - 22) * s }]} hitSlop={8}>
-          <IkonPanah warna={warna.fg} arah="kanan" />
+          <IkonPanah warna={w.fg} arah="kanan" />
         </Pressable>
       </View>
+
+      {infoGeser && (
+        <View pointerEvents="none" style={[gaya.infoGeser, { top: TINGGI_ATAS + atas + 70 * s }]}>
+          <Text style={gaya.infoGeserTeks}>‹  Geser untuk ganti hari  ›</Text>
+        </View>
+      )}
 
       <View style={gaya.bawah}>
         <KartuRahinan hari={h} geser={geser} lompat={(k) => gantiHari(k)} />
@@ -185,27 +202,22 @@ export default function Beranda() {
   );
 }
 
-const gaya = StyleSheet.create({
-  akar: { flex: 1, backgroundColor: warna.bg },
-  atas: {
-    height: TINGGI_ATAS,
-    paddingHorizontal: 14,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  tombolAtas: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
-  redup: { opacity: 0.35 },
-  logo: { width: 62, height: 55 },
+const buatGaya = (t: Tema) => {
+  const w = t.w;
+  return StyleSheet.create({
+  akar: { flex: 1, backgroundColor: w.bg },
   tengah: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
-  bulan: { color: warna.fg, lineHeight: undefined },
-  tgl: { color: warna.fg, fontWeight: '700', textAlign: 'center', fontVariant: ['tabular-nums'] },
+  bulan: { color: w.fg, lineHeight: undefined },
+  tgl: { color: w.fg, fontWeight: '700', textAlign: 'center', fontVariant: ['tabular-nums'] },
   bulatBulan: { position: 'absolute', borderRadius: 99 },
-  purnama: { backgroundColor: warna.purnama, shadowColor: '#fff', shadowOpacity: 0.55, shadowRadius: 4 },
-  tilem: { backgroundColor: warna.tilem, shadowColor: warna.tilem, shadowOpacity: 0.55, shadowRadius: 4 },
+  purnama: { backgroundColor: w.purnama, shadowColor: '#fff', shadowOpacity: 0.55, shadowRadius: 4 },
+  tilem: { backgroundColor: w.tilem, shadowColor: w.tilem, shadowOpacity: 0.55, shadowRadius: 4 },
   titikBaris: { flexDirection: 'row', justifyContent: 'center', position: 'absolute', bottom: -6 },
   panah: { position: 'absolute', width: 22, height: 44, alignItems: 'center', justifyContent: 'center', opacity: 0.4 },
+  infoGeser: { position: 'absolute', alignSelf: 'center', backgroundColor: 'rgba(28,28,30,0.92)', borderRadius: 99, paddingHorizontal: 16, paddingVertical: 8 },
+  infoGeserTeks: { color: w.amber, fontSize: t.fs(13), fontWeight: '600' },
   bawah: { flex: 1, justifyContent: 'center', gap: 10 },
-  keHariIni: { alignSelf: 'center', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 99, borderWidth: 1, borderColor: warna.amber },
-  teksHariIni: { color: warna.amber, fontSize: 13, fontWeight: '600' },
+  keHariIni: { alignSelf: 'center', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 99, borderWidth: 1, borderColor: w.amber },
+  teksHariIni: { color: w.amber, fontSize: t.fs(13), fontWeight: '600' },
 });
+};

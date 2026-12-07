@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { hitungHari, tambahHari, type HariBali, type Tanggal } from '@/mesin';
-import { warna } from '@/tema';
+import { useGaya, useTema, type Tema } from '@/tema';
+import { useEja } from '@/state/pengaturan';
 import { IkonLonceng } from './Ikon';
 
 const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
@@ -22,6 +23,10 @@ interface Props {
 /** Kartu rahinan di bawah ring: rahinan hari itu, atau rahinan berikutnya dalam 60 hari. */
 export function KartuRahinan({ hari, geser, lompat }: Props) {
   const [buka, setBuka] = useState(false);
+  const t = useTema();
+  const w = t.w;
+  const gaya = useGaya(buatGaya);
+  const eja = useEja();
   const { judul, kapan, isi, k } = useMemo(() => {
     if (hari.rahinan.length)
       return {
@@ -55,7 +60,7 @@ export function KartuRahinan({ hari, geser, lompat }: Props) {
     >
       <View style={gaya.kepala}>
         <View style={gaya.lencana}>
-          <IkonLonceng warna={warna.gelapTeks} />
+          <IkonLonceng warna={w.gelapTeks} />
         </View>
         <Text style={gaya.label}>RAHINAN</Text>
         <Text style={gaya.kapan}>{kapan}</Text>
@@ -63,10 +68,10 @@ export function KartuRahinan({ hari, geser, lompat }: Props) {
       {tampil.map((x, i) => (
         <View key={x.nama} style={i > 0 && gaya.pemisah}>
           <Text style={gaya.judul}>
-            {x.nama}
+            {eja(x.nama)}
             {x.perkiraan ? <Text style={gaya.perkiraan}>  perkiraan</Text> : null}
           </Text>
-          <Text style={gaya.sub}>{x.sub}</Text>
+          <Text style={gaya.sub}>{eja(x.sub)}</Text>
         </View>
       ))}
       {isi.length > 1 && !buka && <Text style={gaya.lainnya}>+{isi.length - 1} lainnya</Text>}
@@ -74,15 +79,17 @@ export function KartuRahinan({ hari, geser, lompat }: Props) {
   );
 }
 
-const gaya = StyleSheet.create({
+const buatGaya = (t: Tema) => {
+  const w = t.w;
+  return StyleSheet.create({
   kartu: {
     marginHorizontal: 16,
     padding: 14,
     paddingBottom: 12,
     borderRadius: 16,
-    backgroundColor: warna.kartu,
+    backgroundColor: w.kartu,
     borderWidth: 1,
-    borderColor: warna.garis2,
+    borderColor: w.garis2,
     gap: 4,
   },
   kepala: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 2 },
@@ -90,15 +97,16 @@ const gaya = StyleSheet.create({
     width: 20,
     height: 20,
     borderRadius: 6,
-    backgroundColor: warna.amber,
+    backgroundColor: w.amber,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  label: { fontSize: 11.5, letterSpacing: 0.7, color: warna.abu },
-  kapan: { marginLeft: 'auto', fontSize: 12, color: warna.abu },
-  judul: { fontSize: 17, fontWeight: '700', color: warna.fg },
-  perkiraan: { fontSize: 11, fontWeight: '500', color: warna.amber },
-  sub: { fontSize: 13, color: warna.abu, marginTop: 2 },
-  pemisah: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: warna.garis3, paddingTop: 8, marginTop: 6 },
-  lainnya: { position: 'absolute', right: 14, bottom: 12, fontSize: 12, color: warna.amber },
+  label: { fontSize: t.fs(11.5), letterSpacing: 0.7, color: w.abu },
+  kapan: { marginLeft: 'auto', fontSize: t.fs(12), color: w.abu },
+  judul: { fontSize: t.fs(17), fontWeight: '700', color: w.fg },
+  perkiraan: { fontSize: 11, fontWeight: '500', color: w.amber },
+  sub: { fontSize: t.fs(13), color: w.abu, marginTop: 2 },
+  pemisah: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: w.garis3, paddingTop: 8, marginTop: 6 },
+  lainnya: { position: 'absolute', right: 14, bottom: 12, fontSize: t.fs(12), color: w.amber },
 });
+};

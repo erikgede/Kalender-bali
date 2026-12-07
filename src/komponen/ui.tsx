@@ -1,0 +1,388 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  Animated,
+  Easing,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
+import { dariKunci, keKunci, type Tanggal } from '@/mesin';
+import { useGaya, useTema, type Tema } from '@/tema';
+
+/* ---------- Teks ---------- */
+
+export function JudulBagian({ children }: { children: string }) {
+  const g = useGaya(gayaUi);
+  return <Text style={g.judulBagian}>{children.toUpperCase()}</Text>;
+}
+
+export function Catatan({ children }: { children: ReactNode }) {
+  const g = useGaya(gayaUi);
+  return (
+    <View style={g.catatan}>
+      <Text style={g.catatanTeks}>{children}</Text>
+    </View>
+  );
+}
+
+/* ---------- Kelompok baris (gaya pengaturan iOS) ---------- */
+
+export function Kelompok({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  const g = useGaya(gayaUi);
+  return <View style={[g.kelompok, style]}>{children}</View>;
+}
+
+interface PropsBaris {
+  judul: string;
+  sub?: string;
+  kanan?: ReactNode;
+  kiri?: ReactNode;
+  onPress?: () => void;
+  akhir?: boolean;
+  chevron?: boolean;
+  aksesLabel?: string;
+}
+
+export function Baris({ judul, sub, kanan, kiri, onPress, akhir, chevron, aksesLabel }: PropsBaris) {
+  const g = useGaya(gayaUi);
+  const t = useTema();
+  const isi = (
+    <>
+      {kiri}
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text style={g.barisJudul}>{judul}</Text>
+        {sub ? <Text style={g.barisSub}>{sub}</Text> : null}
+      </View>
+      {kanan}
+      {chevron && <Text style={{ color: t.w.abuGelap, fontSize: 20, marginLeft: 4 }}>›</Text>}
+    </>
+  );
+  const gaya = [g.baris, !akhir && g.barisGaris];
+  if (!onPress) return <View style={gaya}>{isi}</View>;
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={aksesLabel ?? judul}
+      style={({ pressed }) => [...gaya, pressed && { opacity: 0.6 }]}
+    >
+      {isi}
+    </Pressable>
+  );
+}
+
+/* ---------- Kontrol ---------- */
+
+export function Segmen<T extends string>({
+  pilihan,
+  nilai,
+  ubah,
+  label,
+  ringkas,
+}: {
+  pilihan: readonly T[];
+  nilai: T;
+  ubah: (v: T) => void;
+  label?: (v: T) => string;
+  /** Lebar mengikuti isi (untuk di kanan baris pengaturan). */
+  ringkas?: boolean;
+}) {
+  const g = useGaya(gayaUi);
+  return (
+    <View style={[g.segmen, ringkas && { flexShrink: 0 }]} accessibilityRole="tablist">
+      {pilihan.map((p) => {
+        const aktif = p === nilai;
+        return (
+          <Pressable
+            key={p}
+            onPress={() => ubah(p)}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: aktif }}
+            style={[g.segmenItem, ringkas && g.segmenItemRingkas, aktif && g.segmenAktif]}
+          >
+            <Text style={[g.segmenTeks, aktif && g.segmenTeksAktif]} numberOfLines={1}>
+              {label ? label(p) : p}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+export function Chip({ teks, aktif, onPress, penuh }: { teks: string; aktif?: boolean; onPress: () => void; penuh?: boolean }) {
+  const g = useGaya(gayaUi);
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ selected: !!aktif }}
+      style={({ pressed }) => [g.chip, penuh && g.chipPenuh, aktif && g.chipAktif, pressed && { opacity: 0.7 }]}
+    >
+      <Text style={[g.chipTeks, aktif && g.chipTeksAktif]} numberOfLines={1} adjustsFontSizeToFit={penuh}>
+        {teks}
+      </Text>
+    </Pressable>
+  );
+}
+
+export function BarisChip({ children, gulir }: { children: ReactNode; gulir?: boolean }) {
+  if (gulir)
+    return (
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingRight: 8 }}>
+        {children}
+      </ScrollView>
+    );
+  return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{children}</View>;
+}
+
+export function Saklar({ nyala, ubah, label }: { nyala: boolean; ubah: (b: boolean) => void; label: string }) {
+  const t = useTema();
+  const x = useRef(new Animated.Value(nyala ? 1 : 0)).current;
+  useEffect(() => {
+    Animated.timing(x, { toValue: nyala ? 1 : 0, duration: t.gerak ? 160 : 0, easing: Easing.out(Easing.quad), useNativeDriver: false }).start();
+  }, [nyala, t.gerak, x]);
+  return (
+    <Pressable
+      onPress={() => ubah(!nyala)}
+      accessibilityRole="switch"
+      accessibilityState={{ checked: nyala }}
+      accessibilityLabel={label}
+      hitSlop={8}
+    >
+      <Animated.View
+        style={{
+          width: 51,
+          height: 31,
+          borderRadius: 16,
+          padding: 2,
+          backgroundColor: x.interpolate({ inputRange: [0, 1], outputRange: [t.w.garis3, t.w.amber] }),
+        }}
+      >
+        <Animated.View
+          style={{
+            width: 27,
+            height: 27,
+            borderRadius: 14,
+            backgroundColor: '#FFFFFF',
+            transform: [{ translateX: x.interpolate({ inputRange: [0, 1], outputRange: [0, 20] }) }],
+          }}
+        />
+      </Animated.View>
+    </Pressable>
+  );
+}
+
+export function Tombol({ teks, onPress, utama, nonaktif }: { teks: string; onPress: () => void; utama?: boolean; nonaktif?: boolean }) {
+  const g = useGaya(gayaUi);
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={nonaktif}
+      accessibilityRole="button"
+      style={({ pressed }) => [utama ? g.tombolUtama : g.tombolGaris, (pressed || nonaktif) && { opacity: 0.5 }]}
+    >
+      <Text style={utama ? g.tombolUtamaTeks : g.tombolGarisTeks}>{teks}</Text>
+    </Pressable>
+  );
+}
+
+/** Kolom isian bergaya baris (label kiri, isi kanan). */
+export function IsianTeks({
+  label,
+  nilai,
+  ubah,
+  contoh,
+  akhir,
+}: {
+  label: string;
+  nilai: string;
+  ubah: (s: string) => void;
+  contoh?: string;
+  akhir?: boolean;
+}) {
+  const g = useGaya(gayaUi);
+  const t = useTema();
+  return (
+    <View style={[g.baris, !akhir && g.barisGaris]}>
+      <Text style={[g.barisJudul, { flexShrink: 0 }]}>{label}</Text>
+      <TextInput
+        value={nilai}
+        onChangeText={ubah}
+        placeholder={contoh}
+        placeholderTextColor={t.w.abuGelap}
+        accessibilityLabel={label}
+        style={g.isian}
+      />
+    </View>
+  );
+}
+
+/** Isian tanggal HH/BB/TTTT tanpa pustaka tambahan (sama di iOS, Android, web). */
+export function IsianTanggal({
+  label,
+  nilai,
+  ubah,
+  akhir,
+}: {
+  label: string;
+  nilai: Tanggal | null;
+  ubah: (t: Tanggal | null) => void;
+  akhir?: boolean;
+}) {
+  const g = useGaya(gayaUi);
+  const t = useTema();
+  const keTeks = (x: Tanggal | null) =>
+    x ? `${String(x.hari).padStart(2, '0')}/${String(x.bulan).padStart(2, '0')}/${x.tahun}` : '';
+  const [teks, setTeks] = useState(keTeks(nilai));
+  useEffect(() => {
+    // Sinkron bila nilai diubah dari luar.
+    const d = teks.replace(/\D/g, '');
+    const kini = d.length === 8 ? dariKunci(`${d.slice(4)}-${d.slice(2, 4)}-${d.slice(0, 2)}`) : null;
+    if (nilai && (!kini || keKunci(kini) !== keKunci(nilai))) setTeks(keTeks(nilai));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nilai]);
+  const salah = teks.replace(/\D/g, '').length === 8 && !nilai;
+  return (
+    <View style={[g.baris, !akhir && g.barisGaris]}>
+      <Text style={[g.barisJudul, { flexShrink: 0 }]}>{label}</Text>
+      <TextInput
+        value={teks}
+        onChangeText={(s) => {
+          const d = s.replace(/\D/g, '').slice(0, 8);
+          const f = d.length > 4 ? `${d.slice(0, 2)}/${d.slice(2, 4)}/${d.slice(4)}` : d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d;
+          setTeks(f);
+          const tgl = d.length === 8 ? dariKunci(`${d.slice(4)}-${d.slice(2, 4)}-${d.slice(0, 2)}`) : null;
+          ubah(tgl && tgl.tahun >= 1900 && tgl.tahun <= 2100 ? tgl : null);
+        }}
+        placeholder="hh/bb/tttt"
+        placeholderTextColor={t.w.abuGelap}
+        keyboardType="number-pad"
+        maxLength={10}
+        accessibilityLabel={`${label}, format hari bulan tahun`}
+        style={[g.isian, salah && { color: t.w.tilem }]}
+      />
+    </View>
+  );
+}
+
+/* ---------- Lembar bawah / panel ---------- */
+
+/**
+ * Panel mengambang di atas dock (Cari, Pengaturan) atau lembar dari bawah (Tambah).
+ * Muncul dengan geser naik singkat; tidak menggeser tata letak di belakangnya.
+ */
+export function Lembar({
+  judul,
+  tutup,
+  teksTutup = 'Tutup',
+  children,
+  mengambang,
+  tinggi,
+}: {
+  judul: string;
+  tutup: () => void;
+  teksTutup?: string;
+  children: ReactNode;
+  /** true = panel berbingkai di atas dock; false = lembar menempel di bawah layar. */
+  mengambang?: boolean;
+  tinggi?: number | `${number}%`;
+}) {
+  const g = useGaya(gayaUi);
+  const t = useTema();
+  const naik = useRef(new Animated.Value(t.gerak ? 0 : 1)).current;
+  useEffect(() => {
+    if (!t.gerak) return;
+    Animated.timing(naik, { toValue: 1, duration: 260, easing: Easing.bezier(0.2, 0.8, 0.2, 1), useNativeDriver: true }).start();
+  }, [naik, t.gerak]);
+  return (
+    <Animated.View
+      accessibilityViewIsModal
+      style={[
+        mengambang ? g.panel : g.lembar,
+        tinggi !== undefined && { height: tinggi },
+        {
+          opacity: naik,
+          transform: [{ translateY: naik.interpolate({ inputRange: [0, 1], outputRange: [40, 0] }) }],
+        },
+      ]}
+    >
+      <View style={g.pegangan} />
+      <View style={g.lembarKepala}>
+        <Text style={mengambang ? g.lembarJudulBesar : g.lembarJudul} accessibilityRole="header">
+          {judul}
+        </Text>
+        <Pressable onPress={tutup} hitSlop={10} accessibilityRole="button" style={mengambang && { position: 'absolute', right: 0, top: -6 }}>
+          <Text style={g.tutup}>{teksTutup}</Text>
+        </Pressable>
+      </View>
+      {children}
+    </Animated.View>
+  );
+}
+
+export function gayaUi(t: Tema) {
+  const w = t.w;
+  return StyleSheet.create({
+    judulBagian: { color: w.abu, fontSize: t.fs(12), letterSpacing: 0.6, marginTop: 18, marginBottom: 6, marginLeft: 4 },
+    catatan: { backgroundColor: w.kartu, borderRadius: 10, borderWidth: StyleSheet.hairlineWidth, borderColor: w.garis3, padding: 10, marginTop: 10 },
+    catatanTeks: { color: w.fg2, fontSize: t.fs(12.5), lineHeight: t.fs(18) },
+    kelompok: { backgroundColor: w.kartu, borderRadius: 12, overflow: 'hidden' },
+    baris: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 11, minHeight: 48 },
+    barisGaris: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: w.garis3 },
+    barisJudul: { color: w.fg, fontSize: t.fs(15.5), fontWeight: '600', flexShrink: 1 },
+    barisSub: { color: w.abu, fontSize: t.fs(12.5) },
+    segmen: { flexDirection: 'row', backgroundColor: w.garis2, borderRadius: 9, padding: 2 },
+    segmenItem: { flex: 1, paddingVertical: 7, paddingHorizontal: 8, borderRadius: 7, alignItems: 'center' },
+    segmenItemRingkas: { flexGrow: 0, flexShrink: 0, flexBasis: 'auto', paddingHorizontal: 12 },
+    segmenAktif: { backgroundColor: t.terang ? '#FFFFFF' : '#636366' },
+    segmenTeks: { color: w.fg, fontSize: t.fs(13) },
+    segmenTeksAktif: { fontWeight: '700' },
+    chip: { paddingHorizontal: 13, paddingVertical: 7, borderRadius: 99, borderWidth: 1, borderColor: w.garis3 },
+    chipPenuh: { paddingHorizontal: 4, alignItems: 'center' },
+    chipAktif: { backgroundColor: w.amber, borderColor: w.amber },
+    chipTeks: { color: w.fg, fontSize: t.fs(13.5) },
+    chipTeksAktif: { color: w.gelapTeks, fontWeight: '600' },
+    tombolUtama: { backgroundColor: w.amber, borderRadius: 12, paddingVertical: 13, alignItems: 'center' },
+    tombolUtamaTeks: { color: w.gelapTeks, fontSize: t.fs(15), fontWeight: '700' },
+    tombolGaris: { borderRadius: 12, borderWidth: 1, borderColor: w.garis3, paddingVertical: 12, alignItems: 'center' },
+    tombolGarisTeks: { color: w.fg, fontSize: t.fs(15), fontWeight: '600' },
+    isian: { flex: 1, color: w.fg, fontSize: t.fs(15), textAlign: 'right', paddingVertical: 4, minWidth: 80, outlineStyle: 'none' } as object,
+    panel: {
+      position: 'absolute',
+      left: 8,
+      right: 8,
+      bottom: 6,
+      top: 0,
+      backgroundColor: w.bg,
+      borderRadius: 28,
+      borderWidth: 1,
+      borderColor: w.garis3,
+      paddingHorizontal: 16,
+      paddingTop: 8,
+      overflow: 'hidden',
+    },
+    lembar: {
+      position: 'absolute',
+      left: 0,
+      right: 0,
+      bottom: 0,
+      backgroundColor: w.kartu,
+      borderTopLeftRadius: 22,
+      borderTopRightRadius: 22,
+      paddingHorizontal: 16,
+      paddingTop: 8,
+      paddingBottom: 24,
+    },
+    pegangan: { alignSelf: 'center', width: 36, height: 5, borderRadius: 3, backgroundColor: w.garis3, marginBottom: 10 },
+    lembarKepala: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10, marginTop: 4 },
+    lembarJudul: { color: w.fg, fontSize: t.fs(19), fontWeight: '700' },
+    lembarJudulBesar: { color: w.fg, fontSize: t.fs(30), fontWeight: '700', marginTop: 18 },
+    tutup: { color: w.amber, fontSize: t.fs(15), fontWeight: '500' },
+  });
+}

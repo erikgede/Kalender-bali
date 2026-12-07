@@ -1,0 +1,88 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { AccessibilityInfo } from 'react-native';
+
+export type JenisPengingat =
+  | 'Kajeng Kliwon'
+  | 'Purnama'
+  | 'Tilem'
+  | 'Tumpek'
+  | 'Buda Cemeng'
+  | 'Anggara Kasih'
+  | 'Hari raya besar'
+  | 'Otonan dan odalan saya';
+
+export const SEMUA_PENGINGAT: JenisPengingat[] = [
+  'Kajeng Kliwon', 'Purnama', 'Tilem', 'Tumpek', 'Buda Cemeng', 'Anggara Kasih', 'Hari raya besar', 'Otonan dan odalan saya',
+];
+
+export interface Pengaturan {
+  tema: 'Gelap' | 'Terang';
+  huruf: 'A' | 'A+' | 'A++';
+  animasi: boolean;
+  ejaan: 'Kliwon' | 'Keliwon';
+  notifikasi: boolean;
+  pengingat: JenisPengingat[];
+  waktuPengingat: 'H-1 18.00' | 'Hari H 06.00' | 'Keduanya';
+  /** Penanda kapan petunjuk gestur terakhir diatur ulang. */
+  petunjukUlang: number;
+}
+
+const BAWAAN: Pengaturan = {
+  tema: 'Gelap',
+  huruf: 'A',
+  animasi: true,
+  ejaan: 'Kliwon',
+  notifikasi: true,
+  pengingat: ['Kajeng Kliwon', 'Purnama', 'Tilem', 'Hari raya besar', 'Otonan dan odalan saya'],
+  waktuPengingat: 'H-1 18.00',
+  petunjukUlang: 0,
+};
+
+interface Nilai extends Pengaturan {
+  ubah: (p: Partial<Pengaturan>) => void;
+  kurangiGerak: boolean;
+  siap: boolean;
+}
+
+const Ctx = createContext<Nilai | null>(null);
+const KUNCI = 'kb-pengaturan';
+
+export function PenyediaPengaturan({ children }: { children: ReactNode }) {
+  const [p, setP] = useState<Pengaturan>(BAWAAN);
+  const [siap, setSiap] = useState(false);
+  const [kurangiGerak, setKurangiGerak] = useState(false);
+
+  useEffect(() => {
+    AsyncStorage.getItem(KUNCI)
+      .then((v) => v && setP((lama) => ({ ...lama, ...JSON.parse(v) })))
+      .catch(() => {})
+      .finally(() => setSiap(true));
+    AccessibilityInfo.isReduceMotionEnabled().then(setKurangiGerak).catch(() => {});
+    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setKurangiGerak);
+    return () => sub.remove();
+  }, []);
+
+  const ubah = useCallback((d: Partial<Pengaturan>) => {
+    setP((lama) => {
+      const baru = { ...lama, ...d };
+      AsyncStorage.setItem(KUNCI, JSON.stringify(baru)).catch(() => {});
+      return baru;
+    });
+  }, []);
+
+  const nilai = useMemo(() => ({ ...p, ubah, kurangiGerak, siap }), [p, ubah, kurangiGerak, siap]);
+  return <Ctx.Provider value={nilai}>{children}</Ctx.Provider>;
+}
+
+export function usePengaturan() {
+  const v = useContext(Ctx);
+  if (!v) throw new Error('usePengaturan harus di dalam PenyediaPengaturan');
+  return v;
+}
+
+/** Ejaan pilihan pengguna untuk nama wewaran (Kliwon/Keliwon). */
+export function useEja() {
+  const { ejaan } = usePengaturan();
+  return useCallback((s: string) => (ejaan === 'Keliwon' ? s.replace(/Kliwon/g, 'Keliwon') : s), [ejaan]);
+}

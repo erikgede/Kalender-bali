@@ -1,0 +1,66 @@
+import { router } from 'expo-router';
+import { Pressable, ScrollView, Text } from 'react-native';
+import { usePengaturan } from '@/state/pengaturan';
+import { useTema } from '@/tema';
+import { Baris, JudulBagian, Kelompok, Lembar, Saklar, Segmen } from './ui';
+
+/** Panel Pengaturan mengambang di atas dock. */
+export function PanelPengaturan({ tutup }: { tutup: () => void }) {
+  const p = usePengaturan();
+  const t = useTema();
+  return (
+    <Lembar judul="Pengaturan" tutup={tutup} mengambang>
+      <ScrollView contentContainerStyle={{ paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
+        <JudulBagian>Tampilan</JudulBagian>
+        <Kelompok>
+          <Baris judul="Tema" kanan={<Segmen ringkas pilihan={['Gelap', 'Terang'] as const} nilai={p.tema} ubah={(tema) => p.ubah({ tema })} />} />
+          <Baris
+            judul="Ukuran huruf"
+            kanan={<Segmen ringkas pilihan={['A', 'A+', 'A++'] as const} nilai={p.huruf} ubah={(huruf) => p.ubah({ huruf })} />}
+          />
+          <Baris
+            judul="Animasi ring dan jam"
+            sub={p.kurangiGerak ? 'Dimatikan oleh pengaturan "Kurangi gerakan" di HP' : undefined}
+            kanan={<Saklar label="Animasi ring dan jam" nyala={p.animasi} ubah={(animasi) => p.ubah({ animasi })} />}
+          />
+          <Baris
+            judul="Tampilkan ulang petunjuk gerakan"
+            akhir
+            kanan={
+              <Pressable onPress={() => p.ubah({ petunjukUlang: Date.now() })} hitSlop={8} accessibilityRole="button">
+                <Text style={{ color: t.w.amber, fontSize: t.fs(15), fontWeight: '600' }}>Ulang</Text>
+              </Pressable>
+            }
+          />
+        </Kelompok>
+
+        <JudulBagian>Ejaan</JudulBagian>
+        <Kelompok>
+          <Baris
+            judul="Ejaan"
+            akhir
+            kanan={<Segmen ringkas pilihan={['Kliwon', 'Keliwon'] as const} nilai={p.ejaan} ubah={(ejaan) => p.ubah({ ejaan })} />}
+          />
+        </Kelompok>
+
+        <JudulBagian>Pengingat</JudulBagian>
+        <Kelompok>
+          <Baris
+            judul="Notifikasi rahinan"
+            kanan={<Saklar label="Notifikasi rahinan" nyala={p.notifikasi} ubah={(notifikasi) => p.ubah({ notifikasi })} />}
+          />
+          <Baris
+            judul="Pengingat per rahinan"
+            akhir
+            chevron
+            kanan={<Text style={{ color: t.w.abu, fontSize: t.fs(14) }}>{p.waktuPengingat}</Text>}
+            onPress={() => {
+              tutup();
+              router.push('/fitur/pengingat');
+            }}
+          />
+        </Kelompok>
+      </ScrollView>
+    </Lembar>
+  );
+}

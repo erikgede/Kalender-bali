@@ -1,0 +1,26 @@
+import { router } from 'expo-router';
+import { Image, Text, View } from 'react-native';
+import { LayarFitur } from '@/komponen/LayarFitur';
+import { Baris, Catatan, Kelompok } from '@/komponen/ui';
+import { useTema } from '@/tema';
+
+export default function Tentang() {
+  const t = useTema();
+  return (
+    <LayarFitur judul="Tentang aplikasi">
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginVertical: 14 }}>
+        <Image source={require('@/assets/logo.png')} style={{ width: 54, height: 48, tintColor: t.w.logoTerbalik ? '#1C1C1E' : undefined }} resizeMode="contain" />
+        <View>
+          <Text style={{ color: t.w.fg, fontSize: t.fs(18), fontWeight: '700' }}>Bli Bali</Text>
+          <Text style={{ color: t.w.abu, fontSize: t.fs(13) }}>Kalender Bali · versi 0.1</Text>
+        </View>
+      </View>
+      <Kelompok>
+        <Baris judul="Saran & Laporan" sub="Usulkan fitur atau laporkan tanggal keliru" chevron onPress={() => router.push('/fitur/saran')} />
+        <Baris judul="Cara pakai" sub="Gerakan dan tombol di aplikasi" chevron onPress={() => router.push('/fitur/cara-pakai')} />
+        <Baris judul="Dukung Bli Bali" sub="Sukarela" chevron akhir onPress={() => router.push('/fitur/dukung')} />
+      </Kelompok>
+      <Catatan>Semua hitungan berjalan langsung di HP, tanpa internet. Acuan: m.kalenderbali.org dan kalenderbali.com; sedang dicek oleh pakar wariga.</Catatan>
+    </LayarFitur>
+  );
+}

@@ -13,8 +13,10 @@ Seluruh kalender dihitung di HP (offline, tanpa server).
 - `src/mesin/` — mesin Kalender Bali, TypeScript murni (tanpa React, tanpa jaringan): pawukon & 10 wewaran,
   wuku/bhatara/ingkel, sasih (penanggal/pangelong, Purnama, Tilem, nampih), tahun Saka, rahinan, libur nasional.
   Tabel resmi di `src/mesin/data/` selalu menimpa rumus; tahun di luar tabel diberi label "perkiraan".
-- `src/app/` — layar (Expo Router): beranda (`index`), `bulan`, `cari`, `pengaturan`. Tiap layar dimuat terpisah (lazy).
-- `src/komponen/` — ring 3 & 10, jam, dock, kartu rahinan.
+- `src/app/(tab)/` — beranda (`index`) dan `bulan`, dengan dock 4 tab; Cari & Pengaturan = panel mengambang di atas dock.
+- `src/app/fitur/` — layar dari menu ☰ dan tombol + (rahinan setahun, Purnama-Tilem, libur, otonan, piodalan, pengingat, panduan, dll.). Tiap layar dimuat terpisah (lazy).
+- `src/komponen/` — ring 3 & 10, jam, dock, panel, menu, komponen dasar (`ui.tsx`).
+- `src/state/` — pengaturan (tema, huruf, animasi, ejaan, pengingat), otonan & odalan tersimpan, tanggal yang dilihat. Semua disimpan di HP.
 
 ### Menjalankan
 

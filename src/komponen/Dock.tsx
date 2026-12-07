@@ -2,60 +2,74 @@ import { router, usePathname } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useKalender } from '@/state/kalender';
-import { warna } from '@/tema';
+import { useGaya, useTema, type Tema } from '@/tema';
 import { IkonBulan, IkonCari, IkonHariIni, IkonPengaturan } from './Ikon';
 
-type Tab = { href: '/' | '/bulan' | '/cari' | '/pengaturan'; label: string };
-const TAB: Tab[] = [
-  { href: '/', label: 'Hari ini' },
-  { href: '/bulan', label: 'Bulan' },
-  { href: '/cari', label: 'Cari' },
-  { href: '/pengaturan', label: 'Pengaturan' },
+type Kunci = 'hari' | 'bulan' | 'cari' | 'atur';
+const TAB: { k: Kunci; label: string }[] = [
+  { k: 'hari', label: 'Hari ini' },
+  { k: 'bulan', label: 'Bulan' },
+  { k: 'cari', label: 'Cari' },
+  { k: 'atur', label: 'Pengaturan' },
 ];
 
 /**
  * Dock 4 tab tetap. Tab aktif menyala kuning tanpa garis bawah.
- * Hari ini: dari layar/tanggal lain = pulang ke beranda hari ini; sudah di beranda hari ini = ganti 3 <-> 10 ring.
+ * Hari ini: dari layar/panel/tanggal lain = pulang ke beranda hari ini; sudah di beranda hari ini = ganti 3 <-> 10 ring.
+ * Cari & Pengaturan membuka panel mengambang di atas dock (ketuk lagi untuk menutup).
  */
 export function Dock() {
   const path = usePathname();
-  const { geser, setGeser, ring, setRing } = useKalender();
+  const { geser, setGeser, ring, setRing, panel, setPanel, setMenu, setTambah } = useKalender();
   const bawah = useSafeAreaInsets().bottom;
+  const t = useTema();
+  const w = t.w;
+  const gaya = useGaya(buatGaya);
 
-  const tekan = (t: Tab) => {
-    if (t.href === '/') {
-      if (path === '/' && geser === 0) setRing(ring === '3' ? '10' : '3');
+  const aktifKunci: Kunci = panel === 'cari' ? 'cari' : panel === 'atur' ? 'atur' : path === '/bulan' ? 'bulan' : 'hari';
+
+  const tekan = (k: Kunci) => {
+    setMenu(false);
+    setTambah(false);
+    if (k === 'cari' || k === 'atur') {
+      setPanel(panel === k ? null : k);
+      return;
+    }
+    const adaPanel = panel !== null;
+    setPanel(null);
+    if (k === 'hari') {
+      if (path === '/' && geser === 0 && !adaPanel) setRing(ring === '3' ? '10' : '3');
       else {
         setGeser(0);
         if (path !== '/') router.navigate('/');
       }
       return;
     }
-    if (path !== t.href) router.navigate(t.href);
+    if (path !== '/bulan') router.navigate('/bulan');
   };
 
   return (
     <View style={[gaya.luar, { paddingBottom: Math.max(bawah, 10) }]}>
       <View style={gaya.dock} accessibilityRole="tablist">
-        {TAB.map((t) => {
-          const aktif = path === t.href;
-          const c = aktif ? warna.amber : warna.fg;
+        {TAB.map((tab) => {
+          const aktif = aktifKunci === tab.k;
+          const c = aktif ? w.amber : w.fg;
           return (
             <Pressable
-              key={t.href}
-              onPress={() => tekan(t)}
+              key={tab.k}
+              onPress={() => tekan(tab.k)}
               accessibilityRole="tab"
               accessibilityState={{ selected: aktif }}
-              accessibilityLabel={t.href === '/' && aktif ? `Hari ini, mode ${ring} ring` : t.label}
+              accessibilityLabel={tab.k === 'hari' && aktif ? `Hari ini, mode ${ring} ring` : tab.label}
               style={({ pressed }) => [gaya.tab, pressed && { opacity: 0.6 }]}
               hitSlop={4}
             >
-              {t.href === '/' && <IkonHariIni warna={c} sepuluh={ring === '10'} />}
-              {t.href === '/bulan' && <IkonBulan warna={c} />}
-              {t.href === '/cari' && <IkonCari warna={c} />}
-              {t.href === '/pengaturan' && <IkonPengaturan warna={c} />}
+              {tab.k === 'hari' && <IkonHariIni warna={c} sepuluh={ring === '10'} />}
+              {tab.k === 'bulan' && <IkonBulan warna={c} />}
+              {tab.k === 'cari' && <IkonCari warna={c} />}
+              {tab.k === 'atur' && <IkonPengaturan warna={c} />}
               <Text style={[gaya.label, { color: c }]} numberOfLines={1}>
-                {t.label}
+                {tab.label}
               </Text>
             </Pressable>
           );
@@ -65,16 +79,19 @@ export function Dock() {
   );
 }
 
-const gaya = StyleSheet.create({
-  luar: { backgroundColor: warna.bg, paddingHorizontal: 10, paddingTop: 4 },
+const buatGaya = (t: Tema) => {
+  const w = t.w;
+  return StyleSheet.create({
+  luar: { backgroundColor: 'transparent', paddingHorizontal: 10, paddingTop: 4 },
   dock: {
     flexDirection: 'row',
     borderRadius: 30,
     borderWidth: 1,
-    borderColor: warna.garis2,
-    backgroundColor: '#0B0B0C',
+    borderColor: w.garis2,
+    backgroundColor: w.dock,
     paddingVertical: 8,
   },
   tab: { flex: 1, alignItems: 'center', gap: 4, paddingVertical: 6, minHeight: 48 },
-  label: { fontSize: 12, fontWeight: '500' },
+  label: { fontSize: Math.min(t.fs(12), 13), fontWeight: '500' },
 });
+};
