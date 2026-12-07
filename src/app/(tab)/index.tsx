@@ -23,7 +23,7 @@ import { usePengaturan } from '@/state/pengaturan';
 import { BIDANG, useGaya, useTema, type Tema } from '@/tema';
 
 const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-const RUANG_KARTU = 150;
+const RUANG_KARTU = 140;
 
 export default function Beranda() {
   const { tanggal, geser, setGeser, ring, setRing } = useKalender();
@@ -145,6 +145,13 @@ export default function Beranda() {
           </Pressable>
         </View>
 
+        {/* Di 10 ring, label wewaran memenuhi bagian bawah, jadi wuku ditulis lurus tepat di bawah bidang ring. */}
+        {sepuluh && (
+          <Text style={[gaya.wuku10, { top: BIDANG.tinggi * s + 4 }]} accessibilityLabel={`Wuku ${h.wuku}`}>
+            WUKU {h.wuku.toUpperCase()}
+          </Text>
+        )}
+
         <Pressable accessibilityLabel="Hari sebelumnya" onPress={() => gantiHari(-1)} style={[gaya.panah, { left: 0, top: (BIDANG.cy - 22) * s }]} hitSlop={8}>
           <IkonPanah warna={w.fg} arah="kiri" />
         </Pressable>
@@ -185,6 +192,7 @@ const buatGaya = (t: Tema) => {
   panah: { position: 'absolute', width: 22, height: 44, alignItems: 'center', justifyContent: 'center', opacity: 0.4 },
   infoGeser: { position: 'absolute', alignSelf: 'center', backgroundColor: 'rgba(28,28,30,0.92)', borderRadius: 99, paddingHorizontal: 16, paddingVertical: 8 },
   infoGeserTeks: { color: w.amber, fontSize: t.fs(13), fontWeight: '600' },
+  wuku10: { position: 'absolute', left: 0, right: 0, textAlign: 'center', color: w.fg2, fontSize: t.fs(12), fontWeight: '700', letterSpacing: 3 },
   bawah: { flex: 1, justifyContent: 'center', gap: 10 },
   keHariIni: { alignSelf: 'center', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 99, borderWidth: 1, borderColor: w.amber },
   teksHariIni: { color: w.amber, fontSize: t.fs(13), fontWeight: '600' },
