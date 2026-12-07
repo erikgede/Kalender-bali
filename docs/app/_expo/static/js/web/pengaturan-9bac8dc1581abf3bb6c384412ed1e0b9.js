@@ -1,0 +1,1 @@
+__d(function(g,r,i,a,m,e,d){"use strict";Object.defineProperty(e,'__esModule',{value:!0}),Object.defineProperty(e,"default",{enumerable:!0,get:function(){return t}});var u=r(d[0]),n=r(d[1]);function t(){return(0,n.jsx)(u.Segera,{judul:"Pengaturan",isi:['Tema gelap / terang','Ukuran huruf (A, A+, A++)','Tampilan awal 3 atau 10 ring','Animasi','Petunjuk gestur']})}},767,[785,6]);

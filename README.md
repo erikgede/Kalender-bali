@@ -1,9 +1,34 @@
 # Kalender-bali
 Futuristik Kalender Bali yang cepat dan akurat, untuk IOS, Android, dan web
 
+## Aplikasi (Expo)
+
+Aplikasi sungguhan dibangun dengan **Expo (React Native + TypeScript)** untuk iOS, Android, dan web.
+Seluruh kalender dihitung di HP (offline, tanpa server).
+
+**Coba versi web aplikasi:** https://erikgede.github.io/Kalender-bali/app/ (aktif setelah PR digabung ke `main`).
+
+### Struktur
+
+- `src/mesin/` — mesin Kalender Bali, TypeScript murni (tanpa React, tanpa jaringan): pawukon & 10 wewaran,
+  wuku/bhatara/ingkel, sasih (penanggal/pangelong, Purnama, Tilem, nampih), tahun Saka, rahinan, libur nasional.
+  Tabel resmi di `src/mesin/data/` selalu menimpa rumus; tahun di luar tabel diberi label "perkiraan".
+- `src/app/` — layar (Expo Router): beranda (`index`), `bulan`, `cari`, `pengaturan`. Tiap layar dimuat terpisah (lazy).
+- `src/komponen/` — ring 3 & 10, jam, dock, kartu rahinan.
+
+### Menjalankan
+
+```bash
+npm install
+npm test            # tes mesin kalender
+npm run typecheck
+npx expo start      # pindai QR dengan Expo Go (Android/iOS), atau tekan "w" untuk web
+npm run web:pages   # bangun ulang versi web ke docs/app (untuk GitHub Pages)
+```
+
 ## Demo (GitHub Pages)
 
-Demo bisa dibuka tanpa login: **https://erikgede.github.io/kalender-bali/**
+Demo bisa dibuka tanpa login: **https://erikgede.github.io/Kalender-bali/**
 
 - Semua file demo ada di folder `docs/` (tidak mengganggu kode aplikasi Expo nanti).
 - `docs/index.html` langsung membuka beranda (`Main.dc.html`).
