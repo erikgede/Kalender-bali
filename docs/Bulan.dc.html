@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Kalender satu bulan</title>
+<script src="./fit.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+@keyframes kbMasukKananA{from{transform:translateX(34%);opacity:.35}to{transform:none;opacity:1}}
+@keyframes kbMasukKananB{from{transform:translateX(34%);opacity:.35}to{transform:none;opacity:1}}
+@keyframes kbMasukKiriA{from{transform:translateX(-26%);opacity:.35}to{transform:none;opacity:1}}
+@keyframes kbMasukKiriB{from{transform:translateX(-26%);opacity:.35}to{transform:none;opacity:1}}
+@keyframes kbMuncul{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+@keyframes kbNaik{from{transform:translateY(100%)}to{transform:none}}
+.kb-roller::-webkit-scrollbar{display:none}
+@media (prefers-reduced-motion: reduce){.kb-hal,.kb-pop{animation:none!important}}
+body{margin:0;background:#000}
+a{color:var(--amber);text-decoration:none}a:hover{color:#FFD27A}
+</style>
+</helmet>
+<div class="kb-hal" style="{{temaCss}}{{masukAnim}}touch-action:pan-y;position:relative;width:390px;height:844px;box-sizing:border-box;background:var(--bg);color:var(--fg);font-family:Inter, sans-serif;display:flex;flex-direction:column;overflow:hidden">
+  <div style="padding:16px 14px 0;display:flex;justify-content:space-between;align-items:center">
+    <button aria-label="Menu" onClick="{{openMenu}}" style="color:var(--fg);width:48px;height:48px;border:none;background:transparent;padding:10px">
+      <svg width="28" height="22" viewBox="0 0 28 22" aria-hidden="true"><path d="M1 2h26M1 11h26M1 20h26" stroke="currentColor" stroke-width="2" fill="none"></path></svg>
+    </button>
+    <a href="FiturTentang.dc.html" onClick="{{dariLogo}}" aria-label="Tentang aplikasi Bli Bali" style="display:block;width:40px;height:36px;line-height:0"><img src="./logo.png" alt="Logo Bli Bali" style="width:40px;height:36px;object-fit:contain;filter:var(--logo)"></a>
+    <button aria-label="Tambah" onClick="{{openSheet}}" style="color:var(--fg);width:48px;height:48px;border:none;background:transparent;padding:10px">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 1v24M1 13h24" stroke="currentColor" stroke-width="2" fill="none"></path></svg>
+    </button>
+  </div>
+
+  <div style="padding:6px 16px 10px;display:flex;justify-content:space-between;align-items:flex-end">
+    <div>
+      <h1 style="margin:0;white-space:nowrap;font-size:min(calc(30px * var(--fs)), 32px);font-weight:700;letter-spacing:-0.02em;display:flex;gap:8px"><button onClick="{{bukaPB}}" aria-label="Pilih bulan" style="border:none;background:transparent;padding:0;font:inherit;color:inherit;letter-spacing:inherit;cursor:pointer">{{namaBulan}}</button><button onClick="{{bukaRol}}" aria-label="Pilih tahun" style="border:none;background:transparent;padding:0;font:inherit;color:inherit;letter-spacing:inherit;cursor:pointer;display:flex;align-items:center;gap:3px">{{tahunJdl}}<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" style="color:var(--amber)"><path d="M2 4l4 4 4-4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"></path></svg></button></h1>
+      <div style="font-size:calc(13px * var(--fs));color:#8E8E93;margin-top:2px;display:flex;align-items:center;gap:6px">Saka {{saka}}<sc-if value="{{perkiraan}}" hint-placeholder-val="{{ false }}"><span style="font-size:calc(11px * var(--fs));color:var(--amber);border:1px solid var(--amber);border-radius:6px;padding:0 5px">perkiraan</span></sc-if></div>
+    </div>
+    <div style="display:flex;gap:4px;flex:none">
+      <button aria-label="Bulan sebelumnya" onClick="{{prev}}" style="width:44px;height:44px;border:none;background:transparent;color:#FF453A;font-size:calc(26px * var(--fs))">‹</button>
+      <button aria-label="Bulan berikutnya" onClick="{{next}}" style="width:44px;height:44px;border:none;background:transparent;color:#FF453A;font-size:calc(26px * var(--fs))">›</button>
+    </div>
+  </div>
+
+  <div style="display:flex;margin:0 8px;border-top:1px solid var(--line)">
+    <div style="width:42px;flex:none;display:flex;flex-direction:column">
+      <div style="height:44px;display:flex;flex-direction:column;justify-content:center;font-size:calc(10.5px * var(--fs));color:#8E8E93;line-height:1.3"><span style="padding-bottom:2px">Wuku</span><span style="align-self:stretch;height:1px;background:var(--line3);margin:1px 4px 1px 0"></span><span style="padding-top:1px">Bhatara</span></div>
+      <sc-for list="{{hari}}" as="hr" hint-placeholder-count="7">
+        <div style="{{hr.style}}">{{hr.nama}}</div>
+      </sc-for>
+      <div style="height:24px;display:flex;align-items:center;font-size:calc(10.5px * var(--fs));color:#8E8E93">Ingkel</div>
+    </div>
+    <sc-for list="{{kolom}}" as="k" hint-placeholder-count="6">
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;border-left:1px solid var(--line)">
+        <div style="height:44px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;border-bottom:1px solid var(--line)">
+          <div style="font-size:calc(10px * var(--fs));font-weight:600;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%">{{k.wuku}}</div>
+          <div style="align-self:stretch;height:1px;background:var(--line3);margin:2px 6px"></div>
+          <div style="font-size:calc(10.5px * var(--fs));color:#8E8E93">{{k.bhatara}}</div>
+        </div>
+        <sc-for list="{{k.sel}}" as="c" hint-placeholder-count="7">
+          <button onClick="{{c.pick}}" aria-label="{{c.label}}" style="color:var(--fg);height:50px;border:none;border-bottom:1px solid var(--line);background:transparent;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:inherit">
+            <div style="position:relative"><div style="{{c.numStyle}}">{{c.num}}</div><div style="position:absolute;top:-1px;right:-4px;{{c.bulanDot}}"></div></div>
+            <div style="display:flex;gap:2px;height:4px">
+              <sc-for list="{{c.dots}}" as="d" hint-placeholder-count="1">
+                <span style="width:4px;height:4px;border-radius:50%;background:#FF453A;display:inline-block"></span>
+              </sc-for>
+            </div>
+          </button>
+        </sc-for>
+        <div style="height:24px;display:flex;align-items:center;justify-content:center;font-size:calc(10px * var(--fs));color:#8E8E93;">{{k.ingkel}}</div>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="margin:0 16px 0;padding-top:12px;border-top:1px solid var(--line)">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+      <div style="font-size:calc(15px * var(--fs));font-weight:600">{{pilihJudul}}</div>
+      <sc-if value="{{bukanHariIni}}" hint-placeholder-val="{{ false }}">
+        <button onClick="{{goToday}}" style="flex-shrink:0;padding:5px 12px;border-radius:999px;border:none;background:var(--amber);color:#141414;font-weight:600;font-size:calc(13px * var(--fs));cursor:pointer">Kembali ke hari ini</button>
+      </sc-if>
+    </div>
+    <div style="font-size:calc(13px * var(--fs));color:#8E8E93;margin-top:2px">{{pilihWara}}</div>
+    <div style="margin-top:8px;display:flex;flex-direction:column;gap:6px">
+      <sc-for list="{{pilihAcara}}" as="e" hint-placeholder-count="2">
+        <div style="display:flex;align-items:center;gap:10px;font-size:calc(14px * var(--fs))"><span style="width:3px;height:18px;border-radius:2px;background:{{e.warna}}"></span>{{e.nama}}</div>
+      </sc-for>
+      <sc-if value="{{kosong}}" hint-placeholder-val="{{ false }}">
+        <div style="font-size:calc(13px * var(--fs));color:#636366">Tidak ada rahinan</div>
+      </sc-if>
+    </div>
+  </div>
+
+  <div style="margin:8px 16px 0;display:flex;gap:14px;font-size:calc(11px * var(--fs));color:#8E8E93">
+    <span><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--purnama)"></span> Purnama</span>
+    <span><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#FF453A"></span> Tilem</span>
+    <span><span style="display:inline-block;width:4px;height:4px;border-radius:50%;background:#FF453A"></span> Rahinan (titik kecil di bawah)</span>
+  </div>
+
+  <nav style="margin:auto 10px 18px;height:74px;border-radius:30px;border:1.5px solid var(--line3);display:flex;justify-content:space-around;align-items:center">
+    <a id="kb-ke-beranda" href="Main.dc.html" style="display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;min-width:0;box-sizing:border-box;line-height:1.2;font-family:inherit;font-weight:500;text-decoration:none;white-space:nowrap;font-size:calc(12px * var(--fs));padding:6px 8px;color:var(--fg);border-bottom:2px solid transparent;"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.8" fill="none"></circle><sc-if value="{{ring10}}" hint-placeholder-val="{{ false }}"><circle cx="12" cy="12" r="6.2" stroke="currentColor" stroke-width="1.6" fill="none"></circle><circle cx="12" cy="12" r="2.9" stroke="currentColor" stroke-width="1.6" fill="none"></circle></sc-if><sc-if value="{{ring3}}" hint-placeholder-val="{{ true }}"><circle cx="12" cy="12" r="2.8" fill="currentColor"></circle></sc-if></svg>Hari ini</a>
+    <button onClick="{{tutupPanel}}" aria-current="page" style="border:none;background:transparent;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;min-width:0;box-sizing:border-box;line-height:1.2;font-family:inherit;font-weight:500;text-decoration:none;white-space:nowrap;font-size:calc(12px * var(--fs));padding:6px 8px;{{dockMid}}"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="18" rx="3" stroke="currentColor" stroke-width="1.8" fill="none"></rect><path d="M2 9h20M7 1.5v5M17 1.5v5" stroke="currentColor" stroke-width="1.8"></path></svg>Bulan</button>
+    <button onClick="{{openCari}}" style="border:none;background:transparent;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;min-width:0;box-sizing:border-box;line-height:1.2;font-family:inherit;font-weight:500;text-decoration:none;white-space:nowrap;{{dockCari}}font-size:calc(12px * var(--fs));padding:6px 8px"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.8" fill="none"></circle><path d="M15 15l7 7" stroke="currentColor" stroke-width="1.8"></path></svg>Cari</button>
+    <button onClick="{{openAtur}}" style="border:none;background:transparent;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;min-width:0;box-sizing:border-box;line-height:1.2;font-family:inherit;font-weight:500;text-decoration:none;white-space:nowrap;{{dockAtur}}font-size:calc(12px * var(--fs));padding:6px 8px"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11M18 6h3M3 12h4M11 12h10M3 18h13M20 18h1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"></path><circle cx="16" cy="6" r="2.2" stroke="currentColor" stroke-width="1.8" fill="none"></circle><circle cx="9" cy="12" r="2.2" stroke="currentColor" stroke-width="1.8" fill="none"></circle><circle cx="18" cy="18" r="2.2" stroke="currentColor" stroke-width="1.8" fill="none"></circle></svg>Pengaturan</button>
+  </nav>
+  <sc-if value="{{panelCari}}" hint-placeholder-val="{{ false }}">
+    <button aria-label="Tutup Cari" onClick="{{tutupPanel}}" style="z-index:50;position:absolute;inset:0;border:none;background:rgba(0,0,0,0.45);padding:0"></button>
+    <div role="dialog" aria-label="Cari" style="z-index:51;position:absolute;left:8px;right:8px;bottom:100px;height:560px;background:var(--bg);border:1px solid var(--line3);border-radius:24px;box-shadow:0 -8px 30px rgba(0,0,0,0.6);overflow:hidden;display:flex;flex-direction:column">
+      <div style="flex:none;display:flex;align-items:center;justify-content:center;height:16px;padding-top:6px"><div style="width:40px;height:5px;border-radius:3px;background:var(--line3)"></div></div>
+      <button onClick="{{tutupPanel}}" style="position:absolute;top:22px;right:10px;z-index:2;height:36px;padding:0 12px;border:none;border-radius:999px;background:var(--bg);color:var(--amber);font:inherit;font-size:calc(15px * var(--fs))">Tutup</button>
+      <div style="flex:1;min-height:0;display:flex;flex-direction:column"><dc-import name="Cari" panel="{{ true }}" asal="Bulan" hint-size="374px,538px" style="display:block;flex:1;min-height:0"></dc-import></div>
+    </div>
+  </sc-if>
+  <sc-if value="{{panelAtur}}" hint-placeholder-val="{{ false }}">
+    <button aria-label="Tutup Pengaturan" onClick="{{tutupPanel}}" style="z-index:50;position:absolute;inset:0;border:none;background:rgba(0,0,0,0.45);padding:0"></button>
+    <div role="dialog" aria-label="Pengaturan" style="z-index:51;position:absolute;left:8px;right:8px;bottom:100px;height:560px;background:var(--bg);border:1px solid var(--line3);border-radius:24px;box-shadow:0 -8px 30px rgba(0,0,0,0.6);overflow:hidden;display:flex;flex-direction:column">
+      <div style="flex:none;display:flex;align-items:center;justify-content:center;height:16px;padding-top:6px"><div style="width:40px;height:5px;border-radius:3px;background:var(--line3)"></div></div>
+      <button onClick="{{tutupPanel}}" style="position:absolute;top:22px;right:10px;z-index:2;height:36px;padding:0 12px;border:none;border-radius:999px;background:var(--bg);color:var(--amber);font:inherit;font-size:calc(15px * var(--fs))">Tutup</button>
+      <div style="flex:1;min-height:0;display:flex;flex-direction:column"><dc-import name="Pengaturan" panel="{{ true }}" asal="Bulan" hint-size="374px,538px" style="display:block;flex:1;min-height:0"></dc-import></div>
+    </div>
+  </sc-if>
+  <sc-if value="{{sheet}}" hint-placeholder-val="{{ false }}">
+    <button aria-label="Tutup" onClick="{{closeSheet}}" style="z-index:50;color:var(--fg);position:absolute;inset:0;border:none;background:rgba(0,0,0,0.6);padding:0"></button>
+    <div role="dialog" aria-label="Tambah" style="z-index:51;position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:24px 24px 0 0;padding:8px 0 28px;box-shadow:0 -8px 30px rgba(0,0,0,0.6)">
+      <div style="width:40px;height:5px;border-radius:3px;background:var(--line3);margin:0 auto 10px"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:0 16px 8px">
+        <div style="font-size:calc(20px * var(--fs));font-weight:700">Tambah</div>
+        <button onClick="{{closeSheet}}" style="height:36px;padding:0 12px;border:none;background:transparent;color:var(--amber);font:inherit;font-size:calc(15px * var(--fs))">Batal</button>
+      </div>
+      <a href="FiturPengingat.dc.html" onClick="{{dariSheet}}" style="box-sizing:border-box;display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:10px 16px;border:none;border-bottom:1px solid var(--line2);background:transparent;color:var(--fg);font:inherit;text-align:left">
+        <span style="width:38px;height:38px;flex:none;border-radius:12px;background:var(--line2);display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+        <span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:calc(16px * var(--fs));font-weight:600">Pengingat rahinan</span><span style="font-size:calc(12.5px * var(--fs));color:#8E8E93">Kajeng Kliwon, Purnama, Galungan, dll.</span></span>
+        <svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true" style="margin-left:auto"><path d="M2 2l6 6-6 6" stroke="#636366" stroke-width="2" fill="none"></path></svg>
+      </a>
+      <a href="FiturOtonan.dc.html" onClick="{{dariSheet}}" style="box-sizing:border-box;display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:10px 16px;border:none;border-bottom:1px solid var(--line2);background:transparent;color:var(--fg);font:inherit;text-align:left">
+        <span style="width:38px;height:38px;flex:none;border-radius:12px;background:var(--line2);display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21h16M5 21v-7h14v7M8 14V11M12 14V11M16 14V11M8 8.5c0-1 1-1.5 0-3M12 8.5c0-1 1-1.5 0-3M16 8.5c0-1 1-1.5 0-3" stroke="#FF6B60" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+        <span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:calc(16px * var(--fs));font-weight:600">Otonan</span><span style="font-size:calc(12.5px * var(--fs));color:#8E8E93">Dari tanggal lahir, berulang tiap 210 hari</span></span>
+        <svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true" style="margin-left:auto"><path d="M2 2l6 6-6 6" stroke="#636366" stroke-width="2" fill="none"></path></svg>
+      </a>
+      <a href="FiturPiodalan.dc.html" onClick="{{dariSheet}}" style="box-sizing:border-box;display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:10px 16px;border:none;border-bottom:1px solid var(--line2);background:transparent;color:var(--fg);font:inherit;text-align:left">
+        <span style="width:38px;height:38px;flex:none;border-radius:12px;background:var(--line2);display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 5H9zM7 7h10l2 4H5zM5 11h14v10H5zM10 21v-5h4v5" stroke="var(--kuning)" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+        <span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:calc(16px * var(--fs));font-weight:600">Piodalan pura</span><span style="font-size:calc(12.5px * var(--fs));color:#8E8E93">Ikut wuku (tiap 210 hari) atau sasih</span></span>
+        <svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true" style="margin-left:auto"><path d="M2 2l6 6-6 6" stroke="#636366" stroke-width="2" fill="none"></path></svg>
+      </a>
+    </div>
+  </sc-if>
+  <sc-if value="{{pb}}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="Pilih bulan" class="kb-pop" style="z-index:60;position:absolute;inset:0;background:var(--bg);display:flex;flex-direction:column;{{popAnim}}">
+      <div style="padding:16px 14px 4px;display:flex;justify-content:space-between;align-items:center">
+        <button onClick="{{pbPrev}}" aria-label="Tahun sebelumnya" style="width:44px;height:44px;border:none;background:transparent;color:#FF453A;font-size:calc(26px * var(--fs))">‹</button>
+        <button onClick="{{bukaRolPB}}" aria-label="Pilih tahun" style="border:none;background:transparent;color:var(--fg);font:inherit;font-size:calc(26px * var(--fs));font-weight:700;display:flex;align-items:center;gap:4px;cursor:pointer">{{pbY}}<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" style="color:var(--amber)"><path d="M2 4l4 4 4-4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"></path></svg></button>
+        <button onClick="{{pbNext}}" aria-label="Tahun berikutnya" style="width:44px;height:44px;border:none;background:transparent;color:#FF453A;font-size:calc(26px * var(--fs))">›</button>
+      </div>
+      <div style="text-align:center;font-size:calc(12px * var(--fs));color:var(--fg2);opacity:0.75;margin-bottom:8px">Saka {{pbSaka}} · ketuk bulan untuk membuka</div>
+      <div style="flex:1;overflow:auto;padding:0 12px">
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px 10px">
+          <sc-for list="{{pbBulan}}" as="b" hint-placeholder-count="12">
+            <button onClick="{{b.buka}}" aria-label="{{b.label}}" style="border:none;background:transparent;padding:6px 2px;border-radius:12px;text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;{{b.kotak}}">
+              <div style="font-size:calc(13px * var(--fs));font-weight:700;margin:0 0 4px 3px;{{b.namaSt}}">{{b.nama}}</div>
+              <div style="display:grid;grid-template-columns:repeat(7,1fr);row-gap:1px">
+                <sc-for list="{{b.sel}}" as="c" hint-placeholder-count="35"><span style="{{c.st}}">{{c.n}}</span></sc-for>
+              </div>
+            </button>
+          </sc-for>
+        </div>
+        <div style="display:flex;gap:14px;justify-content:center;align-items:center;margin:16px 0 6px;font-size:calc(12px * var(--fs));color:var(--fg2)">
+          <span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:50%;background:var(--purnama)"></span>Purnama</span>
+          <span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:50%;background:#FF453A"></span>Tilem</span>
+        </div>
+        <sc-if value="{{pbPerkiraan}}" hint-placeholder-val="{{ false }}"><div style="text-align:center;font-size:calc(11px * var(--fs));color:var(--amber);margin-bottom:12px">Purnama dan Tilem tahun ini masih perkiraan, belum dicek pakar.</div></sc-if>
+      </div>
+      <div style="padding:8px 16px 26px;display:flex;justify-content:center">
+        <button onClick="{{tutupPB}}" style="min-width:140px;height:44px;border-radius:22px;border:1px solid var(--line3);background:transparent;color:var(--fg);font:inherit;font-size:calc(15px * var(--fs));font-weight:600;cursor:pointer">Tutup</button>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{rol}}" hint-placeholder-val="{{ false }}">
+    <button aria-label="Tutup" onClick="{{tutupRol}}" style="z-index:70;position:absolute;inset:0;border:none;background:rgba(0,0,0,0.6);padding:0"></button>
+    <div role="dialog" aria-label="Pilih tahun" class="kb-pop" style="z-index:71;position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:24px 24px 0 0;padding:8px 0 28px;box-shadow:0 -8px 30px rgba(0,0,0,0.6);{{rolAnim}}">
+      <div style="width:40px;height:5px;border-radius:3px;background:var(--line3);margin:0 auto 6px"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:0 8px">
+        <button onClick="{{tutupRol}}" style="height:44px;padding:0 12px;border:none;background:transparent;color:var(--fg2);font:inherit;font-size:calc(16px * var(--fs));cursor:pointer">Batal</button>
+        <div style="font-size:calc(16px * var(--fs));font-weight:700">Pilih tahun</div>
+        <button onClick="{{pilihRol}}" style="height:44px;padding:0 12px;border:none;background:transparent;color:var(--amber);font:inherit;font-size:calc(16px * var(--fs));font-weight:700;cursor:pointer">Pilih</button>
+      </div>
+      <div style="position:relative;height:220px;margin:6px 16px 0">
+        <div style="position:absolute;left:0;right:0;top:88px;height:44px;border-radius:12px;background:var(--line2);pointer-events:none"></div>
+        <div id="kb-roller" class="kb-roller" onScroll="{{rolScroll}}" style="position:relative;height:220px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;-webkit-mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent)">
+          <div style="height:88px"></div>
+          <sc-for list="{{rolTahun}}" as="t" hint-placeholder-count="151">
+            <div onClick="{{t.ketuk}}" style="height:44px;scroll-snap-align:center;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;{{t.st}}">{{t.y}}<sc-if value="{{t.kira}}" hint-placeholder-val="{{ false }}"><span style="font-size:calc(11px * var(--fs));color:var(--fg2);font-weight:400">perkiraan</span></sc-if></div>
+          </sc-for>
+          <div style="height:88px"></div>
+        </div>
+      </div>
+      <div style="text-align:center;font-size:calc(11px * var(--fs));color:var(--fg2);opacity:0.75;margin-top:10px">1950–2100 · sudah bertabel: 2026–2027, lainnya perkiraan</div>
+    </div>
+  </sc-if>
+  <sc-if value="{{menu}}" hint-placeholder-val="{{ false }}">
+    <button aria-label="Tutup menu" onClick="{{closeMenu}}" style="z-index:50;color:var(--fg);position:absolute;inset:0;border:none;background:rgba(0,0,0,0.6);padding:0"></button>
+    <nav aria-label="Menu utama" style="z-index:51;position:absolute;left:0;top:0;bottom:0;width:304px;background:var(--card);border-radius:0 24px 24px 0;display:flex;flex-direction:column;box-shadow:8px 0 30px rgba(0,0,0,0.6)">
+      <div style="display:flex;align-items:center;gap:12px;padding:26px 18px 18px;border-bottom:1px solid var(--line2)">
+        <img src="./logo.png" alt="" style="width:44px;height:40px;object-fit:contain;filter:var(--logo)">
+        <div><div style="font-size:calc(17px * var(--fs));font-weight:700">Bli Bali</div><div style="font-size:calc(12.5px * var(--fs));color:#8E8E93">Kalender Bali</div></div>
+        <button aria-label="Tutup menu" onClick="{{closeMenu}}" style="z-index:50;color:var(--fg);margin-left:auto;width:44px;height:44px;border:none;background:transparent;padding:12px">
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3l14 14M17 3L3 17" stroke="#8E8E93" stroke-width="2" fill="none"></path></svg>
+        </button>
+      </div>
+      <div style="padding:4px 0 12px;display:flex;flex-direction:column;overflow-y:auto;flex:1;min-height:0">
+      <div style="padding:12px 18px 4px;font-size:calc(11px * var(--fs));font-weight:600;letter-spacing:0.08em;color:#8E8E93">KALENDER</div>
+      <a href="FiturRahinan.dc.html" onClick="{{dariMenu}}" style="display:flex;align-items:center;gap:12px;min-height:50px;padding:6px 18px;color:var(--fg)">
+        <span style="width:34px;height:34px;flex:none;border-radius:10px;background:var(--line2);display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+        <span style="display:flex;flex-direction:column;gap:1px;min-width:0"><span style="font-size:calc(15px * var(--fs));font-weight:600">Rahinan setahun</span><span style="font-size:calc(12px * var(--fs));color:#8E8E93">Bisa disaring per jenis</span></span>
+        
+      </a>
+      <a href="FiturPurnama.dc.html" onClick="{{dariMenu}}" style="display:flex;align-items:center;gap:12px;min-height:50px;padding:6px 18px;color:var(--fg)">
+        <span style="width:34px;height:34px;flex:none;border-radius:10px;background:var(--line2);display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9A7 7 0 0 1 12 3z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+        <span style="display:flex;flex-direction:column;gap:1px;min-width:0"><span style="font-size:calc(15px * var(--fs));font-weight:600">Purnama dan Tilem</span><span style="font-size:calc(12px * var(--fs));color:#8E8E93">Daftar setahun per sasih</span></span>
+        
+      </a>
+      <a href="FiturLibur.dc.html" onClick="{{dariMenu}}" style="display:flex;align-items:center;gap:12px;min-height:50px;padding:6px 18px;color:var(--fg)">
+        <span style="width:34px;height:34px;flex:none;border-radius:10px;background:var(--line2);display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v16H3zM3 10h18M8 2v5M16 2v5M8 15h3" stroke="#FF453A" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+        <span style="display:flex;flex-direction:column;gap:1px;min-width:0"><span style="font-size:calc(15px * var(--fs));font-weight:600">Hari libur nasional</span><span style="font-size:calc(12px * var(--fs));color:#8E8E93">Libur dan cuti bersama</span></span>
+        
+      </a>
+      <div style="padding:12px 18px 4px;font-size:calc(11px * var(--fs));font-weight:600;letter-spacing:0.08em;color:#8E8E93">MILIK SAYA</div>
+      <a href="FiturSaya.dc.html" onClick="{{dariMenu}}" style="display:flex;align-items:center;gap:12px;min-height:50px;padding:6px 18px;color:var(--fg)">
+        <span style="width:34px;height:34px;flex:none;border-radius:10px;background:var(--line2);display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21h16M5 21v-7h14v7M8 14V11M12 14V11M16 14V11" stroke="#FF6B60" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+        <span style="display:flex;flex-direction:column;gap:1px;min-width:0"><span style="font-size:calc(15px * var(--fs));font-weight:600">Otonan dan odalan saya</span><span style="font-size:calc(12px * var(--fs));color:#8E8E93">Yang disimpan lewat tombol +</span></span>
+        
+      </a>
+      <div style="padding:12px 18px 4px;font-size:calc(11px * var(--fs));font-weight:600;letter-spacing:0.08em;color:#8E8E93">PANDUAN</div>
+      <a href="FiturPanduan.dc.html" onClick="{{dariMenu}}" style="display:flex;align-items:center;gap:12px;min-height:50px;padding:6px 18px;color:var(--fg)">
+        <span style="width:34px;height:34px;flex:none;border-radius:10px;background:var(--line2);display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h6" stroke="var(--kuning)" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+        <span style="display:flex;flex-direction:column;gap:1px;min-width:0"><span style="font-size:calc(15px * var(--fs));font-weight:600">Panduan wewaran</span><span style="font-size:calc(12px * var(--fs));color:#8E8E93">Arti wara, wuku, dan cara membaca ring</span></span>
+        
+      </a>
+      <a href="FiturCaraPakai.dc.html" onClick="{{dariMenu}}" style="display:flex;align-items:center;gap:12px;min-height:50px;padding:6px 18px;color:var(--fg)">
+        <span style="width:34px;height:34px;flex:none;border-radius:10px;background:var(--line2);display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="var(--kuning)" stroke-width="1.8" fill="none"></circle><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01" stroke="var(--kuning)" stroke-width="1.8" fill="none" stroke-linecap="round"></path></svg></span>
+        <span style="display:flex;flex-direction:column;gap:1px;min-width:0"><span style="font-size:calc(15px * var(--fs));font-weight:600">Cara pakai</span><span style="font-size:calc(12px * var(--fs));color:#8E8E93">Geser, tombol, dan mode tampilan</span></span>
+      </a>
+      <div style="padding:12px 18px 4px;font-size:calc(11px * var(--fs));font-weight:600;letter-spacing:0.08em;color:#8E8E93">INFO</div>
+      <a href="FiturSaran.dc.html" onClick="{{dariMenu}}" style="display:flex;align-items:center;gap:12px;min-height:50px;padding:6px 18px;color:var(--fg)">
+        <span style="width:34px;height:34px;flex:none;border-radius:10px;background:var(--line2);display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" stroke="#9AA6C4" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+        <span style="display:flex;flex-direction:column;gap:1px;min-width:0"><span style="font-size:calc(15px * var(--fs));font-weight:600">Saran &amp; Laporan</span><span style="font-size:calc(12px * var(--fs));color:#8E8E93">Usulkan fitur, laporkan tanggal keliru</span></span>
+      </a>
+      <a href="FiturDukung.dc.html" onClick="{{dariMenu}}" style="display:flex;align-items:center;gap:12px;min-height:50px;padding:6px 18px;color:var(--fg)">
+        <span style="width:34px;height:34px;flex:none;border-radius:10px;background:var(--line2);display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" stroke="#F5B83D" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+        <span style="display:flex;flex-direction:column;gap:1px;min-width:0"><span style="font-size:calc(15px * var(--fs));font-weight:600">Dukung Bli Bali</span><span style="font-size:calc(12px * var(--fs));color:#8E8E93">Bantu pengembangan, sukarela</span></span>
+      </a>
+      <a href="FiturTentang.dc.html" onClick="{{dariMenu}}" style="display:flex;align-items:center;gap:12px;min-height:50px;padding:6px 18px;color:var(--fg)">
+        <span style="width:34px;height:34px;flex:none;border-radius:10px;background:var(--line2);display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v6M12 7.5v.5" stroke="#9AA6C4" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+        <span style="display:flex;flex-direction:column;gap:1px;min-width:0"><span style="font-size:calc(15px * var(--fs));font-weight:600">Tentang aplikasi</span><span style="font-size:calc(12px * var(--fs));color:#8E8E93">Kontak dan beri nilai</span></span>
+        
+      </a>
+      </div>
+      <div style="flex:none;padding:10px 18px 22px;font-size:calc(12px * var(--fs));color:#636366">Versi 0.1 (contoh)</div>
+    </nav>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"panelCari": {"editor": null, "default": false}, "panelAtur": {"editor": null, "default": false}, "bulan": {"editor": null, "default": "bulan ini"}, "tema": {"editor": null, "options": ["Gelap", "Terang"], "default": "Gelap"}, "huruf": {"editor": null, "options": ["A", "A+", "A++"], "default": "A"}, "$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+  componentDidMount() { this.dengarArah(); this.cekArah(); this.dengarTema(); this.tickP = setInterval(() => { this.cekPanel(); this.cekBuka(); this.cekRing(); }, 500); this.cekRing(); this.cekPanel(); this.cekBuka(); }
+  cekRing() { let r = false; try { r = window.localStorage.getItem('kb-ring') === '10'; } catch (e) {} if (!!(this.state && this.state.ring10) !== r) this.setState({ ring10: r }); }
+  cekBuka() { ['menu', 'sheet'].forEach((k) => { let d = null; try { d = JSON.parse(window.localStorage.getItem('kb-buka-' + k) || 'null'); } catch (e) {} if (!d || !d.t || d.t === this['bt' + k] || Date.now() - d.t > 8000) return; if (d.host && d.host !== 'Bulan') return; this['bt' + k] = d.t; this.setState({ [k]: true, pn: '', [k === 'menu' ? 'sheet' : 'menu']: false }); }); }
+  cekPanel() { let d = null; try { d = JSON.parse(window.localStorage.getItem('kb-buka-panel') || 'null'); } catch (e) {} if (!d || !d.t || d.t === this.panelT || Date.now() - d.t > 8000) return; if (d.host && d.host !== 'Bulan') return; this.panelT = d.t; this.setState({ pn: d.pn, menu: false, sheet: false }); }
+
+  componentWillUnmount() { try { clearInterval(this.tickP); } catch (e) {} try { window.removeEventListener('storage', this.onTema); } catch (e) {} }
+  temaAktif() { let t = this.props.tema || 'Gelap'; try { t = window.localStorage.getItem('kb-tema') || t; } catch (e) {} if (this.state && this.state.tema) t = this.state.tema; return t; }
+  temaVars() {
+    const L = this.temaAktif() === 'Terang';
+    const v = L ? { bg: '#FFFFFF', fg: '#1C1C1E', fg2: '#3C3C43', card: '#F2F2F7', line: '#E5E5EA', line2: '#E5E5EA', line3: '#C7C7CC', ringw: '#D1D1D6', kuning: '#D4C600', purnama: '#C7C7CC', seg: '#FFFFFF', amber: '#C98A00', logo: 'invert(1)' }
+                : { bg: '#000000', fg: '#F2F2F2', fg2: '#C7C7CC', card: '#1C1C1E', line: '#1F1F1F', line2: '#2C2C2E', line3: '#3A3A3C', ringw: '#F2F2F2', kuning: '#E8F500', purnama: '#FFFFFF', seg: '#636366', amber: '#F5B83D', logo: 'none' };
+    let hf = this.props.huruf || 'A'; try { hf = window.localStorage.getItem('kb-huruf') || hf; } catch (e) {} if (this.state && this.state.huruf) hf = this.state.huruf;
+    v.fs = hf === 'A++' ? '1.3' : hf === 'A+' ? '1.15' : '1';
+    return Object.keys(v).map((k) => '--' + k + ':' + v[k] + ';').join('');
+  }
+  dengarTema() { this.onTema = () => this.forceUpdate(); try { window.addEventListener('storage', this.onTema); } catch (e) {} }
+  hitung(iso) {
+  const WUKU = ['Sinta','Landep','Ukir','Kulantir','Tolu','Gumbreg','Wariga','Warigadean','Julungwangi','Sungsang','Dungulan','Kuningan','Langkir','Medangsia','Pujut','Pahang','Krulut','Merakih','Tambir','Medangkungan','Matal','Uye','Menail','Prangbakat','Bala','Ugu','Wayang','Klawu','Dukut','Watugunung'];
+  const SAPTA = ['Redite','Soma','Anggara','Buda','Wraspati','Sukra','Saniscara'], SU = [5,4,3,7,8,6,9];
+  const PANCA = ['Umanis','Paing','Pon','Wage','Kliwon'], PU = [5,9,7,4,8];
+  const TRI = ['Pasah','Beteng','Kajeng'], SAD = ['Tungleh','Aryang','Urukung','Paniron','Was','Maulu'];
+  const CATUR = ['Sri','Laba','Jaya','Mandala'];
+  const ASTA = ['Sri','Indra','Guru','Yama','Ludra','Brahma','Kala','Uma'];
+  const SANGA = ['Dangu','Jangur','Gigis','Nohan','Ogan','Erangan','Urungan','Tulus','Dadi'];
+  const DASA = ['Pandita','Pati','Suka','Duka','Sri','Manuh','Manusa','Raja','Dewa','Raksasa'];
+  const BLN = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+  const m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(iso || '').trim()) || [0, 2026, 3, 14];
+  const y = +m[1], mo = +m[2] - 1, d = +m[3];
+  const n = Date.UTC(y, mo, d) / 864e5, anchor = Date.UTC(2025, 10, 19) / 864e5;
+  const i = (((73 + n - anchor) % 210) + 210) % 210;
+  const s = i % 7, p = (i + 1) % 5, w = Math.floor(i / 7), urip = SU[s] + PU[p];
+  const cw = i <= 70 ? i % 4 : i <= 72 ? 2 : (i - 2) % 4;
+  const aw = i <= 70 ? i % 8 : i <= 72 ? 6 : (i - 2) % 8;
+  const sw = i <= 3 ? 0 : (i - 3) % 9;
+  const r = [];
+  if (w === 10 && s === 3) r.push('Galungan');
+  if (w === 11 && s === 6) r.push('Kuningan');
+  if (w === 29 && s === 6) r.push('Saraswati');
+  if (w === 0 && s === 3) r.push('Pagerwesi');
+  if (s === 6 && p === 4 && w !== 11) r.push('Tumpek ' + WUKU[w]);
+  if (s === 3 && p === 3) r.push('Buda Cemeng ' + WUKU[w]);
+  if (s === 2 && p === 4) r.push('Anggara Kasih ' + WUKU[w]);
+  if (i % 3 === 2 && p === 4) r.push('Kajeng Kliwon');
+  const key = y + '-' + String(mo + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+  const PURNAMA = {'2026-01-03':'Kapitu','2026-02-02':'Kawolu','2026-03-03':'Kasanga','2026-04-02':'Kadasa','2026-05-01':'Desta','2026-05-31':'Sada','2026-06-29':'Kasa','2026-07-29':'Karo','2026-08-27':'Katiga','2026-09-26':'Kapat','2026-10-25':'Kalima','2026-11-24':'Kanem','2026-12-23':'Kapitu','2027-01-22':'Kawolu','2027-02-20':'Kasanga','2027-03-22':'Kadasa','2027-04-20':'Desta','2027-05-20':'Desta','2027-06-19':'Sada','2027-07-18':'Kasa','2027-08-17':'Karo','2027-09-15':'Katiga','2027-10-15':'Kapat','2027-11-13':'Kalima','2027-12-13':'Kanem'};
+  const TILEM = {'2026-01-18':'Kapitu','2026-02-16':'Kawolu','2026-03-18':'Kasanga','2026-04-16':'Kadasa','2026-05-16':'Desta','2026-06-14':'Sada','2026-07-14':'Kasa','2026-08-12':'Karo','2026-09-11':'Katiga','2026-10-11':'Kapat','2026-11-09':'Kalima','2026-12-09':'Kanem','2027-01-07':'Kapitu','2027-02-06':'Kawolu','2027-03-07':'Kasanga','2027-04-06':'Kadasa','2027-05-05':'Desta','2027-06-04':'Desta','2027-07-03':'Sada','2027-08-02':'Kasa','2027-08-31':'Karo','2027-09-30':'Katiga','2027-10-29':'Kapat','2027-11-28':'Kalima','2027-12-28':'Kanem'};
+  if (PURNAMA[key]) r.unshift('Purnama ' + PURNAMA[key]);
+  if (TILEM[key]) r.unshift('Tilem ' + TILEM[key]);
+  if (!PURNAMA[key] && !TILEM[key] && (y < 2026 || y > 2027)) { const f = this.fasa(y, mo, d); if (f === 'P') r.unshift('Purnama (perkiraan)'); else if (f === 'T') r.unshift('Tilem (perkiraan)'); }
+  if (key === '2026-03-19' || key === '2027-03-08') r.unshift('Nyepi');
+  return {
+    bulan: BLN[mo], tgl: d, tahun: y, wuku: WUKU[w], wukuNo: w, urip, rahinan: r,
+    wara: [urip % 2 ? 'Luang' : '—', urip % 2 ? 'Pepet' : 'Menga', TRI[i % 3], CATUR[cw], PANCA[p], SAD[i % 6], SAPTA[s], ASTA[aw], SANGA[sw], DASA[urip % 10]],
+  };
+}
+  fasa(y, mo, d) { const dd = Math.round((Date.UTC(y, mo, d) - Date.UTC(2026, 0, 18)) / 864e5); const i0 = dd + Math.floor((dd + 46) / 63), i1 = dd + 1 + Math.floor((dd + 47) / 63); const m = Math.ceil(i0 / 15) * 15; if (m < i1) return (((m % 30) + 30) % 30) === 0 ? 'T' : 'P'; return ''; }
+  arahMasuk() { const st = this.state || {}; if (!st.masukN) return ''; const nm = (st.masukD === 'mundur' ? 'kbMasukKiri' : 'kbMasukKanan') + (st.masukN % 2 ? 'A' : 'B'); return 'animation:' + nm + (st.masukD === 'mundur' ? ' .28s' : ' .3s') + ' cubic-bezier(.2,.8,.2,1) both;'; }
+  cekArah() { let d = null; try { d = JSON.parse(window.localStorage.getItem('kb-arah') || 'null'); if (window.localStorage.getItem('kb-anim') === '0') return; } catch (e) {} if (!d || !d.t || d.t === this.arahT || Date.now() - d.t > 3000 || d.ke !== 'Bulan') return; this.arahT = d.t; this.setState({ masukN: ((this.state && this.state.masukN) || 0) + 1, masukD: d.d }); }
+  dengarArah() { this.onArah = () => this.cekArah(); try { window.addEventListener('kb-arah', this.onArah); window.addEventListener('storage', this.onArah); } catch (e) {} }
+  renderVals() {
+    const temaCss = this.temaVars();
+    const BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+    const HARI = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+    const BHATARA = ['Yama','Mahadewa','Mahayekti','Langsur','Bayu','Candra','Asmara','Maharesi','Sambu','Gana','Kamajaya','Indra','Kala','Brahma','Guritna','Tantra','Wisnu','Suranggana','Siwa','Basuki','Sakri','Kuwera','Citragotra','Bisma','Durga','Singajanma','Sri','Sadana','Sakri','Antaboga'];
+    const INGKEL = ['Wong','Sato','Mina','Manuk','Taru','Buku'];
+    const LIBUR = {'2026-12-25':'Hari Raya Natal','2027-01-01':'Tahun Baru Masehi'};
+    const now = new Date();
+    const todayKey = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate();
+    const st = this.state || {};
+    let y = now.getFullYear(), mo = now.getMonth();
+    const pm = /^(\d{4})-(\d{1,2})$/.exec(String(this.props.bulan ?? '').trim());
+    if (pm) { y = +pm[1]; mo = +pm[2] - 1; }
+    const off = st.off || 0, y0 = y, mo0 = mo;
+    const base = new Date(y, mo + off, 1); y = base.getFullYear(); mo = base.getMonth();
+    const first = new Date(y, mo, 1), last = new Date(y, mo + 1, 0);
+    const start = new Date(y, mo, 1 - first.getDay());
+    const weeks = Math.ceil((first.getDay() + last.getDate()) / 7);
+    const pilih = st.pilih || (now.getFullYear() === y && now.getMonth() === mo ? todayKey : y + '-' + (mo + 1) + '-1');
+    const kolom = [];
+    let sakaRef = null;
+    for (let w = 0; w < weeks; w++) {
+      const sel = [];
+      let info = null;
+      for (let d = 0; d < 7; d++) {
+        const dt = new Date(start.getFullYear(), start.getMonth(), start.getDate() + w * 7 + d);
+        const key = dt.getFullYear() + '-' + (dt.getMonth() + 1) + '-' + dt.getDate();
+        const h = this.hitung(key);
+        if (!info) info = h;
+        const inMonth = dt.getMonth() === mo;
+        const isToday = key === todayKey, isPick = key === pilih;
+        const pur = h.rahinan.some((r) => r.indexOf('Purnama') === 0), til = h.rahinan.some((r) => r.indexOf('Tilem') === 0);
+        const iso = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+        const libur = LIBUR[iso];
+        const others = h.rahinan.filter((r) => r.indexOf('Purnama') !== 0 && r.indexOf('Tilem') !== 0);
+        let color = inMonth ? ((d === 0 || libur) ? '#FF6B60' : 'var(--fg)') : 'var(--line3)';
+        let bg = 'transparent';
+        let ring = 'none';
+        if (isToday) { bg = 'var(--fg)'; color = 'var(--bg)'; } else if (isPick) { ring = 'inset 0 0 0 1.5px var(--fg)'; }
+        sel.push({
+          num: String(dt.getDate()),
+          label: HARI[d] + ' ' + dt.getDate() + ' ' + BULAN[dt.getMonth()],
+          numStyle: 'width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:calc(17px * var(--fs));font-weight:' + (isToday || isPick ? 700 : 400) + ';color:' + color + ';background:' + bg + ';box-shadow:' + ring,
+          bulanDot: 'width:9px;height:9px;box-sizing:border-box;border-radius:50%;' + (pur ? 'background:var(--purnama);border:1.5px solid var(--bg)' : til ? 'background:#FF453A;border:1.5px solid var(--bg)' : '') + (inMonth ? '' : ';opacity:0.35'),
+          dots: inMonth ? others.slice(0, 3).map(() => ({})) : [],
+          pick: () => { const lompat = () => { try { window.localStorage.setItem('kb-lompat', JSON.stringify({ key, t: Date.now() })); window.dispatchEvent(new Event('storage')); } catch (e) {} const a = document.getElementById('kb-ke-beranda'); if (a) a.click(); }; const t = Date.now(), l = this.ketukAkhir; this.ketukAkhir = { key, t }; if (l && l.key === key && t - l.t < 400) { this.ketukAkhir = null; lompat(); } else this.setState({ pilih: key }); },
+        });
+      }
+      kolom.push({ wuku: info.wuku, bhatara: BHATARA[info.wukuNo], ingkel: INGKEL[info.wukuNo % 6], sel });
+    }
+    const p = pilih.split('-').map(Number);
+    const ph = this.hitung(pilih);
+    const pdt = new Date(p[0], p[1] - 1, p[2]);
+    const isoP = p[0] + '-' + String(p[1]).padStart(2, '0') + '-' + String(p[2]).padStart(2, '0');
+    const acara = ph.rahinan.map((nama) => ({ nama, warna: nama.indexOf('Purnama') === 0 ? 'var(--purnama)' : '#FF453A' }));
+    if (LIBUR[isoP]) acara.push({ nama: LIBUR[isoP], warna: '#FF6B60' });
+    return {
+      temaCss, masukAnim: this.arahMasuk(),
+      judul: BULAN[mo] + ' ' + y,
+      namaBulan: BULAN[mo], tahunJdl: String(y), perkiraan: y < 2026 || y > 2027,
+      ...(() => {
+        const animOn = (() => { try { return window.localStorage.getItem('kb-anim') !== '0'; } catch (e) { return true; } })();
+        const keBulan = (ty, tm) => this.setState({ off: (ty - y0) * 12 + (tm - mo0), pilih: null, pb: false, rol: false });
+        const pbY = st.pbY || y;
+        const pbBulan = BULAN.map((nama, bm) => {
+          const f1 = new Date(pbY, bm, 1), nd = new Date(pbY, bm + 1, 0).getDate(), sel = [];
+          for (let k = 0; k < f1.getDay(); k++) sel.push({ n: '', st: '' });
+          for (let dd = 1; dd <= nd; dd++) {
+            const fs = this.fasa(pbY, bm, dd), hk = pbY + '-' + (bm + 1) + '-' + dd === todayKey, mg = new Date(pbY, bm, dd).getDay() === 0;
+            const bgc = fs === 'P' ? 'background:var(--purnama);color:#000;' : fs === 'T' ? 'background:#FF453A;color:#fff;' : hk ? 'color:var(--amber);font-weight:800;' : mg ? 'color:#FF6B60;' : 'color:var(--fg);';
+            sel.push({ n: String(dd), st: 'display:flex;align-items:center;justify-content:center;width:14px;height:14px;margin:0 auto;border-radius:50%;font-size:8.5px;line-height:1;font-variant-numeric:tabular-nums;' + bgc + (hk && fs ? 'box-shadow:0 0 0 1.5px var(--amber);' : '') });
+          }
+          const kini = pbY === y && bm === mo;
+          return { nama: nama.slice(0, 3), label: nama + ' ' + pbY, sel, namaSt: kini ? 'color:var(--amber)' : (pbY === now.getFullYear() && bm === now.getMonth() ? 'color:#FF453A' : 'color:var(--fg)'), kotak: kini ? 'background:var(--card);' : '', buka: () => keBulan(pbY, bm) };
+        });
+        const rolY = st.rolY || y;
+        const geserKe = (yy) => setTimeout(() => { try { const el = document.getElementById('kb-roller'); if (el) el.scrollTop = (yy - 1950) * 44; } catch (e) {} }, 40);
+        const rolTahun = [];
+        for (let yy = 1950; yy <= 2100; yy++) { const on = yy === rolY; rolTahun.push({ y: String(yy), kira: yy < 2026 || yy > 2027, st: on ? 'font-size:calc(22px * var(--fs));font-weight:700;color:var(--fg)' : 'font-size:calc(18px * var(--fs));color:var(--fg2);opacity:' + (Math.abs(yy - rolY) === 1 ? 0.7 : 0.4), ketuk: () => { this.setState({ rolY: yy }); try { const el = document.getElementById('kb-roller'); if (el) el.scrollTo({ top: (yy - 1950) * 44, behavior: 'smooth' }); } catch (e) {} } }); }
+        return {
+          pb: !!st.pb, rol: !!st.rol, pbY: String(pbY), pbSaka: (pbY - 79) + '/' + (pbY - 78), pbPerkiraan: pbY < 2026 || pbY > 2027, pbBulan, rolTahun,
+          popAnim: animOn ? 'animation:kbMuncul .22s cubic-bezier(.2,.8,.2,1) both;' : '', rolAnim: animOn ? 'animation:kbNaik .28s cubic-bezier(.2,.8,.2,1) both;' : '',
+          bukaPB: () => this.setState({ pb: true, pbY: y, menu: false, sheet: false, pn: '' }),
+          tutupPB: () => this.setState({ pb: false }),
+          pbPrev: () => this.setState({ pbY: Math.max(1950, pbY - 1) }), pbNext: () => this.setState({ pbY: Math.min(2100, pbY + 1) }),
+          bukaRol: () => { this.setState({ rol: true, rolDari: 'bulan', rolY: y, menu: false, sheet: false, pn: '' }); geserKe(y); },
+          bukaRolPB: () => { this.setState({ rol: true, rolDari: 'pb', rolY: pbY }); geserKe(pbY); },
+          tutupRol: () => this.setState({ rol: false }),
+          rolScroll: (e) => { const t = e && e.currentTarget; if (!t) return; const yy = Math.min(2100, Math.max(1950, 1950 + Math.round(t.scrollTop / 44))); if (yy !== (this.state && this.state.rolY)) this.setState({ rolY: yy }); },
+          pilihRol: () => { if (st.rolDari === 'pb') this.setState({ rol: false, pbY: rolY }); else keBulan(rolY, mo); },
+        };
+      })(),
+      saka: String(y - 78 - (mo < 2 ? 1 : 0)) ,
+      hari: HARI.map((nama, d) => ({ nama: nama.slice(0, 3), style: 'height:50px;box-sizing:border-box;border-bottom:1px solid var(--line);display:flex;align-items:center;font-size:calc(12px * var(--fs));color:' + (d === 0 ? '#FF6B60' : '#8E8E93') })),
+      kolom,
+      bukanHariIni: pilih !== todayKey,
+      hiniBorder: pilih !== todayKey ? 'var(--amber)' : 'var(--line3)',
+      hiniBg: pilih !== todayKey ? 'var(--amber)' : 'transparent',
+      hiniFg: pilih !== todayKey ? '#141414' : 'var(--fg)',
+      hiniOp: pilih !== todayKey ? 1 : 0.4,
+      hiniW: pilih !== todayKey ? 600 : 400,
+      pilihJudul: HARI[pdt.getDay()] + ', ' + p[2] + ' ' + BULAN[p[1] - 1] + ' ' + p[0],
+      pilihWara: ph.wara[6] + ' ' + ph.wara[4] + ' ' + ph.wuku + ' · Urip ' + ph.urip,
+      pilihAcara: acara, kosong: acara.length === 0,
+      prev: () => this.setState({ off: off - 1, pilih: null }),
+      next: () => this.setState({ off: off + 1, pilih: null }),
+      goToday: () => this.setState({ off: 0, pilih: null }),
+      sheet: !!st.sheet, menu: !!st.menu,
+      dariMenu: (e) => ((o, e) => { try { const a = JSON.parse(window.localStorage.getItem('kb-asal') || '[]'); a.push(Object.assign({ t: Date.now() }, o)); window.localStorage.setItem('kb-asal', JSON.stringify(a.slice(-10))); window.localStorage.setItem('kb-arah', JSON.stringify({ d: 'maju', t: Date.now(), ke: (e && e.currentTarget && e.currentTarget.getAttribute ? (e.currentTarget.getAttribute('href') || '').replace('.dc.html', '') : '') })); window.dispatchEvent(new Event('kb-arah')); } catch (x) {} })({ dari: 'menu', host: 'Bulan' }, e), dariLogo: (e) => ((o, e) => { try { const a = JSON.parse(window.localStorage.getItem('kb-asal') || '[]'); a.push(Object.assign({ t: Date.now() }, o)); window.localStorage.setItem('kb-asal', JSON.stringify(a.slice(-10))); window.localStorage.setItem('kb-arah', JSON.stringify({ d: 'maju', t: Date.now(), ke: (e && e.currentTarget && e.currentTarget.getAttribute ? (e.currentTarget.getAttribute('href') || '').replace('.dc.html', '') : '') })); window.dispatchEvent(new Event('kb-arah')); } catch (x) {} })({ dari: 'page', host: 'Bulan' }, e), dariSheet: (e) => ((o, e) => { try { const a = JSON.parse(window.localStorage.getItem('kb-asal') || '[]'); a.push(Object.assign({ t: Date.now() }, o)); window.localStorage.setItem('kb-asal', JSON.stringify(a.slice(-10))); window.localStorage.setItem('kb-arah', JSON.stringify({ d: 'maju', t: Date.now(), ke: (e && e.currentTarget && e.currentTarget.getAttribute ? (e.currentTarget.getAttribute('href') || '').replace('.dc.html', '') : '') })); window.dispatchEvent(new Event('kb-arah')); } catch (x) {} })({ dari: 'sheet', host: 'Bulan' }, e),
+      openSheet: () => this.setState({ sheet: true }),
+      panelCari: (this.state && this.state.pn !== undefined ? this.state.pn : (this.props.panelCari === true || this.props.panelCari === 'true' ? 'cari' : this.props.panelAtur === true || this.props.panelAtur === 'true' ? 'atur' : '')) === 'cari',
+      panelAtur: (this.state && this.state.pn !== undefined ? this.state.pn : (this.props.panelCari === true || this.props.panelCari === 'true' ? 'cari' : this.props.panelAtur === true || this.props.panelAtur === 'true' ? 'atur' : '')) === 'atur',
+      openCari: () => this.setState({ pn: (this.state && this.state.pn) === 'cari' ? '' : 'cari', sheet: false, menu: false }), openAtur: () => this.setState({ pn: (this.state && this.state.pn) === 'atur' ? '' : 'atur', sheet: false, menu: false }),
+      ...(() => { const pn = this.state && this.state.pn !== undefined ? this.state.pn : (this.props.panelCari === true || this.props.panelCari === 'true' ? 'cari' : this.props.panelAtur === true || this.props.panelAtur === 'true' ? 'atur' : ''); const on = 'color:var(--amber);border-bottom:2px solid transparent;', off = 'color:var(--fg);border-bottom:2px solid transparent;'; return { dockCari: pn === 'cari' ? on : off, dockAtur: pn === 'atur' ? on : off, dockMid: pn ? off : on }; })(), ring10: !!(this.state && this.state.ring10), ring3: !(this.state && this.state.ring10), tutupPanel: () => this.setState({ pn: '' }), closeSheet: () => this.setState({ sheet: false }),
+      openMenu: () => this.setState({ menu: true }), closeMenu: () => this.setState({ menu: false })
+    };
+  }
+}
+</script>
+</body>
+</html>
