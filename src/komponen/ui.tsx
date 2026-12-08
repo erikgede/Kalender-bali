@@ -332,7 +332,8 @@ export function Lembar({
     const induk = el?.parentElement;
     if (!papan || !induk) return setAngkat(0);
     // Jarak tepi bawah wadah panel ke bawah layar (tanpa imbangan geser di #root).
-    const geser = Math.max(0, Math.round(window.visualViewport?.offsetTop ?? 0));
+    const vv = window.visualViewport;
+    const geser = vv && Math.abs(vv.scale - 1) < 0.01 ? Math.max(0, Math.round(vv.offsetTop)) : 0;
     const sisaBawah = window.innerHeight - (induk.getBoundingClientRect().bottom - geser);
     setAngkat(Math.max(0, papan - sisaBawah));
     // Setelah panel memendek, pastikan isian yang aktif tetap terlihat.

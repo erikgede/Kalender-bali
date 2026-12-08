@@ -17,7 +17,7 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 if (Platform.OS === 'web' && typeof document !== 'undefined') {
   const gaya = document.createElement('style');
   gaya.textContent =
-    'html,body,#root{height:100%;overscroll-behavior:none}' +
+    'html,body,#root{height:100%;overscroll-behavior:none;overflow:hidden}' +
     '@supports (height:100dvh){html,body,#root{height:100dvh}}' +
     'body{margin:0;background:#000;-webkit-text-size-adjust:100%}';
   document.head.appendChild(gaya);
