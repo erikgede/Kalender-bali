@@ -1,5 +1,6 @@
 import { TabList, TabSlot, TabTrigger, Tabs } from 'expo-router/ui';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Animated, Pressable, StyleSheet, View } from 'react-native';
+import { useMasukLayar } from '@/gerak-layar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Dock } from '@/komponen/Dock';
 import { MenuSamping } from '@/komponen/MenuSamping';
@@ -15,11 +16,15 @@ export default function TataLetakTab() {
   const { w } = useTema();
   const atas = useSafeAreaInsets().top;
   const mendatar = useMendatar();
+  // Kembali dari layar fitur (mis. Tentang lewat logo): beranda/bulan masuk dari kiri seperti demo.
+  const masuk = useMasukLayar(null);
   return (
     <View style={[gaya.akar, { backgroundColor: w.bg }]}>
       <Tabs style={gaya.akar}>
         <View style={gaya.akar}>
-          <TabSlot style={gaya.akar} />
+          <Animated.View style={[gaya.akar, masuk]}>
+            <TabSlot style={gaya.akar} />
+          </Animated.View>
           {/* Panel Cari / Pengaturan mengambang di atas dock; layar di belakang tidak bergeser. */}
           {panel && (
             <View
@@ -27,7 +32,7 @@ export default function TataLetakTab() {
               pointerEvents="box-none"
             >
               <View style={gaya.panelLebar} pointerEvents="box-none">
-              {panel === 'cari' ? <PanelCari tutup={() => setPanel(null)} /> : <PanelPengaturan tutup={() => setPanel(null)} />}
+                {panel === 'cari' ? <PanelCari tutup={() => setPanel(null)} /> : <PanelPengaturan tutup={() => setPanel(null)} />}
               </View>
             </View>
           )}

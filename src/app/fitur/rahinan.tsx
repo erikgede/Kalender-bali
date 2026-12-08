@@ -3,7 +3,7 @@ import { Text } from 'react-native';
 import { BarisTanggal, hariPendek } from '@/komponen/BarisTanggal';
 import { LayarFitur } from '@/komponen/LayarFitur';
 import { KelompokBulan, kelompokkanPerBulan } from '@/komponen/KelompokBulan';
-import { BarisChip, Catatan, Chip, Segmen } from '@/komponen/ui';
+import { BarisChip, Chip, Segmen } from '@/komponen/ui';
 import { hariRahinan, nomorHari, type HariBali, type Rahinan } from '@/mesin';
 import { useKalender } from '@/state/kalender';
 import { useEja } from '@/state/pengaturan';
@@ -39,7 +39,6 @@ export default function RahinanSetahun() {
   }, [rentang, saring, hariIni]);
 
   const grup = kelompokkanPerBulan(daftar, (x) => x.h.tanggal);
-  const perkiraan = daftar.some((x) => x.r.some((r) => r.perkiraan));
 
   return (
     <LayarFitur judul="Rahinan setahun" sub="Semua rahinan, bisa disaring per jenis">
@@ -50,10 +49,6 @@ export default function RahinanSetahun() {
           <Chip key={s} teks={eja(s)} aktif={saring === s} onPress={() => setSaring(s)} />
         ))}
       </BarisChip>
-      <Catatan>
-        Purnama dan Tilem 2026–2027 dari kalenderbali.com, menunggu cek pakar. 2027 ada nampih Desta (dua kali Desta).
-        {perkiraan ? ' Tanggal berlabel "perkiraan" dihitung dengan rumus dan belum dicek tabel resmi.' : ''}
-      </Catatan>
       <KelompokBulan
         grup={grup}
         render={(x: { h: HariBali; r: Rahinan[] }, akhir) => (

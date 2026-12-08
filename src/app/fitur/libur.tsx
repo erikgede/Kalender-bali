@@ -24,7 +24,7 @@ export default function Libur() {
   return (
     <LayarFitur judul="Hari libur nasional" sub="Libur nasional dan cuti bersama">
       <Segmen pilihan={PILIH} nilai={mode} ubah={setMode} />
-      <Catatan>Sumber: SKB 3 Menteri 2026 dan 2027 (setneg.go.id). Libur khusus daerah Bali, seperti Galungan, belum dimasukkan.</Catatan>
+      <Catatan>Libur khusus daerah Bali, seperti Galungan, belum dimasukkan.</Catatan>
       <KelompokBulan
         grup={kelompokkanPerBulan(daftar, (x) => x.tg)}
         render={(x, akhir) => (

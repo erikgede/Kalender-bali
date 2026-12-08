@@ -28,8 +28,7 @@ export default function Panduan() {
   return (
     <LayarFitur judul="Panduan wewaran" sub="Arti wara, wuku, dan cara membaca ring">
       <Catatan>
-        Urip hari = urip saptawara + urip pancawara. Ekawara Luang dan Dwiwara Pepet jatuh pada urip ganjil. Seluruh isi panduan ini
-        menunggu cek pakar wariga.
+        Urip hari = urip saptawara + urip pancawara. Ekawara Luang dan Dwiwara Pepet jatuh pada urip ganjil.
       </Catatan>
       <JudulBagian>Membaca beranda</JudulBagian>
       <Kelompok>

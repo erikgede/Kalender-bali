@@ -1,4 +1,5 @@
-import { memo } from 'react';
+import { memo, useEffect, useRef, type ReactNode } from 'react';
+import { Animated, Easing, StyleSheet, View } from 'react-native';
 import Svg, { Circle, G, Line, Text as SvgText } from 'react-native-svg';
 import { BIDANG, useTema } from '@/tema';
 
@@ -14,14 +15,7 @@ function TeksMelengkung({ teks, r, ukuran, isi }: { teks: string; r: number; uku
         const phi = ((huruf.length - 1) / 2 - j) * langkah;
         return (
           <G key={j} rotation={phi} originX={cx} originY={cy}>
-            <SvgText
-              x={cx}
-              y={cy + r + ukuran * 0.36}
-              fill={isi}
-              fontSize={ukuran}
-              fontWeight="700"
-              textAnchor="middle"
-            >
+            <SvgText x={cx} y={cy + r + ukuran * 0.36} fill={isi} fontSize={ukuran} fontWeight="700" textAnchor="middle">
               {c}
             </SvgText>
           </G>
@@ -61,28 +55,45 @@ interface Props {
   pancawara: string;
   triwara: string;
   wuku: string;
+  gerak?: boolean;
+  /** Jam (kotak jam, segitiga menit, titik detik) ikut berputar masuk bersama ring. */
+  children?: ReactNode;
 }
 
 /** Beranda 3 ring: Saptawara (luar, kuning), Pancawara (tengah, putih), Triwara (dalam, merah). */
-export const Ring3 = memo(function Ring3({ lebar, saptawara, pancawara, triwara, wuku }: Props) {
+export const Ring3 = memo(function Ring3({ lebar, saptawara, pancawara, triwara, wuku, gerak = true, children }: Props) {
   const s = lebar / BIDANG.lebar;
   const t = useTema();
   const w = t.w;
+  const tinggi = BIDANG.tinggi * s;
+  // Saat muncul (buka app, kembali dari 10 ring atau dari layar lain): ring, skala dan jam berputar masuk dari -120°, 0,9 dtk, seperti demo.
+  const masuk = useRef(new Animated.Value(gerak ? 0 : 1)).current;
+  useEffect(() => {
+    if (!gerak) return;
+    Animated.timing(masuk, { toValue: 1, duration: 900, easing: Easing.bezier(0.2, 0.8, 0.2, 1), useNativeDriver: true }).start();
+  }, [masuk, gerak]);
+  const putar = masuk.interpolate({ inputRange: [0, 1], outputRange: ['-120deg', '0deg'] });
   return (
-    <Svg
-      width={lebar}
-      height={BIDANG.tinggi * s}
-      viewBox={`0 0 ${BIDANG.lebar} ${BIDANG.tinggi}`}
+    <View
+      style={{ width: lebar, height: tinggi }}
+      accessible
       accessibilityLabel={`Triwara ${triwara}, Pancawara ${pancawara}, Saptawara ${saptawara}, wuku ${wuku}`}
     >
-      <Skala besarW={t.terang ? '#8E8E93' : '#9A9A9A'} kecilW={t.terang ? '#C7C7CC' : '#3C3C3C'} />
-      <Circle cx={cx} cy={cy} r={150} stroke={w.kuning} strokeWidth={34} fill="none" />
-      <Circle cx={cx} cy={cy} r={114} stroke={w.ringPutih} strokeWidth={30} fill="none" />
-      <Circle cx={cx} cy={cy} r={82} stroke={w.merah} strokeWidth={26} fill="none" />
-      <TeksMelengkung teks={saptawara} r={150} ukuran={18} isi={w.gelapTeks} />
-      <TeksMelengkung teks={pancawara} r={114} ukuran={15} isi={w.gelapTeks} />
-      <TeksMelengkung teks={triwara} r={82} ukuran={13.5} isi="#FFFFFF" />
-      <TeksMelengkung teks={`Wuku ${wuku}`} r={207} ukuran={12} isi={w.fg2} />
-    </Svg>
+      <Animated.View style={[StyleSheet.absoluteFill, { opacity: masuk, transform: [{ rotate: putar }] }]}>
+        <Svg width={lebar} height={tinggi} viewBox={`0 0 ${BIDANG.lebar} ${BIDANG.tinggi}`}>
+          <Skala besarW={t.terang ? '#8E8E93' : '#9A9A9A'} kecilW={t.terang ? '#C7C7CC' : '#3C3C3C'} />
+          <Circle cx={cx} cy={cy} r={150} stroke={w.kuning} strokeWidth={34} fill="none" />
+          <Circle cx={cx} cy={cy} r={114} stroke={w.ringPutih} strokeWidth={30} fill="none" />
+          <Circle cx={cx} cy={cy} r={82} stroke={w.merah} strokeWidth={26} fill="none" />
+        </Svg>
+        {children}
+      </Animated.View>
+      <Svg style={StyleSheet.absoluteFill} width={lebar} height={tinggi} viewBox={`0 0 ${BIDANG.lebar} ${BIDANG.tinggi}`}>
+        <TeksMelengkung teks={saptawara} r={150} ukuran={18} isi={w.gelapTeks} />
+        <TeksMelengkung teks={pancawara} r={114} ukuran={15} isi={w.gelapTeks} />
+        <TeksMelengkung teks={triwara} r={82} ukuran={13.5} isi="#FFFFFF" />
+        <TeksMelengkung teks={`Wuku ${wuku}`} r={207} ukuran={12} isi={w.fg2} />
+      </Svg>
+    </View>
   );
 });

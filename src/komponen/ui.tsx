@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   Animated,
   Easing,
+  PanResponder,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -146,7 +147,12 @@ export function Saklar({ nyala, ubah, label }: { nyala: boolean; ubah: (b: boole
   const t = useTema();
   const x = useRef(new Animated.Value(nyala ? 1 : 0)).current;
   useEffect(() => {
-    Animated.timing(x, { toValue: nyala ? 1 : 0, duration: t.gerak ? 160 : 0, easing: Easing.out(Easing.quad), useNativeDriver: false }).start();
+    Animated.timing(x, {
+      toValue: nyala ? 1 : 0,
+      duration: t.gerak ? 160 : 0,
+      easing: Easing.out(Easing.quad),
+      useNativeDriver: false,
+    }).start();
   }, [nyala, t.gerak, x]);
   return (
     <Pressable
@@ -179,7 +185,17 @@ export function Saklar({ nyala, ubah, label }: { nyala: boolean; ubah: (b: boole
   );
 }
 
-export function Tombol({ teks, onPress, utama, nonaktif }: { teks: string; onPress: () => void; utama?: boolean; nonaktif?: boolean }) {
+export function Tombol({
+  teks,
+  onPress,
+  utama,
+  nonaktif,
+}: {
+  teks: string;
+  onPress: () => void;
+  utama?: boolean;
+  nonaktif?: boolean;
+}) {
   const g = useGaya(gayaUi);
   return (
     <Pressable
@@ -256,7 +272,12 @@ export function IsianTanggal({
         value={teks}
         onChangeText={(s) => {
           const d = s.replace(/\D/g, '').slice(0, 8);
-          const f = d.length > 4 ? `${d.slice(0, 2)}/${d.slice(2, 4)}/${d.slice(4)}` : d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d;
+          const f =
+            d.length > 4
+              ? `${d.slice(0, 2)}/${d.slice(2, 4)}/${d.slice(4)}`
+              : d.length > 2
+                ? `${d.slice(0, 2)}/${d.slice(2)}`
+                : d;
           setTeks(f);
           const tgl = d.length === 8 ? dariKunci(`${d.slice(4)}-${d.slice(2, 4)}-${d.slice(0, 2)}`) : null;
           ubah(tgl && tgl.tahun >= 1900 && tgl.tahun <= 2100 ? tgl : null);
@@ -302,6 +323,24 @@ export function Lembar({
     if (!t.gerak) return;
     Animated.timing(naik, { toValue: 1, duration: 260, easing: Easing.bezier(0.2, 0.8, 0.2, 1), useNativeDriver: true }).start();
   }, [naik, t.gerak]);
+  // Geser ke bawah dari bagian atas lembar (pegangan / judul) untuk menutup; lembar mengikuti jari.
+  const tarik = useRef(new Animated.Value(0)).current;
+  const pan = useMemo(
+    () =>
+      PanResponder.create({
+        onMoveShouldSetPanResponderCapture: (_, g) => g.dy > 8 && g.dy > Math.abs(g.dx) * 1.2,
+        onPanResponderMove: (_, g) => tarik.setValue(Math.max(0, g.dy)),
+        onPanResponderRelease: (_, g) => {
+          if (g.dy > 70 || g.vy > 0.5)
+            Animated.timing(tarik, { toValue: 600, duration: 200, easing: Easing.in(Easing.quad), useNativeDriver: true }).start(
+              tutup,
+            );
+          else Animated.spring(tarik, { toValue: 0, useNativeDriver: true, bounciness: 0 }).start();
+        },
+        onPanResponderTerminate: () => Animated.spring(tarik, { toValue: 0, useNativeDriver: true, bounciness: 0 }).start(),
+      }),
+    [tarik, tutup],
+  );
   return (
     <Animated.View
       accessibilityViewIsModal
@@ -310,18 +349,25 @@ export function Lembar({
         tinggi !== undefined && { height: tinggi },
         {
           opacity: naik,
-          transform: [{ translateY: naik.interpolate({ inputRange: [0, 1], outputRange: [40, 0] }) }],
+          transform: [{ translateY: Animated.add(naik.interpolate({ inputRange: [0, 1], outputRange: [40, 0] }), tarik) }],
         },
       ]}
     >
-      <View style={g.pegangan} />
-      <View style={g.lembarKepala}>
-        <Text style={mengambang && !mendatar ? g.lembarJudulBesar : g.lembarJudul} accessibilityRole="header">
-          {judul}
-        </Text>
-        <Pressable onPress={tutup} hitSlop={10} accessibilityRole="button" style={mengambang && !mendatar && { position: 'absolute', right: 0, top: -6 }}>
-          <Text style={g.tutup}>{teksTutup}</Text>
-        </Pressable>
+      <View {...pan.panHandlers} style={g.areaTarik}>
+        <View style={g.pegangan} />
+        <View style={g.lembarKepala}>
+          <Text style={mengambang && !mendatar ? g.lembarJudulBesar : g.lembarJudul} accessibilityRole="header">
+            {judul}
+          </Text>
+          <Pressable
+            onPress={tutup}
+            hitSlop={10}
+            accessibilityRole="button"
+            style={mengambang && !mendatar && { position: 'absolute', right: 0, top: -6 }}
+          >
+            <Text style={g.tutup}>{teksTutup}</Text>
+          </Pressable>
+        </View>
       </View>
       {children}
     </Animated.View>
@@ -332,13 +378,21 @@ export function gayaUi(t: Tema) {
   const w = t.w;
   return StyleSheet.create({
     judulBagian: { color: w.abu, fontSize: t.fs(12), letterSpacing: 0.6, marginTop: 18, marginBottom: 6, marginLeft: 4 },
-    catatan: { backgroundColor: w.kartu, borderRadius: 10, borderWidth: StyleSheet.hairlineWidth, borderColor: w.garis3, padding: 10, marginTop: 10 },
+    catatan: {
+      backgroundColor: w.kartu,
+      borderRadius: 10,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: w.garis3,
+      padding: 10,
+      marginTop: 10,
+    },
     catatanTeks: { color: w.fg2, fontSize: t.fs(12.5), lineHeight: t.fs(18) },
     kelompok: { backgroundColor: w.kartu, borderRadius: 12, overflow: 'hidden' },
     baris: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 11, minHeight: 48 },
     barisGaris: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: w.garis3 },
     barisJudul: { color: w.fg, fontSize: t.fs(15.5), fontWeight: '400', flexShrink: 1 },
     barisJudulTebal: { fontWeight: '600' },
+    areaTarik: { userSelect: 'none' } as object,
     barisSub: { color: w.abu, fontSize: t.fs(12.5) },
     segmen: { flexDirection: 'row', backgroundColor: w.garis2, borderRadius: 9, padding: 2 },
     segmenItem: { flex: 1, paddingVertical: 7, paddingHorizontal: 8, borderRadius: 7, alignItems: 'center' },
@@ -355,7 +409,15 @@ export function gayaUi(t: Tema) {
     tombolUtamaTeks: { color: w.gelapTeks, fontSize: t.fs(15), fontWeight: '700' },
     tombolGaris: { borderRadius: 12, borderWidth: 1, borderColor: w.garis3, paddingVertical: 12, alignItems: 'center' },
     tombolGarisTeks: { color: w.fg, fontSize: t.fs(15), fontWeight: '600' },
-    isian: { flex: 1, color: w.fg, fontSize: t.fs(15), textAlign: 'right', paddingVertical: 4, minWidth: 80, outlineStyle: 'none' } as object,
+    isian: {
+      flex: 1,
+      color: w.fg,
+      fontSize: t.fs(15),
+      textAlign: 'right',
+      paddingVertical: 4,
+      minWidth: 80,
+      outlineStyle: 'none',
+    } as object,
     panel: {
       position: 'absolute',
       left: 8,
