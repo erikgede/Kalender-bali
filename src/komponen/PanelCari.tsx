@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import {
@@ -16,7 +15,7 @@ import { useMilik } from '@/state/milik';
 import { useEja } from '@/state/pengaturan';
 import { useTema } from '@/tema';
 import { BarisTanggal } from './BarisTanggal';
-import { BarisChip, Chip, IsianTanggal, JudulBagian, Kelompok, Lembar } from './ui';
+import { BarisChip, Catatan, Chip, IsianTanggal, JudulBagian, Kelompok, Lembar } from './ui';
 
 type Tab = 'Tanggal' | 'Rahinan' | 'Wewaran' | 'Otonan';
 const SARAN_RAHINAN = ['Galungan', 'Kuningan', 'Saraswati', 'Pagerwesi', 'Kajeng Kliwon', 'Tumpek', 'Purnama', 'Tilem', 'Nyepi'];
@@ -37,7 +36,7 @@ export function PanelCari({ tutup }: { tutup: () => void }) {
         {tab === 'Tanggal' && <CariTanggal />}
         {tab === 'Rahinan' && <CariRahinan />}
         {tab === 'Wewaran' && <CariWewaran />}
-        {tab === 'Otonan' && <CariOtonan tutup={tutup} />}
+        {tab === 'Otonan' && <CariOtonan />}
       </ScrollView>
     </Lembar>
   );
@@ -168,8 +167,8 @@ function CariWewaran() {
   );
 }
 
-function CariOtonan({ tutup }: { tutup: () => void }) {
-  const { hariIni } = useKalender();
+function CariOtonan() {
+  const { hariIni, bukaFitur } = useKalender();
   const { daftar } = useMilik();
   const t = useTema();
   const eja = useEja();
@@ -200,10 +199,7 @@ function CariOtonan({ tutup }: { tutup: () => void }) {
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <JudulBagian>Otonan dan odalan saya</JudulBagian>
         <Pressable
-          onPress={() => {
-            tutup();
-            router.push('/fitur/saya');
-          }}
+          onPress={() => bukaFitur('/fitur/saya', 'cari')}
           hitSlop={8}
           style={{ marginTop: 12 }}
         >
@@ -227,7 +223,7 @@ function CariOtonan({ tutup }: { tutup: () => void }) {
           })}
         </Kelompok>
       ) : (
-        <Text style={{ color: t.w.abu, fontSize: t.fs(13), marginLeft: 4 }}>Belum ada yang disimpan.</Text>
+        <Catatan>Belum ada yang disimpan. Ketuk + Tambah untuk menyimpan otonan atau piodalan.</Catatan>
       )}
     </>
   );

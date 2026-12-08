@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { BarisTanggal } from '@/komponen/BarisTanggal';
@@ -11,7 +10,7 @@ import { useEja } from '@/state/pengaturan';
 import { useTema } from '@/tema';
 
 export default function Piodalan() {
-  const { hariIni } = useKalender();
+  const { hariIni, bukaFitur } = useKalender();
   const { daftar, tambah } = useMilik();
   const t = useTema();
   const eja = useEja();
@@ -64,7 +63,7 @@ export default function Piodalan() {
       </View>
       <View style={{ height: 14 }} />
       <Kelompok>
-        <Baris judul="Lihat Otonan dan odalan saya" sub={`${daftar.length} tersimpan`} chevron akhir onPress={() => router.push('/fitur/saya')} />
+        <Baris judul="Lihat Otonan dan odalan saya" sub={`${daftar.length} tersimpan`} chevron akhir onPress={() => bukaFitur('/fitur/saya', null)} />
       </Kelompok>
     </LayarFitur>
   );

@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 import { BarisTanggal } from '@/komponen/BarisTanggal';
 import { LayarFitur } from '@/komponen/LayarFitur';
@@ -11,7 +10,7 @@ import { useTema } from '@/tema';
 
 export default function MilikSaya() {
   const { daftar, hapus } = useMilik();
-  const { hariIni } = useKalender();
+  const { hariIni, bukaFitur } = useKalender();
   const t = useTema();
   const eja = useEja();
   return (
@@ -43,8 +42,8 @@ export default function MilikSaya() {
       )}
       <JudulBagian>Tambah</JudulBagian>
       <Kelompok>
-        <Baris judul="Tambah otonan" sub="Dari tanggal lahir" chevron onPress={() => router.push('/fitur/otonan')} />
-        <Baris judul="Tambah piodalan pura" sub="Ikut wuku, tiap 210 hari" chevron akhir onPress={() => router.push('/fitur/piodalan')} />
+        <Baris judul="Tambah otonan" sub="Dari tanggal lahir" chevron onPress={() => bukaFitur('/fitur/otonan', null)} />
+        <Baris judul="Tambah piodalan pura" sub="Ikut wuku, tiap 210 hari" chevron akhir onPress={() => bukaFitur('/fitur/piodalan', null)} />
       </Kelompok>
     </LayarFitur>
   );

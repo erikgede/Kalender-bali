@@ -1,11 +1,12 @@
-import { router } from 'expo-router';
 import { Image, Text, View } from 'react-native';
 import { LayarFitur } from '@/komponen/LayarFitur';
 import { Baris, Catatan, Kelompok } from '@/komponen/ui';
+import { useKalender } from '@/state/kalender';
 import { useTema } from '@/tema';
 
 export default function Tentang() {
   const t = useTema();
+  const { bukaFitur } = useKalender();
   return (
     <LayarFitur judul="Tentang aplikasi">
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginVertical: 14 }}>
@@ -16,9 +17,9 @@ export default function Tentang() {
         </View>
       </View>
       <Kelompok>
-        <Baris judul="Saran & Laporan" sub="Usulkan fitur atau laporkan tanggal keliru" chevron onPress={() => router.push('/fitur/saran')} />
-        <Baris judul="Cara pakai" sub="Gerakan dan tombol di aplikasi" chevron onPress={() => router.push('/fitur/cara-pakai')} />
-        <Baris judul="Dukung Bli Bali" sub="Sukarela" chevron akhir onPress={() => router.push('/fitur/dukung')} />
+        <Baris judul="Saran & Laporan" sub="Usulkan fitur atau laporkan tanggal keliru" chevron onPress={() => bukaFitur('/fitur/saran', null)} />
+        <Baris judul="Cara pakai" sub="Gerakan dan tombol di aplikasi" chevron onPress={() => bukaFitur('/fitur/cara-pakai', null)} />
+        <Baris judul="Dukung Bli Bali" sub="Sukarela" chevron akhir onPress={() => bukaFitur('/fitur/dukung', null)} />
       </Kelompok>
       <Catatan>Semua hitungan berjalan langsung di HP, tanpa internet. Acuan: m.kalenderbali.org dan kalenderbali.com; sedang dicek oleh pakar wariga.</Catatan>
     </LayarFitur>

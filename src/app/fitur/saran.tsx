@@ -1,3 +1,4 @@
+import * as Clipboard from 'expo-clipboard';
 import { useState } from 'react';
 import { Share, Text, TextInput, View } from 'react-native';
 import { LayarFitur } from '@/komponen/LayarFitur';
@@ -95,6 +96,15 @@ export default function Saran() {
           Share.share({ message: teks })
             .then(() => setStatus('Terima kasih! Laporan siap dikirim.'))
             .catch(() => setStatus('Tidak bisa membuka lembar Bagikan di perangkat ini.'))
+        }
+      />
+      <View style={{ height: 10 }} />
+      <Tombol
+        teks={mode === 'Laporkan tanggal' ? 'Salin teks laporan' : 'Salin teks usulan'}
+        onPress={() =>
+          Clipboard.setStringAsync(teks)
+            .then(() => setStatus('Teks tersalin. Tempel di WhatsApp atau email.'))
+            .catch(() => setStatus('Gagal menyalin teks di perangkat ini.'))
         }
       />
       {status ? <Text style={{ color: t.w.abu, fontSize: t.fs(13), marginTop: 8, textAlign: 'center' }}>{status}</Text> : null}
