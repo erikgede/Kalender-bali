@@ -7,7 +7,7 @@ export const TINGGI_ATAS = 64;
 
 /** Bilah atas beranda & mode bulan: menu ☰ kiri, logo tengah (membuka Tentang), tombol + kanan. */
 export function BilahAtas() {
-  const { setMenu, setTambah, setPanel, bukaFitur } = useKalender();
+  const { setMenu, tambah, setTambah, setPanel, bukaFitur } = useKalender();
   const { w } = useTema();
   return (
     <View style={gaya.atas}>
@@ -35,7 +35,7 @@ export function BilahAtas() {
         accessibilityRole="button"
         onPress={() => {
           setPanel(null);
-          setTambah(true);
+          setTambah(!tambah);
         }}
         style={gaya.tombol}
       >

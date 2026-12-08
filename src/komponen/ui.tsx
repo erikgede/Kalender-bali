@@ -305,6 +305,7 @@ export function Lembar({
   teksTutup = 'Tutup',
   children,
   mengambang,
+  ringkas,
   tinggi,
 }: {
   judul: string;
@@ -313,6 +314,8 @@ export function Lembar({
   children: ReactNode;
   /** true = panel berbingkai di atas dock; false = lembar menempel di bawah layar. */
   mengambang?: boolean;
+  /** Panel mengambang setinggi isinya saja (menempel di atas dock), mis. panel +. */
+  ringkas?: boolean;
   tinggi?: number | `${number}%`;
 }) {
   const g = useGaya(gayaUi);
@@ -345,7 +348,7 @@ export function Lembar({
     <Animated.View
       accessibilityViewIsModal
       style={[
-        mengambang ? g.panel : [g.lembar, { alignSelf: 'center', width: '100%', maxWidth: 640 }],
+        mengambang ? [g.panel, ringkas && g.panelRingkas] : [g.lembar, { alignSelf: 'center', width: '100%', maxWidth: 640 }],
         tinggi !== undefined && { height: tinggi },
         {
           opacity: naik,
@@ -356,14 +359,14 @@ export function Lembar({
       <View {...pan.panHandlers} style={g.areaTarik}>
         <View style={g.pegangan} />
         <View style={g.lembarKepala}>
-          <Text style={mengambang && !mendatar ? g.lembarJudulBesar : g.lembarJudul} accessibilityRole="header">
+          <Text style={mengambang && !mendatar && !ringkas ? g.lembarJudulBesar : g.lembarJudul} accessibilityRole="header">
             {judul}
           </Text>
           <Pressable
             onPress={tutup}
             hitSlop={10}
             accessibilityRole="button"
-            style={mengambang && !mendatar && { position: 'absolute', right: 0, top: -6 }}
+            style={mengambang && !mendatar && !ringkas && { position: 'absolute', right: 0, top: -6 }}
           >
             <Text style={g.tutup}>{teksTutup}</Text>
           </Pressable>
@@ -432,6 +435,8 @@ export function gayaUi(t: Tema) {
       paddingTop: 8,
       overflow: 'hidden',
     },
+    // Panel setinggi isi, menempel di atas dock (panel +).
+    panelRingkas: { top: 'auto', maxHeight: '100%' },
     lembar: {
       position: 'absolute',
       left: 0,
