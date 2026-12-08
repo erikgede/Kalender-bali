@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useKalender } from '@/state/kalender';
 import { useGaya, useTema, type Tema } from '@/tema';
 import { IkonGaris, PATH } from './Ikon';
+import { tr } from '@/bahasa';
 
 type Item = { judul: string; sub: string; ikon: string; warna?: 'merah' | 'kuning' | 'biru' | 'amber'; ke: Href };
 const KELOMPOK: { judul: string; item: Item[] }[] = [
@@ -97,7 +98,7 @@ export function MenuSamping() {
   return (
     <View style={StyleSheet.absoluteFill} {...pan.panHandlers}>
       <Animated.View style={[StyleSheet.absoluteFill, gaya.redup, { opacity: x }]}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={() => setMenu(false)} accessibilityLabel="Tutup menu" />
+        <Pressable style={StyleSheet.absoluteFill} onPress={() => setMenu(false)} accessibilityLabel={tr('Tutup menu')} />
       </Animated.View>
       <Animated.View
         accessibilityViewIsModal
@@ -119,14 +120,14 @@ export function MenuSamping() {
             <Text style={gaya.nama}>Bli Bali</Text>
             <Text style={gaya.sub}>Kalender Bali</Text>
           </View>
-          <Pressable onPress={() => setMenu(false)} hitSlop={10} accessibilityLabel="Tutup menu" accessibilityRole="button">
+          <Pressable onPress={() => setMenu(false)} hitSlop={10} accessibilityLabel={tr('Tutup menu')} accessibilityRole="button">
             <IkonGaris d={PATH.silang} warna={w.abu} ukuran={22} />
           </Pressable>
         </View>
         <ScrollView contentContainerStyle={{ paddingBottom: bottom + 16 }}>
           {KELOMPOK.map((k) => (
             <View key={k.judul}>
-              <Text style={gaya.judulKelompok}>{k.judul.toUpperCase()}</Text>
+              <Text style={gaya.judulKelompok}>{tr(k.judul).toUpperCase()}</Text>
               {k.item.map((it) => (
                 <Pressable
                   key={it.judul}
@@ -138,15 +139,15 @@ export function MenuSamping() {
                     <IkonGaris d={it.ikon} warna={it.warna ? warnaIkon[it.warna] : w.fg} />
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Text style={gaya.itemJudul}>{it.judul}</Text>
-                    <Text style={gaya.sub}>{it.sub}</Text>
+                    <Text style={gaya.itemJudul}>{tr(it.judul)}</Text>
+                    <Text style={gaya.sub}>{tr(it.sub)}</Text>
                   </View>
                 </Pressable>
               ))}
             </View>
           ))}
           <Text style={gaya.versi}>
-            Versi 0.1{process.env.EXPO_PUBLIC_BUILD ? ` · build ${process.env.EXPO_PUBLIC_BUILD}` : ''}
+            {tr('Versi')} 0.1{process.env.EXPO_PUBLIC_BUILD ? ` · build ${process.env.EXPO_PUBLIC_BUILD}` : ''}
           </Text>
         </ScrollView>
       </Animated.View>

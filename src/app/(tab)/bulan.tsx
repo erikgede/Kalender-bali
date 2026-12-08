@@ -10,23 +10,7 @@ import { useKalender } from '@/state/kalender';
 import { useMendatar } from '@/tata-letak';
 import { useEja } from '@/state/pengaturan';
 import { useGaya, useTema, type Tema } from '@/tema';
-
-const BULAN = [
-  'Januari',
-  'Februari',
-  'Maret',
-  'April',
-  'Mei',
-  'Juni',
-  'Juli',
-  'Agustus',
-  'September',
-  'Oktober',
-  'November',
-  'Desember',
-];
-const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-const HARI_PENDEK = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+import { bahasaAktif, namaBulan, namaHari, namaHariPendek, tr } from '@/bahasa';
 
 /** Mode bulan: kolom = wuku (Redite s/d Saniscara), baris = hari, seperti demo. */
 export default function Bulan() {
@@ -107,12 +91,12 @@ export default function Bulan() {
     <View style={[gaya.kepala, mendatar && gaya.kepalaMendatar]}>
       <View style={{ flex: 1 }}>
         <View style={gaya.judulBaris} accessibilityRole="header">
-          <Pressable onPress={() => setPemilih('bulan')} accessibilityLabel="Pilih bulan" accessibilityRole="button">
-            <Text style={[gaya.judul, mendatar && gaya.judulMendatar]}>{BULAN[bulan.bulan - 1]}</Text>
+          <Pressable onPress={() => setPemilih('bulan')} accessibilityLabel={tr('Pilih bulan')} accessibilityRole="button">
+            <Text style={[gaya.judul, mendatar && gaya.judulMendatar]}>{namaBulan(bulan.bulan - 1)}</Text>
           </Pressable>
           <Pressable
             onPress={() => setPemilih('tahun')}
-            accessibilityLabel="Pilih tahun"
+            accessibilityLabel={tr('Pilih tahun')}
             accessibilityRole="button"
             style={gaya.tahunTombol}
           >
@@ -122,13 +106,13 @@ export default function Bulan() {
         </View>
         <View style={gaya.sakaBaris}>
           <Text style={gaya.saka}>Saka {sakaInfo.tahunSaka}</Text>
-          {sakaInfo.perkiraan && <Text style={gaya.lencana}>perkiraan</Text>}
+          {sakaInfo.perkiraan && <Text style={gaya.lencana}>{tr('perkiraan')}</Text>}
         </View>
       </View>
-      <Pressable accessibilityLabel="Bulan sebelumnya" onPress={() => pindah(-1)} style={gaya.navBtn} hitSlop={6}>
+      <Pressable accessibilityLabel={tr('Bulan sebelumnya')} onPress={() => pindah(-1)} style={gaya.navBtn} hitSlop={6}>
         <IkonPanah warna={w.merah} arah="kiri" tinggi={18} />
       </Pressable>
-      <Pressable accessibilityLabel="Bulan berikutnya" onPress={() => pindah(1)} style={gaya.navBtn} hitSlop={6}>
+      <Pressable accessibilityLabel={tr('Bulan berikutnya')} onPress={() => pindah(1)} style={gaya.navBtn} hitSlop={6}>
         <IkonPanah warna={w.merah} arah="kanan" tinggi={18} />
       </Pressable>
     </View>
@@ -141,7 +125,7 @@ export default function Bulan() {
           <Text style={gaya.labelKecil}>Wuku</Text>
           <Text style={gaya.labelKecil}>Bhatara</Text>
         </View>
-        {HARI_PENDEK.map((d, i) => (
+        {[0, 1, 2, 3, 4, 5, 6].map(namaHariPendek).map((d, i) => (
           <View key={d} style={[gaya.sel, { height: tBaris }]}>
             <Text style={[gaya.labelHari, i === 0 && { color: w.minggu }]}>{d}</Text>
           </View>
@@ -171,7 +155,7 @@ export default function Bulan() {
                 key={r}
                 style={[gaya.sel, { height: tBaris }]}
                 onPress={() => setPilih(h.tanggal)}
-                accessibilityLabel={`${h.tanggal.hari} ${BULAN[h.tanggal.bulan - 1]}${h.rahinan.length ? ', ' + h.rahinan.map((x) => x.nama).join(', ') : ''}`}
+                accessibilityLabel={`${h.tanggal.hari} ${namaBulan(h.tanggal.bulan - 1)}${h.rahinan.length ? ', ' + h.rahinan.map((x) => x.nama).join(', ') : ''}`}
               >
                 <View
                   style={[
@@ -219,18 +203,20 @@ export default function Bulan() {
     <ScrollView style={gaya.panel} contentContainerStyle={{ gap: 4, paddingBottom: 16 }}>
       <View style={gaya.panelKepala}>
         <Text style={gaya.panelJudul}>
-          {HARI[hariDalamMinggu(pilih)]}, {pilih.hari} {BULAN[pilih.bulan - 1]} {pilih.tahun}
+          {bahasaAktif() === 'en'
+            ? `${namaHari(hariDalamMinggu(pilih))}, ${namaBulan(pilih.bulan - 1)} ${pilih.hari}, ${pilih.tahun}`
+            : `${namaHari(hariDalamMinggu(pilih))}, ${pilih.hari} ${namaBulan(pilih.bulan - 1)} ${pilih.tahun}`}
         </Text>
         {!samaTanggal(pilih, hariIni) && (
           <Pressable onPress={keHariIni} style={gaya.tombolUtama} accessibilityRole="button">
-            <Text style={gaya.tombolUtamaTeks}>Kembali ke hari ini</Text>
+            <Text style={gaya.tombolUtamaTeks}>{tr('Kembali ke hari ini')}</Text>
           </Pressable>
         )}
       </View>
       <Text style={gaya.panelSub}>
         {hp.wewaran[6]} {eja(hp.wewaran[4])} {hp.wuku} · Urip {hp.pawukon.urip} · Sasih {hp.sasih.sasih}
         {hp.sasih.nampih ? ' (nampih)' : ''}
-        {hp.sasih.perkiraan ? ' (perkiraan)' : ''}
+        {hp.sasih.perkiraan ? ` (${tr('perkiraan')})` : ''}
       </Text>
       {hp.rahinan.length ? (
         hp.rahinan.map((r) => (
@@ -245,19 +231,19 @@ export default function Bulan() {
             />
             <Text style={gaya.rahinan}>
               {eja(r.nama)}
-              {r.perkiraan ? <Text style={gaya.perk}> perkiraan</Text> : null}
+              {r.perkiraan ? <Text style={gaya.perk}> {tr('perkiraan')}</Text> : null}
             </Text>
           </View>
         ))
       ) : (
-        <Text style={gaya.kosong}>Tidak ada rahinan</Text>
+        <Text style={gaya.kosong}>{tr('Tidak ada rahinan')}</Text>
       )}
       {hp.libur.map((l) => (
         <View key={l.nama} style={gaya.acara}>
           <View style={[gaya.garisAcara, { backgroundColor: w.minggu }]} />
           <Text style={[gaya.rahinan, { flexShrink: 1 }]}>
-            {l.nama}
-            {l.cutiBersama ? ' (cuti bersama)' : ''}
+            {tr(l.nama)}
+            {l.cutiBersama ? ` (${tr('cuti bersama')})` : ''}
           </Text>
         </View>
       ))}
@@ -269,7 +255,7 @@ export default function Bulan() {
           }}
           style={gaya.tombol}
         >
-          <Text style={gaya.tombolTeks}>Lihat ring</Text>
+          <Text style={gaya.tombolTeks}>{tr('Lihat ring')}</Text>
         </Pressable>
       </View>
       <View style={gaya.legenda}>
@@ -278,7 +264,7 @@ export default function Bulan() {
         <View style={[gaya.bulatLegenda, { backgroundColor: w.tilem }]} />
         <Text style={gaya.legendaTeks}>Tilem</Text>
         <View style={[gaya.titik, { opacity: 1 }]} />
-        <Text style={gaya.legendaTeks}>Rahinan</Text>
+        <Text style={gaya.legendaTeks}>{tr('Rahinan')}</Text>
       </View>
     </ScrollView>
   );

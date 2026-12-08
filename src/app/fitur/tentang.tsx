@@ -4,6 +4,7 @@ import { RuangSponsor } from '@/komponen/RuangSponsor';
 import { Baris, JudulBagian, Kelompok } from '@/komponen/ui';
 import { useKalender } from '@/state/kalender';
 import { useTema } from '@/tema';
+import { tr } from '@/bahasa';
 
 export default function Tentang() {
   const t = useTema();
@@ -18,7 +19,7 @@ export default function Tentang() {
         />
         <View>
           <Text style={{ color: t.w.fg, fontSize: t.fs(18), fontWeight: '700' }}>Bli Bali</Text>
-          <Text style={{ color: t.w.abu, fontSize: t.fs(13) }}>Kalender Bali · versi 0.1</Text>
+          <Text style={{ color: t.w.abu, fontSize: t.fs(13) }}>Kalender Bali · {tr('versi')} 0.1</Text>
         </View>
       </View>
       <Kelompok>

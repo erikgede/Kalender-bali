@@ -7,6 +7,7 @@ import { useKalender } from '@/state/kalender';
 import { useMendatar } from '@/tata-letak';
 import { useGaya, useTema, type Tema } from '@/tema';
 import { IkonGaris, PATH } from './Ikon';
+import { tr } from '@/bahasa';
 
 /**
  * Bingkai layar fitur dari menu ☰ / tombol +: Kembali di kiri atas (selalu mundur satu langkah),
@@ -23,24 +24,30 @@ export function LayarFitur({ judul, sub, children }: { judul: string; sub?: stri
   const papan = usePapanKetikWeb();
   return (
     <Animated.View style={[gaya.akar, { paddingTop: top }, masuk]}>
-      <Pressable onPress={kembali} hitSlop={10} accessibilityRole="button" accessibilityLabel="Kembali" style={gaya.kembali}>
+      <Pressable
+        onPress={kembali}
+        hitSlop={10}
+        accessibilityRole="button"
+        accessibilityLabel={tr('Kembali')}
+        style={gaya.kembali}
+      >
         <IkonGaris d={PATH.kembali} warna={w.amber} ukuran={22} />
-        <Text style={gaya.kembaliTeks}>Kembali</Text>
+        <Text style={gaya.kembaliTeks}>{tr('Kembali')}</Text>
       </Pressable>
       <ScrollView
         contentContainerStyle={[gaya.isi, papan > 0 && { paddingBottom: 32 + papan }]}
         keyboardShouldPersistTaps="handled"
       >
         <Text style={gaya.judul} accessibilityRole="header">
-          {judul}
+          {tr(judul)}
         </Text>
-        {sub ? <Text style={gaya.sub}>{sub}</Text> : null}
+        {sub ? <Text style={gaya.sub}>{tr(sub)}</Text> : null}
         {children}
       </ScrollView>
       <View style={[gaya.bawah, { paddingBottom: Math.max(bottom, mendatar ? 4 : 10) }]}>
         <Pressable onPress={keBeranda} accessibilityRole="button" style={[gaya.beranda, mendatar && gaya.berandaMendatar]}>
           <IkonGaris d={PATH.rumah} warna={w.amber} ukuran={24} />
-          <Text style={gaya.berandaTeks}>Beranda</Text>
+          <Text style={gaya.berandaTeks}>{tr('Beranda')}</Text>
         </Pressable>
       </View>
     </Animated.View>

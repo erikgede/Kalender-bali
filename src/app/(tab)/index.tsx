@@ -24,9 +24,8 @@ import { useKalender } from '@/state/kalender';
 import { useMendatar } from '@/tata-letak';
 import { useEja, usePengaturan } from '@/state/pengaturan';
 import { BIDANG, useGaya, useTema, type Tema } from '@/tema';
+import { namaBulanPendek, namaHari, tr } from '@/bahasa';
 
-const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 const RUANG_KARTU = 140;
 /** Panah ‹ › di dalam lingkaran tengah, tepat di samping angka tanggal (usulan pemilik 8 Des). */
 const JARAK_PANAH = 52;
@@ -111,7 +110,7 @@ function PetunjukKetuk({ onPress }: { onPress: () => void }) {
           flexShrink: 1,
         }}
       >
-        Ketuk untuk detail wewaran, tahan untuk melihat sebentar
+        {tr('Ketuk untuk detail wewaran, tahan untuk melihat sebentar')}
       </Text>
     </Pressable>
   );
@@ -234,7 +233,7 @@ export default function Beranda() {
           onPressOut={() => setTahan(false)}
           delayLongPress={400}
           accessibilityRole="button"
-          accessibilityHint="Ketuk untuk detail wewaran, tahan untuk melihat sebentar, geser untuk ganti hari"
+          accessibilityHint={tr('Ketuk untuk detail wewaran, tahan untuk melihat sebentar, geser untuk ganti hari')}
         >
           {sepuluh ? (
             <Ring10 lebar={lebar} wewaran={wewaranEja} gerak={gerak && !tahan} />
@@ -266,7 +265,7 @@ export default function Beranda() {
               },
             ]}
           >
-            <Text style={[gaya.kecil, { fontSize: 15 * s }]}>{HARI[hariDalamMinggu(tanggal)]}</Text>
+            <Text style={[gaya.kecil, { fontSize: 15 * s }]}>{namaHari(hariDalamMinggu(tanggal))}</Text>
             <View>
               <Text style={[gaya.tgl, { fontSize: 58 * s, lineHeight: 62 * s }]}>{tanggal.hari}</Text>
               {(purnama || tilem) && (
@@ -285,7 +284,7 @@ export default function Beranda() {
               )}
             </View>
             <Text style={[gaya.kecil, { fontSize: 15 * s }]}>
-              {BLN[tanggal.bulan - 1]}-{String(tanggal.tahun % 100).padStart(2, '0')}
+              {namaBulanPendek(tanggal.bulan - 1)}-{String(tanggal.tahun % 100).padStart(2, '0')}
             </Text>
             <View style={[gaya.titikBaris, { gap: 7 * s, marginTop: 3 * s }]}>
               {titikRahinan.slice(0, 4).map((r) => (
@@ -312,7 +311,7 @@ export default function Beranda() {
       )}
 
       <Pressable
-        accessibilityLabel="Hari sebelumnya"
+        accessibilityLabel={tr('Hari sebelumnya')}
         onPress={() => gantiHari(-1)}
         style={[gaya.panah, { left: lebarPanggung / 2 - JARAK_PANAH * s - 15, top: BIDANG.cy * s - 20 }]}
         hitSlop={8}
@@ -320,7 +319,7 @@ export default function Beranda() {
         <IkonPanah warna={w.fg} arah="kiri" tinggi={Math.max(16, 22 * s)} />
       </Pressable>
       <Pressable
-        accessibilityLabel="Hari berikutnya"
+        accessibilityLabel={tr('Hari berikutnya')}
         onPress={() => gantiHari(1)}
         style={[gaya.panah, { left: lebarPanggung / 2 + JARAK_PANAH * s - 15, top: BIDANG.cy * s - 20 }]}
         hitSlop={8}
@@ -334,7 +333,7 @@ export default function Beranda() {
               <IkonPanah warna={w.amber} arah="kiri" tinggi={12} />
               <IkonTangan warna={w.amber} />
             </View>
-            <Text style={gaya.infoGeserTeks}>Geser untuk ganti hari</Text>
+            <Text style={gaya.infoGeserTeks}>{tr('Geser untuk ganti hari')}</Text>
           </View>
         </View>
       )}
@@ -346,7 +345,7 @@ export default function Beranda() {
       <KartuRahinan hari={h} geser={geser} lompat={(k) => gantiHari(k)} />
       {geser !== 0 && (
         <Pressable onPress={() => setGeser(0)} style={gaya.keHariIni} accessibilityRole="button">
-          <Text style={gaya.teksHariIni}>Kembali ke hari ini</Text>
+          <Text style={gaya.teksHariIni}>{tr('Kembali ke hari ini')}</Text>
         </Pressable>
       )}
       {petunjuk && geser === 0 && !sepuluh && <PetunjukKetuk onPress={() => setRing('10')} />}

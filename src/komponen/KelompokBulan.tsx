@@ -2,14 +2,13 @@ import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import type { Tanggal } from '@/mesin';
 import { JudulBagian, Kelompok } from './ui';
-
-const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+import { namaBulan } from '@/bahasa';
 
 export function kelompokkanPerBulan<T>(daftar: T[], tgl: (x: T) => Tanggal) {
   const grup: { judul: string; isi: T[] }[] = [];
   for (const x of daftar) {
     const t = tgl(x);
-    const judul = `${BULAN[t.bulan - 1]} ${t.tahun}`;
+    const judul = `${namaBulan(t.bulan - 1)} ${t.tahun}`;
     const akhir = grup[grup.length - 1];
     if (akhir && akhir.judul === judul) akhir.isi.push(x);
     else grup.push({ judul, isi: [x] });
@@ -18,7 +17,13 @@ export function kelompokkanPerBulan<T>(daftar: T[], tgl: (x: T) => Tanggal) {
 }
 
 /** Daftar yang dikelompokkan per bulan, tiap bulan dalam satu kartu. */
-export function KelompokBulan<T>({ grup, render }: { grup: { judul: string; isi: T[] }[]; render: (x: T, akhir: boolean) => ReactNode }) {
+export function KelompokBulan<T>({
+  grup,
+  render,
+}: {
+  grup: { judul: string; isi: T[] }[];
+  render: (x: T, akhir: boolean) => ReactNode;
+}) {
   return (
     <View>
       {grup.map((g) => (

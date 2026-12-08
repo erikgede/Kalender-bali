@@ -5,6 +5,7 @@ import { useKalender } from '@/state/kalender';
 import { useMendatar } from '@/tata-letak';
 import { useGaya, useTema, type Tema } from '@/tema';
 import { IkonBulan, IkonCari, IkonHariIni, IkonPengaturan } from './Ikon';
+import { tr } from '@/bahasa';
 
 type Kunci = 'hari' | 'bulan' | 'cari' | 'atur';
 const TAB: { k: Kunci; label: string }[] = [
@@ -62,7 +63,7 @@ export function Dock() {
               onPress={() => tekan(tab.k)}
               accessibilityRole="tab"
               accessibilityState={{ selected: aktif }}
-              accessibilityLabel={tab.k === 'hari' && aktif ? `Hari ini, mode ${ring} ring` : tab.label}
+              accessibilityLabel={tab.k === 'hari' && aktif ? tr('Hari ini, mode {n} ring', { n: ring }) : tr(tab.label)}
               style={({ pressed }) => [gaya.tab, mendatar && gaya.tabMendatar, pressed && { opacity: 0.6 }]}
               hitSlop={4}
             >
@@ -71,7 +72,7 @@ export function Dock() {
               {tab.k === 'cari' && <IkonCari warna={c} />}
               {tab.k === 'atur' && <IkonPengaturan warna={c} />}
               <Text style={[gaya.label, { color: c }]} numberOfLines={1}>
-                {tab.label}
+                {tr(tab.label)}
               </Text>
             </Pressable>
           );
@@ -84,21 +85,21 @@ export function Dock() {
 const buatGaya = (t: Tema) => {
   const w = t.w;
   return StyleSheet.create({
-  luar: { backgroundColor: 'transparent', paddingHorizontal: 10, paddingTop: 4 },
-  dock: {
-    flexDirection: 'row',
-    width: '100%',
-    maxWidth: 640,
-    alignSelf: 'center',
-    borderRadius: 30,
-    borderWidth: 1,
-    borderColor: w.garis2,
-    backgroundColor: w.dock,
-    paddingVertical: 8,
-  },
-  tab: { flex: 1, alignItems: 'center', gap: 4, paddingVertical: 6, minHeight: 48 },
-  dockMendatar: { paddingVertical: 2 },
-  tabMendatar: { flexDirection: 'row', justifyContent: 'center', gap: 8, minHeight: 40, paddingVertical: 4 },
-  label: { fontSize: Math.min(t.fs(12), 13), fontWeight: '500' },
-});
+    luar: { backgroundColor: 'transparent', paddingHorizontal: 10, paddingTop: 4 },
+    dock: {
+      flexDirection: 'row',
+      width: '100%',
+      maxWidth: 640,
+      alignSelf: 'center',
+      borderRadius: 30,
+      borderWidth: 1,
+      borderColor: w.garis2,
+      backgroundColor: w.dock,
+      paddingVertical: 8,
+    },
+    tab: { flex: 1, alignItems: 'center', gap: 4, paddingVertical: 6, minHeight: 48 },
+    dockMendatar: { paddingVertical: 2 },
+    tabMendatar: { flexDirection: 'row', justifyContent: 'center', gap: 8, minHeight: 40, paddingVertical: 4 },
+    label: { fontSize: Math.min(t.fs(12), 13), fontWeight: '500' },
+  });
 };

@@ -4,13 +4,14 @@ import { LayarFitur } from '@/komponen/LayarFitur';
 import { Segmen } from '@/komponen/ui';
 import isi from '@/privasi/isi.json';
 import { useTema } from '@/tema';
+import { bahasaAktif } from '@/bahasa';
 
 type Bahasa = 'id' | 'en';
 
 /** Kebijakan Privasi (Indonesia / English). Teks yang sama dipakai halaman web docs/privasi.html. */
 export default function Privasi() {
   const t = useTema();
-  const [b, setB] = useState<Bahasa>('id');
+  const [b, setB] = useState<Bahasa>(bahasaAktif());
   return (
     <LayarFitur judul={isi.judul[b]} sub={isi.berlaku[b]}>
       <View style={{ marginTop: 6, marginBottom: 4 }}>

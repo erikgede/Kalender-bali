@@ -8,6 +8,7 @@ import { hariRahinan, nomorHari, type HariBali, type Rahinan } from '@/mesin';
 import { useKalender } from '@/state/kalender';
 import { useEja } from '@/state/pengaturan';
 import { useTema } from '@/tema';
+import { tr } from '@/bahasa';
 
 const SARING = ['Semua', 'Hari raya', 'Purnama & Tilem', 'Kajeng Kliwon', 'Tumpek', 'Lainnya'] as const;
 type Saring = (typeof SARING)[number];
@@ -63,7 +64,7 @@ export default function RahinanSetahun() {
           />
         )}
       />
-      {!daftar.length && <Text style={{ color: t.w.abu, marginTop: 16 }}>Tidak ada rahinan untuk saringan ini.</Text>}
+      {!daftar.length && <Text style={{ color: t.w.abu, marginTop: 16 }}>{tr('Tidak ada rahinan untuk saringan ini.')}</Text>}
     </LayarFitur>
   );
 }

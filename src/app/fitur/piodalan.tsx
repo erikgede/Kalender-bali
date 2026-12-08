@@ -8,6 +8,7 @@ import { useKalender } from '@/state/kalender';
 import { useMilik } from '@/state/milik';
 import { useEja } from '@/state/pengaturan';
 import { useTema } from '@/tema';
+import { tr } from '@/bahasa';
 
 export default function Piodalan() {
   const { hariIni, bukaFitur } = useKalender();
@@ -20,10 +21,12 @@ export default function Piodalan() {
   const [tersimpan, setTersimpan] = useState(false);
   const indeks = indeksDari(sapta, wuku);
   const label = eja(`${SAPTAWARA[sapta]} ${PANCAWARA[(indeks + 1) % 5]}, wuku ${WUKU[wuku]}`);
-  const ubah = <T,>(f: (v: T) => void) => (v: T) => {
-    f(v);
-    setTersimpan(false);
-  };
+  const ubah =
+    <T,>(f: (v: T) => void) =>
+    (v: T) => {
+      f(v);
+      setTersimpan(false);
+    };
   return (
     <LayarFitur judul="Piodalan pura" sub="Ikut wuku, berulang tiap 210 hari">
       <Catatan>Pancawara ikut otomatis dari saptawara dan wuku. Piodalan yang ikut sasih (mis. Purnama Kadasa) menyusul.</Catatan>
@@ -44,7 +47,7 @@ export default function Piodalan() {
         ))}
       </BarisChip>
       <View style={{ borderWidth: 1, borderColor: t.w.amber, borderRadius: 14, padding: 12, marginTop: 14, gap: 8 }}>
-        <Text style={{ color: t.w.abu, fontSize: t.fs(12.5) }}>Piodalan</Text>
+        <Text style={{ color: t.w.abu, fontSize: t.fs(12.5) }}>{tr('Piodalan')}</Text>
         <Text style={{ color: t.w.fg, fontSize: t.fs(18), fontWeight: '700' }}>{label}</Text>
         <Kelompok>
           {tanggalBerikutnya(hariIni, indeks, 3).map((tg, i) => (
@@ -63,7 +66,13 @@ export default function Piodalan() {
       </View>
       <View style={{ height: 14 }} />
       <Kelompok>
-        <Baris judul="Lihat Otonan dan odalan saya" sub={`${daftar.length} tersimpan`} chevron akhir onPress={() => bukaFitur('/fitur/saya', null)} />
+        <Baris
+          judul="Lihat Otonan dan odalan saya"
+          sub={tr('{n} tersimpan', { n: daftar.length })}
+          chevron
+          akhir
+          onPress={() => bukaFitur('/fitur/saya', null)}
+        />
       </Kelompok>
     </LayarFitur>
   );

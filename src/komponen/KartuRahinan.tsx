@@ -6,13 +6,13 @@ import { useGaya, useTema, type Tema } from '@/tema';
 import { useEja } from '@/state/pengaturan';
 import { IkonLonceng } from './Ikon';
 import { RuangSponsor } from './RuangSponsor';
-
-const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+import { bahasaAktif, namaBulanPendek, namaHari, tr } from '@/bahasa';
 
 export function labelTanggal(h: HariBali) {
   const d = new Date(Date.UTC(h.tanggal.tahun, h.tanggal.bulan - 1, h.tanggal.hari));
-  return `${HARI[d.getUTCDay()]}, ${h.tanggal.hari} ${BLN[h.tanggal.bulan - 1]}`;
+  return bahasaAktif() === 'en'
+    ? `${namaHari(d.getUTCDay())}, ${namaBulanPendek(h.tanggal.bulan - 1)} ${h.tanggal.hari}`
+    : `${namaHari(d.getUTCDay())}, ${h.tanggal.hari} ${namaBulanPendek(h.tanggal.bulan - 1)}`;
 }
 
 interface Props {
@@ -29,12 +29,13 @@ export function KartuRahinan({ hari, geser, lompat }: Props) {
   const w = t.w;
   const gaya = useGaya(buatGaya);
   const eja = useEja();
+  const bhs = bahasaAktif();
   const bawah = useSafeAreaInsets().bottom;
   const { judul, kapan, isi, k } = useMemo(() => {
     if (hari.rahinan.length)
       return {
-        judul: geser === 0 ? 'Rahinan hari ini' : `Rahinan ${labelTanggal(hari)}`,
-        kapan: geser === 0 ? 'Hari ini' : labelTanggal(hari),
+        judul: geser === 0 ? tr('Rahinan hari ini') : tr('Rahinan {tgl}', { tgl: labelTanggal(hari) }),
+        kapan: geser === 0 ? tr('Hari ini') : labelTanggal(hari),
         isi: hari.rahinan.map((r) => ({
           nama: r.nama,
           sub: `${hari.wewaran[6]} ${hari.wewaran[4]}, wuku ${hari.wuku}`,
@@ -46,8 +47,8 @@ export function KartuRahinan({ hari, geser, lompat }: Props) {
       const x = hitungHari(tambahHari(hari.tanggal as Tanggal, k));
       if (x.rahinan.length)
         return {
-          judul: 'Rahinan berikutnya',
-          kapan: k === 1 ? 'Besok' : `${k} hari lagi`,
+          judul: tr('Rahinan berikutnya'),
+          kapan: k === 1 ? tr('Besok') : tr('{n} hari lagi', { n: k }),
           isi: x.rahinan.map((r) => ({
             nama: r.nama,
             sub: `${labelTanggal(x)} · ${x.wewaran[6]} ${x.wewaran[4]}`,
@@ -57,7 +58,7 @@ export function KartuRahinan({ hari, geser, lompat }: Props) {
         };
     }
     return { judul: '', kapan: '', isi: [], k: 0 };
-  }, [hari, geser]);
+  }, [hari, geser, bhs]);
 
   // Rahinan berikutnya sesudah hari di atas (untuk daftar yang dibuka).
   const lanjut = useMemo(() => {
@@ -67,7 +68,7 @@ export function KartuRahinan({ hari, geser, lompat }: Props) {
       if (x.rahinan.length)
         return {
           j,
-          kapan: j === 1 ? 'Besok' : `${j} hari lagi`,
+          kapan: j === 1 ? tr('Besok') : tr('{n} hari lagi', { n: j }),
           isi: x.rahinan.map((r) => ({
             nama: r.nama,
             sub: `${labelTanggal(x)} · ${x.wewaran[6]} ${x.wewaran[4]}`,
@@ -76,7 +77,7 @@ export function KartuRahinan({ hari, geser, lompat }: Props) {
         };
     }
     return null;
-  }, [hari, isi, k]);
+  }, [hari, isi, k, bhs]);
 
   if (!isi.length) return null;
   const lain = isi.length - 1 + (lanjut?.isi.length ?? 0);
@@ -87,12 +88,12 @@ export function KartuRahinan({ hari, geser, lompat }: Props) {
         <View style={gaya.lencana}>
           <IkonLonceng warna={w.gelapTeks} />
         </View>
-        <Text style={gaya.label}>RAHINAN</Text>
+        <Text style={gaya.label}>{tr('RAHINAN')}</Text>
         <Text style={gaya.kapan}>{kapanLain ?? kapan}</Text>
       </View>
       <Text style={gaya.judul}>
         {eja(x.nama)}
-        {x.perkiraan ? <Text style={gaya.perkiraan}> perkiraan</Text> : null}
+        {x.perkiraan ? <Text style={gaya.perkiraan}> {tr('perkiraan')}</Text> : null}
       </Text>
       <Text style={gaya.sub}>{eja(x.sub)}</Text>
     </View>
@@ -103,23 +104,23 @@ export function KartuRahinan({ hari, geser, lompat }: Props) {
       <Pressable
         onPress={() => setBuka(true)}
         accessibilityRole="button"
-        accessibilityLabel={`${judul}: ${isi[0].nama}. Ketuk untuk membuka daftar rahinan`}
+        accessibilityLabel={`${judul}: ${isi[0].nama}. ${tr('Ketuk untuk membuka daftar rahinan')}`}
         style={({ pressed }) => [gaya.tumpuk, { paddingBottom: 18 }, pressed && { opacity: 0.85 }]}
       >
         {/* Selalu 3 lapis: rahinan ini, ruang sponsor, rahinan berikutnya (tampak saat daftar dibuka). */}
         <View style={[gaya.lapis, { left: 22, right: 22, bottom: 0, opacity: 0.6 }]} />
         <View style={[gaya.lapis, { left: 11, right: 11, bottom: 9, opacity: 0.85 }]} />
         {kartu(isi[0], true)}
-        {lain > 0 && <Text style={[gaya.lainnya, { bottom: 30 }]}>+{lain} lainnya</Text>}
+        {lain > 0 && <Text style={[gaya.lainnya, { bottom: 30 }]}>{tr('+{n} lainnya', { n: lain })}</Text>}
       </Pressable>
       {/* Daftar rahinan = lapisan melayang di atas dock; tata letak di belakangnya tidak bergeser. */}
       <Modal visible={buka} transparent animationType={t.gerak ? 'fade' : 'none'} onRequestClose={() => setBuka(false)}>
-        <Pressable style={gaya.redup} onPress={() => setBuka(false)} accessibilityLabel="Tutup daftar rahinan" />
+        <Pressable style={gaya.redup} onPress={() => setBuka(false)} accessibilityLabel={tr('Tutup daftar rahinan')} />
         <View style={[gaya.dialog, { bottom: bawah + 104 }]} accessibilityViewIsModal>
           <View style={gaya.dialogKepala}>
             <Text style={gaya.dialogJudul}>{judul}</Text>
             <Pressable onPress={() => setBuka(false)} style={gaya.ciutkan} accessibilityRole="button">
-              <Text style={gaya.ciutkanTeks}>Ciutkan</Text>
+              <Text style={gaya.ciutkanTeks}>{tr('Ciutkan')}</Text>
             </Pressable>
           </View>
           <ScrollView style={{ maxHeight: 420 }} contentContainerStyle={{ gap: 8 }}>
