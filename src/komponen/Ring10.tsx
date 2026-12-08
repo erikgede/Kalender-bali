@@ -74,6 +74,8 @@ export function Ring10({ lebar, wewaran, gerak }: { lebar: number; wewaran: stri
   const lbl = (k: number) => w.label10 ?? WARNA[k % 3];
   const s = lebar / LB;
   const px = (v: number) => v * s;
+  // Di layar kecil label ikut mengecil sedikit supaya tidak bertabrakan.
+  const kl = Math.min(1, s / 0.92);
   const ring = useRef(Array.from({ length: 10 }, () => new Animated.Value(gerak ? 0 : 1))).current;
   const label = useRef(Array.from({ length: 10 }, () => new Animated.Value(gerak ? 0 : 1))).current;
 
@@ -154,7 +156,8 @@ export function Ring10({ lebar, wewaran, gerak }: { lebar: number; wewaran: stri
               gaya.kotak,
               {
                 left: px(bx - 46),
-                top: px(by) - 18,
+                top: px(by) - 18 * kl,
+                height: 36 * kl,
                 width: px(92),
                 borderColor: c,
                 opacity: v,
@@ -163,14 +166,14 @@ export function Ring10({ lebar, wewaran, gerak }: { lebar: number; wewaran: stri
             ]}
           >
             <View style={gaya.baris}>
-              <View style={[gaya.nomor, { borderColor: c }]}>
-                <Text style={[gaya.teksNomor, { color: c }]}>{k + 1}</Text>
+              <View style={[gaya.nomor, { borderColor: c, width: 16 * kl, height: 16 * kl, borderRadius: 8 * kl }]}>
+                <Text style={[gaya.teksNomor, { color: c, fontSize: 11 * kl, lineHeight: 13 * kl }]}>{k + 1}</Text>
               </View>
-              <Text style={gaya.wara} numberOfLines={1}>
+              <Text style={[gaya.wara, { fontSize: 11 * kl, lineHeight: 15 * kl }]} numberOfLines={1}>
                 {NAMA_WEWARAN[k]}
               </Text>
             </View>
-            <Text style={[gaya.nilai, { color: c }]} numberOfLines={1}>
+            <Text style={[gaya.nilai, { color: c, fontSize: 13 * kl, lineHeight: 15 * kl }]} numberOfLines={1}>
               {wewaran[k] || '–'}
             </Text>
           </Animated.View>
