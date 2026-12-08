@@ -8,6 +8,7 @@ import { PenyediaKalender } from '@/state/kalender';
 import { PenyediaMilik } from '@/state/milik';
 import { PenyediaPengaturan, usePengaturan } from '@/state/pengaturan';
 import { useTema } from '@/tema';
+import { usePapanKetikWeb } from '@/papan-ketik-web';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -26,6 +27,8 @@ if (Platform.OS === 'web' && typeof document !== 'undefined') {
 
 function Isi() {
   const { siap } = usePengaturan();
+  // Web: tata letak tetap diam saat papan ketik muncul (lihat papan-ketik-web).
+  usePapanKetikWeb();
   const t = useTema();
   useEffect(() => {
     // Hanya menunggu pengaturan tersimpan (tema) supaya tidak berkedip; mesin kalender berjalan sinkron.
@@ -35,7 +38,9 @@ function Isi() {
   return (
     <>
       <StatusBar style={t.terang ? 'dark' : 'light'} />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: t.w.bg }, animation: t.gerak ? 'default' : 'none' }} />
+      <Stack
+        screenOptions={{ headerShown: false, contentStyle: { backgroundColor: t.w.bg }, animation: t.gerak ? 'default' : 'none' }}
+      />
     </>
   );
 }
