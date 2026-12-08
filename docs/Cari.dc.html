@@ -29,11 +29,11 @@ a{color:var(--amber);text-decoration:none}a:hover{color:#FFD27A}
   <div style="padding:16px 16px 0;display:flex;flex-direction:column;gap:10px">
     <sc-if value="{{isTanggal}}" hint-placeholder-val="{{ true }}">
       <label for="cari-tgl" style="font-size:calc(13px * var(--fs));color:#8E8E93">Lompat ke tanggal</label>
-      <input id="cari-tgl" type="date" value="{{tgl}}" onChange="{{setTgl}}" style="height:46px;box-sizing:border-box;border-radius:12px;border:1px solid var(--line3);background:var(--card);color:var(--fg);font:inherit;font-size:calc(16px * var(--fs));padding:0 12px;color-scheme:dark">
+      <input id="cari-tgl" type="date" value="{{tgl}}" onChange="{{setTgl}}" style="height:46px;box-sizing:border-box;border-radius:12px;border:1px solid var(--line3);background:var(--card);color:var(--fg);font:inherit;font-size:max(16px,calc(16px * var(--fs)));padding:0 12px;color-scheme:dark">
     </sc-if>
     <sc-if value="{{isRahinan}}" hint-placeholder-val="{{ false }}">
       <label for="cari-rh" style="font-size:calc(13px * var(--fs));color:#8E8E93">Nama rahinan</label>
-      <input id="cari-rh" type="search" placeholder="mis. Galungan, Kajeng Kliwon" value="{{q}}" onChange="{{setQ}}" style="height:46px;box-sizing:border-box;border-radius:12px;border:1px solid var(--line3);background:var(--card);color:var(--fg);font:inherit;font-size:calc(16px * var(--fs));padding:0 12px;color-scheme:dark">
+      <input id="cari-rh" type="search" placeholder="mis. Galungan, Kajeng Kliwon" value="{{q}}" onChange="{{setQ}}" style="height:46px;box-sizing:border-box;border-radius:12px;border:1px solid var(--line3);background:var(--card);color:var(--fg);font:inherit;font-size:max(16px,calc(16px * var(--fs)));padding:0 12px;color-scheme:dark">
       <div style="display:flex;gap:6px;flex-wrap:wrap">
         <sc-for list="{{saran}}" as="sr" hint-placeholder-count="6">
           <button onClick="{{sr.pick}}" style="height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line3);background:transparent;color:var(--fg2);font:inherit;font-size:calc(13px * var(--fs))">{{sr.nama}}</button>
@@ -44,13 +44,13 @@ a{color:var(--amber);text-decoration:none}a:hover{color:#FFD27A}
       <div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:10px">
         <div style="display:flex;flex-direction:column;gap:6px">
           <label for="cari-sapta" style="font-size:calc(13px * var(--fs));color:#8E8E93">Saptawara</label>
-          <select id="cari-sapta" value="{{sapta}}" onChange="{{setSapta}}" style="height:46px;box-sizing:border-box;border-radius:12px;border:1px solid var(--line3);background:var(--card);color:var(--fg);font:inherit;font-size:calc(16px * var(--fs));padding:0 12px;color-scheme:dark">
+          <select id="cari-sapta" value="{{sapta}}" onChange="{{setSapta}}" style="height:46px;box-sizing:border-box;border-radius:12px;border:1px solid var(--line3);background:var(--card);color:var(--fg);font:inherit;font-size:max(16px,calc(16px * var(--fs)));padding:0 12px;color-scheme:dark">
             <sc-for list="{{saptaOpt}}" as="o" hint-placeholder-count="7"><option value="{{o.v}}">{{o.nama}}</option></sc-for>
           </select>
         </div>
         <div style="display:flex;flex-direction:column;gap:6px">
           <label for="cari-wuku" style="font-size:calc(13px * var(--fs));color:#8E8E93">Wuku</label>
-          <select id="cari-wuku" value="{{wuku}}" onChange="{{setWuku}}" style="height:46px;box-sizing:border-box;border-radius:12px;border:1px solid var(--line3);background:var(--card);color:var(--fg);font:inherit;font-size:calc(16px * var(--fs));padding:0 12px;color-scheme:dark">
+          <select id="cari-wuku" value="{{wuku}}" onChange="{{setWuku}}" style="height:46px;box-sizing:border-box;border-radius:12px;border:1px solid var(--line3);background:var(--card);color:var(--fg);font:inherit;font-size:max(16px,calc(16px * var(--fs)));padding:0 12px;color-scheme:dark">
             <sc-for list="{{wukuOpt}}" as="o" hint-placeholder-count="30"><option value="{{o.v}}">{{o.nama}}</option></sc-for>
           </select>
         </div>
@@ -59,7 +59,7 @@ a{color:var(--amber);text-decoration:none}a:hover{color:#FFD27A}
     </sc-if>
     <sc-if value="{{isOtonan}}" hint-placeholder-val="{{ false }}">
       <label for="cari-lahir" style="font-size:calc(13px * var(--fs));color:#8E8E93">Tanggal lahir</label>
-      <input id="cari-lahir" type="date" value="{{lahir}}" onChange="{{setLahir}}" style="height:46px;box-sizing:border-box;border-radius:12px;border:1px solid var(--line3);background:var(--card);color:var(--fg);font:inherit;font-size:calc(16px * var(--fs));padding:0 12px;color-scheme:dark">
+      <input id="cari-lahir" type="date" value="{{lahir}}" onChange="{{setLahir}}" style="height:46px;box-sizing:border-box;border-radius:12px;border:1px solid var(--line3);background:var(--card);color:var(--fg);font:inherit;font-size:max(16px,calc(16px * var(--fs)));padding:0 12px;color-scheme:dark">
       <div style="font-size:calc(13px * var(--fs));color:#8E8E93">Otonan: <span style="color:var(--fg);font-weight:600">{{otonanNama}}</span></div>
     </sc-if>
   </div>
