@@ -2,6 +2,7 @@ import { useKalender } from '@/state/kalender';
 import { Pressable, ScrollView, Text } from 'react-native';
 import { usePengaturan } from '@/state/pengaturan';
 import { useTema } from '@/tema';
+import { tr } from '@/bahasa';
 import { Baris, JudulBagian, Kelompok, Lembar, Saklar, Segmen } from './ui';
 
 /** Panel Pengaturan mengambang di atas dock. */
@@ -14,6 +15,18 @@ export function PanelPengaturan({ tutup }: { tutup: () => void }) {
       <ScrollView contentContainerStyle={{ paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
         <JudulBagian>Tampilan</JudulBagian>
         <Kelompok>
+          <Baris
+            judul="Bahasa"
+            kanan={
+              <Segmen
+                ringkas
+                pilihan={['id', 'en'] as const}
+                label={(b) => (b === 'id' ? 'Indonesia' : 'English')}
+                nilai={p.bahasa}
+                ubah={(bahasa) => p.ubah({ bahasa })}
+              />
+            }
+          />
           <Baris
             judul="Tema"
             kanan={<Segmen ringkas pilihan={['Gelap', 'Terang'] as const} nilai={p.tema} ubah={(tema) => p.ubah({ tema })} />}
@@ -32,7 +45,7 @@ export function PanelPengaturan({ tutup }: { tutup: () => void }) {
             akhir
             kanan={
               <Pressable onPress={() => p.ubah({ petunjukUlang: Date.now() })} hitSlop={8} accessibilityRole="button">
-                <Text style={{ color: t.w.amber, fontSize: t.fs(15), fontWeight: '600' }}>Ulang</Text>
+                <Text style={{ color: t.w.amber, fontSize: t.fs(15), fontWeight: '600' }}>{tr('Ulang')}</Text>
               </Pressable>
             }
           />
@@ -59,7 +72,7 @@ export function PanelPengaturan({ tutup }: { tutup: () => void }) {
             judul="Pengingat per rahinan"
             akhir
             chevron
-            kanan={<Text style={{ color: t.w.abu, fontSize: t.fs(14) }}>{p.waktuPengingat}</Text>}
+            kanan={<Text style={{ color: t.w.abu, fontSize: t.fs(14) }}>{tr(p.waktuPengingat)}</Text>}
             onPress={() => bukaFitur('/fitur/pengingat', 'atur')}
           />
         </Kelompok>

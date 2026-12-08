@@ -6,6 +6,7 @@ import { Segmen } from '@/komponen/ui';
 import { hariRahinan, nomorHari } from '@/mesin';
 import { useKalender } from '@/state/kalender';
 import { useTema } from '@/tema';
+import { tr } from '@/bahasa';
 
 export default function PurnamaTilem() {
   const { hariIni } = useKalender();
@@ -34,7 +35,7 @@ export default function PurnamaTilem() {
               tanggal={x.h.tanggal}
               bawahAngka={hariPendek(x.h.tanggal)}
               judul={x.r.nama + (x.h.sasih.nampih ? ' (nampih)' : '')}
-              sub={isBerikut ? `Berikutnya · ${kapan(sisa)}` : x.r.perkiraan ? 'perkiraan' : undefined}
+              sub={isBerikut ? `${tr('Berikutnya')} · ${kapan(sisa)}` : x.r.perkiraan ? 'perkiraan' : undefined}
               lencana={tilem ? { teks: 'Tilem', warna: t.w.merah, isi: true } : { teks: 'Purnama', warna: t.w.fg }}
               sorot={isBerikut}
               akhir={akhir}

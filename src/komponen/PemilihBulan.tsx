@@ -16,8 +16,9 @@ import { hariDalamMinggu, hitungHari, jumlahHariBulan, samaTanggal, type Tanggal
 import { useMendatar } from '@/tata-letak';
 import { useGaya, useTema, type Tema } from '@/tema';
 import { IkonGaris, IkonPanah } from './Ikon';
+import { namaBulanPendek, tr } from '@/bahasa';
 
-const NAMA = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const NAMA = Array.from({ length: 12 }, (_, i) => i);
 const NAMA_PANJANG = [
   'Januari',
   'Februari',
@@ -121,19 +122,19 @@ export function PemilihBulan({
     >
       <View style={g.kepala}>
         <Pressable
-          accessibilityLabel="Tahun sebelumnya"
+          accessibilityLabel={tr('Tahun sebelumnya')}
           onPress={() => setTh((y) => Math.max(TAHUN_MIN, y - 1))}
           style={g.nav}
           hitSlop={6}
         >
           <IkonPanah warna={w.merah} arah="kiri" tinggi={18} />
         </Pressable>
-        <Pressable accessibilityLabel="Pilih tahun" accessibilityRole="button" onPress={() => setRol(true)} style={g.tahun}>
+        <Pressable accessibilityLabel={tr('Pilih tahun')} accessibilityRole="button" onPress={() => setRol(true)} style={g.tahun}>
           <Text style={g.tahunTeks}>{th}</Text>
           <IkonGaris d="M4 8l8 8 8-8" warna={w.amber} ukuran={13} />
         </Pressable>
         <Pressable
-          accessibilityLabel="Tahun berikutnya"
+          accessibilityLabel={tr('Tahun berikutnya')}
           onPress={() => setTh((y) => Math.min(TAHUN_MAX, y + 1))}
           style={g.nav}
           hitSlop={6}
@@ -142,7 +143,7 @@ export function PemilihBulan({
         </Pressable>
       </View>
       <Text style={g.sub}>
-        Saka {th - 79}/{th - 78} · ketuk bulan untuk membuka
+        Saka {th - 79}/{th - 78} · {tr('ketuk bulan untuk membuka')}
       </Text>
       <ScrollView contentContainerStyle={g.isi}>
         <View style={g.grid}>
@@ -158,7 +159,7 @@ export function PemilihBulan({
                 style={({ pressed }) => [g.bulan, { width: `${100 / kolom}%` }, pressed && { opacity: 0.6 }]}
               >
                 <View style={[g.bulanDalam, aktif && { backgroundColor: w.kartu }]}>
-                  <Text style={[g.namaBulan, { color: aktif ? w.amber : sekarang ? w.merah : w.fg }]}>{NAMA[bi]}</Text>
+                  <Text style={[g.namaBulan, { color: aktif ? w.amber : sekarang ? w.merah : w.fg }]}>{namaBulanPendek(bi)}</Text>
                   <View style={g.hari}>
                     {sel.map((c, i) => (
                       <View key={i} style={g.selWadah}>
@@ -207,10 +208,10 @@ export function PemilihBulan({
           <View style={[g.bulat, { backgroundColor: w.tilem, marginLeft: 10 }]} />
           <Text style={g.legendaTeks}>Tilem</Text>
         </View>
-        {!bertabel(th) && <Text style={g.perkiraan}>Purnama dan Tilem tahun ini masih perkiraan.</Text>}
+        {!bertabel(th) && <Text style={g.perkiraan}>{tr('Purnama dan Tilem tahun ini masih perkiraan.')}</Text>}
       </ScrollView>
       <Pressable onPress={tutup} accessibilityRole="button" style={g.tutup}>
-        <Text style={g.tutupTeks}>Tutup</Text>
+        <Text style={g.tutupTeks}>{tr('Tutup')}</Text>
       </Pressable>
       {rol && (
         <RollerTahun
@@ -255,16 +256,16 @@ export function RollerTahun({ awal, pilih, tutup }: { awal: number; pilih: (th: 
 
   return (
     <View style={StyleSheet.absoluteFill}>
-      <Pressable style={[StyleSheet.absoluteFill, g.latar]} onPress={tutup} accessibilityLabel="Tutup" />
+      <Pressable style={[StyleSheet.absoluteFill, g.latar]} onPress={tutup} accessibilityLabel={tr('Tutup')} />
       <Animated.View style={[g.lembar, { paddingBottom: Math.max(bottom, 16) + 8 }, muncul]} accessibilityViewIsModal>
         <View style={g.pegangan} />
         <View style={g.rolKepala}>
           <Pressable onPress={tutup} style={g.rolTombol} accessibilityRole="button">
-            <Text style={[g.rolAksi, { color: t.w.fg2 }]}>Batal</Text>
+            <Text style={[g.rolAksi, { color: t.w.fg2 }]}>{tr('Batal')}</Text>
           </Pressable>
-          <Text style={g.rolJudul}>Pilih tahun</Text>
+          <Text style={g.rolJudul}>{tr('Pilih tahun')}</Text>
           <Pressable onPress={() => pilih(th)} style={g.rolTombol} accessibilityRole="button">
-            <Text style={[g.rolAksi, { color: t.w.amber, fontWeight: '700' }]}>Pilih</Text>
+            <Text style={[g.rolAksi, { color: t.w.amber, fontWeight: '700' }]}>{tr('Pilih')}</Text>
           </Pressable>
         </View>
         <View style={g.rolWadah}>
@@ -292,7 +293,7 @@ export function RollerTahun({ awal, pilih, tutup }: { awal: number; pilih: (th: 
                     });
                   }}
                   accessibilityRole="button"
-                  accessibilityLabel={`${y}${bertabel(y) ? '' : ', perkiraan'}`}
+                  accessibilityLabel={`${y}${bertabel(y) ? '' : ', ' + tr('perkiraan')}`}
                   accessibilityState={{ selected: y === th }}
                 >
                   <Text
@@ -300,13 +301,13 @@ export function RollerTahun({ awal, pilih, tutup }: { awal: number; pilih: (th: 
                   >
                     {y}
                   </Text>
-                  {!bertabel(y) && <Text style={g.rolKira}>perkiraan</Text>}
+                  {!bertabel(y) && <Text style={g.rolKira}>{tr('perkiraan')}</Text>}
                 </Pressable>
               );
             })}
           </ScrollView>
         </View>
-        <Text style={g.rolCatatan}>1950–2100 · sudah bertabel: 2026–2027, lainnya perkiraan</Text>
+        <Text style={g.rolCatatan}>{tr('1950–2100 · sudah bertabel: 2026–2027, lainnya perkiraan')}</Text>
       </Animated.View>
     </View>
   );

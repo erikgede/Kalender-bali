@@ -8,6 +8,7 @@ import { useKalender } from '@/state/kalender';
 import { useMilik } from '@/state/milik';
 import { useEja } from '@/state/pengaturan';
 import { useTema } from '@/tema';
+import { tr } from '@/bahasa';
 
 export default function Otonan() {
   const { hariIni, bukaFitur } = useKalender();
@@ -23,12 +24,28 @@ export default function Otonan() {
     <LayarFitur judul="Otonan" sub="Berulang tiap 210 hari dari hari lahir">
       <JudulBagian>Data</JudulBagian>
       <Kelompok>
-        <IsianTeks label="Nama" nilai={nama} ubah={(s) => { setNama(s); setTersimpan(false); }} contoh="mis. Putu" />
-        <IsianTanggal label="Tanggal lahir" nilai={lahir} ubah={(x) => { setLahir(x); setTersimpan(false); }} akhir />
+        <IsianTeks
+          label="Nama"
+          nilai={nama}
+          ubah={(s) => {
+            setNama(s);
+            setTersimpan(false);
+          }}
+          contoh="mis. Putu"
+        />
+        <IsianTanggal
+          label="Tanggal lahir"
+          nilai={lahir}
+          ubah={(x) => {
+            setLahir(x);
+            setTersimpan(false);
+          }}
+          akhir
+        />
       </Kelompok>
       {h ? (
         <View style={{ borderWidth: 1, borderColor: t.w.amber, borderRadius: 14, padding: 12, marginTop: 14, gap: 8 }}>
-          <Text style={{ color: t.w.abu, fontSize: t.fs(12.5) }}>Otonan</Text>
+          <Text style={{ color: t.w.abu, fontSize: t.fs(12.5) }}>{tr('Otonan')}</Text>
           <Text style={{ color: t.w.fg, fontSize: t.fs(18), fontWeight: '700' }}>{wewaran}</Text>
           <Kelompok>
             {tanggalBerikutnya(hariIni, h.pawukon.indeks, 3).map((tg, i) => (
@@ -46,11 +63,19 @@ export default function Otonan() {
           />
         </View>
       ) : (
-        <Text style={{ color: t.w.abu, fontSize: t.fs(14), textAlign: 'center', marginVertical: 18 }}>Isi tanggal lahir untuk melihat otonan.</Text>
+        <Text style={{ color: t.w.abu, fontSize: t.fs(14), textAlign: 'center', marginVertical: 18 }}>
+          {tr('Isi tanggal lahir untuk melihat otonan.')}
+        </Text>
       )}
       <View style={{ height: 14 }} />
       <Kelompok>
-        <Baris judul="Lihat Otonan dan odalan saya" sub={`${daftar.length} tersimpan`} chevron akhir onPress={() => bukaFitur('/fitur/saya', null)} />
+        <Baris
+          judul="Lihat Otonan dan odalan saya"
+          sub={tr('{n} tersimpan', { n: daftar.length })}
+          chevron
+          akhir
+          onPress={() => bukaFitur('/fitur/saya', null)}
+        />
       </Kelompok>
     </LayarFitur>
   );

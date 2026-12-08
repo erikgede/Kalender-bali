@@ -3,15 +3,13 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { hariDalamMinggu, nomorHari, type Tanggal } from '@/mesin';
 import { useKalender } from '@/state/kalender';
 import { useGaya, type Tema } from '@/tema';
-
-export const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-export const HARI3 = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+import { namaBulanPendek, namaHariPendek, tr } from '@/bahasa';
 
 export function kapan(selisih: number) {
-  if (selisih === 0) return 'hari ini';
-  if (selisih === 1) return 'besok';
-  if (selisih === -1) return 'kemarin';
-  return selisih > 0 ? `${selisih} hari lagi` : `${-selisih} hari lalu`;
+  if (selisih === 0) return tr('hari ini');
+  if (selisih === 1) return tr('besok');
+  if (selisih === -1) return tr('kemarin');
+  return selisih > 0 ? tr('{n} hari lagi', { n: selisih }) : tr('{n} hari lalu', { n: -selisih });
 }
 
 /** Hook: buka tanggal tertentu di beranda (menutup panel & menu). */
@@ -49,20 +47,20 @@ export function BarisTanggal({ tanggal, judul, sub, kanan, bawahAngka, lencana, 
     <Pressable
       onPress={() => buka(tanggal)}
       accessibilityRole="button"
-      accessibilityLabel={`${tanggal.hari} ${BLN[tanggal.bulan - 1]} ${tanggal.tahun}, ${judul}. ${kapan(sisa)}`}
+      accessibilityLabel={`${tanggal.hari} ${namaBulanPendek(tanggal.bulan - 1)} ${tanggal.tahun}, ${tr(judul)}. ${kapan(sisa)}`}
       style={({ pressed }) => [gaya.baris, !akhir && gaya.garis, sorot && gaya.sorot, pressed && { opacity: 0.6 }]}
     >
       <View style={gaya.kolomAngka}>
         <Text style={gaya.angka}>{tanggal.hari}</Text>
-        <Text style={gaya.kecil}>{bawahAngka ?? `${BLN[tanggal.bulan - 1]} ${String(tanggal.tahun).slice(2)}`}</Text>
+        <Text style={gaya.kecil}>{bawahAngka ?? `${namaBulanPendek(tanggal.bulan - 1)} ${String(tanggal.tahun).slice(2)}`}</Text>
       </View>
       <View style={{ flex: 1, gap: 2 }}>
-        <Text style={gaya.judul}>{judul}</Text>
-        {sub ? <Text style={gaya.sub}>{sub}</Text> : null}
+        <Text style={gaya.judul}>{tr(judul)}</Text>
+        {sub ? <Text style={gaya.sub}>{tr(sub)}</Text> : null}
       </View>
       {lencana ? (
         <View style={[gaya.lencana, { borderColor: lencana.warna }, lencana.isi && { backgroundColor: lencana.warna }]}>
-          <Text style={[gaya.lencanaTeks, { color: lencana.isi ? '#FFFFFF' : lencana.warna }]}>{lencana.teks}</Text>
+          <Text style={[gaya.lencanaTeks, { color: lencana.isi ? '#FFFFFF' : lencana.warna }]}>{tr(lencana.teks)}</Text>
         </View>
       ) : (
         <Text style={gaya.kanan}>{kanan ?? kapan(sisa)}</Text>
@@ -72,7 +70,7 @@ export function BarisTanggal({ tanggal, judul, sub, kanan, bawahAngka, lencana, 
 }
 
 export function hariPendek(t: Tanggal) {
-  return HARI3[hariDalamMinggu(t)];
+  return namaHariPendek(hariDalamMinggu(t));
 }
 
 const buatGaya = (t: Tema) => {

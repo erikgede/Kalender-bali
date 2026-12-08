@@ -16,19 +16,20 @@ import { dariKunci, keKunci, type Tanggal } from '@/mesin';
 import { useMendatar } from '@/tata-letak';
 import { usePapanKetikWeb } from '@/papan-ketik-web';
 import { useGaya, useTema, type Tema } from '@/tema';
+import { tr } from '@/bahasa';
 
 /* ---------- Teks ---------- */
 
 export function JudulBagian({ children }: { children: string }) {
   const g = useGaya(gayaUi);
-  return <Text style={g.judulBagian}>{children.toUpperCase()}</Text>;
+  return <Text style={g.judulBagian}>{tr(children).toUpperCase()}</Text>;
 }
 
 export function Catatan({ children }: { children: ReactNode }) {
   const g = useGaya(gayaUi);
   return (
     <View style={g.catatan}>
-      <Text style={g.catatanTeks}>{children}</Text>
+      <Text style={g.catatanTeks}>{typeof children === 'string' ? tr(children) : children}</Text>
     </View>
   );
 }
@@ -58,8 +59,8 @@ export function Baris({ judul, sub, kanan, kiri, onPress, akhir, chevron, aksesL
     <>
       {kiri}
       <View style={{ flex: 1, gap: 2 }}>
-        <Text style={[g.barisJudul, sub ? g.barisJudulTebal : null]}>{judul}</Text>
-        {sub ? <Text style={g.barisSub}>{sub}</Text> : null}
+        <Text style={[g.barisJudul, sub ? g.barisJudulTebal : null]}>{tr(judul)}</Text>
+        {sub ? <Text style={g.barisSub}>{tr(sub)}</Text> : null}
       </View>
       {kanan}
       {chevron && <Text style={{ color: t.w.abuGelap, fontSize: 20, marginLeft: 4 }}>›</Text>}
@@ -71,7 +72,7 @@ export function Baris({ judul, sub, kanan, kiri, onPress, akhir, chevron, aksesL
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={aksesLabel ?? judul}
+      accessibilityLabel={aksesLabel ?? tr(judul)}
       style={({ pressed }) => [...gaya, pressed && { opacity: 0.6 }]}
     >
       {isi}
@@ -109,7 +110,7 @@ export function Segmen<T extends string>({
             style={[g.segmenItem, ringkas && g.segmenItemRingkas, aktif && g.segmenAktif]}
           >
             <Text style={[g.segmenTeks, aktif && g.segmenTeksAktif]} numberOfLines={1}>
-              {label ? label(p) : p}
+              {label ? label(p) : tr(p)}
             </Text>
           </Pressable>
         );
@@ -128,7 +129,7 @@ export function Chip({ teks, aktif, onPress, penuh }: { teks: string; aktif?: bo
       style={({ pressed }) => [g.chip, penuh && g.chipPenuh, aktif && g.chipAktif, pressed && { opacity: 0.7 }]}
     >
       <Text style={[g.chipTeks, aktif && g.chipTeksAktif]} numberOfLines={1} adjustsFontSizeToFit={penuh}>
-        {teks}
+        {tr(teks)}
       </Text>
     </Pressable>
   );
@@ -160,7 +161,7 @@ export function Saklar({ nyala, ubah, label }: { nyala: boolean; ubah: (b: boole
       onPress={() => ubah(!nyala)}
       accessibilityRole="switch"
       accessibilityState={{ checked: nyala }}
-      accessibilityLabel={label}
+      accessibilityLabel={tr(label)}
       hitSlop={8}
     >
       <Animated.View
@@ -205,7 +206,7 @@ export function Tombol({
       accessibilityRole="button"
       style={({ pressed }) => [utama ? g.tombolUtama : g.tombolGaris, (pressed || nonaktif) && { opacity: 0.5 }]}
     >
-      <Text style={utama ? g.tombolUtamaTeks : g.tombolGarisTeks}>{teks}</Text>
+      <Text style={utama ? g.tombolUtamaTeks : g.tombolGarisTeks}>{tr(teks)}</Text>
     </Pressable>
   );
 }
@@ -228,13 +229,13 @@ export function IsianTeks({
   const t = useTema();
   return (
     <View style={[g.baris, !akhir && g.barisGaris]}>
-      <Text style={[g.barisJudul, { flexShrink: 0 }]}>{label}</Text>
+      <Text style={[g.barisJudul, { flexShrink: 0 }]}>{tr(label)}</Text>
       <TextInput
         value={nilai}
         onChangeText={ubah}
-        placeholder={contoh}
+        placeholder={contoh ? tr(contoh) : undefined}
         placeholderTextColor={t.w.abuGelap}
-        accessibilityLabel={label}
+        accessibilityLabel={tr(label)}
         style={g.isian}
       />
     </View>
@@ -268,7 +269,7 @@ export function IsianTanggal({
   const salah = teks.replace(/\D/g, '').length === 8 && !nilai;
   return (
     <View style={[g.baris, !akhir && g.barisGaris]}>
-      <Text style={[g.barisJudul, { flexShrink: 0 }]}>{label}</Text>
+      <Text style={[g.barisJudul, { flexShrink: 0 }]}>{tr(label)}</Text>
       <TextInput
         value={teks}
         onChangeText={(s) => {
@@ -283,11 +284,11 @@ export function IsianTanggal({
           const tgl = d.length === 8 ? dariKunci(`${d.slice(4)}-${d.slice(2, 4)}-${d.slice(0, 2)}`) : null;
           ubah(tgl && tgl.tahun >= 1900 && tgl.tahun <= 2100 ? tgl : null);
         }}
-        placeholder="hh/bb/tttt"
+        placeholder={tr('hh/bb/tttt')}
         placeholderTextColor={t.w.abuGelap}
         keyboardType="number-pad"
         maxLength={10}
-        accessibilityLabel={`${label}, format hari bulan tahun`}
+        accessibilityLabel={tr('{label}, format hari bulan tahun', { label: tr(label) })}
         style={[g.isian, salah && { color: t.w.tilem }]}
       />
     </View>
@@ -380,7 +381,7 @@ export function Lembar({
         <View style={g.pegangan} />
         <View style={g.lembarKepala}>
           <Text style={mengambang && !mendatar && !ringkas ? g.lembarJudulBesar : g.lembarJudul} accessibilityRole="header">
-            {judul}
+            {tr(judul)}
           </Text>
           <Pressable
             onPress={tutup}
@@ -388,7 +389,7 @@ export function Lembar({
             accessibilityRole="button"
             style={mengambang && !mendatar && !ringkas && { position: 'absolute', right: 0, top: -6 }}
           >
-            <Text style={g.tutup}>{teksTutup}</Text>
+            <Text style={g.tutup}>{tr(teksTutup)}</Text>
           </Pressable>
         </View>
       </View>

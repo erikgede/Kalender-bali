@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useGaya, useTema, type Tema } from '@/tema';
 import { IkonGaris, PATH } from './Ikon';
 import { Lembar } from './ui';
+import { tr } from '@/bahasa';
 
 const ITEM: { judul: string; sub: string; ikon: string; warna: 'fg' | 'merah' | 'kuning'; ke: Href }[] = [
   {
@@ -37,8 +38,8 @@ export function PanelTambah({ tutup }: { tutup: () => void }) {
               <IkonGaris d={it.ikon} warna={warna[it.warna]} />
             </View>
             <View style={{ flex: 1, gap: 2 }}>
-              <Text style={gaya.judul}>{it.judul}</Text>
-              <Text style={gaya.sub}>{it.sub}</Text>
+              <Text style={gaya.judul}>{tr(it.judul)}</Text>
+              <Text style={gaya.sub}>{tr(it.sub)}</Text>
             </View>
             <Text style={gaya.chevron}>›</Text>
           </Pressable>

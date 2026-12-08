@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { AccessibilityInfo } from 'react-native';
+import { aturBahasa, type Bahasa } from '@/bahasa';
 
 export type JenisPengingat =
   | 'Kajeng Kliwon'
@@ -13,10 +14,18 @@ export type JenisPengingat =
   | 'Otonan dan odalan saya';
 
 export const SEMUA_PENGINGAT: JenisPengingat[] = [
-  'Kajeng Kliwon', 'Purnama', 'Tilem', 'Tumpek', 'Buda Cemeng', 'Anggara Kasih', 'Hari raya besar', 'Otonan dan odalan saya',
+  'Kajeng Kliwon',
+  'Purnama',
+  'Tilem',
+  'Tumpek',
+  'Buda Cemeng',
+  'Anggara Kasih',
+  'Hari raya besar',
+  'Otonan dan odalan saya',
 ];
 
 export interface Pengaturan {
+  bahasa: Bahasa;
   tema: 'Gelap' | 'Terang';
   huruf: 'A' | 'A+' | 'A++';
   animasi: boolean;
@@ -29,6 +38,7 @@ export interface Pengaturan {
 }
 
 const BAWAAN: Pengaturan = {
+  bahasa: 'id',
   tema: 'Gelap',
   huruf: 'A',
   animasi: true,
@@ -58,7 +68,9 @@ export function PenyediaPengaturan({ children }: { children: ReactNode }) {
       .then((v) => v && setP((lama) => ({ ...lama, ...JSON.parse(v) })))
       .catch(() => {})
       .finally(() => setSiap(true));
-    AccessibilityInfo.isReduceMotionEnabled().then(setKurangiGerak).catch(() => {});
+    AccessibilityInfo.isReduceMotionEnabled()
+      .then(setKurangiGerak)
+      .catch(() => {});
     const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setKurangiGerak);
     return () => sub.remove();
   }, []);
@@ -71,6 +83,8 @@ export function PenyediaPengaturan({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  // Bahasa aktif diatur sebelum anak-anak dirender, supaya tr() di seluruh app ikut.
+  aturBahasa(p.bahasa);
   const nilai = useMemo(() => ({ ...p, ubah, kurangiGerak, siap }), [p, ubah, kurangiGerak, siap]);
   return <Ctx.Provider value={nilai}>{children}</Ctx.Provider>;
 }
