@@ -12,8 +12,19 @@ export function Jam({ skala, gerak }: { skala: number; gerak: boolean }) {
   const gaya = useGaya(buatGaya);
   const [kini, setKini] = useState(() => new Date());
   useEffect(() => {
-    const t = setInterval(() => setKini(new Date()), gerak ? 1000 : 10_000);
-    return () => clearInterval(t);
+    // Tiap detik, juga saat animasi mati: titik detik lalu berdetik (lompat per detik) seperti demo.
+    let t: ReturnType<typeof setInterval> | undefined;
+    const awal = setTimeout(
+      () => {
+        setKini(new Date());
+        t = setInterval(() => setKini(new Date()), 1000);
+      },
+      1000 - (Date.now() % 1000),
+    );
+    return () => {
+      clearTimeout(awal);
+      if (t) clearInterval(t);
+    };
   }, [gerak]);
 
   const detik = useRef(new Animated.Value(0)).current;
@@ -30,7 +41,7 @@ export function Jam({ skala, gerak }: { skala: number; gerak: boolean }) {
 
   const H = kini.getHours();
   const M = kini.getMinutes();
-  const m = M + kini.getSeconds() / 60;
+  const m = gerak ? M + kini.getSeconds() / 60 : M;
   const jamDeg = ((H % 12) + m / 60) * 30;
   const menitDeg = m * 6;
   const px = (v: number) => v * skala;
@@ -66,7 +77,12 @@ export function Jam({ skala, gerak }: { skala: number; gerak: boolean }) {
           transform: [{ rotate: `${menitDeg}deg` }],
         }}
       >
-        <View style={[gaya.segitiga, { left: px(192 - 10), borderLeftWidth: px(10), borderRightWidth: px(10), borderBottomWidth: px(26) }]} />
+        <View
+          style={[
+            gaya.segitiga,
+            { left: px(192 - 10), borderLeftWidth: px(10), borderRightWidth: px(10), borderBottomWidth: px(26) },
+          ]}
+        />
         <Text
           style={[
             gaya.menit,
@@ -102,34 +118,34 @@ export function Jam({ skala, gerak }: { skala: number; gerak: boolean }) {
 const buatGaya = (t: Tema) => {
   const w = t.w;
   return StyleSheet.create({
-  segitiga: {
-    position: 'absolute',
-    top: 0,
-    width: 0,
-    height: 0,
-    borderLeftColor: 'transparent',
-    borderRightColor: 'transparent',
-    borderBottomColor: w.fg,
-  },
-  menit: { position: 'absolute', textAlign: 'center', fontWeight: '700', color: w.bg },
-  detik: {
-    position: 'absolute',
-    borderRadius: 99,
-    backgroundColor: w.merah,
-    shadowColor: w.merah,
-    shadowOpacity: 0.7,
-    shadowRadius: 4,
-  },
-  kotakJam: {
-    position: 'absolute',
-    borderRadius: 4,
-    backgroundColor: w.amber,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: w.amber,
-    shadowOpacity: 0.55,
-    shadowRadius: 8,
-  },
-  teksJam: { fontWeight: '700', color: w.gelapTeks },
-});
+    segitiga: {
+      position: 'absolute',
+      top: 0,
+      width: 0,
+      height: 0,
+      borderLeftColor: 'transparent',
+      borderRightColor: 'transparent',
+      borderBottomColor: w.fg,
+    },
+    menit: { position: 'absolute', textAlign: 'center', fontWeight: '700', color: w.bg },
+    detik: {
+      position: 'absolute',
+      borderRadius: 99,
+      backgroundColor: w.merah,
+      shadowColor: w.merah,
+      shadowOpacity: 0.7,
+      shadowRadius: 4,
+    },
+    kotakJam: {
+      position: 'absolute',
+      borderRadius: 4,
+      backgroundColor: w.amber,
+      alignItems: 'center',
+      justifyContent: 'center',
+      shadowColor: w.amber,
+      shadowOpacity: 0.55,
+      shadowRadius: 8,
+    },
+    teksJam: { fontWeight: '700', color: w.gelapTeks },
+  });
 };

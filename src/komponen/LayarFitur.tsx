@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useMasukLayar } from '@/gerak-layar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useKalender } from '@/state/kalender';
 import { useMendatar } from '@/tata-letak';
@@ -16,8 +17,9 @@ export function LayarFitur({ judul, sub, children }: { judul: string; sub?: stri
   const { top, bottom } = useSafeAreaInsets();
   const { kembali, keBeranda } = useKalender();
   const mendatar = useMendatar();
+  const masuk = useMasukLayar('maju');
   return (
-    <View style={[gaya.akar, { paddingTop: top }]}>
+    <Animated.View style={[gaya.akar, { paddingTop: top }, masuk]}>
       <Pressable onPress={kembali} hitSlop={10} accessibilityRole="button" accessibilityLabel="Kembali" style={gaya.kembali}>
         <IkonGaris d={PATH.kembali} warna={w.amber} ukuran={22} />
         <Text style={gaya.kembaliTeks}>Kembali</Text>
@@ -30,16 +32,12 @@ export function LayarFitur({ judul, sub, children }: { judul: string; sub?: stri
         {children}
       </ScrollView>
       <View style={[gaya.bawah, { paddingBottom: Math.max(bottom, mendatar ? 4 : 10) }]}>
-        <Pressable
-          onPress={keBeranda}
-          accessibilityRole="button"
-          style={[gaya.beranda, mendatar && gaya.berandaMendatar]}
-        >
+        <Pressable onPress={keBeranda} accessibilityRole="button" style={[gaya.beranda, mendatar && gaya.berandaMendatar]}>
           <IkonGaris d={PATH.rumah} warna={w.amber} ukuran={24} />
           <Text style={gaya.berandaTeks}>Beranda</Text>
         </Pressable>
       </View>
-    </View>
+    </Animated.View>
   );
 }
 

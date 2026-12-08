@@ -1,6 +1,6 @@
 import { Image, Text, View } from 'react-native';
 import { LayarFitur } from '@/komponen/LayarFitur';
-import { Baris, Catatan, Kelompok } from '@/komponen/ui';
+import { Baris, Kelompok } from '@/komponen/ui';
 import { useKalender } from '@/state/kalender';
 import { useTema } from '@/tema';
 
@@ -21,7 +21,6 @@ export default function Tentang() {
         <Baris judul="Cara pakai" sub="Gerakan dan tombol di aplikasi" chevron onPress={() => bukaFitur('/fitur/cara-pakai', null)} />
         <Baris judul="Dukung Bli Bali" sub="Sukarela" chevron akhir onPress={() => bukaFitur('/fitur/dukung', null)} />
       </Kelompok>
-      <Catatan>Semua hitungan berjalan langsung di HP, tanpa internet. Acuan: m.kalenderbali.org dan kalenderbali.com; sedang dicek oleh pakar wariga.</Catatan>
     </LayarFitur>
   );
 }

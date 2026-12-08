@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { BarisTanggal, hariPendek, kapan } from '@/komponen/BarisTanggal';
 import { LayarFitur } from '@/komponen/LayarFitur';
 import { KelompokBulan, kelompokkanPerBulan } from '@/komponen/KelompokBulan';
-import { Catatan, Segmen } from '@/komponen/ui';
+import { Segmen } from '@/komponen/ui';
 import { hariRahinan, nomorHari } from '@/mesin';
 import { useKalender } from '@/state/kalender';
 import { useTema } from '@/tema';
@@ -22,7 +22,6 @@ export default function PurnamaTilem() {
   return (
     <LayarFitur judul="Purnama dan Tilem" sub="Daftar per sasih">
       <Segmen pilihan={['Mendatang', 'Semua'] as const} nilai={mode} ubah={setMode} />
-      <Catatan>Tabel resmi tersedia sampai Desember 2027 (2027 dari kalenderbali.com, menunggu cek pakar). Setelah itu dihitung dengan rumus dan diberi label perkiraan.</Catatan>
       <KelompokBulan
         grup={kelompokkanPerBulan(daftar, (x) => x.h.tanggal)}
         render={(x, akhir) => {

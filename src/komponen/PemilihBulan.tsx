@@ -207,7 +207,7 @@ export function PemilihBulan({
           <View style={[g.bulat, { backgroundColor: w.tilem, marginLeft: 10 }]} />
           <Text style={g.legendaTeks}>Tilem</Text>
         </View>
-        {!bertabel(th) && <Text style={g.perkiraan}>Purnama dan Tilem tahun ini masih perkiraan, belum dicek pakar.</Text>}
+        {!bertabel(th) && <Text style={g.perkiraan}>Purnama dan Tilem tahun ini masih perkiraan.</Text>}
       </ScrollView>
       <Pressable onPress={tutup} accessibilityRole="button" style={g.tutup}>
         <Text style={g.tutupTeks}>Tutup</Text>

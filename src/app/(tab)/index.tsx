@@ -19,6 +19,7 @@ import { Ring3 } from '@/komponen/Ring3';
 import { Ring10 } from '@/komponen/Ring10';
 import { hitungHari } from '@/mesin';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useKembaliFokus } from '@/gerak-layar';
 import { useKalender } from '@/state/kalender';
 import { useMendatar } from '@/tata-letak';
 import { usePengaturan } from '@/state/pengaturan';
@@ -163,6 +164,10 @@ export default function Beranda() {
       .catch(() => {});
   }, [petunjukUlang]);
 
+  // Kembali ke beranda dari layar lain: 3 ring diputar masuk lagi, seperti demo yang memuat ulang beranda.
+  const [masukN, setMasukN] = useState(0);
+  useKembaliFokus(useCallback(() => setMasukN((n) => n + 1), []));
+
   const h = useMemo(() => hitungHari(tanggal), [tanggal]);
   const sepuluh = ring === '10' || tahan;
 
@@ -229,8 +234,17 @@ export default function Beranda() {
             <Ring10 lebar={lebar} wewaran={h.wewaran} gerak={gerak && !tahan} />
           ) : (
             <>
-              <Ring3 lebar={lebar} saptawara={h.wewaran[6]} pancawara={h.wewaran[4]} triwara={h.wewaran[2]} wuku={h.wuku} />
-              <Jam skala={s} gerak={gerak} />
+              <Ring3
+                key={masukN}
+                lebar={lebar}
+                saptawara={h.wewaran[6]}
+                pancawara={h.wewaran[4]}
+                triwara={h.wewaran[2]}
+                wuku={h.wuku}
+                gerak={gerak}
+              >
+                <Jam skala={s} gerak={gerak} />
+              </Ring3>
             </>
           )}
 
