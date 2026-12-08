@@ -56,7 +56,7 @@ export function Baris({ judul, sub, kanan, kiri, onPress, akhir, chevron, aksesL
     <>
       {kiri}
       <View style={{ flex: 1, gap: 2 }}>
-        <Text style={g.barisJudul}>{judul}</Text>
+        <Text style={[g.barisJudul, sub ? g.barisJudulTebal : null]}>{judul}</Text>
         {sub ? <Text style={g.barisSub}>{sub}</Text> : null}
       </View>
       {kanan}
@@ -337,7 +337,8 @@ export function gayaUi(t: Tema) {
     kelompok: { backgroundColor: w.kartu, borderRadius: 12, overflow: 'hidden' },
     baris: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 11, minHeight: 48 },
     barisGaris: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: w.garis3 },
-    barisJudul: { color: w.fg, fontSize: t.fs(15.5), fontWeight: '600', flexShrink: 1 },
+    barisJudul: { color: w.fg, fontSize: t.fs(15.5), fontWeight: '400', flexShrink: 1 },
+    barisJudulTebal: { fontWeight: '600' },
     barisSub: { color: w.abu, fontSize: t.fs(12.5) },
     segmen: { flexDirection: 'row', backgroundColor: w.garis2, borderRadius: 9, padding: 2 },
     segmenItem: { flex: 1, paddingVertical: 7, paddingHorizontal: 8, borderRadius: 7, alignItems: 'center' },

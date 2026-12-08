@@ -1,4 +1,5 @@
-import { router, type Href } from 'expo-router';
+import type { Href } from 'expo-router';
+import { useKalender } from '@/state/kalender';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useGaya, useTema, type Tema } from '@/tema';
@@ -13,6 +14,7 @@ const ITEM: { judul: string; sub: string; ikon: string; warna: 'fg' | 'merah' | 
 
 /** Lembar tombol +: pengingat, otonan, piodalan. */
 export function PanelTambah({ tutup }: { tutup: () => void }) {
+  const { bukaFitur } = useKalender();
   const t = useTema();
   const gaya = useGaya(buatGaya);
   const bawah = useSafeAreaInsets().bottom;
@@ -23,10 +25,7 @@ export function PanelTambah({ tutup }: { tutup: () => void }) {
         {ITEM.map((it, i) => (
           <Pressable
             key={it.judul}
-            onPress={() => {
-              tutup();
-              router.push(it.ke);
-            }}
+            onPress={() => bukaFitur(it.ke, 'tambah')}
             accessibilityRole="button"
             style={({ pressed }) => [gaya.item, i < ITEM.length - 1 && gaya.garis, pressed && { opacity: 0.6 }]}
           >

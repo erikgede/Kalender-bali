@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { useKalender } from '@/state/kalender';
 import { Pressable, ScrollView, Text } from 'react-native';
 import { usePengaturan } from '@/state/pengaturan';
 import { useTema } from '@/tema';
@@ -6,6 +6,7 @@ import { Baris, JudulBagian, Kelompok, Lembar, Saklar, Segmen } from './ui';
 
 /** Panel Pengaturan mengambang di atas dock. */
 export function PanelPengaturan({ tutup }: { tutup: () => void }) {
+  const { bukaFitur } = useKalender();
   const p = usePengaturan();
   const t = useTema();
   return (
@@ -54,10 +55,7 @@ export function PanelPengaturan({ tutup }: { tutup: () => void }) {
             akhir
             chevron
             kanan={<Text style={{ color: t.w.abu, fontSize: t.fs(14) }}>{p.waktuPengingat}</Text>}
-            onPress={() => {
-              tutup();
-              router.push('/fitur/pengingat');
-            }}
+            onPress={() => bukaFitur('/fitur/pengingat', 'atur')}
           />
         </Kelompok>
       </ScrollView>

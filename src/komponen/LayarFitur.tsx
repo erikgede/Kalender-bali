@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -6,11 +5,6 @@ import { useKalender } from '@/state/kalender';
 import { useMendatar } from '@/tata-letak';
 import { useGaya, useTema, type Tema } from '@/tema';
 import { IkonGaris, PATH } from './Ikon';
-
-export function kembali() {
-  if (router.canGoBack()) router.back();
-  else router.replace('/');
-}
 
 /**
  * Bingkai layar fitur dari menu ☰ / tombol +: Kembali di kiri atas (selalu mundur satu langkah),
@@ -20,7 +14,7 @@ export function LayarFitur({ judul, sub, children }: { judul: string; sub?: stri
   const gaya = useGaya(buatGaya);
   const { w } = useTema();
   const { top, bottom } = useSafeAreaInsets();
-  const { setGeser, setPanel } = useKalender();
+  const { kembali, keBeranda } = useKalender();
   const mendatar = useMendatar();
   return (
     <View style={[gaya.akar, { paddingTop: top }]}>
@@ -37,11 +31,7 @@ export function LayarFitur({ judul, sub, children }: { judul: string; sub?: stri
       </ScrollView>
       <View style={[gaya.bawah, { paddingBottom: Math.max(bottom, mendatar ? 4 : 10) }]}>
         <Pressable
-          onPress={() => {
-            setGeser(0);
-            setPanel(null);
-            router.dismissTo('/');
-          }}
+          onPress={keBeranda}
           accessibilityRole="button"
           style={[gaya.beranda, mendatar && gaya.berandaMendatar]}
         >

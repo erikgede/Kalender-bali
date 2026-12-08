@@ -109,6 +109,22 @@ export function IkonGaris({ d, warna, ukuran = 20 }: P & { d: string }) {
   );
 }
 
+/** Tangan menunjuk (petunjuk ketuk / geser). */
+export function IkonTangan({ warna }: { warna: string }) {
+  return (
+    <Svg width={20} height={22} viewBox="0 0 20 22">
+      <Path
+        d="M7 11V3.5a1.6 1.6 0 0 1 3.2 0V10M10.2 9V8a1.6 1.6 0 0 1 3.2 0v2M13.4 10a1.6 1.6 0 0 1 3.2 0v4.5c0 3.6-2.4 6.5-6 6.5-2.3 0-3.8-1-5-2.8L2.6 13.5a1.5 1.5 0 0 1 2.4-1.8L7 14"
+        stroke={warna}
+        strokeWidth={1.6}
+        fill="none"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
 export const PATH = {
   lonceng: 'M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4',
   bulan: 'M12 3a9 9 0 1 0 9 9A7 7 0 0 1 12 3z',

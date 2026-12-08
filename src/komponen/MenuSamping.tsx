@@ -1,4 +1,4 @@
-import { router, type Href } from 'expo-router';
+import type { Href } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import { Animated, Easing, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -39,7 +39,7 @@ const KELOMPOK: { judul: string; item: Item[] }[] = [
 
 /** Menu ☰: laci dari kiri, berkelompok (keputusan pemilik 7 Des). */
 export function MenuSamping() {
-  const { setMenu } = useKalender();
+  const { setMenu, bukaFitur } = useKalender();
   const t = useTema();
   const w = t.w;
   const gaya = useGaya(buatGaya);
@@ -79,10 +79,7 @@ export function MenuSamping() {
               {k.item.map((it) => (
                 <Pressable
                   key={it.judul}
-                  onPress={() => {
-                    setMenu(false);
-                    router.push(it.ke);
-                  }}
+                  onPress={() => bukaFitur(it.ke, 'menu')}
                   accessibilityRole="link"
                   style={({ pressed }) => [gaya.item, pressed && { opacity: 0.6 }]}
                 >

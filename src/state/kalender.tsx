@@ -1,9 +1,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { router, type Href } from 'expo-router';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { hariIni, tambahHari, type Tanggal } from '@/mesin';
 
 export type ModeRing = '3' | '10';
 export type Panel = 'cari' | 'atur' | null;
+/** Lapisan asal sebuah layar fitur, dibuka lagi saat menekan Kembali. */
+export type Asal = 'menu' | 'tambah' | 'cari' | 'atur' | null;
 
 interface NilaiKalender {
   /** Selisih hari dari hari ini yang sedang dilihat di beranda. */
@@ -20,6 +23,12 @@ interface NilaiKalender {
   setMenu: (b: boolean) => void;
   tambah: boolean;
   setTambah: (b: boolean) => void;
+  /** Buka layar fitur sambil mengingat lapisan asalnya (menu ☰, panel +, Cari, Pengaturan). */
+  bukaFitur: (ke: Href, asal: Asal) => void;
+  /** Kembali satu langkah: tutup layar fitur dan buka lagi lapisan asalnya. */
+  kembali: () => void;
+  /** Pulang ke beranda dan lupakan semua asal. */
+  keBeranda: () => void;
 }
 
 const Ctx = createContext<NilaiKalender | null>(null);
@@ -32,6 +41,37 @@ export function PenyediaKalender({ children }: { children: ReactNode }) {
   const [panel, setPanel] = useState<Panel>(null);
   const [menu, setMenu] = useState(false);
   const [tambah, setTambah] = useState(false);
+  const asal = useRef<Asal[]>([]);
+
+  const bukaUlang = useCallback((a: Asal) => {
+    if (a === 'menu') setMenu(true);
+    else if (a === 'tambah') setTambah(true);
+    else if (a === 'cari' || a === 'atur') setPanel(a);
+  }, []);
+
+  const bukaFitur = useCallback((ke: Href, a: Asal) => {
+    setMenu(false);
+    setTambah(false);
+    setPanel(null);
+    asal.current.push(a);
+    router.push(ke);
+  }, []);
+
+  const kembali = useCallback(() => {
+    const a = asal.current.pop() ?? null;
+    if (router.canGoBack()) router.back();
+    else router.replace('/');
+    bukaUlang(a);
+  }, [bukaUlang]);
+
+  const keBeranda = useCallback(() => {
+    asal.current = [];
+    setGeser(0);
+    setPanel(null);
+    setMenu(false);
+    setTambah(false);
+    router.dismissTo('/');
+  }, []);
 
   useEffect(() => {
     AsyncStorage.getItem(KUNCI_RING)
@@ -64,8 +104,11 @@ export function PenyediaKalender({ children }: { children: ReactNode }) {
       setMenu,
       tambah,
       setTambah,
+      bukaFitur,
+      kembali,
+      keBeranda,
     }),
-    [geser, hari, ring, setRing, panel, menu, tambah],
+    [geser, hari, ring, setRing, panel, menu, tambah, bukaFitur, kembali, keBeranda],
   );
   return <Ctx.Provider value={nilai}>{children}</Ctx.Provider>;
 }
