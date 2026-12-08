@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import { dariKunci, keKunci, type Tanggal } from '@/mesin';
 import { useMendatar } from '@/tata-letak';
+import { usePapanKetikWeb } from '@/papan-ketik-web';
 import { useGaya, useTema, type Tema } from '@/tema';
 
 /* ---------- Teks ---------- */
@@ -321,6 +322,22 @@ export function Lembar({
   const g = useGaya(gayaUi);
   const t = useTema();
   const mendatar = useMendatar();
+  // Papan ketik (web): naikkan tepi bawah panel di atas papan ketik, tata letak lain tetap diam.
+  const papan = usePapanKetikWeb();
+  const kotak = useRef<unknown>(null);
+  const [angkat, setAngkat] = useState(0);
+  useEffect(() => {
+    if (!mengambang) return;
+    const el = kotak.current as unknown as HTMLElement | null;
+    const induk = el?.parentElement;
+    if (!papan || !induk) return setAngkat(0);
+    // Jarak tepi bawah wadah panel ke bawah layar (tanpa imbangan geser di #root).
+    const geser = Math.max(0, Math.round(window.visualViewport?.offsetTop ?? 0));
+    const sisaBawah = window.innerHeight - (induk.getBoundingClientRect().bottom - geser);
+    setAngkat(Math.max(0, papan - sisaBawah));
+    // Setelah panel memendek, pastikan isian yang aktif tetap terlihat.
+    setTimeout(() => (document.activeElement as HTMLElement | null)?.scrollIntoView?.({ block: 'nearest' }), 60);
+  }, [papan, mengambang]);
   const naik = useRef(new Animated.Value(t.gerak ? 0 : 1)).current;
   useEffect(() => {
     if (!t.gerak) return;
@@ -346,10 +363,12 @@ export function Lembar({
   );
   return (
     <Animated.View
+      ref={kotak as never}
       accessibilityViewIsModal
       style={[
         mengambang ? [g.panel, ringkas && g.panelRingkas] : [g.lembar, { alignSelf: 'center', width: '100%', maxWidth: 640 }],
         tinggi !== undefined && { height: tinggi },
+        angkat > 0 && { bottom: 6 + angkat },
         {
           opacity: naik,
           transform: [{ translateY: Animated.add(naik.interpolate({ inputRange: [0, 1], outputRange: [40, 0] }), tarik) }],

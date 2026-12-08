@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useMasukLayar } from '@/gerak-layar';
+import { usePapanKetikWeb } from '@/papan-ketik-web';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useKalender } from '@/state/kalender';
 import { useMendatar } from '@/tata-letak';
@@ -18,13 +19,18 @@ export function LayarFitur({ judul, sub, children }: { judul: string; sub?: stri
   const { kembali, keBeranda } = useKalender();
   const mendatar = useMendatar();
   const masuk = useMasukLayar('maju');
+  // Web: halaman tidak ikut terangkat saat papan ketik muncul; isi bisa digulir melewati papan ketik.
+  const papan = usePapanKetikWeb();
   return (
     <Animated.View style={[gaya.akar, { paddingTop: top }, masuk]}>
       <Pressable onPress={kembali} hitSlop={10} accessibilityRole="button" accessibilityLabel="Kembali" style={gaya.kembali}>
         <IkonGaris d={PATH.kembali} warna={w.amber} ukuran={22} />
         <Text style={gaya.kembaliTeks}>Kembali</Text>
       </Pressable>
-      <ScrollView contentContainerStyle={gaya.isi} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        contentContainerStyle={[gaya.isi, papan > 0 && { paddingBottom: 32 + papan }]}
+        keyboardShouldPersistTaps="handled"
+      >
         <Text style={gaya.judul} accessibilityRole="header">
           {judul}
         </Text>
