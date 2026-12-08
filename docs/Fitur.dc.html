@@ -167,7 +167,7 @@ input,select{color-scheme:dark}
 
     <!-- dukung pengembang -->
     <sc-if value="{{isDukung}}" hint-placeholder-val="{{ false }}">
-      <div style="margin:18px 16px 0;padding:14px 16px;border-radius:14px;background:var(--card);font-size:calc(15px * var(--fs));line-height:1.55">Kalender Bali ini gratis dan tanpa iklan. Kalau aplikasi ini bermanfaat untuk Anda dan keluarga, Anda bisa ikut mendukung pengembangannya. Setiap dukungan membantu kami menjaga data tetap akurat dan menambah fitur baru. Suksma!</div>
+      <div style="margin:18px 16px 0;padding:14px 16px;border-radius:14px;background:var(--card);font-size:calc(15px * var(--fs));line-height:1.55">Kalender Bali ini gratis untuk semua, didukung sponsor lokal. Kalau aplikasi ini bermanfaat untuk Anda dan keluarga, Anda bisa ikut mendukung pengembangannya. Setiap dukungan membantu kami menjaga data tetap akurat dan menambah fitur baru. Suksma!</div>
       <div style="margin:12px 16px 0;border-radius:14px;background:var(--card);overflow:hidden">
         <button onClick="{{togRek}}" aria-expanded="{{rekBukaStr}}" style="display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:0 14px;border:none;background:transparent;color:var(--fg);font:inherit;font-size:calc(15px * var(--fs));font-weight:600;text-align:left;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" stroke="var(--amber)" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg><span style="flex:1">Dukung lewat transfer</span><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" style="{{rekPanah}}"><path d="M3 5l4 4 4-4" stroke="#8E8E93" stroke-width="2" fill="none" stroke-linecap="round"></path></svg></button>
         <sc-if value="{{rekBuka}}" hint-placeholder-val="{{ false }}">
@@ -194,14 +194,10 @@ input,select{color-scheme:dark}
         <sc-if value="{{t.nanti}}" hint-placeholder-val="{{ false }}"><span style="font-size:calc(11px * var(--fs));color:#8E8E93;border:1px solid var(--line3);border-radius:999px;padding:2px 8px">Nanti</span></sc-if>
       </a>
     </sc-for>
-    <!-- sponsor (contoh) -->
+    <!-- ruang sponsor (kosong sampai ada sponsor) -->
     <sc-if value="{{adaSponsor}}" hint-placeholder-val="{{ false }}">
       <div style="margin:22px 28px 0;font-size:calc(12px * var(--fs));letter-spacing:0.08em;color:#8E8E93">DIDUKUNG OLEH</div>
-      <div style="margin:6px 16px 0;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--card)">
-        <span style="width:44px;height:44px;flex:none;border-radius:10px;background:var(--line2);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:calc(15px * var(--fs));color:var(--amber)">TO</span>
-        <span style="display:flex;flex-direction:column;gap:2px;min-width:0;flex:1"><span style="font-size:calc(15px * var(--fs));font-weight:600">Toko Oleh-oleh Contoh</span><span style="font-size:calc(12.5px * var(--fs));color:#8E8E93">Jajan, banten dan oleh-oleh khas Bali</span></span>
-        <span style="flex:none;font-size:calc(11px * var(--fs));color:#8E8E93;border:1px solid var(--line3);border-radius:4px;padding:1px 5px">Contoh sponsor</span>
-      </div>
+      <div aria-label="Ruang sponsor" style="margin:8px 16px 0;height:72px;box-sizing:border-box;border-radius:14px;border:1.5px dashed var(--line3);display:flex;align-items:center;justify-content:center;font-size:calc(12px * var(--fs));letter-spacing:0.08em;color:#8E8E93">SPONSOR</div>
     </sc-if>
   </div>
   <nav aria-label="Navigasi" style="flex:none;margin:6px 10px 18px;height:64px;border-radius:30px;border:1.5px solid var(--line3);display:flex;align-items:center;justify-content:center;padding:0 10px">
@@ -310,7 +306,7 @@ class Component extends DCLogic {
       optSapta: SAPTA.map((n, i) => ({ v: String(i), n })), optWuku: WUKU.map((n, i) => ({ v: String(i), n: (i + 1) + '. ' + n })),
       setNama: (e) => this.setState({ nama: e.target.value, ok: false }), setTgl: (e) => this.setState({ tgl: e.target.value, ok: false }),
       setSapta: (e) => this.setState({ sapta: e.target.value, ok: false }), setWuku: (e) => this.setState({ wuku: e.target.value, ok: false }),
-      isPengingat: false, jenisP: [], waktuSeg: [], isTentang: false, tautan: [], isUsul: false, uIsi: '', uAlasan: '', uNama: '', uWa: '#', uTeks: '', uTeksTampil: false, uSalinLabel: '', uSalin: null, setUIsi: null, setUAlasan: null, setUNama: null, adaSponsor: L === 'tentang' || L === 'dukung', isDukung: false, rekBuka: false, rekBukaStr: 'false', rekPanah: '', togRek: null, salinRek: null, salinRekLabel: '', isLapor: false, lTgl: '', lApp: '', lBagian: [], lIsi: '', lNama: '', lWa: '#', lTeks: '', lTeksTampil: false, lSalinLabel: '', lCatat: null, lSalin: null, setLTgl: null, setLIsi: null, setLNama: null,
+      isPengingat: false, jenisP: [], waktuSeg: [], isTentang: false, tautan: [], isUsul: false, uIsi: '', uAlasan: '', uNama: '', uWa: '#', uTeks: '', uTeksTampil: false, uSalinLabel: '', uSalin: null, setUIsi: null, setUAlasan: null, setUNama: null, adaSponsor: L === 'tentang', isDukung: false, rekBuka: false, rekBukaStr: 'false', rekPanah: '', togRek: null, salinRek: null, salinRekLabel: '', isLapor: false, lTgl: '', lApp: '', lBagian: [], lIsi: '', lNama: '', lWa: '#', lTeks: '', lTeksTampil: false, lSalinLabel: '', lCatat: null, lSalin: null, setLTgl: null, setLIsi: null, setLNama: null,
       tampilGeser: this.petunjukTampil('kb-hint-geser'), panahAnim: (() => { let a = true; try { const x = window.localStorage.getItem('kb-anim'); if (x) a = x === '1'; } catch (e) {} return a ? 'display:inline-block;animation:kbGeser 1.4s ease-in-out infinite' : 'display:inline-block'; })(),
       geserMulai: (e) => { const r = e.currentTarget.getBoundingClientRect(); this.g0 = { x: e.clientX, y: e.clientY, w: r.width / 390, tepi: (e.clientX - r.left) < 60 * (r.width / 390) }; },
       geserSelesai: (e) => { const g = this.g0; this.g0 = null; if (!g) return; const dx = (e.clientX - g.x) / g.w, dy = Math.abs(e.clientY - g.y) / g.w; if (dy < 70 && g.tepi && dx > 70) { const b = document.getElementById('kb-kembali'); if (b) { this.catatPetunjuk('kb-hint-geser'); b.click(); } } } };

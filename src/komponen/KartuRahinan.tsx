@@ -5,6 +5,7 @@ import { hitungHari, tambahHari, type HariBali, type Tanggal } from '@/mesin';
 import { useGaya, useTema, type Tema } from '@/tema';
 import { useEja } from '@/state/pengaturan';
 import { IkonLonceng } from './Ikon';
+import { RuangSponsor } from './RuangSponsor';
 
 const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
@@ -58,17 +59,36 @@ export function KartuRahinan({ hari, geser, lompat }: Props) {
     return { judul: '', kapan: '', isi: [], k: 0 };
   }, [hari, geser]);
 
-  if (!isi.length) return null;
-  const n = isi.length;
+  // Rahinan berikutnya sesudah hari di atas (untuk daftar yang dibuka).
+  const lanjut = useMemo(() => {
+    if (!isi.length) return null;
+    for (let j = k + 1; j <= k + 60; j++) {
+      const x = hitungHari(tambahHari(hari.tanggal as Tanggal, j));
+      if (x.rahinan.length)
+        return {
+          j,
+          kapan: j === 1 ? 'Besok' : `${j} hari lagi`,
+          isi: x.rahinan.map((r) => ({
+            nama: r.nama,
+            sub: `${labelTanggal(x)} · ${x.wewaran[6]} ${x.wewaran[4]}`,
+            perkiraan: r.perkiraan,
+          })),
+        };
+    }
+    return null;
+  }, [hari, isi, k]);
 
-  const kartu = (x: (typeof isi)[number], bayang?: boolean) => (
+  if (!isi.length) return null;
+  const lain = isi.length - 1 + (lanjut?.isi.length ?? 0);
+
+  const kartu = (x: (typeof isi)[number], bayang?: boolean, kapanLain?: string) => (
     <View style={[gaya.kartu, bayang && gaya.bayang]}>
       <View style={gaya.kepala}>
         <View style={gaya.lencana}>
           <IkonLonceng warna={w.gelapTeks} />
         </View>
         <Text style={gaya.label}>RAHINAN</Text>
-        <Text style={gaya.kapan}>{kapan}</Text>
+        <Text style={gaya.kapan}>{kapanLain ?? kapan}</Text>
       </View>
       <Text style={gaya.judul}>
         {eja(x.nama)}
@@ -81,15 +101,16 @@ export function KartuRahinan({ hari, geser, lompat }: Props) {
   return (
     <>
       <Pressable
-        onPress={() => (n > 1 ? setBuka(true) : k ? lompat(k) : undefined)}
+        onPress={() => setBuka(true)}
         accessibilityRole="button"
-        accessibilityLabel={n > 1 ? `${judul}, ${n} rahinan, ketuk untuk membuka` : `${judul}: ${isi[0].nama}`}
-        style={({ pressed }) => [gaya.tumpuk, { paddingBottom: n > 2 ? 18 : n > 1 ? 10 : 0 }, pressed && { opacity: 0.85 }]}
+        accessibilityLabel={`${judul}: ${isi[0].nama}. Ketuk untuk membuka daftar rahinan`}
+        style={({ pressed }) => [gaya.tumpuk, { paddingBottom: 18 }, pressed && { opacity: 0.85 }]}
       >
-        {n > 2 && <View style={[gaya.lapis, { left: 22, right: 22, bottom: 0, opacity: 0.6 }]} />}
-        {n > 1 && <View style={[gaya.lapis, { left: 11, right: 11, bottom: n > 2 ? 9 : 0, opacity: 0.85 }]} />}
+        {/* Selalu 3 lapis: rahinan ini, ruang sponsor, rahinan berikutnya (tampak saat daftar dibuka). */}
+        <View style={[gaya.lapis, { left: 22, right: 22, bottom: 0, opacity: 0.6 }]} />
+        <View style={[gaya.lapis, { left: 11, right: 11, bottom: 9, opacity: 0.85 }]} />
         {kartu(isi[0], true)}
-        {n > 1 && <Text style={[gaya.lainnya, { bottom: n > 2 ? 30 : 22 }]}>+{n - 1} lainnya</Text>}
+        {lain > 0 && <Text style={[gaya.lainnya, { bottom: 30 }]}>+{lain} lainnya</Text>}
       </Pressable>
       {/* Daftar rahinan = lapisan melayang di atas dock; tata letak di belakangnya tidak bergeser. */}
       <Modal visible={buka} transparent animationType={t.gerak ? 'fade' : 'none'} onRequestClose={() => setBuka(false)}>
@@ -102,16 +123,30 @@ export function KartuRahinan({ hari, geser, lompat }: Props) {
             </Pressable>
           </View>
           <ScrollView style={{ maxHeight: 420 }} contentContainerStyle={{ gap: 8 }}>
-            {isi.map((x) => (
+            {isi.map((x, i) => (
+              <View key={x.nama} style={{ gap: 8 }}>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => {
+                    setBuka(false);
+                    if (k) lompat(k);
+                  }}
+                >
+                  {kartu(x)}
+                </Pressable>
+                {i === 0 && <RuangSponsor />}
+              </View>
+            ))}
+            {lanjut?.isi.map((x) => (
               <Pressable
-                key={x.nama}
+                key={`l-${x.nama}`}
                 accessibilityRole="button"
                 onPress={() => {
                   setBuka(false);
-                  if (k) lompat(k);
+                  lompat(lanjut.j);
                 }}
               >
-                {kartu(x)}
+                {kartu(x, false, lanjut.kapan)}
               </Pressable>
             ))}
           </ScrollView>

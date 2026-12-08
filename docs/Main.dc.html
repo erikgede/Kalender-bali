@@ -182,9 +182,6 @@ a{color:var(--amber);text-decoration:none}a:hover{color:#FFD27A}
           <div style="display:flex;align-items:center;gap:8px"><span style="width:20px;height:20px;border-radius:6px;background:var(--amber);display:flex;align-items:center;justify-content:center;flex:none"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4" stroke="#141414" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></span><span style="font-size:calc(11.5px * var(--fs));letter-spacing:0.06em;color:#8E8E93">RAHINAN</span><span style="margin-left:auto;font-size:calc(12px * var(--fs));color:#8E8E93">{{n.kapan}}</span></div>
           <div style="margin-top:5px;font-size:calc(15px * var(--fs));font-weight:600;color:var(--fg)">{{n.judul}}</div>
           <div style="margin-top:1px;font-size:calc(13px * var(--fs));color:#8E8E93">{{n.sub}}</div>
-          <sc-if value="{{n.sponsor}}" hint-placeholder-val="{{ false }}">
-            <div style="margin-top:9px;padding-top:8px;padding-right:{{n.spPad}};border-top:1px solid var(--line2);display:flex;align-items:center;gap:8px;font-size:calc(12px * var(--fs));color:var(--fg2)"><span style="flex:none;font-size:calc(11px * var(--fs));color:#8E8E93;border:1px solid var(--line3);border-radius:4px;padding:1px 5px">Sponsor</span><span style="min-width:0;line-height:1.35">{{n.sponsor}}</span></div>
-          </sc-if>
         </div>
         </sc-for>
         <sc-if value="{{ada2}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;z-index:3;right:12px;bottom:{{badgeB}};font-size:calc(11px * var(--fs));color:var(--amber)">+{{lainnya}} lainnya</span></sc-if>
@@ -217,16 +214,18 @@ a{color:var(--amber);text-decoration:none}a:hover{color:#FFD27A}
       <div style="display:flex;align-items:center;justify-content:space-between;padding:0 6px 6px"><span style="font-size:calc(13px * var(--fs));font-weight:600;color:var(--fg2)">{{notifJudul}}</span><button onClick="{{tutupNotif}}" style="height:28px;padding:0 12px;border-radius:999px;border:none;background:var(--line2);color:var(--fg);font:inherit;font-size:calc(12.5px * var(--fs))">Ciutkan</button></div>
       <div style="display:flex;flex-direction:column;gap:8px;max-height:420px;overflow-y:auto">
         <sc-for list="{{notifs}}" as="n" hint-placeholder-count="2">
+          <sc-if value="{{n.slot}}" hint-placeholder-val="{{ false }}">
+          <div aria-label="Ruang sponsor" style="height:72px;box-sizing:border-box;border-radius:18px;border:1.5px dashed var(--line3);display:flex;align-items:center;justify-content:center;font-size:calc(12px * var(--fs));letter-spacing:0.08em;color:#8E8E93">SPONSOR</div>
+          </sc-if>
+          <sc-if value="{{n.kartu}}" hint-placeholder-val="{{ true }}">
           <button onClick="{{n.pilih}}" style="display:block;width:100%;border:none;background:transparent;padding:0;text-align:left;font:inherit;cursor:pointer">
         <div style="position:relative;z-index:2;padding:11px 14px 12px;border-radius:18px;background:var(--card);border:1px solid var(--line2);box-shadow:0 6px 18px rgba(0,0,0,0.25)">
           <div style="display:flex;align-items:center;gap:8px"><span style="width:20px;height:20px;border-radius:6px;background:var(--amber);display:flex;align-items:center;justify-content:center;flex:none"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4" stroke="#141414" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></span><span style="font-size:calc(11.5px * var(--fs));letter-spacing:0.06em;color:#8E8E93">RAHINAN</span><span style="margin-left:auto;font-size:calc(12px * var(--fs));color:#8E8E93">{{n.kapan}}</span></div>
           <div style="margin-top:5px;font-size:calc(15px * var(--fs));font-weight:600;color:var(--fg)">{{n.judul}}</div>
           <div style="margin-top:1px;font-size:calc(13px * var(--fs));color:#8E8E93">{{n.sub}}</div>
-          <sc-if value="{{n.sponsor}}" hint-placeholder-val="{{ false }}">
-            <div style="margin-top:9px;padding-top:8px;padding-right:{{n.spPad}};border-top:1px solid var(--line2);display:flex;align-items:center;gap:8px;font-size:calc(12px * var(--fs));color:var(--fg2)"><span style="flex:none;font-size:calc(11px * var(--fs));color:#8E8E93;border:1px solid var(--line3);border-radius:4px;padding:1px 5px">Sponsor</span><span style="min-width:0;line-height:1.35">{{n.sponsor}}</span></div>
-          </sc-if>
         </div>
           </button>
+          </sc-if>
         </sc-for>
       </div>
     </div>
@@ -520,11 +519,15 @@ class Component extends DCLogic {
         let notifs = [], judul = '';
         if (h.rahinan.length) { judul = off === 0 ? 'Rahinan hari ini' : 'Rahinan ' + tglLabel(h); notifs = h.rahinan.map((nm) => ({ judul: nm, sub: h.wara[6] + ' ' + h.wara[4] + ', wuku ' + h.wuku, kapan: off === 0 ? 'Hari ini' : tglLabel(h), pilih: () => this.setState({ nb: false }) })); }
         else if (rhK) { const x = this.hitung(geserTgl(tg, rhK)); judul = 'Rahinan berikutnya'; notifs = x.rahinan.map((nm) => ({ judul: nm, sub: tglLabel(x) + ' · ' + x.wara[6] + ' ' + x.wara[4], kapan: rhK === 1 ? 'Besok' : rhK + ' hari lagi', pilih: () => this.setState({ off: off + rhK, nb: false }) })); }
-        notifs = notifs.map((x, i) => Object.assign({}, x, { sponsor: i === 0 ? (/^(Galungan|Kuningan|Saraswati|Pagerwesi|Nyepi)/.test(x.judul) ? 'Jajan & banten di Toko Oleh-oleh Contoh' : 'Canang & dupa di Toko Oleh-oleh Contoh') : '', spPad: notifs.length > 1 ? '64px' : '0px' }));
-        const buka = !!(this.state && this.state.nb) && notifs.length > 1, n = notifs.length;
-        return { adaNotif: n > 0 || off !== 0, notifs, notifPertama: notifs.slice(0, 1), notifJudul: judul, notifCiut: n > 0, notifAnim: this.animOn() ? 'animation:kbNaikNotif .26s cubic-bezier(.2,.8,.2,1) both;' : '', notifBuka: buka, ada2: n > 1, ada3: n > 2, lainnya: String(n - 1), stackPad: n > 2 ? '18px' : n > 1 ? '10px' : '0px', b2: n > 2 ? '9px' : '0px', badgeB: n > 2 ? '30px' : '22px',
-          notifAria: n > 1 ? judul + ', ' + n + ' rahinan, ketuk untuk membuka' : judul, notifJarak: '22px',
-          bukaNotif: () => { if (n > 1) this.setState({ nb: true }); else if (rhK && !h.rahinan.length) this.setState({ off: off + rhK }); }, tutupNotif: () => this.setState({ nb: false }) };
+        // Rahinan berikutnya sesudah hari di atas, lalu ruang sponsor di urutan kedua (tampak saat daftar dibuka).
+        if (notifs.length) { const k0 = h.rahinan.length ? 0 : rhK; for (let k = k0 + 1; k <= k0 + 60; k++) { const x = this.hitung(geserTgl(tg, k)); if (x.rahinan.length) { notifs = notifs.concat(x.rahinan.map((nm) => ({ judul: nm, sub: tglLabel(x) + ' · ' + x.wara[6] + ' ' + x.wara[4], kapan: k === 1 ? 'Besok' : k + ' hari lagi', pilih: () => this.setState({ off: off + k, nb: false }) }))); break; } } }
+        const nRh = notifs.length;
+        notifs = notifs.map((x) => Object.assign({}, x, { kartu: true, slot: false }));
+        if (nRh) notifs.splice(1, 0, { kartu: false, slot: true, judul: '', sub: '', kapan: '', pilih: null });
+        const buka = !!(this.state && this.state.nb) && notifs.length > 1, n = nRh ? 3 : 0;
+        return { adaNotif: n > 0 || off !== 0, notifs, notifPertama: notifs.slice(0, 1), notifJudul: judul, notifCiut: n > 0, notifAnim: this.animOn() ? 'animation:kbNaikNotif .26s cubic-bezier(.2,.8,.2,1) both;' : '', notifBuka: buka, ada2: n > 1, ada3: n > 2, lainnya: String(nRh - 1), stackPad: n > 2 ? '18px' : n > 1 ? '10px' : '0px', b2: n > 2 ? '9px' : '0px', badgeB: n > 2 ? '30px' : '22px',
+          notifAria: nRh ? judul + ', ' + nRh + ' rahinan, ketuk untuk membuka daftar' : judul, notifJarak: '22px',
+          bukaNotif: () => { if (notifs.length > 1) this.setState({ nb: true }); else if (rhK && !h.rahinan.length) this.setState({ off: off + rhK }); }, tutupNotif: () => this.setState({ nb: false }) };
       })(), bukanHariIni: off !== 0, keHariIni: () => this.setState({ off: 0 }),
       hariSebelum: () => this.setState({ off: off - 1, nb: false }), hariSesudah: () => this.setState({ off: off + 1, nb: false }),
       gerak: (e) => { const g = this.g0; if (!g) return; if (Math.abs(e.clientX - g.x) > 12 || Math.abs(e.clientY - g.y) > 12) { g.pindah = true; clearTimeout(this.t); } },
