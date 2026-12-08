@@ -17,7 +17,7 @@ import { Jam } from '@/komponen/Jam';
 import { KartuRahinan } from '@/komponen/KartuRahinan';
 import { Ring3 } from '@/komponen/Ring3';
 import { Ring10 } from '@/komponen/Ring10';
-import { hitungHari } from '@/mesin';
+import { hariDalamMinggu, hitungHari } from '@/mesin';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useKembaliFokus } from '@/gerak-layar';
 import { useKalender } from '@/state/kalender';
@@ -25,6 +25,7 @@ import { useMendatar } from '@/tata-letak';
 import { usePengaturan } from '@/state/pengaturan';
 import { BIDANG, useGaya, useTema, type Tema } from '@/tema';
 
+const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 const RUANG_KARTU = 140;
 /** Panah ‹ › di dalam lingkaran tengah, tepat di samping angka tanggal (usulan pemilik 8 Des). */
@@ -263,7 +264,7 @@ export default function Beranda() {
               },
             ]}
           >
-            <Text style={[gaya.bulan, { fontSize: 16 * s }]}>{BLN[tanggal.bulan - 1]}</Text>
+            <Text style={[gaya.kecil, { fontSize: 15 * s }]}>{HARI[hariDalamMinggu(tanggal)]}</Text>
             <View>
               <Text style={[gaya.tgl, { fontSize: 58 * s, lineHeight: 62 * s }]}>{tanggal.hari}</Text>
               {(purnama || tilem) && (
@@ -281,7 +282,9 @@ export default function Beranda() {
                 />
               )}
             </View>
-            <Text style={[gaya.bulan, { fontSize: 16 * s }]}>{tanggal.tahun}</Text>
+            <Text style={[gaya.kecil, { fontSize: 15 * s }]}>
+              {BLN[tanggal.bulan - 1]}-{String(tanggal.tahun % 100).padStart(2, '0')}
+            </Text>
             <View style={[gaya.titikBaris, { gap: 7 * s, marginTop: 3 * s }]}>
               {titikRahinan.slice(0, 4).map((r) => (
                 <View
@@ -384,6 +387,8 @@ const buatGaya = (t: Tema) => {
       justifyContent: 'center',
     },
     bulan: { color: w.fg, lineHeight: undefined },
+    // Hari & bulan-tahun di tengah ring: kecil dan samar, angka tanggal tetap paling menonjol.
+    kecil: { color: w.fg2, opacity: 0.85 },
     tgl: {
       color: w.fg,
       fontWeight: '700',
