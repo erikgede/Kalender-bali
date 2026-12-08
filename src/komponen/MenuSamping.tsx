@@ -145,7 +145,9 @@ export function MenuSamping() {
               ))}
             </View>
           ))}
-          <Text style={gaya.versi}>Versi 0.1</Text>
+          <Text style={gaya.versi}>
+            Versi 0.1{process.env.EXPO_PUBLIC_BUILD ? ` · build ${process.env.EXPO_PUBLIC_BUILD}` : ''}
+          </Text>
         </ScrollView>
       </Animated.View>
     </View>
