@@ -11,7 +11,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "lint": "expo lint",
-    "web:pages": "rm -rf docs/app && EXPO_PUBLIC_BUILD=$(TZ=Asia/Makassar date +%-d/%m.%H%M) expo export --platform web --output-dir docs/app && node scripts/rapikan-web.mjs"
+    "web:pages": "rm -rf docs/app && EXPO_PUBLIC_BUILD=$(TZ=Asia/Makassar date +%-d/%m.%H%M) expo export --platform web --output-dir docs/app && node scripts/rapikan-web.mjs && node scripts/buat-privasi.mjs"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "2.2.0",

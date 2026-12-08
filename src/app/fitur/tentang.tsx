@@ -34,7 +34,14 @@ export default function Tentang() {
           chevron
           onPress={() => bukaFitur('/fitur/cara-pakai', null)}
         />
-        <Baris judul="Dukung Bli Bali" sub="Sukarela" chevron akhir onPress={() => bukaFitur('/fitur/dukung', null)} />
+        <Baris judul="Dukung Bli Bali" sub="Sukarela" chevron onPress={() => bukaFitur('/fitur/dukung', null)} />
+        <Baris
+          judul="Kebijakan Privasi"
+          sub="Data Anda tetap di HP"
+          chevron
+          akhir
+          onPress={() => bukaFitur('/fitur/privasi', null)}
+        />
       </Kelompok>
       <JudulBagian>Didukung oleh</JudulBagian>
       <RuangSponsor radius={14} />

@@ -14,7 +14,10 @@ export function PanelPengaturan({ tutup }: { tutup: () => void }) {
       <ScrollView contentContainerStyle={{ paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
         <JudulBagian>Tampilan</JudulBagian>
         <Kelompok>
-          <Baris judul="Tema" kanan={<Segmen ringkas pilihan={['Gelap', 'Terang'] as const} nilai={p.tema} ubah={(tema) => p.ubah({ tema })} />} />
+          <Baris
+            judul="Tema"
+            kanan={<Segmen ringkas pilihan={['Gelap', 'Terang'] as const} nilai={p.tema} ubah={(tema) => p.ubah({ tema })} />}
+          />
           <Baris
             judul="Ukuran huruf"
             kanan={<Segmen ringkas pilihan={['A', 'A+', 'A++'] as const} nilai={p.huruf} ubah={(huruf) => p.ubah({ huruf })} />}
@@ -40,7 +43,9 @@ export function PanelPengaturan({ tutup }: { tutup: () => void }) {
           <Baris
             judul="Ejaan"
             akhir
-            kanan={<Segmen ringkas pilihan={['Kliwon', 'Keliwon'] as const} nilai={p.ejaan} ubah={(ejaan) => p.ubah({ ejaan })} />}
+            kanan={
+              <Segmen ringkas pilihan={['Kliwon', 'Keliwon'] as const} nilai={p.ejaan} ubah={(ejaan) => p.ubah({ ejaan })} />
+            }
           />
         </Kelompok>
 
@@ -56,6 +61,17 @@ export function PanelPengaturan({ tutup }: { tutup: () => void }) {
             chevron
             kanan={<Text style={{ color: t.w.abu, fontSize: t.fs(14) }}>{p.waktuPengingat}</Text>}
             onPress={() => bukaFitur('/fitur/pengingat', 'atur')}
+          />
+        </Kelompok>
+
+        <JudulBagian>Privasi</JudulBagian>
+        <Kelompok>
+          <Baris
+            judul="Kebijakan Privasi"
+            sub="Data Anda tetap di HP, tanpa akun dan pelacak"
+            chevron
+            akhir
+            onPress={() => bukaFitur('/fitur/privasi', 'atur')}
           />
         </Kelompok>
       </ScrollView>
