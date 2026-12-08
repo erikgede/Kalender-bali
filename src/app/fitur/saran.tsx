@@ -26,7 +26,9 @@ export default function Saran() {
   const [status, setStatus] = useState('');
   const h = tgl ? hitungHari(tgl) : null;
   const diAplikasi = h
-    ? eja(`${h.wewaran[6]} ${h.wewaran[4]} ${h.wewaran[2]}, wuku ${h.wuku} · ${h.rahinan.length ? h.rahinan.map((r) => r.nama).join(', ') : 'tanpa rahinan'}`)
+    ? eja(
+        `${h.wewaran[6]} ${h.wewaran[4]} ${h.wewaran[2]}, wuku ${h.wuku} · ${h.rahinan.length ? h.rahinan.map((r) => r.nama).join(', ') : 'tanpa rahinan'}`,
+      )
     : '';
 
   const teks =
@@ -40,7 +42,7 @@ export default function Saran() {
     borderRadius: 12,
     padding: 14,
     minHeight: 90,
-    fontSize: t.fs(15),
+    fontSize: Math.max(16, t.fs(15)),
     textAlignVertical: 'top' as const,
   };
 
@@ -79,7 +81,9 @@ export default function Saran() {
         value={isi}
         onChangeText={setIsi}
         multiline
-        placeholder={mode === 'Laporkan tanggal' ? 'mis. Tanggal ini seharusnya Purnama Kadasa' : 'mis. Pengingat odalan lewat WhatsApp'}
+        placeholder={
+          mode === 'Laporkan tanggal' ? 'mis. Tanggal ini seharusnya Purnama Kadasa' : 'mis. Pengingat odalan lewat WhatsApp'
+        }
         placeholderTextColor={t.w.abuGelap}
         style={kotak}
         accessibilityLabel={mode === 'Laporkan tanggal' ? 'Seharusnya' : 'Usulan'}

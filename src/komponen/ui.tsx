@@ -415,7 +415,8 @@ export function gayaUi(t: Tema) {
     isian: {
       flex: 1,
       color: w.fg,
-      fontSize: t.fs(15),
+      // Min 16px: di bawah itu Safari iOS memperbesar layar saat isian disentuh.
+      fontSize: Math.max(16, t.fs(15)),
       textAlign: 'right',
       paddingVertical: 4,
       minWidth: 80,

@@ -22,7 +22,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useKembaliFokus } from '@/gerak-layar';
 import { useKalender } from '@/state/kalender';
 import { useMendatar } from '@/tata-letak';
-import { usePengaturan } from '@/state/pengaturan';
+import { useEja, usePengaturan } from '@/state/pengaturan';
 import { BIDANG, useGaya, useTema, type Tema } from '@/tema';
 
 const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
@@ -172,6 +172,8 @@ export default function Beranda() {
   useKembaliFokus(useCallback(() => setMasukN((n) => n + 1), []));
 
   const h = useMemo(() => hitungHari(tanggal), [tanggal]);
+  const eja = useEja();
+  const wewaranEja = useMemo(() => h.wewaran.map(eja), [h, eja]);
   const sepuluh = ring === '10' || tahan;
 
   // Bidang ring diskalakan agar muat di lebar dan tinggi layar yang benar-benar terlihat.
@@ -235,14 +237,14 @@ export default function Beranda() {
           accessibilityHint="Ketuk untuk detail wewaran, tahan untuk melihat sebentar, geser untuk ganti hari"
         >
           {sepuluh ? (
-            <Ring10 lebar={lebar} wewaran={h.wewaran} gerak={gerak && !tahan} />
+            <Ring10 lebar={lebar} wewaran={wewaranEja} gerak={gerak && !tahan} />
           ) : (
             <>
               <Ring3
                 key={masukN}
                 lebar={lebar}
                 saptawara={h.wewaran[6]}
-                pancawara={h.wewaran[4]}
+                pancawara={eja(h.wewaran[4])}
                 triwara={h.wewaran[2]}
                 wuku={h.wuku}
                 gerak={gerak}
