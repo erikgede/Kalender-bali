@@ -1,13 +1,18 @@
 import type { Href } from 'expo-router';
 import { useKalender } from '@/state/kalender';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useGaya, useTema, type Tema } from '@/tema';
 import { IkonGaris, PATH } from './Ikon';
 import { Lembar } from './ui';
 
 const ITEM: { judul: string; sub: string; ikon: string; warna: 'fg' | 'merah' | 'kuning'; ke: Href }[] = [
-  { judul: 'Pengingat rahinan', sub: 'Kajeng Kliwon, Purnama, Galungan, dll.', ikon: PATH.lonceng, warna: 'fg', ke: '/fitur/pengingat' },
+  {
+    judul: 'Pengingat rahinan',
+    sub: 'Kajeng Kliwon, Purnama, Galungan, dll.',
+    ikon: PATH.lonceng,
+    warna: 'fg',
+    ke: '/fitur/pengingat',
+  },
   { judul: 'Otonan', sub: 'Dari tanggal lahir, berulang tiap 210 hari', ikon: PATH.kue, warna: 'merah', ke: '/fitur/otonan' },
   { judul: 'Piodalan pura', sub: 'Ikut wuku (tiap 210 hari)', ikon: PATH.pura, warna: 'kuning', ke: '/fitur/piodalan' },
 ];
@@ -17,11 +22,10 @@ export function PanelTambah({ tutup }: { tutup: () => void }) {
   const { bukaFitur } = useKalender();
   const t = useTema();
   const gaya = useGaya(buatGaya);
-  const bawah = useSafeAreaInsets().bottom;
   const warna = { fg: t.w.fg, merah: '#FF6B60', kuning: t.w.kuning };
   return (
-    <Lembar judul="Tambah" tutup={tutup} teksTutup="Batal">
-      <View style={{ paddingBottom: bawah }}>
+    <Lembar judul="Tambah" tutup={tutup} teksTutup="Batal" mengambang ringkas>
+      <View style={{ paddingBottom: 6 }}>
         {ITEM.map((it, i) => (
           <Pressable
             key={it.judul}
@@ -49,7 +53,14 @@ const buatGaya = (t: Tema) => {
   return StyleSheet.create({
     item: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12 },
     garis: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: w.garis3 },
-    kotakIkon: { width: 38, height: 38, borderRadius: 12, backgroundColor: w.garis2, alignItems: 'center', justifyContent: 'center' },
+    kotakIkon: {
+      width: 38,
+      height: 38,
+      borderRadius: 12,
+      backgroundColor: w.garis2,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
     judul: { color: w.fg, fontSize: t.fs(16), fontWeight: '600' },
     sub: { color: w.abu, fontSize: t.fs(12.5) },
     chevron: { color: w.abuGelap, fontSize: 22 },

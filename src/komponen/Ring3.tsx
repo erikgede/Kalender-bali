@@ -29,7 +29,6 @@ function TeksMelengkung({ teks, r, ukuran, isi }: { teks: string; r: number; uku
 const Skala = memo(function Skala({ besarW, kecilW }: { besarW: string; kecilW: string }) {
   const garis = [];
   for (let k = 0; k < 60; k++) {
-    if (k === 0) continue; // jam 12 dibiarkan kosong (tempat penanda menit)
     const besar = k % 5 === 0;
     const a = ((k * 6 - 90) * Math.PI) / 180;
     const r1 = besar ? 172 : 176;

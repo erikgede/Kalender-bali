@@ -1,5 +1,5 @@
 import { TabList, TabSlot, TabTrigger, Tabs } from 'expo-router/ui';
-import { Animated, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, StyleSheet, View } from 'react-native';
 import { useMasukLayar } from '@/gerak-layar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Dock } from '@/komponen/Dock';
@@ -36,6 +36,14 @@ export default function TataLetakTab() {
               </View>
             </View>
           )}
+          {/* Panel + juga mengambang di atas dock, sama seperti Cari dan Pengaturan (dock tetap terlihat). */}
+          {tambah && !panel && (
+            <View style={[StyleSheet.absoluteFill, { alignItems: 'center' }]} pointerEvents="box-none">
+              <View style={gaya.panelLebar} pointerEvents="box-none">
+                <PanelTambah tutup={() => setTambah(false)} />
+              </View>
+            </View>
+          )}
         </View>
         {/* Pemicu tersembunyi untuk mendaftarkan rute; tampilan dock ada di <Dock />. */}
         <TabList style={gaya.sembunyi}>
@@ -44,12 +52,6 @@ export default function TataLetakTab() {
         </TabList>
         <Dock />
       </Tabs>
-      {tambah && (
-        <>
-          <Pressable style={[StyleSheet.absoluteFill, gaya.redup]} onPress={() => setTambah(false)} accessibilityLabel="Tutup" />
-          <PanelTambah tutup={() => setTambah(false)} />
-        </>
-      )}
       {menu && <MenuSamping />}
     </View>
   );
@@ -60,5 +62,4 @@ const gaya = StyleSheet.create({
   sembunyi: { display: 'none' },
   panelMendatar: { top: 6 },
   panelLebar: { flex: 1, width: '100%', maxWidth: 560 },
-  redup: { backgroundColor: 'rgba(0,0,0,0.5)' },
 });

@@ -27,6 +27,8 @@ import { BIDANG, useGaya, useTema, type Tema } from '@/tema';
 
 const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 const RUANG_KARTU = 140;
+/** Panah ‹ › di dalam lingkaran tengah, tepat di samping angka tanggal (usulan pemilik 8 Des). */
+const JARAK_PANAH = 52;
 const KUNCI_TAHAN = 'kb-hint-tahan';
 const EMPAT_BELAS_HARI = 14 * 864e5;
 
@@ -208,10 +210,11 @@ export default function Beranda() {
   const tilem = h.sasih.tilem;
   const titikRahinan = h.rahinan.filter((r) => r.jenis !== 'bulan');
 
+  const lebarPanggung = mendatar ? lebar + 44 : width;
   const panggung = (
     <View
       style={{
-        width: mendatar ? lebar + 44 : width,
+        width: lebarPanggung,
         height: BIDANG.tinggi * s,
         alignItems: 'center',
       }}
@@ -306,18 +309,18 @@ export default function Beranda() {
       <Pressable
         accessibilityLabel="Hari sebelumnya"
         onPress={() => gantiHari(-1)}
-        style={[gaya.panah, { left: 0, top: (BIDANG.cy - 22) * s }]}
+        style={[gaya.panah, { left: lebarPanggung / 2 - JARAK_PANAH * s - 15, top: BIDANG.cy * s - 20 }]}
         hitSlop={8}
       >
-        <IkonPanah warna={w.fg} arah="kiri" />
+        <IkonPanah warna={w.fg} arah="kiri" tinggi={Math.max(16, 22 * s)} />
       </Pressable>
       <Pressable
         accessibilityLabel="Hari berikutnya"
         onPress={() => gantiHari(1)}
-        style={[gaya.panah, { right: 0, top: (BIDANG.cy - 22) * s }]}
+        style={[gaya.panah, { left: lebarPanggung / 2 + JARAK_PANAH * s - 15, top: BIDANG.cy * s - 20 }]}
         hitSlop={8}
       >
-        <IkonPanah warna={w.fg} arah="kanan" />
+        <IkonPanah warna={w.fg} arah="kanan" tinggi={Math.max(16, 22 * s)} />
       </Pressable>
       {infoGeser && (
         <View pointerEvents="none" style={[gaya.infoGeser, { top: 70 * s }]}>
@@ -408,11 +411,11 @@ const buatGaya = (t: Tema) => {
     },
     panah: {
       position: 'absolute',
-      width: 22,
-      height: 44,
+      width: 30,
+      height: 40,
       alignItems: 'center',
       justifyContent: 'center',
-      opacity: 0.4,
+      opacity: 0.55,
     },
     infoGeser: {
       position: 'absolute',
