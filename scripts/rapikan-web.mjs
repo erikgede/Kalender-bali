@@ -1,5 +1,5 @@
 // Dijalankan setelah `expo export` (npm run web:pages).
-// 1) Pasang manifest + meta "web app": bila dibuka dari ikon di layar utama HP (Tambahkan ke Layar Utama),
+// 1) Pasang viewport-fit=cover, manifest + meta "web app": bila dibuka dari ikon di layar utama HP (Tambahkan ke Layar Utama),
 //    app tampil layar penuh tanpa bilah alamat, jadi proporsinya setinggi layar HP.
 // 2) docs/404.html = salinan index.html app: GitHub Pages hanya punya file statis, jadi membuka/memuat ulang
 //    /Kalender-bali/app/bulan atau /app/fitur/... langsung tetap membuka app; alamat lain diarahkan ke demo.
@@ -31,11 +31,17 @@ const meta = [
   `<link rel="apple-touch-icon" href="${DASAR}/icon.png">`,
   '<meta name="mobile-web-app-capable" content="yes">',
   '<meta name="apple-mobile-web-app-capable" content="yes">',
-  '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">',
+  // "black": status bar iPhone buram hitam dan halaman mulai di bawahnya, jadi logo tidak tertutup jam/sinyal.
+  '<meta name="apple-mobile-web-app-status-bar-style" content="black">',
   '<meta name="apple-mobile-web-app-title" content="Kalender Bali">',
   '<meta name="theme-color" content="#000000">',
 ].join('');
-const html = readFileSync('docs/app/index.html', 'utf8').replace('<head>', '<head>' + meta);
+// viewport-fit=cover harus sudah ada di HTML sejak awal: di iPhone (terutama mode layar penuh dari Layar Utama)
+// jarak aman poni/status bar (env(safe-area-inset-*)) baru terbaca bila meta ini ada saat halaman dimuat.
+const html = readFileSync('docs/app/index.html', 'utf8')
+  .replace(/<meta name="viewport"[^>]*>/, '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />')
+  .replace('<head>', '<head>' + meta);
+if (!html.includes('viewport-fit=cover')) throw new Error('meta viewport tidak ditemukan di index.html');
 writeFileSync('docs/app/index.html', html);
 
 const jaga =
