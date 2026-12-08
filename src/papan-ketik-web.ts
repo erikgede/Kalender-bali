@@ -19,14 +19,21 @@ function pasang() {
   const hitung = () => {
     cancelAnimationFrame(bingkai);
     bingkai = requestAnimationFrame(() => {
-      if (window.scrollY || document.documentElement.scrollTop || document.body.scrollTop) {
+      // Safari bisa menggeser halaman ke atas atau ke samping (mengejar kursor isian rata kanan).
+      const de = document.documentElement;
+      const bd = document.body;
+      if (window.scrollX || window.scrollY || de.scrollTop || de.scrollLeft || bd.scrollTop || bd.scrollLeft) {
         window.scrollTo(0, 0);
-        document.documentElement.scrollTop = 0;
-        document.body.scrollTop = 0;
+        de.scrollTop = de.scrollLeft = 0;
+        bd.scrollTop = bd.scrollLeft = 0;
       }
       const akar = document.getElementById('root');
-      const geser = Math.max(0, Math.round(vv.offsetTop));
-      if (akar) akar.style.transform = geser ? `translateY(${geser}px)` : '';
+      if (akar && (akar.scrollTop || akar.scrollLeft)) akar.scrollTop = akar.scrollLeft = 0;
+      // Sisa geseran layar (bukan zoom dua jari) diimbangi agar isi tetap di tempatnya.
+      const tanpaZoom = Math.abs(vv.scale - 1) < 0.01;
+      const gx = tanpaZoom ? Math.max(0, Math.round(vv.offsetLeft)) : 0;
+      const gy = tanpaZoom ? Math.max(0, Math.round(vv.offsetTop)) : 0;
+      if (akar) akar.style.transform = gx || gy ? `translate(${gx}px, ${gy}px)` : '';
       const t = Math.max(0, Math.round(window.innerHeight - vv.height));
       const baru = t > 80 ? t : 0;
       if (baru !== tinggi) {
