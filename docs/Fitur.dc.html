@@ -137,10 +137,10 @@ input,select{color-scheme:dark}
       <div style="margin:20px 28px 0;font-size:calc(12px * var(--fs));letter-spacing:0.08em;color:#8E8E93">SEHARUSNYA</div>
       <div style="margin:6px 16px 0;border-radius:14px;background:var(--card);overflow:hidden">
         <textarea value="{{lIsi}}" onChange="{{setLIsi}}" rows="3" placeholder="mis. Tanggal ini seharusnya Purnama Kadasa" style="display:block;box-sizing:border-box;width:100%;padding:12px 14px;border:none;background:transparent;color:var(--fg);font:inherit;font-size:calc(15px * var(--fs));resize:none"></textarea>
-        <label style="display:flex;align-items:center;gap:10px;min-height:50px;padding:0 14px;border-top:1px solid var(--line2);font-size:calc(15px * var(--fs))"><span style="width:110px">Nama</span><input type="text" value="{{lNama}}" onChange="{{setLNama}}" placeholder="opsional" style="flex:1;min-width:0;height:36px;border:none;background:transparent;color:var(--fg);font:inherit;text-align:right"></label>
+        <label style="display:flex;align-items:center;gap:10px;min-height:50px;padding:0 14px;border-top:1px solid var(--line2);font-size:calc(15px * var(--fs))"><span style="width:110px">Nama / kontak</span><input type="text" value="{{lNama}}" onChange="{{setLNama}}" placeholder="opsional" style="flex:1;min-width:0;height:36px;border:none;background:transparent;color:var(--fg);font:inherit;text-align:right"></label>
       </div>
       <div style="margin:16px 16px 0;display:flex;flex-direction:column;gap:10px">
-        <a href="{{lWa}}" target="_blank" rel="noopener" onClick="{{lCatat}}" style="display:flex;align-items:center;justify-content:center;height:48px;border-radius:12px;background:var(--amber);color:#141414;font-weight:700;font-size:calc(15px * var(--fs));text-decoration:none">Kirim lewat WhatsApp</a>
+        <a href="{{lWa}}" target="_blank" rel="noopener" onClick="{{lCatat}}" style="display:flex;align-items:center;justify-content:center;height:48px;border-radius:12px;background:var(--amber);color:#141414;font-weight:700;font-size:calc(15px * var(--fs));text-decoration:none">{{lKirimLabel}}</a>
         <button onClick="{{lSalin}}" style="height:46px;border-radius:12px;border:1.5px solid var(--line3);background:transparent;color:var(--fg);font:inherit;font-weight:600;font-size:calc(15px * var(--fs))">{{lSalinLabel}}</button>
       </div>
       <sc-if value="{{lTeksTampil}}" hint-placeholder-val="{{ false }}">
@@ -154,10 +154,10 @@ input,select{color-scheme:dark}
       <div style="margin:6px 16px 0;border-radius:14px;background:var(--card);overflow:hidden">
         <textarea value="{{uIsi}}" onChange="{{setUIsi}}" rows="3" placeholder="mis. Pengingat Tri Sandya dengan suara gamelan" style="display:block;box-sizing:border-box;width:100%;padding:12px 14px;border:none;background:transparent;color:var(--fg);font:inherit;font-size:calc(15px * var(--fs));resize:none"></textarea>
         <textarea value="{{uAlasan}}" onChange="{{setUAlasan}}" rows="2" placeholder="Kenapa berguna? (opsional)" style="display:block;box-sizing:border-box;width:100%;padding:12px 14px;border:none;border-top:1px solid var(--line2);background:transparent;color:var(--fg);font:inherit;font-size:calc(15px * var(--fs));resize:none"></textarea>
-        <label style="display:flex;align-items:center;gap:10px;min-height:50px;padding:0 14px;border-top:1px solid var(--line2);font-size:calc(15px * var(--fs))"><span style="width:110px">Nama</span><input type="text" value="{{uNama}}" onChange="{{setUNama}}" placeholder="opsional" style="flex:1;min-width:0;height:36px;border:none;background:transparent;color:var(--fg);font:inherit;text-align:right"></label>
+        <label style="display:flex;align-items:center;gap:10px;min-height:50px;padding:0 14px;border-top:1px solid var(--line2);font-size:calc(15px * var(--fs))"><span style="width:110px">Nama / kontak</span><input type="text" value="{{uNama}}" onChange="{{setUNama}}" placeholder="opsional" style="flex:1;min-width:0;height:36px;border:none;background:transparent;color:var(--fg);font:inherit;text-align:right"></label>
       </div>
       <div style="margin:16px 16px 0;display:flex;flex-direction:column;gap:10px">
-        <a href="{{uWa}}" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;height:48px;border-radius:12px;background:var(--amber);color:#141414;font-weight:700;font-size:calc(15px * var(--fs));text-decoration:none">Kirim lewat WhatsApp</a>
+        <a href="{{uWa}}" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;height:48px;border-radius:12px;background:var(--amber);color:#141414;font-weight:700;font-size:calc(15px * var(--fs));text-decoration:none">{{uKirimLabel}}</a>
         <button onClick="{{uSalin}}" style="height:46px;border-radius:12px;border:1.5px solid var(--line3);background:transparent;color:var(--fg);font:inherit;font-weight:600;font-size:calc(15px * var(--fs))">{{uSalinLabel}}</button>
       </div>
       <sc-if value="{{uTeksTampil}}" hint-placeholder-val="{{ false }}">
@@ -211,6 +211,20 @@ input,select{color-scheme:dark}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"petunjuk": {"editor": null, "options": ["Otomatis", "Selalu tampil", "Sembunyi"], "default": "Otomatis"}, "layar": {"editor": null, "options": ["rahinan", "purnama", "saya", "panduan", "carapakai", "libur", "tentang", "pengingat", "otonan", "piodalan", "lapor", "dukung", "saran"], "default": "rahinan"}, "tema": {"editor": null, "options": ["Gelap", "Terang"], "default": "Gelap"}, "huruf": {"editor": null, "options": ["A", "A+", "A++"], "default": "A"}, "kembali": {"editor": null, "options": ["Main", "Pengaturan", "Saya"], "default": "Main"}, "$preview": {"width": 390, "height": 844}}'>
 class Component extends DCLogic {
+  // Laporan masa uji lewat Google Form. Tempel "link isian otomatis" form di sini (sama dengan
+  // LINK_ISIAN di src/laporan/form.ts). Kosong = tetap kirim lewat WhatsApp.
+  linkFormIsian() { return ''; }
+  linkForm(isi) {
+    const link = this.linkFormIsian(); if (!link) return '';
+    const [dasar, q] = link.split('?'); const no = [];
+    (q || '').replace(/(?:^|&)(entry\.\d+)=/g, (m, e) => { if (no.indexOf(e) < 0) no.push(e); return m; });
+    const urut = ['jenis', 'cerita', 'tanggal', 'bagian', 'diAplikasi', 'perangkat', 'kontak'];
+    if (no.length < urut.length) return '';
+    let ua = ''; try { ua = navigator.userAgent; } catch (e) {}
+    const a = ua.match(/Android ([\d.]+)/), i = ua.match(/(iPhone|iPad)[^)]*OS ([\d_]+)/);
+    isi.perangkat = (a ? 'Android ' + a[1] : i ? i[1] + ' iOS ' + i[2].replace(/_/g, '.') : /Windows/.test(ua) ? 'Windows' : /Macintosh/.test(ua) ? 'Mac' : 'Lainnya') + ' · demo web';
+    return dasar + '?usp=pp_url' + urut.map((k, n) => (isi[k] && String(isi[k]).trim() ? '&' + no[n] + '=' + encodeURIComponent(String(isi[k]).trim()) : '')).join('');
+  }
   temaAktif() { let t = this.props.tema || 'Gelap'; try { t = window.localStorage.getItem('kb-tema') || t; } catch (e) {} if (this.state && this.state.tema) t = this.state.tema; return t; }
   temaVars() {
     const L = this.temaAktif() === 'Terang';
@@ -310,7 +324,7 @@ class Component extends DCLogic {
       optSapta: SAPTA.map((n, i) => ({ v: String(i), n })), optWuku: WUKU.map((n, i) => ({ v: String(i), n: (i + 1) + '. ' + n })),
       setNama: (e) => this.setState({ nama: e.target.value, ok: false }), setTgl: (e) => this.setState({ tgl: e.target.value, ok: false }),
       setSapta: (e) => this.setState({ sapta: e.target.value, ok: false }), setWuku: (e) => this.setState({ wuku: e.target.value, ok: false }),
-      isPengingat: false, jenisP: [], waktuSeg: [], isTentang: false, tautan: [], isUsul: false, uIsi: '', uAlasan: '', uNama: '', uWa: '#', uTeks: '', uTeksTampil: false, uSalinLabel: '', uSalin: null, setUIsi: null, setUAlasan: null, setUNama: null, adaSponsor: L === 'tentang' || L === 'dukung', isDukung: false, rekBuka: false, rekBukaStr: 'false', rekPanah: '', togRek: null, salinRek: null, salinRekLabel: '', isLapor: false, lTgl: '', lApp: '', lBagian: [], lIsi: '', lNama: '', lWa: '#', lTeks: '', lTeksTampil: false, lSalinLabel: '', lCatat: null, lSalin: null, setLTgl: null, setLIsi: null, setLNama: null,
+      isPengingat: false, jenisP: [], waktuSeg: [], isTentang: false, tautan: [], isUsul: false, uIsi: '', uAlasan: '', uNama: '', uWa: '#', uKirimLabel: 'Kirim lewat WhatsApp', lKirimLabel: 'Kirim lewat WhatsApp', uTeks: '', uTeksTampil: false, uSalinLabel: '', uSalin: null, setUIsi: null, setUAlasan: null, setUNama: null, adaSponsor: L === 'tentang' || L === 'dukung', isDukung: false, rekBuka: false, rekBukaStr: 'false', rekPanah: '', togRek: null, salinRek: null, salinRekLabel: '', isLapor: false, lTgl: '', lApp: '', lBagian: [], lIsi: '', lNama: '', lWa: '#', lTeks: '', lTeksTampil: false, lSalinLabel: '', lCatat: null, lSalin: null, setLTgl: null, setLIsi: null, setLNama: null,
       tampilGeser: this.petunjukTampil('kb-hint-geser'), panahAnim: (() => { let a = true; try { const x = window.localStorage.getItem('kb-anim'); if (x) a = x === '1'; } catch (e) {} return a ? 'display:inline-block;animation:kbGeser 1.4s ease-in-out infinite' : 'display:inline-block'; })(),
       geserMulai: (e) => { const r = e.currentTarget.getBoundingClientRect(); this.g0 = { x: e.clientX, y: e.clientY, w: r.width / 390, tepi: (e.clientX - r.left) < 60 * (r.width / 390) }; },
       geserSelesai: (e) => { const g = this.g0; this.g0 = null; if (!g) return; const dx = (e.clientX - g.x) / g.w, dy = Math.abs(e.clientY - g.y) / g.w; if (dy < 70 && g.tepi && dx > 70) { const b = document.getElementById('kb-kembali'); if (b) { this.catatPetunjuk('kb-hint-geser'); b.click(); } } } };
@@ -413,11 +427,13 @@ class Component extends DCLogic {
         v.setUAlasan = (e) => this.setState({ uAlasan: e.target.value, uSalin: false });
         v.setUNama = (e) => this.setState({ uNama: e.target.value, uSalin: false });
         const teks = 'Usulan fitur Kalender Bali (demo)\nFitur: ' + (v.uIsi || '-') + (v.uAlasan ? '\nAlasan: ' + v.uAlasan : '') + (v.uNama ? '\nDari: ' + v.uNama : '');
-        v.uTeks = teks; v.uWa = 'https://wa.me/?text=' + encodeURIComponent(teks);
+        v.uTeks = teks;
+        const fU = this.linkForm({ jenis: 'Usulan fitur', cerita: v.uIsi + (v.uAlasan ? '\nAlasan: ' + v.uAlasan : ''), kontak: v.uNama });
+        v.uWa = fU || 'https://wa.me/?text=' + encodeURIComponent(teks); v.uKirimLabel = fU ? 'Kirim usulan' : 'Kirim lewat WhatsApp';
         v.uSalin = () => { try { if (navigator.clipboard) navigator.clipboard.writeText(teks).then(() => this.setState({ uSalin: 'ok' }), () => this.setState({ uSalin: 'manual' })); } catch (e) {} this.setState({ uSalin: 'ok' }); };
         v.uSalinLabel = S.uSalin === 'ok' ? 'Teks tersalin ✓' : 'Salin teks usulan';
         v.uTeksTampil = !!S.uSalin;
-        v.catatan = 'Tulis fitur yang Anda inginkan, lalu kirim lewat WhatsApp atau salin teksnya.';
+        v.catatan = fU ? 'Tulis fitur yang Anda inginkan, lalu tekan Kirim usulan. Form terbuka sudah terisi; tinggal tekan Kirim di form.' : 'Tulis fitur yang Anda inginkan, lalu kirim lewat WhatsApp atau salin teksnya.';
       }
       v.judul = 'Saran & Laporan'; v.sub = 'Usulkan fitur atau laporkan tanggal keliru';
     }
@@ -432,7 +448,9 @@ class Component extends DCLogic {
       v.setLNama = (e) => this.setState({ lNama: e.target.value, lSalin: false });
       v.lBagian = ['Wewaran', 'Wuku', 'Rahinan', 'Purnama / Tilem', 'Sasih', 'Lainnya'].map((nama) => ({ nama, pick: () => this.setState({ lBag: nama, lSalin: false }), style: 'height:36px;padding:0 14px;border-radius:999px;font:inherit;font-size:calc(13px * var(--fs));' + (nama === bg ? 'border:none;background:var(--amber);color:#141414;font-weight:600' : 'border:1px solid var(--line3);background:transparent;color:var(--fg)') }));
       const teks = 'Laporan Kalender Bali (demo)\nTanggal: ' + this.label(this.hariKe(tg)) + '\nDi aplikasi: ' + app + '\nBagian keliru: ' + bg + '\nSeharusnya: ' + (v.lIsi || '-') + (v.lNama ? '\nPelapor: ' + v.lNama : '');
-      v.lTeks = teks; v.lWa = 'https://wa.me/?text=' + encodeURIComponent(teks);
+      v.lTeks = teks;
+      const fL = this.linkForm({ jenis: 'Tanggal atau wewaran keliru', cerita: v.lIsi, tanggal: this.label(this.hariKe(tg)), bagian: bg, diAplikasi: app, kontak: v.lNama });
+      v.lWa = fL || 'https://wa.me/?text=' + encodeURIComponent(teks); v.lKirimLabel = fL ? 'Kirim laporan' : 'Kirim lewat WhatsApp';
       const catat = () => { const a = this.baca('kb-lapor', []); this.tulis('kb-lapor', a.concat([{ n: this.hariKe(tg), bg, isi: v.lIsi, t: Date.now() }]).slice(-30)); };
       v.lCatat = () => catat();
       v.lSalin = () => { let ok = false; try { if (navigator.clipboard) { navigator.clipboard.writeText(teks).then(() => this.setState({ lSalin: 'ok' }), () => this.setState({ lSalin: 'manual' })); ok = true; } } catch (e) {} catat(); this.setState({ lSalin: ok ? 'ok' : 'manual' }); };
@@ -440,7 +458,7 @@ class Component extends DCLogic {
       v.lTeksTampil = !!S.lSalin;
       const lap = this.baca('kb-lapor', []);
       if (lap.length) v.grup = [{ judul: 'SUDAH DILAPORKAN DARI HP INI', baris: lap.slice().reverse().map((x) => row({ nama: this.label(x.n), ket: x.bg + (x.isi ? ' · ' + x.isi : ''), tag: '', tagStyle: '' })) }];
-      v.catatan = 'Pilih tanggal, tandai bagian yang keliru, tulis yang benar, lalu kirim lewat WhatsApp atau salin teksnya.';
+      v.catatan = fL ? 'Pilih tanggal, tandai bagian yang keliru, tulis yang benar, lalu tekan Kirim laporan. Form terbuka sudah terisi; tinggal tekan Kirim di form.' : 'Pilih tanggal, tandai bagian yang keliru, tulis yang benar, lalu kirim lewat WhatsApp atau salin teksnya.';
     }
     if (L === 'dukung') {
       v.judul = 'Dukung Bli Bali'; v.sub = 'Sukarela, semua fitur tetap gratis'; v.isDukung = true;

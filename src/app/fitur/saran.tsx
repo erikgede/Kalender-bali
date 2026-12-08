@@ -1,26 +1,42 @@
 import * as Clipboard from 'expo-clipboard';
+import Constants from 'expo-constants';
 import { useState } from 'react';
-import { Share, Text, TextInput, View } from 'react-native';
+import { Linking, Platform, Share, Text, TextInput, View } from 'react-native';
 import { LayarFitur } from '@/komponen/LayarFitur';
 import { BarisChip, Catatan, Chip, IsianTanggal, IsianTeks, JudulBagian, Kelompok, Segmen, Tombol } from '@/komponen/ui';
 import { hitungHari, type Tanggal } from '@/mesin';
+import { FORM_LAPORAN, JENIS, linkLaporan, perangkatDariUA } from '@/laporan/form';
 import { useKalender } from '@/state/kalender';
 import { useEja } from '@/state/pengaturan';
 import { useTema } from '@/tema';
 
 const BAGIAN = ['Wewaran', 'Wuku', 'Rahinan', 'Purnama / Tilem', 'Sasih', 'Lainnya'];
+const LAYAR = ['Beranda', 'Mode bulan', 'Cari', 'Pengaturan', 'Menu ☰', 'Lainnya'];
+const MODE = ['Tanggal keliru', 'Ada masalah', 'Usulan fitur'] as const;
+type Mode = (typeof MODE)[number];
+
+function perangkat(): string {
+  const versi = `Kalender Bali v${Constants.expoConfig?.version ?? '?'}`;
+  if (Platform.OS === 'web') {
+    const ua = typeof navigator !== 'undefined' ? navigator.userAgent : '';
+    return `${perangkatDariUA(ua)} · web · ${versi}`;
+  }
+  return `${Platform.OS === 'ios' ? 'iOS' : 'Android'} ${Platform.Version} · ${versi}`;
+}
 
 /**
- * Saran & Laporan. Nomor WhatsApp resmi belum dipasang (dicabut sampai peluncuran),
- * jadi laporan dikirim lewat lembar Bagikan bawaan HP (bisa pilih WhatsApp).
+ * Saran & Laporan. Bila Google Form sudah dipasang (src/laporan/form.ts), tombol utama
+ * membuka form yang sudah terisi otomatis; pelapor tinggal menekan Kirim.
+ * Bila belum, laporan dikirim lewat lembar Bagikan bawaan HP (bisa pilih WhatsApp).
  */
 export default function Saran() {
   const { hariIni } = useKalender();
   const t = useTema();
   const eja = useEja();
-  const [mode, setMode] = useState<'Laporkan tanggal' | 'Usulkan fitur'>('Laporkan tanggal');
+  const [mode, setMode] = useState<Mode>('Tanggal keliru');
   const [tgl, setTgl] = useState<Tanggal | null>(hariIni);
   const [bagian, setBagian] = useState('Wewaran');
+  const [layar, setLayar] = useState('Beranda');
   const [isi, setIsi] = useState('');
   const [nama, setNama] = useState('');
   const [status, setStatus] = useState('');
@@ -29,10 +45,29 @@ export default function Saran() {
     ? eja(`${h.wewaran[6]} ${h.wewaran[4]} ${h.wewaran[2]}, wuku ${h.wuku} · ${h.rahinan.length ? h.rahinan.map((r) => r.nama).join(', ') : 'tanpa rahinan'}`)
     : '';
 
+  const tglTeks = tgl ? `${tgl.hari}/${tgl.bulan}/${tgl.tahun}` : '';
   const teks =
-    mode === 'Laporkan tanggal'
-      ? `Laporan Kalender Bali\nTanggal: ${tgl ? `${tgl.hari}/${tgl.bulan}/${tgl.tahun}` : '-'}\nDi aplikasi: ${diAplikasi}\nBagian keliru: ${bagian}\nSeharusnya: ${isi || '-'}\nNama: ${nama || '-'}`
-      : `Usulan fitur Kalender Bali\n${isi || '-'}\nNama: ${nama || '-'}`;
+    mode === 'Tanggal keliru'
+      ? `Laporan Kalender Bali\nTanggal: ${tglTeks || '-'}\nDi aplikasi: ${diAplikasi}\nBagian keliru: ${bagian}\nSeharusnya: ${isi || '-'}\nNama: ${nama || '-'}`
+      : mode === 'Ada masalah'
+        ? `Masalah aplikasi Kalender Bali\nLayar: ${layar}\nCerita: ${isi || '-'}\nPerangkat: ${perangkat()}\nNama: ${nama || '-'}`
+        : `Usulan fitur Kalender Bali\n${isi || '-'}\nNama: ${nama || '-'}`;
+
+  const kirimForm = () => {
+    if (!FORM_LAPORAN) return;
+    const url = linkLaporan(FORM_LAPORAN, {
+      jenis: mode === 'Tanggal keliru' ? JENIS.tanggal : mode === 'Ada masalah' ? JENIS.masalah : JENIS.usulan,
+      cerita: isi,
+      tanggal: mode === 'Tanggal keliru' ? tglTeks : '',
+      bagian: mode === 'Tanggal keliru' ? bagian : mode === 'Ada masalah' ? layar : '',
+      diAplikasi: mode === 'Tanggal keliru' ? diAplikasi : '',
+      perangkat: perangkat(),
+      kontak: nama,
+    });
+    Linking.openURL(url)
+      .then(() => setStatus('Form terbuka. Tekan Kirim di bagian bawah form. Terima kasih!'))
+      .catch(() => setStatus('Form tidak bisa dibuka. Coba salin teksnya.'));
+  };
 
   const kotak = {
     backgroundColor: t.w.kartu,
@@ -46,13 +81,28 @@ export default function Saran() {
 
   return (
     <LayarFitur judul="Saran & Laporan" sub="Usulkan fitur atau laporkan tanggal keliru">
-      <Segmen pilihan={['Laporkan tanggal', 'Usulkan fitur'] as const} nilai={mode} ubah={setMode} />
+      <Segmen pilihan={MODE} nilai={mode} ubah={setMode} />
       <Catatan>
-        {mode === 'Laporkan tanggal'
-          ? 'Pilih tanggal, tandai bagian yang keliru, tulis yang benar, lalu kirim lewat WhatsApp atau aplikasi lain.'
-          : 'Tulis fitur yang Anda inginkan, lalu kirim lewat WhatsApp atau aplikasi lain.'}
+        {(mode === 'Tanggal keliru'
+          ? 'Pilih tanggal, tandai bagian yang keliru, lalu tulis yang benar.'
+          : mode === 'Ada masalah'
+            ? 'Pilih layar tempat masalah terjadi, lalu ceritakan apa yang Anda lakukan dan apa yang terjadi.'
+            : 'Tulis fitur yang Anda inginkan.') +
+          (FORM_LAPORAN
+            ? ' Setelah menekan Kirim laporan, form terbuka sudah terisi; tinggal tekan Kirim di form.'
+            : ' Lalu kirim lewat WhatsApp atau aplikasi lain.')}
       </Catatan>
-      {mode === 'Laporkan tanggal' && (
+      {mode === 'Ada masalah' && (
+        <>
+          <JudulBagian>Di layar mana?</JudulBagian>
+          <BarisChip>
+            {LAYAR.map((b) => (
+              <Chip key={b} teks={b} aktif={layar === b} onPress={() => setLayar(b)} />
+            ))}
+          </BarisChip>
+        </>
+      )}
+      {mode === 'Tanggal keliru' && (
         <>
           <JudulBagian>Tanggal yang dicek</JudulBagian>
           <Kelompok>
@@ -74,33 +124,43 @@ export default function Saran() {
           </BarisChip>
         </>
       )}
-      <JudulBagian>{mode === 'Laporkan tanggal' ? 'Seharusnya' : 'Usulan'}</JudulBagian>
+      <JudulBagian>{mode === 'Tanggal keliru' ? 'Seharusnya' : mode === 'Ada masalah' ? 'Ceritakan' : 'Usulan'}</JudulBagian>
       <TextInput
         value={isi}
         onChangeText={setIsi}
         multiline
-        placeholder={mode === 'Laporkan tanggal' ? 'mis. Tanggal ini seharusnya Purnama Kadasa' : 'mis. Pengingat odalan lewat WhatsApp'}
+        placeholder={
+          mode === 'Tanggal keliru'
+            ? 'mis. Tanggal ini seharusnya Purnama Kadasa'
+            : mode === 'Ada masalah'
+              ? 'mis. Saya geser ke kiri, tapi tanggal tidak berganti'
+              : 'mis. Pengingat odalan lewat WhatsApp'
+        }
         placeholderTextColor={t.w.abuGelap}
         style={kotak}
-        accessibilityLabel={mode === 'Laporkan tanggal' ? 'Seharusnya' : 'Usulan'}
+        accessibilityLabel={mode === 'Tanggal keliru' ? 'Seharusnya' : mode === 'Ada masalah' ? 'Ceritakan' : 'Usulan'}
       />
       <View style={{ height: 10 }} />
       <Kelompok>
-        <IsianTeks label="Nama" nilai={nama} ubah={setNama} contoh="opsional" akhir />
+        <IsianTeks label="Nama / kontak" nilai={nama} ubah={setNama} contoh="opsional" akhir />
       </Kelompok>
       <View style={{ height: 14 }} />
-      <Tombol
-        utama
-        teks="Kirim lewat WhatsApp / aplikasi lain"
-        onPress={() =>
-          Share.share({ message: teks })
-            .then(() => setStatus('Terima kasih! Laporan siap dikirim.'))
-            .catch(() => setStatus('Tidak bisa membuka lembar Bagikan di perangkat ini.'))
-        }
-      />
+      {FORM_LAPORAN ? (
+        <Tombol utama teks="Kirim laporan" onPress={kirimForm} />
+      ) : (
+        <Tombol
+          utama
+          teks="Kirim lewat WhatsApp / aplikasi lain"
+          onPress={() =>
+            Share.share({ message: teks })
+              .then(() => setStatus('Terima kasih! Laporan siap dikirim.'))
+              .catch(() => setStatus('Tidak bisa membuka lembar Bagikan di perangkat ini.'))
+          }
+        />
+      )}
       <View style={{ height: 10 }} />
       <Tombol
-        teks={mode === 'Laporkan tanggal' ? 'Salin teks laporan' : 'Salin teks usulan'}
+        teks={mode === 'Usulan fitur' ? 'Salin teks usulan' : 'Salin teks laporan'}
         onPress={() =>
           Clipboard.setStringAsync(teks)
             .then(() => setStatus('Teks tersalin. Tempel di WhatsApp atau email.'))
