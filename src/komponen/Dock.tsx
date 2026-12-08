@@ -2,6 +2,7 @@ import { router, usePathname } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useKalender } from '@/state/kalender';
+import { useMendatar } from '@/tata-letak';
 import { useGaya, useTema, type Tema } from '@/tema';
 import { IkonBulan, IkonCari, IkonHariIni, IkonPengaturan } from './Ikon';
 
@@ -25,6 +26,7 @@ export function Dock() {
   const t = useTema();
   const w = t.w;
   const gaya = useGaya(buatGaya);
+  const mendatar = useMendatar();
 
   const aktifKunci: Kunci = panel === 'cari' ? 'cari' : panel === 'atur' ? 'atur' : path === '/bulan' ? 'bulan' : 'hari';
 
@@ -49,8 +51,8 @@ export function Dock() {
   };
 
   return (
-    <View style={[gaya.luar, { paddingBottom: Math.max(bawah, 10) }]}>
-      <View style={gaya.dock} accessibilityRole="tablist">
+    <View style={[gaya.luar, { paddingBottom: Math.max(bawah, mendatar ? 4 : 10) }]}>
+      <View style={[gaya.dock, mendatar && gaya.dockMendatar]} accessibilityRole="tablist">
         {TAB.map((tab) => {
           const aktif = aktifKunci === tab.k;
           const c = aktif ? w.amber : w.fg;
@@ -61,7 +63,7 @@ export function Dock() {
               accessibilityRole="tab"
               accessibilityState={{ selected: aktif }}
               accessibilityLabel={tab.k === 'hari' && aktif ? `Hari ini, mode ${ring} ring` : tab.label}
-              style={({ pressed }) => [gaya.tab, pressed && { opacity: 0.6 }]}
+              style={({ pressed }) => [gaya.tab, mendatar && gaya.tabMendatar, pressed && { opacity: 0.6 }]}
               hitSlop={4}
             >
               {tab.k === 'hari' && <IkonHariIni warna={c} sepuluh={ring === '10'} />}
@@ -85,6 +87,9 @@ const buatGaya = (t: Tema) => {
   luar: { backgroundColor: 'transparent', paddingHorizontal: 10, paddingTop: 4 },
   dock: {
     flexDirection: 'row',
+    width: '100%',
+    maxWidth: 640,
+    alignSelf: 'center',
     borderRadius: 30,
     borderWidth: 1,
     borderColor: w.garis2,
@@ -92,6 +97,8 @@ const buatGaya = (t: Tema) => {
     paddingVertical: 8,
   },
   tab: { flex: 1, alignItems: 'center', gap: 4, paddingVertical: 6, minHeight: 48 },
+  dockMendatar: { paddingVertical: 2 },
+  tabMendatar: { flexDirection: 'row', justifyContent: 'center', gap: 8, minHeight: 40, paddingVertical: 4 },
   label: { fontSize: Math.min(t.fs(12), 13), fontWeight: '500' },
 });
 };

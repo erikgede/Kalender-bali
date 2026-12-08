@@ -12,6 +12,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { dariKunci, keKunci, type Tanggal } from '@/mesin';
+import { useMendatar } from '@/tata-letak';
 import { useGaya, useTema, type Tema } from '@/tema';
 
 /* ---------- Teks ---------- */
@@ -295,6 +296,7 @@ export function Lembar({
 }) {
   const g = useGaya(gayaUi);
   const t = useTema();
+  const mendatar = useMendatar();
   const naik = useRef(new Animated.Value(t.gerak ? 0 : 1)).current;
   useEffect(() => {
     if (!t.gerak) return;
@@ -304,7 +306,7 @@ export function Lembar({
     <Animated.View
       accessibilityViewIsModal
       style={[
-        mengambang ? g.panel : g.lembar,
+        mengambang ? g.panel : [g.lembar, { alignSelf: 'center', width: '100%', maxWidth: 640 }],
         tinggi !== undefined && { height: tinggi },
         {
           opacity: naik,
@@ -314,10 +316,10 @@ export function Lembar({
     >
       <View style={g.pegangan} />
       <View style={g.lembarKepala}>
-        <Text style={mengambang ? g.lembarJudulBesar : g.lembarJudul} accessibilityRole="header">
+        <Text style={mengambang && !mendatar ? g.lembarJudulBesar : g.lembarJudul} accessibilityRole="header">
           {judul}
         </Text>
-        <Pressable onPress={tutup} hitSlop={10} accessibilityRole="button" style={mengambang && { position: 'absolute', right: 0, top: -6 }}>
+        <Pressable onPress={tutup} hitSlop={10} accessibilityRole="button" style={mengambang && !mendatar && { position: 'absolute', right: 0, top: -6 }}>
           <Text style={g.tutup}>{teksTutup}</Text>
         </Pressable>
       </View>
