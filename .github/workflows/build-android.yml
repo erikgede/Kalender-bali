@@ -1,6 +1,6 @@
 name: Build Android (APK uji)
 
-# Jalan sekali saat file ini / eas.json berubah di main,
+# Jalan saat file ini, eas.json, atau app.json berubah di main,
 # dan bisa dijalankan manual dari tab Actions (tombol "Run workflow").
 on:
   workflow_dispatch:
@@ -8,6 +8,7 @@ on:
     branches: [main]
     paths:
       - eas.json
+      - app.json
       - .github/workflows/build-android.yml
 
 permissions:
