@@ -6,6 +6,7 @@ import { IkonGaris, IkonPanah } from '@/komponen/Ikon';
 import { PemilihBulan, RollerTahun } from '@/komponen/PemilihBulan';
 import { hariDalamMinggu, hitungHari, jumlahHariBulan, nomorHari, samaTanggal, tambahHari, type Tanggal } from '@/mesin';
 import { BilahAtas } from '@/komponen/BilahAtas';
+import { BarisTitik } from '@/komponen/BarisTitik';
 import { useKalender } from '@/state/kalender';
 import { useMendatar } from '@/tata-letak';
 import { useEja, usePengaturan } from '@/state/pengaturan';
@@ -150,8 +151,6 @@ export default function Bulan() {
             const kini = samaTanggal(h.tanggal, hariIni);
             const dipilih = samaTanggal(h.tanggal, pilih);
             const merah = r === 0 || (indikatorLibur && h.libur.some((l) => !l.cutiBersama));
-            const titikRahinan = indikatorRahinan && h.rahinan.length > 0;
-            const titikLibur = indikatorLibur && h.libur.length > 0;
             return (
               <Pressable
                 key={r}
@@ -190,8 +189,7 @@ export default function Bulan() {
                   )}
                 </View>
                 <View style={[gaya.titikBaris, luar && { opacity: 0.3 }]}>
-                  {titikRahinan && <View style={[gaya.titik, gaya.titikRahinan]} />}
-                  {titikLibur && <View style={[gaya.titik, gaya.titikLibur]} />}
+                  <BarisTitik hari={h} ukuran={5} jarak={3} />
                 </View>
               </Pressable>
             );
@@ -243,7 +241,7 @@ export default function Bulan() {
       ) : (
         <Text style={gaya.kosong}>{tr('Tidak ada rahinan')}</Text>
       )}
-      {hp.libur.map((l) => (
+      {(indikatorLibur ? hp.libur : []).map((l) => (
         <View key={l.nama} style={gaya.acara}>
           <View style={[gaya.garisAcara, { backgroundColor: w.minggu }]} />
           <Text style={[gaya.rahinan, { flexShrink: 1 }]}>
