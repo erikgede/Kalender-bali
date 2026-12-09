@@ -51,6 +51,33 @@ export function PanelPengaturan({ tutup }: { tutup: () => void }) {
           />
         </Kelompok>
 
+        <JudulBagian>Mode bulan</JudulBagian>
+        <Kelompok>
+          <Baris
+            judul="Indikator rahinan"
+            sub="Titik kuning di bawah tanggal"
+            kanan={
+              <Saklar
+                label="Indikator rahinan"
+                nyala={p.indikatorRahinan}
+                ubah={(indikatorRahinan) => p.ubah({ indikatorRahinan })}
+              />
+            }
+          />
+          <Baris
+            judul="Indikator libur nasional"
+            sub="Titik merah, termasuk cuti bersama"
+            akhir
+            kanan={
+              <Saklar
+                label="Indikator libur nasional"
+                nyala={p.indikatorLibur}
+                ubah={(indikatorLibur) => p.ubah({ indikatorLibur })}
+              />
+            }
+          />
+        </Kelompok>
+
         <JudulBagian>Ejaan</JudulBagian>
         <Kelompok>
           <Baris

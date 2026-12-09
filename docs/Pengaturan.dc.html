@@ -31,6 +31,12 @@ a{color:var(--amber);text-decoration:none}a:hover{color:#FFD27A}
       <button onClick="{{resetPetunjuk}}" style="width:100%;display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;border:none;border-bottom:1px solid var(--line2);background:transparent;color:var(--fg);font:inherit;font-size:calc(15px * var(--fs));text-align:left"><span style="flex:1">Tampilkan ulang petunjuk gerakan</span><span style="color:var(--amber);white-space:nowrap">{{resetLabel}}</span></button>
     </div>
 
+    <div style="margin:22px 28px 0;font-size:calc(12px * var(--fs));letter-spacing:0.08em;color:#8E8E93">MODE BULAN</div>
+    <div style="margin:6px 16px 0;border-radius:14px;background:var(--card);overflow:hidden">
+      <div style="display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 14px;border-bottom:1px solid var(--line2);font-size:calc(15px * var(--fs))"><span style="display:flex;flex-direction:column;gap:2px"><span id="lbl-indr">Indikator rahinan</span><span style="font-size:calc(12px * var(--fs));color:#8E8E93">Titik kuning di bawah tanggal</span></span><button role="switch" aria-labelledby="lbl-indr" aria-checked="{{indrOn}}" onClick="{{indrToggle}}" style="color:var(--fg);{{indrTrack}}"><span style="{{indrKnob}}"></span></button></div>
+      <div style="display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 14px;font-size:calc(15px * var(--fs))"><span style="display:flex;flex-direction:column;gap:2px"><span id="lbl-indl">Indikator libur nasional</span><span style="font-size:calc(12px * var(--fs));color:#8E8E93">Titik merah, termasuk cuti bersama</span></span><button role="switch" aria-labelledby="lbl-indl" aria-checked="{{indlOn}}" onClick="{{indlToggle}}" style="color:var(--fg);{{indlTrack}}"><span style="{{indlKnob}}"></span></button></div>
+    </div>
+
     <div style="margin:22px 28px 0;font-size:calc(12px * var(--fs));letter-spacing:0.08em;color:#8E8E93">EJAAN</div>
     <div style="margin:6px 16px 0;border-radius:14px;background:var(--card);overflow:hidden">
       <div style="display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;border-bottom:1px solid var(--line2);font-size:calc(15px * var(--fs))"><span>Ejaan</span><div role="group" aria-label="Ejaan" style="margin-left:auto;display:flex;background:var(--line2);border-radius:9px;padding:2px">
@@ -89,10 +95,11 @@ class Component extends DCLogic {
     });
     const sw = (key, def) => {
       let on = st[key] === undefined ? def : st[key];
-      if (st[key] === undefined && key === 'anim') { try { const x = window.localStorage.getItem('kb-anim'); if (x) on = x === '1'; } catch (e) {} }
+      const lsKey = { anim: 'kb-anim', indr: 'kb-ind-rahinan', indl: 'kb-ind-libur' }[key];
+      if (st[key] === undefined && lsKey) { try { const x = window.localStorage.getItem(lsKey); if (x) on = x === '1'; } catch (e) {} }
       return {
         [key + 'On']: on ? 'true' : 'false',
-        [key + 'Toggle']: () => { if (key === 'anim') { try { window.localStorage.setItem('kb-anim', on ? '0' : '1'); window.dispatchEvent(new Event('storage')); } catch (e) {} } this.setState({ [key]: !on }); },
+        [key + 'Toggle']: () => { if (lsKey) { try { window.localStorage.setItem(lsKey, on ? '0' : '1'); window.dispatchEvent(new Event('storage')); } catch (e) {} } this.setState({ [key]: !on }); },
         [key + 'Track']: 'margin-left:auto;width:51px;height:31px;border-radius:16px;border:none;padding:2px;display:flex;justify-content:' + (on ? 'flex-end' : 'flex-start') + ';background:' + (on ? 'var(--amber)' : 'var(--line3)'),
         [key + 'Knob']: 'width:27px;height:27px;border-radius:50%;background:#FFFFFF;display:block'
       };
@@ -102,7 +109,7 @@ class Component extends DCLogic {
       tema: seg('tema', ['Gelap', 'Terang'], 'Gelap'),
       huruf: seg('huruf', ['A', 'A+', 'A++'], this.props.huruf || 'A'),
       ejaan: seg('ejaan', ['Kliwon', 'Keliwon'], 'Kliwon'),
-      ...sw('anim', this.props.animasi === undefined ? true : (this.props.animasi === true || this.props.animasi === 'true')), ...sw('notif', true)
+      ...sw('anim', this.props.animasi === undefined ? true : (this.props.animasi === true || this.props.animasi === 'true')), ...sw('notif', true), ...sw('indr', true), ...sw('indl', true)
     };
   }
 }

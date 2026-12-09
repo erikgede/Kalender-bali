@@ -29,6 +29,10 @@ export interface Pengaturan {
   tema: 'Gelap' | 'Terang';
   huruf: 'A' | 'A+' | 'A++';
   animasi: boolean;
+  /** Titik kuning rahinan di bawah tanggal pada mode bulan. */
+  indikatorRahinan: boolean;
+  /** Titik merah (dan angka merah) libur nasional & cuti bersama pada mode bulan. */
+  indikatorLibur: boolean;
   ejaan: 'Kliwon' | 'Keliwon';
   notifikasi: boolean;
   pengingat: JenisPengingat[];
@@ -42,6 +46,8 @@ const BAWAAN: Pengaturan = {
   tema: 'Gelap',
   huruf: 'A',
   animasi: true,
+  indikatorRahinan: true,
+  indikatorLibur: true,
   ejaan: 'Kliwon',
   notifikasi: true,
   pengingat: ['Kajeng Kliwon', 'Purnama', 'Tilem', 'Hari raya besar', 'Otonan dan odalan saya'],
