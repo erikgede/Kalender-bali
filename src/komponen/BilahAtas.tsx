@@ -59,5 +59,5 @@ const gaya = StyleSheet.create({
     justifyContent: 'space-between',
   },
   tombol: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
-  logo: { width: 62, height: 55 },
+  logo: { width: 60, height: 55 },
 });

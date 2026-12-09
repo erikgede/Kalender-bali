@@ -14,7 +14,7 @@ export default function Tentang() {
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginVertical: 14 }}>
         <Image
           source={require('@/assets/logo.png')}
-          style={{ width: 54, height: 48, tintColor: t.w.logoTerbalik ? '#1C1C1E' : undefined }}
+          style={{ width: 53, height: 48, tintColor: t.w.logoTerbalik ? '#1C1C1E' : undefined }}
           resizeMode="contain"
         />
         <View>
