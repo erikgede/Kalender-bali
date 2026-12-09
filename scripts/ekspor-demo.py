@@ -4,6 +4,8 @@
 Pakai: python3 scripts/ekspor-demo.py <folder-berisi-file-.dc.html> [support.js] [logo.png]
 - Mengganti alamat gambar /_blob/<id> menjadi ./logo.png
 - Menyisipkan fit.js supaya pas di layar HP
+- Menyisipkan bahasa.js (pilihan Indonesia/English; buat ulang dengan node scripts/buat-bahasa-demo.mjs)
+- Menyisipkan penjelasan.js (lembar penjelasan rahinan; buat ulang dengan node scripts/buat-penjelasan-demo.mjs)
 """
 import pathlib, re, shutil, sys
 
@@ -17,5 +19,9 @@ for f in sorted(src.glob("*.dc.html")):
     t = re.sub(r"/_blob/[0-9a-f]{32}", "./logo.png", t)
     if "fit.js" not in t:
         t = t.replace(tag, '<script src="./fit.js"></script>\n' + tag, 1)
+    if "bahasa.js" not in t:
+        t = t.replace(tag, '<script src="./bahasa.js"></script>\n' + tag, 1)
+    if "penjelasan.js" not in t:
+        t = t.replace(tag, '<script src="./penjelasan.js"></script>\n' + tag, 1)
     (docs / f.name).write_text(t, encoding="utf-8")
     print("ok", f.name)

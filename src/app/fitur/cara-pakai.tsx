@@ -11,8 +11,8 @@ const ISI: [string, [string, string][]][] = [
   ['Mode ring', [
     ['Tab Hari ini di beranda', 'Ganti 3 ring dan 10 ring'],
     ['Ketuk ring', 'Ganti 3 ring dan 10 ring'],
-    ['Tahan ring', 'Lihat 10 ring sebentar, lepas untuk kembali'],
     ['Mode tersimpan', 'Mode terakhir tetap dipakai saat kembali ke beranda'],
+    ['HP dimiringkan', 'Ring di kiri; kartu rahinan, menu dan dock di kanan'],
   ]],
   ['Mode bulan', [
     ['Tab Bulan', 'Kalender sebulan, kolom = wuku'],

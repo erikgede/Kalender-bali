@@ -6,54 +6,46 @@ import { IkonGaris, IkonPanah } from '@/komponen/Ikon';
 import { PemilihBulan, RollerTahun } from '@/komponen/PemilihBulan';
 import { hariDalamMinggu, hitungHari, jumlahHariBulan, nomorHari, samaTanggal, tambahHari, type Tanggal } from '@/mesin';
 import { BilahAtas } from '@/komponen/BilahAtas';
+import { BarisTitik } from '@/komponen/BarisTitik';
 import { useKalender } from '@/state/kalender';
-import { useMendatar } from '@/tata-letak';
-import { useEja } from '@/state/pengaturan';
+import { TINGGI_DOCK_MENDATAR, useTataLetak } from '@/tata-letak';
+import { useEja, usePengaturan } from '@/state/pengaturan';
 import { useGaya, useTema, type Tema } from '@/tema';
-
-const BULAN = [
-  'Januari',
-  'Februari',
-  'Maret',
-  'April',
-  'Mei',
-  'Juni',
-  'Juli',
-  'Agustus',
-  'September',
-  'Oktober',
-  'November',
-  'Desember',
-];
-const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-const HARI_PENDEK = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+import { bahasaAktif, namaBulan, namaHari, namaHariPendek, tr } from '@/bahasa';
 
 /** Mode bulan: kolom = wuku (Redite s/d Saniscara), baris = hari, seperti demo. */
 export default function Bulan() {
   const { hariIni, tanggal, setGeser } = useKalender();
-  const atas = useSafeAreaInsets().top;
+  const { top: atas, bottom: bawahAman } = useSafeAreaInsets();
   const t = useTema();
   const w = t.w;
   const gaya = useGaya(buatGaya);
   const eja = useEja();
+  const { indikatorRahinan, indikatorLibur } = usePengaturan();
   const [bulan, setBulan] = useState({
     tahun: tanggal.tahun,
     bulan: tanggal.bulan,
   });
   const [pilih, setPilih] = useState<Tanggal>(tanggal);
-  const mendatar = useMendatar();
+  const { mendatar, kiri, tepiKiri, tepiKanan } = useTataLetak();
   const [pemilih, setPemilih] = useState<'bulan' | 'tahun' | null>(null);
   const [tinggi, setTinggi] = useState(0);
   // Tinggi baris menyesuaikan layar yang terlihat: tegak menyisakan ruang panel tanggal, mendatar memenuhi tinggi.
   const jepit = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
   const tKepala = mendatar ? 34 : 44;
   const tKaki = mendatar ? 18 : 26;
+  // Mendatar: grid di kolom kiri dengan proporsi sel seperti tegak (lebar sel ≈ 1,1 x tinggi), setinggi layar.
+  // Judul bulan pindah ke kolom kanan, jadi grid memakai seluruh tinggi layar.
+  const lebarSel = (kiri - tepiKiri - 8 - 52) / 6;
   const tBaris = !tinggi
     ? 50
     : mendatar
-      ? jepit((tinggi - 46 - tKepala - tKaki) / 7, 24, 50)
+      ? jepit(Math.min((tinggi - 16 - tKepala - tKaki) / 7, lebarSel / 1.1), 20, 110)
       : jepit((tinggi - 64 - 70 - tKepala - tKaki - 150) / 7, 34, 50);
-  const tAngka = Math.min(32, tBaris - 4);
+  // Sel besar (web lebar): angka ikut membesar.
+  const skalaSel = mendatar ? Math.max(0.85, tBaris / 50) : 1;
+  const tAngka = mendatar ? Math.min(tBaris - 4, 32 * skalaSel) : Math.min(32, tBaris - 4);
+  const lebarGrid = mendatar ? Math.min(kiri - tepiKiri - 8, 52 + 6 * tBaris * 1.1) : undefined;
 
   // Ganti bulan: tanggal terpilih pindah ke hari ini (bila di bulan itu) atau tanggal 1, seperti demo.
   useEffect(() => {
@@ -107,12 +99,12 @@ export default function Bulan() {
     <View style={[gaya.kepala, mendatar && gaya.kepalaMendatar]}>
       <View style={{ flex: 1 }}>
         <View style={gaya.judulBaris} accessibilityRole="header">
-          <Pressable onPress={() => setPemilih('bulan')} accessibilityLabel="Pilih bulan" accessibilityRole="button">
-            <Text style={[gaya.judul, mendatar && gaya.judulMendatar]}>{BULAN[bulan.bulan - 1]}</Text>
+          <Pressable onPress={() => setPemilih('bulan')} accessibilityLabel={tr('Pilih bulan')} accessibilityRole="button">
+            <Text style={[gaya.judul, mendatar && gaya.judulMendatar]}>{namaBulan(bulan.bulan - 1)}</Text>
           </Pressable>
           <Pressable
             onPress={() => setPemilih('tahun')}
-            accessibilityLabel="Pilih tahun"
+            accessibilityLabel={tr('Pilih tahun')}
             accessibilityRole="button"
             style={gaya.tahunTombol}
           >
@@ -122,13 +114,12 @@ export default function Bulan() {
         </View>
         <View style={gaya.sakaBaris}>
           <Text style={gaya.saka}>Saka {sakaInfo.tahunSaka}</Text>
-          {sakaInfo.perkiraan && <Text style={gaya.lencana}>perkiraan</Text>}
         </View>
       </View>
-      <Pressable accessibilityLabel="Bulan sebelumnya" onPress={() => pindah(-1)} style={gaya.navBtn} hitSlop={6}>
+      <Pressable accessibilityLabel={tr('Bulan sebelumnya')} onPress={() => pindah(-1)} style={gaya.navBtn} hitSlop={6}>
         <IkonPanah warna={w.merah} arah="kiri" tinggi={18} />
       </Pressable>
-      <Pressable accessibilityLabel="Bulan berikutnya" onPress={() => pindah(1)} style={gaya.navBtn} hitSlop={6}>
+      <Pressable accessibilityLabel={tr('Bulan berikutnya')} onPress={() => pindah(1)} style={gaya.navBtn} hitSlop={6}>
         <IkonPanah warna={w.merah} arah="kanan" tinggi={18} />
       </Pressable>
     </View>
@@ -141,7 +132,7 @@ export default function Bulan() {
           <Text style={gaya.labelKecil}>Wuku</Text>
           <Text style={gaya.labelKecil}>Bhatara</Text>
         </View>
-        {HARI_PENDEK.map((d, i) => (
+        {[0, 1, 2, 3, 4, 5, 6].map(namaHariPendek).map((d, i) => (
           <View key={d} style={[gaya.sel, { height: tBaris }]}>
             <Text style={[gaya.labelHari, i === 0 && { color: w.minggu }]}>{d}</Text>
           </View>
@@ -164,14 +155,13 @@ export default function Bulan() {
             const luar = h.tanggal.bulan !== bulan.bulan;
             const kini = samaTanggal(h.tanggal, hariIni);
             const dipilih = samaTanggal(h.tanggal, pilih);
-            const merah = r === 0 || h.libur.some((l) => !l.cutiBersama);
-            const titik = h.rahinan.some((x) => x.jenis !== 'bulan');
+            const merah = r === 0 || (indikatorLibur && h.libur.some((l) => !l.cutiBersama));
             return (
               <Pressable
                 key={r}
                 style={[gaya.sel, { height: tBaris }]}
                 onPress={() => setPilih(h.tanggal)}
-                accessibilityLabel={`${h.tanggal.hari} ${BULAN[h.tanggal.bulan - 1]}${h.rahinan.length ? ', ' + h.rahinan.map((x) => x.nama).join(', ') : ''}`}
+                accessibilityLabel={`${h.tanggal.hari} ${namaBulan(h.tanggal.bulan - 1)}${h.rahinan.length ? ', ' + h.rahinan.map((x) => x.nama).join(', ') : ''}`}
               >
                 <View
                   style={[
@@ -184,6 +174,7 @@ export default function Bulan() {
                   <Text
                     style={[
                       gaya.angka,
+                      skalaSel !== 1 && { fontSize: 17 * skalaSel },
                       merah && { color: w.minggu },
                       luar && { opacity: 0.3 },
                       kini && { color: w.bg, fontWeight: '700' },
@@ -203,7 +194,9 @@ export default function Bulan() {
                     />
                   )}
                 </View>
-                <View style={[gaya.titik, { opacity: titik ? (luar ? 0.3 : 1) : 0 }]} />
+                <View style={[gaya.titikBaris, luar && { opacity: 0.3 }]}>
+                  <BarisTitik hari={h} ukuran={5} jarak={3} />
+                </View>
               </Pressable>
             );
           })}
@@ -219,18 +212,19 @@ export default function Bulan() {
     <ScrollView style={gaya.panel} contentContainerStyle={{ gap: 4, paddingBottom: 16 }}>
       <View style={gaya.panelKepala}>
         <Text style={gaya.panelJudul}>
-          {HARI[hariDalamMinggu(pilih)]}, {pilih.hari} {BULAN[pilih.bulan - 1]} {pilih.tahun}
+          {bahasaAktif() === 'en'
+            ? `${namaHari(hariDalamMinggu(pilih))}, ${namaBulan(pilih.bulan - 1)} ${pilih.hari}, ${pilih.tahun}`
+            : `${namaHari(hariDalamMinggu(pilih))}, ${pilih.hari} ${namaBulan(pilih.bulan - 1)} ${pilih.tahun}`}
         </Text>
         {!samaTanggal(pilih, hariIni) && (
           <Pressable onPress={keHariIni} style={gaya.tombolUtama} accessibilityRole="button">
-            <Text style={gaya.tombolUtamaTeks}>Kembali ke hari ini</Text>
+            <Text style={gaya.tombolUtamaTeks}>{tr('Kembali ke hari ini')}</Text>
           </Pressable>
         )}
       </View>
       <Text style={gaya.panelSub}>
         {hp.wewaran[6]} {eja(hp.wewaran[4])} {hp.wuku} · Urip {hp.pawukon.urip} · Sasih {hp.sasih.sasih}
         {hp.sasih.nampih ? ' (nampih)' : ''}
-        {hp.sasih.perkiraan ? ' (perkiraan)' : ''}
       </Text>
       {hp.rahinan.length ? (
         hp.rahinan.map((r) => (
@@ -245,19 +239,18 @@ export default function Bulan() {
             />
             <Text style={gaya.rahinan}>
               {eja(r.nama)}
-              {r.perkiraan ? <Text style={gaya.perk}> perkiraan</Text> : null}
             </Text>
           </View>
         ))
       ) : (
-        <Text style={gaya.kosong}>Tidak ada rahinan</Text>
+        <Text style={gaya.kosong}>{tr('Tidak ada rahinan')}</Text>
       )}
-      {hp.libur.map((l) => (
+      {(indikatorLibur ? hp.libur : []).map((l) => (
         <View key={l.nama} style={gaya.acara}>
           <View style={[gaya.garisAcara, { backgroundColor: w.minggu }]} />
           <Text style={[gaya.rahinan, { flexShrink: 1 }]}>
-            {l.nama}
-            {l.cutiBersama ? ' (cuti bersama)' : ''}
+            {tr(l.nama)}
+            {l.cutiBersama ? ` (${tr('cuti bersama')})` : ''}
           </Text>
         </View>
       ))}
@@ -269,7 +262,7 @@ export default function Bulan() {
           }}
           style={gaya.tombol}
         >
-          <Text style={gaya.tombolTeks}>Lihat ring</Text>
+          <Text style={gaya.tombolTeks}>{tr('Lihat ring')}</Text>
         </Pressable>
       </View>
       <View style={gaya.legenda}>
@@ -277,8 +270,18 @@ export default function Bulan() {
         <Text style={gaya.legendaTeks}>Purnama</Text>
         <View style={[gaya.bulatLegenda, { backgroundColor: w.tilem }]} />
         <Text style={gaya.legendaTeks}>Tilem</Text>
-        <View style={[gaya.titik, { opacity: 1 }]} />
-        <Text style={gaya.legendaTeks}>Rahinan</Text>
+        {indikatorRahinan && (
+          <>
+            <View style={[gaya.titik, gaya.titikRahinan]} />
+            <Text style={gaya.legendaTeks}>{tr('Rahinan')}</Text>
+          </>
+        )}
+        {indikatorLibur && (
+          <>
+            <View style={[gaya.titik, gaya.titikLibur]} />
+            <Text style={gaya.legendaTeks}>{tr('Libur')}</Text>
+          </>
+        )}
       </View>
     </ScrollView>
   );
@@ -291,12 +294,12 @@ export default function Bulan() {
     >
       {mendatar ? (
         <View style={{ flex: 1, flexDirection: 'row' }}>
-          <View style={{ flex: 1.5 }}>
-            {kepala}
-            {grid}
+          <View style={{ width: kiri, paddingLeft: tepiKiri, paddingRight: 8, justifyContent: 'center', alignItems: 'center' }}>
+            <View style={{ width: lebarGrid }}>{grid}</View>
           </View>
-          <View style={{ flex: 1 }}>
+          <View style={{ flex: 1, paddingBottom: TINGGI_DOCK_MENDATAR + bawahAman, paddingRight: tepiKanan - 8 }}>
             <BilahAtas />
+            {kepala}
             {panel}
           </View>
         </View>
@@ -380,14 +383,6 @@ const buatGaya = (t: Tema) => {
       marginTop: 2,
     },
     saka: { color: w.abu, fontSize: 13 },
-    lencana: {
-      fontSize: 11,
-      color: w.amber,
-      borderWidth: 1,
-      borderColor: w.amber,
-      borderRadius: 6,
-      paddingHorizontal: 5,
-    },
     navBtn: {
       width: 40,
       height: 40,
@@ -444,13 +439,10 @@ const buatGaya = (t: Tema) => {
       height: 8,
       borderRadius: 4,
     },
-    titik: {
-      width: 4,
-      height: 4,
-      borderRadius: 2,
-      backgroundColor: w.merah,
-      marginTop: 2,
-    },
+    titikBaris: { flexDirection: 'row', gap: 3, height: 5, marginTop: 2 },
+    titik: { width: 5, height: 5, borderRadius: 2.5 },
+    titikRahinan: { backgroundColor: w.amber },
+    titikLibur: { backgroundColor: w.tilem },
     panel: { flex: 1, paddingHorizontal: 16, paddingTop: 12 },
     panelJudul: {
       color: w.fg,
@@ -460,7 +452,6 @@ const buatGaya = (t: Tema) => {
     },
     panelSub: { color: w.abu, fontSize: t.fs(13) },
     rahinan: { color: w.fg, fontSize: t.fs(14) },
-    perk: { color: w.amber, fontSize: 11 },
     kosong: { color: w.abuGelap, fontSize: t.fs(13) },
     aksi: { flexDirection: 'row', gap: 8, marginTop: 8 },
     tombol: {

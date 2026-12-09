@@ -9,6 +9,7 @@ import { FORM_LAPORAN, JENIS, linkLaporan, perangkatDariUA } from '@/laporan/for
 import { useKalender } from '@/state/kalender';
 import { useEja } from '@/state/pengaturan';
 import { useTema } from '@/tema';
+import { tr } from '@/bahasa';
 
 const BAGIAN = ['Wewaran', 'Wuku', 'Rahinan', 'Purnama / Tilem', 'Sasih', 'Lainnya'];
 const LAYAR = ['Beranda', 'Mode bulan', 'Cari', 'Pengaturan', 'Menu ☰', 'Lainnya'];
@@ -42,7 +43,9 @@ export default function Saran() {
   const [status, setStatus] = useState('');
   const h = tgl ? hitungHari(tgl) : null;
   const diAplikasi = h
-    ? eja(`${h.wewaran[6]} ${h.wewaran[4]} ${h.wewaran[2]}, wuku ${h.wuku} · ${h.rahinan.length ? h.rahinan.map((r) => r.nama).join(', ') : 'tanpa rahinan'}`)
+    ? eja(
+        `${h.wewaran[6]} ${h.wewaran[4]} ${h.wewaran[2]}, wuku ${h.wuku} · ${h.rahinan.length ? h.rahinan.map((r) => r.nama).join(', ') : 'tanpa rahinan'}`,
+      )
     : '';
 
   const tglTeks = tgl ? `${tgl.hari}/${tgl.bulan}/${tgl.tahun}` : '';
@@ -65,8 +68,8 @@ export default function Saran() {
       kontak: nama,
     });
     Linking.openURL(url)
-      .then(() => setStatus('Form terbuka. Tekan Kirim di bagian bawah form. Terima kasih!'))
-      .catch(() => setStatus('Form tidak bisa dibuka. Coba salin teksnya.'));
+      .then(() => setStatus(tr('Form terbuka. Tekan Kirim di bagian bawah form. Terima kasih!')))
+      .catch(() => setStatus(tr('Form tidak bisa dibuka. Coba salin teksnya.')));
   };
 
   const kotak = {
@@ -75,7 +78,7 @@ export default function Saran() {
     borderRadius: 12,
     padding: 14,
     minHeight: 90,
-    fontSize: t.fs(15),
+    fontSize: Math.max(16, t.fs(15)),
     textAlignVertical: 'top' as const,
   };
 
@@ -84,13 +87,13 @@ export default function Saran() {
       <Segmen pilihan={MODE} nilai={mode} ubah={setMode} />
       <Catatan>
         {(mode === 'Tanggal keliru'
-          ? 'Pilih tanggal, tandai bagian yang keliru, lalu tulis yang benar.'
+          ? tr('Pilih tanggal, tandai bagian yang keliru, lalu tulis yang benar.')
           : mode === 'Ada masalah'
-            ? 'Pilih layar tempat masalah terjadi, lalu ceritakan apa yang Anda lakukan dan apa yang terjadi.'
-            : 'Tulis fitur yang Anda inginkan.') +
+            ? tr('Pilih layar tempat masalah terjadi, lalu ceritakan apa yang Anda lakukan dan apa yang terjadi.')
+            : tr('Tulis fitur yang Anda inginkan.')) +
           (FORM_LAPORAN
-            ? ' Setelah menekan Kirim laporan, form terbuka sudah terisi; tinggal tekan Kirim di form.'
-            : ' Lalu kirim lewat WhatsApp atau aplikasi lain.')}
+            ? ' ' + tr('Setelah menekan Kirim laporan, form terbuka sudah terisi; tinggal tekan Kirim di form.')
+            : ' ' + tr('Lalu kirim lewat WhatsApp atau aplikasi lain.'))}
       </Catatan>
       {mode === 'Ada masalah' && (
         <>
@@ -110,7 +113,7 @@ export default function Saran() {
             {h && (
               <View style={{ paddingHorizontal: 14, paddingVertical: 10 }}>
                 <Text style={{ color: t.w.abu, fontSize: t.fs(13) }}>
-                  <Text style={{ color: t.w.fg, fontWeight: '700' }}>Di aplikasi: </Text>
+                  <Text style={{ color: t.w.fg, fontWeight: '700' }}>{tr('Di aplikasi:')} </Text>
                   {diAplikasi}
                 </Text>
               </View>
@@ -131,14 +134,14 @@ export default function Saran() {
         multiline
         placeholder={
           mode === 'Tanggal keliru'
-            ? 'mis. Tanggal ini seharusnya Purnama Kadasa'
+            ? tr('mis. Tanggal ini seharusnya Purnama Kadasa')
             : mode === 'Ada masalah'
-              ? 'mis. Saya geser ke kiri, tapi tanggal tidak berganti'
-              : 'mis. Pengingat odalan lewat WhatsApp'
+              ? tr('mis. Saya geser ke kiri, tapi tanggal tidak berganti')
+              : tr('mis. Pengingat odalan lewat WhatsApp')
         }
         placeholderTextColor={t.w.abuGelap}
         style={kotak}
-        accessibilityLabel={mode === 'Tanggal keliru' ? 'Seharusnya' : mode === 'Ada masalah' ? 'Ceritakan' : 'Usulan'}
+        accessibilityLabel={tr(mode === 'Tanggal keliru' ? 'Seharusnya' : mode === 'Ada masalah' ? 'Ceritakan' : 'Usulan')}
       />
       <View style={{ height: 10 }} />
       <Kelompok>
@@ -153,8 +156,8 @@ export default function Saran() {
           teks="Kirim lewat WhatsApp / aplikasi lain"
           onPress={() =>
             Share.share({ message: teks })
-              .then(() => setStatus('Terima kasih! Laporan siap dikirim.'))
-              .catch(() => setStatus('Tidak bisa membuka lembar Bagikan di perangkat ini.'))
+              .then(() => setStatus(tr('Terima kasih! Laporan siap dikirim.')))
+              .catch(() => setStatus(tr('Tidak bisa membuka lembar Bagikan di perangkat ini.')))
           }
         />
       )}
@@ -163,8 +166,8 @@ export default function Saran() {
         teks={mode === 'Usulan fitur' ? 'Salin teks usulan' : 'Salin teks laporan'}
         onPress={() =>
           Clipboard.setStringAsync(teks)
-            .then(() => setStatus('Teks tersalin. Tempel di WhatsApp atau email.'))
-            .catch(() => setStatus('Gagal menyalin teks di perangkat ini.'))
+            .then(() => setStatus(tr('Teks tersalin. Tempel di WhatsApp atau email.')))
+            .catch(() => setStatus(tr('Gagal menyalin teks di perangkat ini.')))
         }
       />
       {status ? <Text style={{ color: t.w.abu, fontSize: t.fs(13), marginTop: 8, textAlign: 'center' }}>{status}</Text> : null}

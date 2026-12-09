@@ -38,7 +38,6 @@ Teks keempat pilihan di pertanyaan 1 harus sama persis (huruf besar-kecil juga),
 2. Pertanyaan 1: pilih salah satu pilihan. Pertanyaan 2 sampai 7: ketik angka nomornya (`2`, `3`, … `7`).
 3. Klik **Dapatkan link** > **Salin link**, lalu kirim link itu ke Claude di thread proyek.
 
-Link itu ditempel di `LINK_ISIAN` (`src/laporan/form.ts`) untuk aplikasi dan `linkFormIsian()`
-(`docs/Fitur.dc.html`) untuk demo. Selama masih kosong, tombol tetap mengirim lewat WhatsApp seperti sebelumnya.
+Link itu ditempel di `LINK_ISIAN` (`src/laporan/form.ts`) untuk aplikasi (sudah terpasang 9 Des 2026).
 
 Alamat email pemilik tidak pernah tampil di aplikasi atau demo.

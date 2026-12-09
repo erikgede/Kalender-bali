@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <title>Pengaturan</title>
 <script src="./fit.js"></script>
+<script src="./bahasa.js"></script>
+<script src="./penjelasan.js"></script>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -19,8 +21,18 @@ a{color:var(--amber);text-decoration:none}a:hover{color:#FFD27A}
   <div style="flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding-bottom:12px">
     <h1 style="margin:22px 16px 0;font-size:calc(30px * var(--fs));font-weight:700;letter-spacing:-0.02em">Pengaturan</h1>
 
+    <div style="margin:22px 28px 0;font-size:calc(12px * var(--fs));letter-spacing:0.08em;color:#8E8E93">PENGINGAT</div>
+    <div style="margin:6px 16px 0;border-radius:14px;background:var(--card);overflow:hidden">
+      <a href="FiturSandya.dc.html" onClick="{{keFitur}}" style="display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 14px;border-bottom:1px solid var(--line2);font-size:calc(15px * var(--fs));color:var(--fg)"><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span>Alarm Tri Sandya</span><span style="font-size:calc(12px * var(--fs));color:#8E8E93">{{sandyaRingkas}}</span></span><span style="margin-left:auto"></span><svg width="8" height="14" viewBox="0 0 8 14" aria-hidden="true"><path d="M1.5 1.5l5 5.5-5 5.5" stroke="#636366" stroke-width="2" fill="none"></path></svg></a>
+      <div style="display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;border-bottom:1px solid var(--line2);font-size:calc(15px * var(--fs))"><span id="lbl-notif">Notifikasi rahinan</span><button role="switch" aria-labelledby="lbl-notif" aria-checked="{{notifOn}}" onClick="{{notifToggle}}" style="color:var(--fg);{{notifTrack}}"><span style="{{notifKnob}}"></span></button></div>
+      <a href="FiturPengingat.dc.html" onClick="{{keFitur}}" style="display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;border-bottom:1px solid var(--line2);font-size:calc(15px * var(--fs));color:var(--fg)"><span style="min-width:0">Pengingat per rahinan</span><span style="margin-left:auto;color:#8E8E93;white-space:nowrap">{{waktuP}}</span><svg width="8" height="14" viewBox="0 0 8 14" aria-hidden="true"><path d="M1.5 1.5l5 5.5-5 5.5" stroke="#636366" stroke-width="2" fill="none"></path></svg></a>
+    </div>
+
     <div style="margin:22px 28px 0;font-size:calc(12px * var(--fs));letter-spacing:0.08em;color:#8E8E93">TAMPILAN</div>
     <div style="margin:6px 16px 0;border-radius:14px;background:var(--card);overflow:hidden">
+      <div style="display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;border-bottom:1px solid var(--line2);font-size:calc(15px * var(--fs))"><span>Bahasa</span><div role="group" aria-label="Bahasa" style="margin-left:auto;display:flex;background:var(--line2);border-radius:9px;padding:2px">
+          <sc-for list="{{bahasa}}" as="o" hint-placeholder-count="2"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="color:var(--fg);{{o.style}}">{{o.nama}}</button></sc-for>
+        </div></div>
       <div style="display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;border-bottom:1px solid var(--line2);font-size:calc(15px * var(--fs))"><span>Tema</span><div role="group" aria-label="Tema" style="margin-left:auto;display:flex;background:var(--line2);border-radius:9px;padding:2px">
           <sc-for list="{{tema}}" as="o" hint-placeholder-count="2"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="color:var(--fg);{{o.style}}">{{o.nama}}</button></sc-for>
         </div></div>
@@ -31,23 +43,22 @@ a{color:var(--amber);text-decoration:none}a:hover{color:#FFD27A}
       <button onClick="{{resetPetunjuk}}" style="width:100%;display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;border:none;border-bottom:1px solid var(--line2);background:transparent;color:var(--fg);font:inherit;font-size:calc(15px * var(--fs));text-align:left"><span style="flex:1">Tampilkan ulang petunjuk gerakan</span><span style="color:var(--amber);white-space:nowrap">{{resetLabel}}</span></button>
     </div>
 
-    <div style="margin:22px 28px 0;font-size:calc(12px * var(--fs));letter-spacing:0.08em;color:#8E8E93">EJAAN</div>
+    <div style="margin:22px 28px 0;font-size:calc(12px * var(--fs));letter-spacing:0.08em;color:#8E8E93">KALENDER</div>
     <div style="margin:6px 16px 0;border-radius:14px;background:var(--card);overflow:hidden">
+      <div style="display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 14px;border-bottom:1px solid var(--line2);font-size:calc(15px * var(--fs))"><span style="display:flex;flex-direction:column;gap:2px"><span id="lbl-indr">Indikator rahinan</span><span style="font-size:calc(12px * var(--fs));color:#8E8E93">Titik kuning di bawah tanggal</span></span><button role="switch" aria-labelledby="lbl-indr" aria-checked="{{indrOn}}" onClick="{{indrToggle}}" style="color:var(--fg);{{indrTrack}}"><span style="{{indrKnob}}"></span></button></div>
+      <div style="display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 14px;border-bottom:1px solid var(--line2);font-size:calc(15px * var(--fs))"><span style="display:flex;flex-direction:column;gap:2px"><span id="lbl-indl">Indikator libur nasional</span><span style="font-size:calc(12px * var(--fs));color:#8E8E93">Titik merah, termasuk cuti bersama</span></span><button role="switch" aria-labelledby="lbl-indl" aria-checked="{{indlOn}}" onClick="{{indlToggle}}" style="color:var(--fg);{{indlTrack}}"><span style="{{indlKnob}}"></span></button></div>
+
       <div style="display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;border-bottom:1px solid var(--line2);font-size:calc(15px * var(--fs))"><span>Ejaan</span><div role="group" aria-label="Ejaan" style="margin-left:auto;display:flex;background:var(--line2);border-radius:9px;padding:2px">
           <sc-for list="{{ejaan}}" as="o" hint-placeholder-count="2"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="color:var(--fg);{{o.style}}">{{o.nama}}</button></sc-for>
         </div></div>
     </div>
 
-    <div style="margin:22px 28px 0;font-size:calc(12px * var(--fs));letter-spacing:0.08em;color:#8E8E93">PENGINGAT</div>
-    <div style="margin:6px 16px 0;border-radius:14px;background:var(--card);overflow:hidden">
-      <div style="display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;border-bottom:1px solid var(--line2);font-size:calc(15px * var(--fs))"><span id="lbl-notif">Notifikasi rahinan</span><button role="switch" aria-labelledby="lbl-notif" aria-checked="{{notifOn}}" onClick="{{notifToggle}}" style="color:var(--fg);{{notifTrack}}"><span style="{{notifKnob}}"></span></button></div>
-      <a href="FiturPengingat.dc.html" onClick="{{keFitur}}" style="display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;border-bottom:1px solid var(--line2);font-size:calc(15px * var(--fs));color:var(--fg)"><span style="min-width:0">Pengingat per rahinan</span><span style="margin-left:auto;color:#8E8E93;white-space:nowrap">{{waktuP}}</span><svg width="8" height="14" viewBox="0 0 8 14" aria-hidden="true"><path d="M1.5 1.5l5 5.5-5 5.5" stroke="#636366" stroke-width="2" fill="none"></path></svg></a>
-    </div>
-
-    <div style="margin:22px 28px 0;font-size:calc(12px * var(--fs));letter-spacing:0.08em;color:#8E8E93">DATA</div>
+    <div style="margin:22px 28px 0;font-size:calc(12px * var(--fs));letter-spacing:0.08em;color:#8E8E93">INFO</div>
     <div style="margin:6px 16px 0;border-radius:14px;background:var(--card);overflow:hidden">
       
       <a href="FiturSaran.dc.html" onClick="{{keFitur}}" style="display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;border-bottom:1px solid var(--line2);font-size:calc(15px * var(--fs));color:var(--fg)"><span>Saran &amp; Laporan</span><span style="margin-left:auto"></span><svg width="8" height="14" viewBox="0 0 8 14" aria-hidden="true"><path d="M1.5 1.5l5 5.5-5 5.5" stroke="#636366" stroke-width="2" fill="none"></path></svg></a>
+      <a href="privasi.html" style="display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;border-bottom:1px solid var(--line2);font-size:calc(15px * var(--fs));color:var(--fg)"><span>Kebijakan Privasi</span><span style="margin-left:auto"></span><svg width="8" height="14" viewBox="0 0 8 14" aria-hidden="true"><path d="M1.5 1.5l5 5.5-5 5.5" stroke="#636366" stroke-width="2" fill="none"></path></svg></a>
+      <a href="FiturTentang.dc.html" onClick="{{keFitur}}" style="display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;border-bottom:1px solid var(--line2);font-size:calc(15px * var(--fs));color:var(--fg)"><span>Tentang aplikasi</span><span style="margin-left:auto"></span><svg width="8" height="14" viewBox="0 0 8 14" aria-hidden="true"><path d="M1.5 1.5l5 5.5-5 5.5" stroke="#636366" stroke-width="2" fill="none"></path></svg></a>
     </div>
     <div style="margin:18px 28px 0;font-size:calc(12px * var(--fs));color:#636366">Bli Bali · Kalender Bali versi 0.1 (contoh)</div>
   </div>
@@ -88,10 +99,11 @@ class Component extends DCLogic {
     });
     const sw = (key, def) => {
       let on = st[key] === undefined ? def : st[key];
-      if (st[key] === undefined && key === 'anim') { try { const x = window.localStorage.getItem('kb-anim'); if (x) on = x === '1'; } catch (e) {} }
+      const lsKey = { anim: 'kb-anim', indr: 'kb-ind-rahinan', indl: 'kb-ind-libur' }[key];
+      if (st[key] === undefined && lsKey) { try { const x = window.localStorage.getItem(lsKey); if (x) on = x === '1'; } catch (e) {} }
       return {
         [key + 'On']: on ? 'true' : 'false',
-        [key + 'Toggle']: () => { if (key === 'anim') { try { window.localStorage.setItem('kb-anim', on ? '0' : '1'); window.dispatchEvent(new Event('storage')); } catch (e) {} } this.setState({ [key]: !on }); },
+        [key + 'Toggle']: () => { if (lsKey) { try { window.localStorage.setItem(lsKey, on ? '0' : '1'); window.dispatchEvent(new Event('storage')); } catch (e) {} } this.setState({ [key]: !on }); },
         [key + 'Track']: 'margin-left:auto;width:51px;height:31px;border-radius:16px;border:none;padding:2px;display:flex;justify-content:' + (on ? 'flex-end' : 'flex-start') + ';background:' + (on ? 'var(--amber)' : 'var(--line3)'),
         [key + 'Knob']: 'width:27px;height:27px;border-radius:50%;background:#FFFFFF;display:block'
       };
@@ -101,7 +113,11 @@ class Component extends DCLogic {
       tema: seg('tema', ['Gelap', 'Terang'], 'Gelap'),
       huruf: seg('huruf', ['A', 'A+', 'A++'], this.props.huruf || 'A'),
       ejaan: seg('ejaan', ['Kliwon', 'Keliwon'], 'Kliwon'),
-      ...sw('anim', this.props.animasi === undefined ? true : (this.props.animasi === true || this.props.animasi === 'true')), ...sw('notif', true)
+      bahasa: ['Indonesia', 'English'].map((nama) => { let cur = 'id'; try { cur = window.localStorage.getItem('kb-bahasa') || 'id'; } catch (e) {} const kode = nama === 'English' ? 'en' : 'id', on = cur === kode;
+        return { nama, on: String(on), pick: () => { try { window.localStorage.setItem('kb-bahasa', kode); window.dispatchEvent(new Event('storage')); window.dispatchEvent(new Event('kb-bahasa')); } catch (e) {} this.setState({ bhs: kode }); },
+          style: 'height:30px;padding:0 12px;border:none;border-radius:7px;font:inherit;font-size:calc(13px * var(--fs));' + (on ? 'background:var(--seg);color:var(--fg);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,0.25)' : 'background:transparent;color:var(--fg2)') }; }),
+      sandyaRingkas: (() => { let c = {}; try { c = JSON.parse(window.localStorage.getItem('kb-sandya') || '{}') || {}; } catch (e) {} const B = { pagi: '06:00', siang: '12:00', sore: '18:00' }; const on = ['pagi', 'siang', 'sore'].filter((k) => c[k] && c[k].nyala).map((k) => (c[k] && c[k].jam) || B[k]); return on.length ? on.join(' · ') : 'Mati'; })(),
+      ...sw('anim', this.props.animasi === undefined ? true : (this.props.animasi === true || this.props.animasi === 'true')), ...sw('notif', true), ...sw('indr', true), ...sw('indl', true)
     };
   }
 }

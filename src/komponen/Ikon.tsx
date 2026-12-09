@@ -127,6 +127,8 @@ export function IkonTangan({ warna }: { warna: string }) {
 
 export const PATH = {
   lonceng: 'M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4',
+  matahari: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
+  suara: 'M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11',
   bulan: 'M12 3a9 9 0 1 0 9 9A7 7 0 0 1 12 3z',
   kalender: 'M3 5h18v16H3zM3 10h18M8 2v5M16 2v5M8 15h3',
   kue: 'M4 21h16M5 21v-7h14v7M8 14V11M12 14V11M16 14V11M8 8.5c0-1 1-1.5 0-3M12 8.5c0-1 1-1.5 0-3M16 8.5c0-1 1-1.5 0-3',

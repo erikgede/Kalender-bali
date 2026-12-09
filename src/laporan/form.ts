@@ -6,9 +6,10 @@
  * dan tempel di LINK_ISIAN di bawah. Urutan "entry.*" di link mengikuti
  * urutan pertanyaan di form, jadi urutan PERTANYAAN di bawah harus sama.
  *
- * Selama LINK_ISIAN kosong, aplikasi tetap memakai lembar Bagikan (lama).
+ * Form terpasang 9 Des 2026. Bila LINK_ISIAN dikosongkan, aplikasi kembali memakai lembar Bagikan.
  */
-export const LINK_ISIAN = '';
+export const LINK_ISIAN =
+  'https://docs.google.com/forms/d/e/1FAIpQLScmQaa_L05MpCgtQVHPq-9HhHRzWxfk8v2YWoZ8cFDRMSQmHw/viewform?usp=pp_url&entry.121248835=Tanggal+atau+wewaran+keliru&entry.1948535888=2&entry.1324632237=3&entry.45801050=4&entry.349533898=5&entry.1561391227=6&entry.1825956560=7';
 
 /** Urutan pertanyaan di Google Form (harus sama dengan form). */
 export const PERTANYAAN = ['jenis', 'cerita', 'tanggal', 'bagian', 'diAplikasi', 'perangkat', 'kontak'] as const;

@@ -8,6 +8,9 @@ import { PenyediaKalender } from '@/state/kalender';
 import { PenyediaMilik } from '@/state/milik';
 import { PenyediaPengaturan, usePengaturan } from '@/state/pengaturan';
 import { useTema } from '@/tema';
+import { usePapanKetikWeb } from '@/papan-ketik-web';
+import { SinkronSandya } from '@/sandya/Sinkron';
+import { LembarRahinan } from '@/komponen/LembarRahinan';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -16,7 +19,7 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 if (Platform.OS === 'web' && typeof document !== 'undefined') {
   const gaya = document.createElement('style');
   gaya.textContent =
-    'html,body,#root{height:100%;overscroll-behavior:none}' +
+    'html,body,#root{height:100%;overscroll-behavior:none;overflow:hidden}' +
     '@supports (height:100dvh){html,body,#root{height:100dvh}}' +
     'body{margin:0;background:#000;-webkit-text-size-adjust:100%}';
   document.head.appendChild(gaya);
@@ -26,6 +29,8 @@ if (Platform.OS === 'web' && typeof document !== 'undefined') {
 
 function Isi() {
   const { siap } = usePengaturan();
+  // Web: tata letak tetap diam saat papan ketik muncul (lihat papan-ketik-web).
+  usePapanKetikWeb();
   const t = useTema();
   useEffect(() => {
     // Hanya menunggu pengaturan tersimpan (tema) supaya tidak berkedip; mesin kalender berjalan sinkron.
@@ -35,7 +40,11 @@ function Isi() {
   return (
     <>
       <StatusBar style={t.terang ? 'dark' : 'light'} />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: t.w.bg }, animation: t.gerak ? 'default' : 'none' }} />
+      <Stack
+        screenOptions={{ headerShown: false, contentStyle: { backgroundColor: t.w.bg }, animation: t.gerak ? 'default' : 'none' }}
+      />
+      <LembarRahinan />
+      <SinkronSandya />
     </>
   );
 }

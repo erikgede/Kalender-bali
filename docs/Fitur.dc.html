@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <title>Fitur</title>
 <script src="./fit.js"></script>
+<script src="./bahasa.js"></script>
+<script src="./penjelasan.js"></script>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -69,7 +71,7 @@ input,select{color-scheme:dark}
       <div style="margin:20px 28px 0;font-size:calc(12px * var(--fs));letter-spacing:0.08em;color:#8E8E93">{{g.judul}}</div>
       <div style="margin:6px 16px 0;border-radius:14px;background:var(--card);overflow:hidden">
         <sc-for list="{{g.baris}}" as="b" hint-placeholder-count="3">
-          <div style="display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 14px;border-bottom:1px solid var(--line2);{{b.hl}}">
+          <div onClick="{{b.buka}}" role="{{b.peran}}" style="display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 14px;border-bottom:1px solid var(--line2);{{b.kursor}}{{b.hl}}">
             <sc-if value="{{b.adaTgl}}" hint-placeholder-val="{{ true }}">
               <div style="width:40px;flex:none;text-align:center"><div style="font-size:calc(19px * var(--fs));font-weight:700;line-height:1.1">{{b.tgl}}</div><div style="font-size:calc(11px * var(--fs));color:#8E8E93">{{b.hari}}</div></div>
             </sc-if>
@@ -89,8 +91,8 @@ input,select{color-scheme:dark}
     <sc-if value="{{isOtonan}}" hint-placeholder-val="{{ false }}">
       <div style="margin:20px 28px 0;font-size:calc(12px * var(--fs));letter-spacing:0.08em;color:#8E8E93">DATA</div>
       <div style="margin:6px 16px 0;border-radius:14px;background:var(--card);overflow:hidden">
-        <label style="display:flex;align-items:center;gap:10px;min-height:50px;padding:0 14px;border-bottom:1px solid var(--line2);font-size:calc(15px * var(--fs))"><span style="width:110px">Nama</span><input type="text" value="{{fNama}}" onChange="{{setNama}}" placeholder="mis. Putu" style="flex:1;min-width:0;height:36px;border:none;background:transparent;color:var(--fg);font:inherit;text-align:right"></label>
-        <label style="display:flex;align-items:center;gap:10px;min-height:50px;padding:0 14px;font-size:calc(15px * var(--fs))"><span style="width:110px">Tanggal lahir</span><input type="date" value="{{fTgl}}" onChange="{{setTgl}}" style="flex:1;min-width:0;height:36px;border:none;background:transparent;color:var(--fg);font:inherit;text-align:right"></label>
+        <label style="display:flex;align-items:center;gap:10px;min-height:50px;padding:0 14px;border-bottom:1px solid var(--line2);font-size:calc(15px * var(--fs))"><span style="width:110px">Nama</span><input type="text" value="{{fNama}}" onChange="{{setNama}}" placeholder="mis. Putu" style="flex:1;min-width:0;height:36px;border:none;background:transparent;color:var(--fg);font:inherit;font-size:max(16px,1em);text-align:right"></label>
+        <label style="display:flex;align-items:center;gap:10px;min-height:50px;padding:0 14px;font-size:calc(15px * var(--fs))"><span style="width:110px">Tanggal lahir</span><input type="date" value="{{fTgl}}" onChange="{{setTgl}}" style="flex:1;min-width:0;height:36px;border:none;background:transparent;color:var(--fg);font:inherit;font-size:max(16px,1em);text-align:right"></label>
       </div>
     </sc-if>
 
@@ -98,9 +100,9 @@ input,select{color-scheme:dark}
     <sc-if value="{{isOdalan}}" hint-placeholder-val="{{ false }}">
       <div style="margin:20px 28px 0;font-size:calc(12px * var(--fs));letter-spacing:0.08em;color:#8E8E93">DATA PURA</div>
       <div style="margin:6px 16px 0;border-radius:14px;background:var(--card);overflow:hidden">
-        <label style="display:flex;align-items:center;gap:10px;min-height:50px;padding:0 14px;border-bottom:1px solid var(--line2);font-size:calc(15px * var(--fs))"><span style="width:110px">Nama pura</span><input type="text" value="{{fNama}}" onChange="{{setNama}}" placeholder="mis. Pura Desa" style="flex:1;min-width:0;height:36px;border:none;background:transparent;color:var(--fg);font:inherit;text-align:right"></label>
-        <label style="display:flex;align-items:center;gap:10px;min-height:50px;padding:0 14px;border-bottom:1px solid var(--line2);font-size:calc(15px * var(--fs))"><span style="width:110px">Saptawara</span><select value="{{fSapta}}" onChange="{{setSapta}}" style="flex:1;min-width:0;height:36px;border:none;background:transparent;color:var(--fg);font:inherit;text-align:right"><sc-for list="{{optSapta}}" as="o" hint-placeholder-count="7"><option value="{{o.v}}">{{o.n}}</option></sc-for></select></label>
-        <label style="display:flex;align-items:center;gap:10px;min-height:50px;padding:0 14px;font-size:calc(15px * var(--fs))"><span style="width:110px">Wuku</span><select value="{{fWuku}}" onChange="{{setWuku}}" style="flex:1;min-width:0;height:36px;border:none;background:transparent;color:var(--fg);font:inherit;text-align:right"><sc-for list="{{optWuku}}" as="o" hint-placeholder-count="30"><option value="{{o.v}}">{{o.n}}</option></sc-for></select></label>
+        <label style="display:flex;align-items:center;gap:10px;min-height:50px;padding:0 14px;border-bottom:1px solid var(--line2);font-size:calc(15px * var(--fs))"><span style="width:110px">Nama pura</span><input type="text" value="{{fNama}}" onChange="{{setNama}}" placeholder="mis. Pura Desa" style="flex:1;min-width:0;height:36px;border:none;background:transparent;color:var(--fg);font:inherit;font-size:max(16px,1em);text-align:right"></label>
+        <label style="display:flex;align-items:center;gap:10px;min-height:50px;padding:0 14px;border-bottom:1px solid var(--line2);font-size:calc(15px * var(--fs))"><span style="width:110px">Saptawara</span><select value="{{fSapta}}" onChange="{{setSapta}}" style="flex:1;min-width:0;height:36px;border:none;background:transparent;color:var(--fg);font:inherit;font-size:max(16px,1em);text-align:right"><sc-for list="{{optSapta}}" as="o" hint-placeholder-count="7"><option value="{{o.v}}">{{o.n}}</option></sc-for></select></label>
+        <label style="display:flex;align-items:center;gap:10px;min-height:50px;padding:0 14px;font-size:calc(15px * var(--fs))"><span style="width:110px">Wuku</span><select value="{{fWuku}}" onChange="{{setWuku}}" style="flex:1;min-width:0;height:36px;border:none;background:transparent;color:var(--fg);font:inherit;font-size:max(16px,1em);text-align:right"><sc-for list="{{optWuku}}" as="o" hint-placeholder-count="30"><option value="{{o.v}}">{{o.n}}</option></sc-for></select></label>
       </div>
     </sc-if>
 
@@ -125,7 +127,7 @@ input,select{color-scheme:dark}
     <sc-if value="{{isLapor}}" hint-placeholder-val="{{ false }}">
       <div style="margin:20px 28px 0;font-size:calc(12px * var(--fs));letter-spacing:0.08em;color:#8E8E93">TANGGAL YANG DICEK</div>
       <div style="margin:6px 16px 0;border-radius:14px;background:var(--card);overflow:hidden">
-        <label style="display:flex;align-items:center;gap:10px;min-height:50px;padding:0 14px;border-bottom:1px solid var(--line2);font-size:calc(15px * var(--fs))"><span style="width:110px">Tanggal</span><input type="date" value="{{lTgl}}" onChange="{{setLTgl}}" style="flex:1;min-width:0;height:36px;border:none;background:transparent;color:var(--fg);font:inherit;text-align:right"></label>
+        <label style="display:flex;align-items:center;gap:10px;min-height:50px;padding:0 14px;border-bottom:1px solid var(--line2);font-size:calc(15px * var(--fs))"><span style="width:110px">Tanggal</span><input type="date" value="{{lTgl}}" onChange="{{setLTgl}}" style="flex:1;min-width:0;height:36px;border:none;background:transparent;color:var(--fg);font:inherit;font-size:max(16px,1em);text-align:right"></label>
         <div style="padding:10px 14px;font-size:calc(13px * var(--fs));color:#8E8E93;line-height:1.5"><span style="color:var(--fg);font-weight:600">Di aplikasi:</span> {{lApp}}</div>
       </div>
       <div style="margin:20px 28px 0;font-size:calc(12px * var(--fs));letter-spacing:0.08em;color:#8E8E93">BAGIAN YANG KELIRU</div>
@@ -137,10 +139,10 @@ input,select{color-scheme:dark}
       <div style="margin:20px 28px 0;font-size:calc(12px * var(--fs));letter-spacing:0.08em;color:#8E8E93">SEHARUSNYA</div>
       <div style="margin:6px 16px 0;border-radius:14px;background:var(--card);overflow:hidden">
         <textarea value="{{lIsi}}" onChange="{{setLIsi}}" rows="3" placeholder="mis. Tanggal ini seharusnya Purnama Kadasa" style="display:block;box-sizing:border-box;width:100%;padding:12px 14px;border:none;background:transparent;color:var(--fg);font:inherit;font-size:calc(15px * var(--fs));resize:none"></textarea>
-        <label style="display:flex;align-items:center;gap:10px;min-height:50px;padding:0 14px;border-top:1px solid var(--line2);font-size:calc(15px * var(--fs))"><span style="width:110px">Nama / kontak</span><input type="text" value="{{lNama}}" onChange="{{setLNama}}" placeholder="opsional" style="flex:1;min-width:0;height:36px;border:none;background:transparent;color:var(--fg);font:inherit;text-align:right"></label>
+        <label style="display:flex;align-items:center;gap:10px;min-height:50px;padding:0 14px;border-top:1px solid var(--line2);font-size:calc(15px * var(--fs))"><span style="width:110px">Nama</span><input type="text" value="{{lNama}}" onChange="{{setLNama}}" placeholder="opsional" style="flex:1;min-width:0;height:36px;border:none;background:transparent;color:var(--fg);font:inherit;font-size:max(16px,1em);text-align:right"></label>
       </div>
       <div style="margin:16px 16px 0;display:flex;flex-direction:column;gap:10px">
-        <a href="{{lWa}}" target="_blank" rel="noopener" onClick="{{lCatat}}" style="display:flex;align-items:center;justify-content:center;height:48px;border-radius:12px;background:var(--amber);color:#141414;font-weight:700;font-size:calc(15px * var(--fs));text-decoration:none">{{lKirimLabel}}</a>
+        <a href="{{lWa}}" target="_blank" rel="noopener" onClick="{{lCatat}}" style="display:flex;align-items:center;justify-content:center;height:48px;border-radius:12px;background:var(--amber);color:#141414;font-weight:700;font-size:calc(15px * var(--fs));text-decoration:none">Kirim lewat WhatsApp</a>
         <button onClick="{{lSalin}}" style="height:46px;border-radius:12px;border:1.5px solid var(--line3);background:transparent;color:var(--fg);font:inherit;font-weight:600;font-size:calc(15px * var(--fs))">{{lSalinLabel}}</button>
       </div>
       <sc-if value="{{lTeksTampil}}" hint-placeholder-val="{{ false }}">
@@ -154,10 +156,10 @@ input,select{color-scheme:dark}
       <div style="margin:6px 16px 0;border-radius:14px;background:var(--card);overflow:hidden">
         <textarea value="{{uIsi}}" onChange="{{setUIsi}}" rows="3" placeholder="mis. Pengingat Tri Sandya dengan suara gamelan" style="display:block;box-sizing:border-box;width:100%;padding:12px 14px;border:none;background:transparent;color:var(--fg);font:inherit;font-size:calc(15px * var(--fs));resize:none"></textarea>
         <textarea value="{{uAlasan}}" onChange="{{setUAlasan}}" rows="2" placeholder="Kenapa berguna? (opsional)" style="display:block;box-sizing:border-box;width:100%;padding:12px 14px;border:none;border-top:1px solid var(--line2);background:transparent;color:var(--fg);font:inherit;font-size:calc(15px * var(--fs));resize:none"></textarea>
-        <label style="display:flex;align-items:center;gap:10px;min-height:50px;padding:0 14px;border-top:1px solid var(--line2);font-size:calc(15px * var(--fs))"><span style="width:110px">Nama / kontak</span><input type="text" value="{{uNama}}" onChange="{{setUNama}}" placeholder="opsional" style="flex:1;min-width:0;height:36px;border:none;background:transparent;color:var(--fg);font:inherit;text-align:right"></label>
+        <label style="display:flex;align-items:center;gap:10px;min-height:50px;padding:0 14px;border-top:1px solid var(--line2);font-size:calc(15px * var(--fs))"><span style="width:110px">Nama</span><input type="text" value="{{uNama}}" onChange="{{setUNama}}" placeholder="opsional" style="flex:1;min-width:0;height:36px;border:none;background:transparent;color:var(--fg);font:inherit;font-size:max(16px,1em);text-align:right"></label>
       </div>
       <div style="margin:16px 16px 0;display:flex;flex-direction:column;gap:10px">
-        <a href="{{uWa}}" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;height:48px;border-radius:12px;background:var(--amber);color:#141414;font-weight:700;font-size:calc(15px * var(--fs));text-decoration:none">{{uKirimLabel}}</a>
+        <a href="{{uWa}}" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;height:48px;border-radius:12px;background:var(--amber);color:#141414;font-weight:700;font-size:calc(15px * var(--fs));text-decoration:none">Kirim lewat WhatsApp</a>
         <button onClick="{{uSalin}}" style="height:46px;border-radius:12px;border:1.5px solid var(--line3);background:transparent;color:var(--fg);font:inherit;font-weight:600;font-size:calc(15px * var(--fs))">{{uSalinLabel}}</button>
       </div>
       <sc-if value="{{uTeksTampil}}" hint-placeholder-val="{{ false }}">
@@ -167,7 +169,7 @@ input,select{color-scheme:dark}
 
     <!-- dukung pengembang -->
     <sc-if value="{{isDukung}}" hint-placeholder-val="{{ false }}">
-      <div style="margin:18px 16px 0;padding:14px 16px;border-radius:14px;background:var(--card);font-size:calc(15px * var(--fs));line-height:1.55">Kalender Bali ini gratis dan tanpa iklan. Kalau aplikasi ini bermanfaat untuk Anda dan keluarga, Anda bisa ikut mendukung pengembangannya. Setiap dukungan membantu kami menjaga data tetap akurat dan menambah fitur baru. Suksma!</div>
+      <div style="margin:18px 16px 0;padding:14px 16px;border-radius:14px;background:var(--card);font-size:calc(15px * var(--fs));line-height:1.55">Kalender Bali ini gratis untuk semua, didukung sponsor lokal. Kalau aplikasi ini bermanfaat untuk Anda dan keluarga, Anda bisa ikut mendukung pengembangannya. Setiap dukungan membantu kami menjaga data tetap akurat dan menambah fitur baru. Suksma!</div>
       <div style="margin:12px 16px 0;border-radius:14px;background:var(--card);overflow:hidden">
         <button onClick="{{togRek}}" aria-expanded="{{rekBukaStr}}" style="display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:0 14px;border:none;background:transparent;color:var(--fg);font:inherit;font-size:calc(15px * var(--fs));font-weight:600;text-align:left;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" stroke="var(--amber)" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg><span style="flex:1">Dukung lewat transfer</span><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" style="{{rekPanah}}"><path d="M3 5l4 4 4-4" stroke="#8E8E93" stroke-width="2" fill="none" stroke-linecap="round"></path></svg></button>
         <sc-if value="{{rekBuka}}" hint-placeholder-val="{{ false }}">
@@ -179,6 +181,51 @@ input,select{color-scheme:dark}
           </div>
         </sc-if>
       </div>
+    </sc-if>
+
+    <!-- puja tri sandya -->
+    <sc-if value="{{isSandya}}" hint-placeholder-val="{{ false }}">
+      <div style="margin:14px 16px 0;padding:16px;border-radius:16px;background:var(--card);display:flex;flex-direction:column;gap:6px">
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:6px">
+          <button onClick="{{sPutar}}" aria-label="{{sPutarLabel}}" style="flex:none;width:56px;height:56px;border-radius:50%;border:none;background:var(--amber);display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="{{sIkon}}" fill="#141414"></path></svg></button>
+          <div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:calc(17px * var(--fs));font-weight:700">Puja Tri Sandya</span><span style="font-size:calc(13px * var(--fs));color:#8E8E93"><span>{{sPanjang}}</span> · {{sDurasi}}</span></div>
+        </div>
+        <input type="range" min="0" max="1000" step="1" value="{{sPos}}" onInput="{{sGeser}}" aria-label="Posisi" style="width:100%;accent-color:var(--amber)">
+        <div style="display:flex;justify-content:space-between;font-size:calc(12px * var(--fs));color:#8E8E93;font-variant-numeric:tabular-nums"><span>{{sKini}}</span><span>{{sDurasi}}</span></div>
+        <div style="display:flex;align-items:center;gap:10px;margin-top:4px"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" stroke="#8E8E93" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          <input type="range" min="0" max="100" step="1" value="{{sVol}}" onInput="{{sVolUbah}}" aria-label="Volume" style="flex:1;accent-color:var(--amber)"></div>
+      </div>
+      <div style="margin:22px 28px 0;font-size:calc(12px * var(--fs));letter-spacing:0.08em;color:#8E8E93">ALARM</div>
+      <div style="margin:6px 16px 0;border-radius:14px;background:var(--card);overflow:hidden">
+        <sc-for list="{{sSesi}}" as="j" hint-placeholder-count="3">
+          <div style="display:flex;align-items:center;gap:12px;min-height:50px;padding:0 14px;border-bottom:1px solid var(--line2);font-size:calc(15px * var(--fs))"><span style="flex:1">{{j.nama}}</span>
+            <button onClick="{{j.bukaJam}}" aria-label="{{j.labelJam}}" style="{{j.jamStyle}}">{{j.jam}}</button>
+            <button role="switch" aria-label="{{j.nama}}" aria-checked="{{j.on}}" onClick="{{j.toggle}}" style="{{j.sw}}"><span style="{{j.knob}}"></span></button></div>
+          <sc-if value="{{j.buka}}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;justify-content:space-around;padding:10px 14px;border-bottom:1px solid var(--line2)">
+              <div style="display:flex;align-items:center;gap:10px"><button onClick="{{j.jamKurang}}" aria-label="Jam −" style="{{tombolKecil}}">−</button><span style="min-width:44px;text-align:center;font-size:calc(14px * var(--fs));color:var(--fg2)">Jam</span><button onClick="{{j.jamTambah}}" aria-label="Jam +" style="{{tombolKecil}}">+</button></div>
+              <div style="display:flex;align-items:center;gap:10px"><button onClick="{{j.mntKurang}}" aria-label="Menit −" style="{{tombolKecil}}">−</button><span style="min-width:44px;text-align:center;font-size:calc(14px * var(--fs));color:var(--fg2)">Menit</span><button onClick="{{j.mntTambah}}" aria-label="Menit +" style="{{tombolKecil}}">+</button></div>
+            </div>
+          </sc-if>
+        </sc-for>
+      </div>
+      <div style="margin:22px 28px 0;font-size:calc(12px * var(--fs));letter-spacing:0.08em;color:#8E8E93">PANJANG</div>
+      <div role="group" aria-label="Panjang" style="margin:6px 16px 0;display:flex;background:var(--line2);border-radius:9px;padding:2px">
+        <sc-for list="{{sPanjangSeg}}" as="o" hint-placeholder-count="2"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="color:var(--fg);{{o.style}}">{{o.nama}}</button></sc-for>
+      </div>
+      <div style="margin:6px 20px 0;font-size:calc(12.5px * var(--fs));color:#8E8E93">{{sKet}}</div>
+      <div style="margin:22px 28px 0;font-size:calc(12px * var(--fs));letter-spacing:0.08em;color:#8E8E93">SUARA NOTIFIKASI</div>
+      <div style="margin:6px 16px 0;border-radius:14px;background:var(--card);overflow:hidden">
+        <div style="display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 14px;border-bottom:1px solid var(--line2);font-size:calc(15px * var(--fs))"><span style="display:flex;flex-direction:column;gap:2px;flex:1"><span>Mode senyap</span><span style="font-size:calc(12px * var(--fs));color:#8E8E93">Hanya getar dan notifikasi</span></span>
+          <button role="switch" aria-label="Mode senyap" aria-checked="{{sSenyapOn}}" onClick="{{sSenyapToggle}}" style="{{sSenyapSw}}"><span style="{{sSenyapKnob}}"></span></button></div>
+        <div style="display:flex;align-items:center;gap:10px;min-height:50px;padding:0 14px;font-size:calc(15px * var(--fs))"><span style="flex:1">Kekerasan suara</span>
+          <sc-if value="{{sSenyapTeks}}" hint-placeholder-val="{{ false }}"><span style="color:#8E8E93;font-size:calc(14px * var(--fs))">Senyap</span></sc-if>
+          <sc-if value="{{sSuaraTampil}}" hint-placeholder-val="{{ true }}"><div role="group" aria-label="Kekerasan suara" style="display:flex;background:var(--line2);border-radius:9px;padding:2px">
+            <sc-for list="{{sSuaraSeg}}" as="o" hint-placeholder-count="2"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="color:var(--fg);{{o.style}}">{{o.nama}}</button></sc-for>
+          </div></sc-if>
+        </div>
+      </div>
+      <div style="margin:12px 16px 0;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line3);font-size:calc(12.5px * var(--fs));color:var(--fg2);line-height:1.45">{{sCatatan}}</div>
     </sc-if>
 
     <!-- tautan (tentang) -->
@@ -194,14 +241,10 @@ input,select{color-scheme:dark}
         <sc-if value="{{t.nanti}}" hint-placeholder-val="{{ false }}"><span style="font-size:calc(11px * var(--fs));color:#8E8E93;border:1px solid var(--line3);border-radius:999px;padding:2px 8px">Nanti</span></sc-if>
       </a>
     </sc-for>
-    <!-- sponsor (contoh) -->
+    <!-- ruang sponsor (kosong sampai ada sponsor) -->
     <sc-if value="{{adaSponsor}}" hint-placeholder-val="{{ false }}">
       <div style="margin:22px 28px 0;font-size:calc(12px * var(--fs));letter-spacing:0.08em;color:#8E8E93">DIDUKUNG OLEH</div>
-      <div style="margin:6px 16px 0;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--card)">
-        <span style="width:44px;height:44px;flex:none;border-radius:10px;background:var(--line2);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:calc(15px * var(--fs));color:var(--amber)">TO</span>
-        <span style="display:flex;flex-direction:column;gap:2px;min-width:0;flex:1"><span style="font-size:calc(15px * var(--fs));font-weight:600">Toko Oleh-oleh Contoh</span><span style="font-size:calc(12.5px * var(--fs));color:#8E8E93">Jajan, banten dan oleh-oleh khas Bali</span></span>
-        <span style="flex:none;font-size:calc(11px * var(--fs));color:#8E8E93;border:1px solid var(--line3);border-radius:4px;padding:1px 5px">Contoh sponsor</span>
-      </div>
+      <div aria-label="Ruang sponsor" style="margin:8px 16px 0;height:72px;box-sizing:border-box;border-radius:14px;border:1.5px dashed var(--line3);display:flex;align-items:center;justify-content:center;font-size:calc(12px * var(--fs));letter-spacing:0.08em;color:#8E8E93">SPONSOR</div>
     </sc-if>
   </div>
   <nav aria-label="Navigasi" style="flex:none;margin:6px 10px 18px;height:64px;border-radius:30px;border:1.5px solid var(--line3);display:flex;align-items:center;justify-content:center;padding:0 10px">
@@ -209,22 +252,8 @@ input,select{color-scheme:dark}
     </nav>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"petunjuk": {"editor": null, "options": ["Otomatis", "Selalu tampil", "Sembunyi"], "default": "Otomatis"}, "layar": {"editor": null, "options": ["rahinan", "purnama", "saya", "panduan", "carapakai", "libur", "tentang", "pengingat", "otonan", "piodalan", "lapor", "dukung", "saran"], "default": "rahinan"}, "tema": {"editor": null, "options": ["Gelap", "Terang"], "default": "Gelap"}, "huruf": {"editor": null, "options": ["A", "A+", "A++"], "default": "A"}, "kembali": {"editor": null, "options": ["Main", "Pengaturan", "Saya"], "default": "Main"}, "$preview": {"width": 390, "height": 844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"petunjuk": {"editor": null, "options": ["Otomatis", "Selalu tampil", "Sembunyi"], "default": "Otomatis"}, "layar": {"editor": null, "options": ["rahinan", "purnama", "saya", "panduan", "kamus", "carapakai", "libur", "tentang", "pengingat", "sandya", "otonan", "piodalan", "lapor", "dukung", "saran"], "default": "rahinan"}, "tema": {"editor": null, "options": ["Gelap", "Terang"], "default": "Gelap"}, "huruf": {"editor": null, "options": ["A", "A+", "A++"], "default": "A"}, "kembali": {"editor": null, "options": ["Main", "Pengaturan", "Saya"], "default": "Main"}, "$preview": {"width": 390, "height": 844}}'>
 class Component extends DCLogic {
-  // Laporan masa uji lewat Google Form. Tempel "link isian otomatis" form di sini (sama dengan
-  // LINK_ISIAN di src/laporan/form.ts). Kosong = tetap kirim lewat WhatsApp.
-  linkFormIsian() { return ''; }
-  linkForm(isi) {
-    const link = this.linkFormIsian(); if (!link) return '';
-    const [dasar, q] = link.split('?'); const no = [];
-    (q || '').replace(/(?:^|&)(entry\.\d+)=/g, (m, e) => { if (no.indexOf(e) < 0) no.push(e); return m; });
-    const urut = ['jenis', 'cerita', 'tanggal', 'bagian', 'diAplikasi', 'perangkat', 'kontak'];
-    if (no.length < urut.length) return '';
-    let ua = ''; try { ua = navigator.userAgent; } catch (e) {}
-    const a = ua.match(/Android ([\d.]+)/), i = ua.match(/(iPhone|iPad)[^)]*OS ([\d_]+)/);
-    isi.perangkat = (a ? 'Android ' + a[1] : i ? i[1] + ' iOS ' + i[2].replace(/_/g, '.') : /Windows/.test(ua) ? 'Windows' : /Macintosh/.test(ua) ? 'Mac' : 'Lainnya') + ' · demo web';
-    return dasar + '?usp=pp_url' + urut.map((k, n) => (isi[k] && String(isi[k]).trim() ? '&' + no[n] + '=' + encodeURIComponent(String(isi[k]).trim()) : '')).join('');
-  }
   temaAktif() { let t = this.props.tema || 'Gelap'; try { t = window.localStorage.getItem('kb-tema') || t; } catch (e) {} if (this.state && this.state.tema) t = this.state.tema; return t; }
   temaVars() {
     const L = this.temaAktif() === 'Terang';
@@ -276,7 +305,15 @@ class Component extends DCLogic {
   petunjukTampil(k) { const m = this.props.petunjuk || 'Otomatis'; if (m === 'Selalu tampil') return true; if (m === 'Sembunyi') return false; let d = null; try { d = JSON.parse(window.localStorage.getItem(k) || 'null'); } catch (e) {} if (!d) return true; return d.n < 3 || (Date.now() - d.last) > 14 * 864e5; }
   catatPetunjuk(k) { try { let d = JSON.parse(window.localStorage.getItem(k) || 'null') || { n: 0 }; const lama = d.last && (Date.now() - d.last) > 14 * 864e5; d = { n: lama ? 1 : d.n + 1, last: Date.now() }; window.localStorage.setItem(k, JSON.stringify(d)); } catch (e) {} }
   componentDidMount() { this.dengarArah(); this.cekArah(); this.dengarTema(); }
-  componentWillUnmount() { try { window.removeEventListener('storage', this.onTema); } catch (e) {} }
+  componentWillUnmount() { try { window.removeEventListener('storage', this.onTema); } catch (e) {} if (this.au) { try { this.au.pause(); } catch (e) {} } }
+  audioSandya(vol) {
+    if (this.au || typeof Audio === 'undefined') return this.au || null;
+    const a = new Audio('./tri-sandya.m4a'); a.preload = 'metadata'; a.volume = vol;
+    const segar = () => { const c = this.baca('kb-sandya', {}); if (c.panjang !== 'Lengkap' && !a.paused && a.currentTime >= 66) { a.pause(); a.currentTime = 15; } this.setState({ rev: Date.now() }); };
+    ['timeupdate', 'play', 'pause', 'loadedmetadata', 'ended'].forEach((e) => a.addEventListener(e, segar));
+    a.addEventListener('ended', () => { a.currentTime = this.baca('kb-sandya', {}).panjang === 'Lengkap' ? 0 : 15; });
+    this.au = a; return a;
+  }
   baca(k, d) { try { const v = window.localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
   tulis(k, v) { try { window.localStorage.setItem(k, JSON.stringify(v)); window.dispatchEvent(new Event('storage')); } catch (e) {} this.setState({ rev: Date.now() }); }
   hariIni() { const w = new Date(); return w.getFullYear() + '-' + String(w.getMonth() + 1).padStart(2, '0') + '-' + String(w.getDate()).padStart(2, '0'); }
@@ -300,11 +337,11 @@ class Component extends DCLogic {
     const today = this.hariIni(), tn = this.hariKe(today), thisYear = today.slice(0, 4);
     const tagS = (k) => k === 'merah' ? 'background:#F0193A;color:#FFFFFF' : k === 'putih' ? 'border:1.5px solid var(--fg);color:var(--fg)' : k === 'amber' ? 'background:var(--amber);color:#141414' : 'border:1px solid var(--line3);color:#8E8E93';
     const HL = 'background:rgba(245,184,61,0.14)';
-    const row = (o) => Object.assign({ adaTgl: false, tgl: '', hari: '', nama: '', ket: '', tag: '', tagStyle: '', hl: '', hapus: false }, o);
+    const row = (o) => Object.assign({ adaTgl: false, tgl: '', hari: '', nama: '', ket: '', tag: '', tagStyle: '', hl: '', hapus: false, buka: () => {}, peran: 'listitem', kursor: '' }, o, o.buka ? { peran: 'button', kursor: 'cursor:pointer;' } : {});
     const byMonth = (items) => { const g = []; items.forEach((it) => { const t = new Date(it.n * 864e5), j = BLN[t.getUTCMonth()] + ' ' + t.getUTCFullYear(); let G = g[g.length - 1]; if (!G || G.judul !== j) { G = { judul: j, baris: [] }; g.push(G); } G.baris.push(row(Object.assign({ adaTgl: true, tgl: String(t.getUTCDate()), hari: HR[t.getUTCDay()], hl: it.n === tn ? HL : '' }, it.r))); }); return g; };
     const ambilAsal = () => { try { return (JSON.parse(window.localStorage.getItem('kb-asal') || '[]') || []).filter((x) => x && Date.now() - x.t < 3600e3); } catch (e) { return []; } };
     const tumpuk = ambilAsal(), atas = tumpuk[tumpuk.length - 1];
-    const NAMA_F = { FiturTentang: 'Tentang', FiturCaraPakai: 'Cara pakai', FiturPanduan: 'Panduan', FiturSaya: 'Otonan saya', FiturPiodalan: 'Piodalan', FiturOtonan: 'Otonan', FiturSaran: 'Saran' };
+    const NAMA_F = { FiturKamus: 'Kamus', FiturTentang: 'Tentang', FiturCaraPakai: 'Cara pakai', FiturPanduan: 'Panduan', FiturSaya: 'Otonan saya', FiturPiodalan: 'Piodalan', FiturOtonan: 'Otonan', FiturSaran: 'Saran' };
     let kembaliKe = (this.props.kembali || 'Main') + '.dc.html';
     let kembaliLabel = this.props.kembali === 'FiturTentang' ? 'Tentang' : this.props.kembali === 'Pengaturan' ? 'Pengaturan' : this.props.kembali === 'Saya' ? 'Otonan saya' : 'Beranda';
     if (atas) {
@@ -324,7 +361,7 @@ class Component extends DCLogic {
       optSapta: SAPTA.map((n, i) => ({ v: String(i), n })), optWuku: WUKU.map((n, i) => ({ v: String(i), n: (i + 1) + '. ' + n })),
       setNama: (e) => this.setState({ nama: e.target.value, ok: false }), setTgl: (e) => this.setState({ tgl: e.target.value, ok: false }),
       setSapta: (e) => this.setState({ sapta: e.target.value, ok: false }), setWuku: (e) => this.setState({ wuku: e.target.value, ok: false }),
-      isPengingat: false, jenisP: [], waktuSeg: [], isTentang: false, tautan: [], isUsul: false, uIsi: '', uAlasan: '', uNama: '', uWa: '#', uKirimLabel: 'Kirim lewat WhatsApp', lKirimLabel: 'Kirim lewat WhatsApp', uTeks: '', uTeksTampil: false, uSalinLabel: '', uSalin: null, setUIsi: null, setUAlasan: null, setUNama: null, adaSponsor: L === 'tentang' || L === 'dukung', isDukung: false, rekBuka: false, rekBukaStr: 'false', rekPanah: '', togRek: null, salinRek: null, salinRekLabel: '', isLapor: false, lTgl: '', lApp: '', lBagian: [], lIsi: '', lNama: '', lWa: '#', lTeks: '', lTeksTampil: false, lSalinLabel: '', lCatat: null, lSalin: null, setLTgl: null, setLIsi: null, setLNama: null,
+      isPengingat: false, isSandya: false, sCatatan: '', jenisP: [], waktuSeg: [], isTentang: false, tautan: [], isUsul: false, uIsi: '', uAlasan: '', uNama: '', uWa: '#', uTeks: '', uTeksTampil: false, uSalinLabel: '', uSalin: null, setUIsi: null, setUAlasan: null, setUNama: null, adaSponsor: L === 'tentang', isDukung: false, rekBuka: false, rekBukaStr: 'false', rekPanah: '', togRek: null, salinRek: null, salinRekLabel: '', isLapor: false, lTgl: '', lApp: '', lBagian: [], lIsi: '', lNama: '', lWa: '#', lTeks: '', lTeksTampil: false, lSalinLabel: '', lCatat: null, lSalin: null, setLTgl: null, setLIsi: null, setLNama: null,
       tampilGeser: this.petunjukTampil('kb-hint-geser'), panahAnim: (() => { let a = true; try { const x = window.localStorage.getItem('kb-anim'); if (x) a = x === '1'; } catch (e) {} return a ? 'display:inline-block;animation:kbGeser 1.4s ease-in-out infinite' : 'display:inline-block'; })(),
       geserMulai: (e) => { const r = e.currentTarget.getBoundingClientRect(); this.g0 = { x: e.clientX, y: e.clientY, w: r.width / 390, tepi: (e.clientX - r.left) < 60 * (r.width / 390) }; },
       geserSelesai: (e) => { const g = this.g0; this.g0 = null; if (!g) return; const dx = (e.clientX - g.x) / g.w, dy = Math.abs(e.clientY - g.y) / g.w; if (dy < 70 && g.tepi && dx > 70) { const b = document.getElementById('kb-kembali'); if (b) { this.catatPetunjuk('kb-hint-geser'); b.click(); } } } };
@@ -338,7 +375,7 @@ class Component extends DCLogic {
       const f = S.f || 'Semua';
       v.adaChip = true; v.chips = ['Semua', 'Hari raya', 'Purnama & Tilem', 'Kajeng Kliwon', 'Tumpek', 'Lainnya'].map((nama) => ({ nama, on: String(nama === f), pick: () => this.setState({ f: nama }), style: 'height:34px;padding:0 13px;border-radius:999px;font:inherit;font-size:calc(13px * var(--fs));' + (nama === f ? 'border:none;background:var(--amber);color:#141414;font-weight:600' : 'border:1px solid var(--line3);background:transparent;color:var(--fg2)') }));
       const items = []; const a = th === 'Mendatang' ? tn : this.hariKe(th + '-01-01'), b = th === 'Mendatang' ? tn + 364 : this.hariKe(th + '-12-31');
-      for (let n = a; n <= b; n++) { const h = this.hitung(this.iso(n)); const r = h.rahinan.filter((x) => f === 'Semua' || jenisRh(x) === f); if (r.length) items.push({ n, r: { nama: r.join(' · '), tag: r.some((x) => jenisRh(x) === 'Hari raya') ? 'Hari raya' : '', tagStyle: tagS('amber') } }); }
+      for (let n = a; n <= b; n++) { const h = this.hitung(this.iso(n)); const r = h.rahinan.filter((x) => f === 'Semua' || jenisRh(x) === f); if (r.length) { const iso = this.iso(n), ket = this.label(n) + ' · ' + h.wara[6] + ' ' + h.wara[4] + ', wuku ' + h.wuku; items.push({ n, r: { nama: r.join(' · '), tag: r.some((x) => jenisRh(x) === 'Hari raya') ? 'Hari raya' : '', tagStyle: tagS('amber'), buka: () => window.KBPenjelasan && window.KBPenjelasan.buka({ nama: r[0], iso, ket, semua: r.map((nama) => ({ nama, iso, ket })) }) } }); } }
       v.grup = byMonth(items);
       if (th !== '2026') v.catatan = 'Purnama dan Tilem 2027 dari kalenderbali.com, menunggu cek pakar. Tahun ini ada nampih Desta (dua kali Desta).';
       if (!items.length) v.kosong = 'Tidak ada rahinan untuk saringan ini.';
@@ -348,7 +385,7 @@ class Component extends DCLogic {
       const all = Object.keys(PUR).map((k) => ({ k, j: 'Purnama', s: PUR[k] })).concat(Object.keys(TIL).map((k) => ({ k, j: 'Tilem', s: TIL[k] }))).sort((x, y) => x.k < y.k ? -1 : 1);
       const nx = all.find((x) => this.hariKe(x.k) >= tn);
       const pm = S.pm || 'Mendatang'; v.adaTahun = true; v.tahunSeg = this.seg(['Mendatang', 'Semua'], pm, (t) => this.setState({ pm: t }));
-      v.grup = byMonth(all.filter((x) => pm === 'Semua' || this.hariKe(x.k) >= tn).map((x) => ({ n: this.hariKe(x.k), r: { nama: x.j + ' ' + x.s, ket: nx === x ? 'Berikutnya · ' + this.lagi(this.hariKe(x.k)) : '', tag: x.j, tagStyle: tagS(x.j === 'Tilem' ? 'merah' : 'putih'), hl: nx === x ? HL : '' } })));
+      v.grup = byMonth(all.filter((x) => pm === 'Semua' || this.hariKe(x.k) >= tn).map((x) => ({ n: this.hariKe(x.k), r: { nama: x.j + ' ' + x.s, ket: nx === x ? 'Berikutnya · ' + this.lagi(this.hariKe(x.k)) : '', tag: x.j, tagStyle: tagS(x.j === 'Tilem' ? 'merah' : 'putih'), hl: nx === x ? HL : '', buka: () => { const h = this.hitung(x.k); window.KBPenjelasan && window.KBPenjelasan.buka({ nama: x.j + ' ' + x.s, iso: x.k, ket: this.label(this.hariKe(x.k)) + ' · ' + h.wara[6] + ' ' + h.wara[4] + ', wuku ' + h.wuku }); } } })));
       v.catatan = 'Tabel tersedia sampai Desember 2027 (2027 dari kalenderbali.com, menunggu cek pakar).';
     }
     if (L === 'libur') {
@@ -360,17 +397,31 @@ class Component extends DCLogic {
       v.grup = byMonth(LL.map(({ n, x }) => ({ n, r: { nama: x[1], tag: x[2] === 'L' ? 'Libur' : 'Cuti bersama', tagStyle: tagS(x[2] === 'L' ? 'merah' : '') } })));
       v.catatan = 'Sumber: SKB 3 Menteri 2026 dan 2027 (setneg.go.id). Libur khusus daerah Bali, seperti Galungan, belum dimasukkan.';
     }
+    if (L === 'kamus') {
+      v.judul = 'Kamus rahinan'; v.sub = 'Arti singkat rahinan, urut A–Z';
+      const KP = window.KBPenjelasan, hari = [];
+      for (let n = tn; n < tn + 430; n++) { const h = this.hitung(this.iso(n)); if (h.rahinan.length) hari.push({ n, h }); }
+      const g = [];
+      (KP ? KP.kamus() : []).forEach(({ kunci, p }) => {
+        const d = hari.find((x) => x.h.rahinan.some((nm) => KP.cocok(kunci, nm)));
+        const huruf = p.nama.charAt(0).toUpperCase(); let G = g[g.length - 1];
+        if (!G || G.judul !== huruf) { G = { judul: huruf, baris: [] }; g.push(G); }
+        const ket = d ? 'Berikutnya: ' + this.label(d.n) + ' · ' + this.lagi(d.n) : '';
+        G.baris.push(row({ nama: p.nama, ket: p.jenis, tag: d ? this.lagi(d.n) : '', tagStyle: 'color:var(--amber);padding:0', buka: () => KP.buka({ nama: p.nama, kunci, ket, iso: d ? this.iso(d.n) : '' }) }));
+      });
+      v.grup = g;
+    }
     if (L === 'panduan') {
       v.judul = 'Panduan wewaran'; v.sub = 'Arti wara, wuku, dan cara membaca ring';
       const W = [['Ekawara','Luang'],['Dwiwara','Menga · Pepet'],['Triwara','Pasah · Beteng · Kajeng'],['Caturwara','Sri · Laba · Jaya · Mandala'],['Pancawara','Umanis 5 · Paing 9 · Pon 7 · Wage 4 · Kliwon 8 (urip)'],['Sadwara','Tungleh · Aryang · Urukung · Paniron · Was · Maulu'],['Saptawara','Redite 5 · Soma 4 · Anggara 3 · Buda 7 · Wraspati 8 · Sukra 6 · Saniscara 9 (urip)'],['Astawara','Sri · Indra · Guru · Yama · Ludra · Brahma · Kala · Uma'],['Sangawara','Dangu · Jangur · Gigis · Nohan · Ogan · Erangan · Urungan · Tulus · Dadi'],['Dasawara','Pandita · Pati · Suka · Duka · Sri · Manuh · Manusa · Raja · Dewa · Raksasa']];
-      const B = [['3 ring', 'Dalam merah = Triwara, tengah putih = Pancawara, luar kuning = Saptawara'], ['10 ring', 'Ring 1 paling dalam = Ekawara, ring 10 paling luar = Dasawara; nomor label sama dengan urutan ring'], ['Titik merah kecil di bawah tanggal', 'Satu titik = satu rahinan pada hari itu'], ['Lingkaran putih di atas tanggal', 'Purnama (bulan penuh)'], ['Lingkaran merah di atas tanggal', 'Tilem (bulan mati)'], ['Wuku di bawah ring', 'Wuku yang berjalan (30 wuku x 7 hari = 210 hari)']];
+      const B = [['3 ring', 'Dalam merah = Triwara, tengah putih = Pancawara, luar kuning = Saptawara'], ['10 ring', 'Ring 1 paling dalam = Ekawara, ring 10 paling luar = Dasawara; nomor label sama dengan urutan ring'], ['Titik kuning di bawah tanggal', 'Satu titik per rahinan, paling banyak 3; lebih dari 3 ditandai +'], ['Titik merah di bawah tanggal', 'Libur nasional atau cuti bersama'], ['Lingkaran putih di atas tanggal', 'Purnama (bulan penuh)'], ['Lingkaran merah di atas tanggal', 'Tilem (bulan mati)'], ['Wuku di bawah ring', 'Wuku yang berjalan (30 wuku x 7 hari = 210 hari)']];
       v.grup = [{ judul: 'MEMBACA BERANDA', baris: B.map((x) => row({ nama: x[0], ket: x[1] })) }, { judul: 'WEWARAN (EKA SAMPAI DASA WARA, SIKLUS 1 SAMPAI 10 HARI)', baris: W.map((x, i) => row({ adaTgl: true, tgl: String(i + 1), nama: x[0], ket: x[1] })) },
         { judul: 'WUKU DAN BHATARA (TIAP WUKU 7 HARI)', baris: WUKU.map((w, i) => row({ adaTgl: true, tgl: String(i + 1), nama: w, ket: 'Bhatara ' + BHATARA[i] })) }];
       v.catatan = 'Urip hari = urip saptawara + urip pancawara. Ekawara Luang dan Dwiwara Pepet jatuh pada urip ganjil. Nama bhatara perlu dicek pakar sebelum rilis.'; v.catatan += ' Seluruh isi panduan ini menunggu cek pakar wariga.';
     }
     if (L === 'carapakai') {
       v.judul = 'Cara pakai'; v.sub = 'Gerakan dan tombol di aplikasi';
-      const C = [['GANTI HARI', [['Geser jari ke kiri', 'Hari berikutnya, sama dengan ›'], ['Geser jari ke kanan', 'Hari sebelumnya, sama dengan ‹'], ['Ketuk ‹ atau ›', 'Di kiri dan kanan ring'], ['Kembali ke hari ini', 'Tombol kuning atau tab Hari ini']]], ['MODE RING', [['Tab Hari ini di beranda', 'Ganti 3 ring dan 10 ring'], ['Ketuk ring', 'Ganti 3 ring dan 10 ring'], ['Tahan ring', 'Lihat 10 ring sebentar, lepas untuk kembali'], ['Mode tersimpan', 'Mode terakhir tetap dipakai saat kembali ke beranda']]], ['MODE BULAN', [['Tab Bulan', 'Kalender sebulan, kolom = wuku'], ['Ketuk nama bulan', '12 bulan dalam setahun, ketuk untuk membuka'], ['Ketuk tahun', 'Roller tahun 1950 sampai 2100'], ['Ketuk dua kali tanggal', 'Buka tanggal itu di beranda']]], ['LAINNYA', [['Kartu rahinan', 'Ketuk untuk melihat semua rahinan, muncul sebagai lapisan'], ['Tombol +', 'Tambah pengingat, otonan, atau piodalan'], ['Logo Bli Bali', 'Buka Tentang aplikasi'], ['Tombol Kembali', 'Selalu kembali ke layar sebelumnya']]]];
+      const C = [['GANTI HARI', [['Geser jari ke kiri', 'Hari berikutnya, sama dengan ›'], ['Geser jari ke kanan', 'Hari sebelumnya, sama dengan ‹'], ['Ketuk ‹ atau ›', 'Di kiri dan kanan ring'], ['Kembali ke hari ini', 'Tombol kuning atau tab Hari ini']]], ['MODE RING', [['Tab Hari ini di beranda', 'Ganti 3 ring dan 10 ring'], ['Ketuk ring', 'Ganti 3 ring dan 10 ring'], ['Mode tersimpan', 'Mode terakhir tetap dipakai saat kembali ke beranda'], ['HP dimiringkan', 'Ring di kiri; kartu rahinan, menu dan dock di kanan']]], ['MODE BULAN', [['Tab Bulan', 'Kalender sebulan, kolom = wuku'], ['Ketuk nama bulan', '12 bulan dalam setahun, ketuk untuk membuka'], ['Ketuk tahun', 'Roller tahun 1950 sampai 2100'], ['Ketuk dua kali tanggal', 'Buka tanggal itu di beranda']]], ['LAINNYA', [['Kartu rahinan', 'Ketuk untuk melihat semua rahinan, muncul sebagai lapisan'], ['Tombol +', 'Tambah pengingat, otonan, atau piodalan'], ['Logo Bli Bali', 'Buka Tentang aplikasi'], ['Tombol Kembali', 'Selalu kembali ke layar sebelumnya']]]];
       v.grup = C.map((g) => ({ judul: g[0], baris: g[1].map((x) => row({ nama: x[0], ket: x[1] })) }));
     }
     const saya = this.baca('kb-saya', []);
@@ -416,6 +467,42 @@ class Component extends DCLogic {
       if (!up.length) v.grup = [];
       v.catatan = 'Di aplikasi asli, pengingat ini muncul sebagai notifikasi di HP. Di contoh ini hanya disimpan dan ditampilkan.';
     }
+    if (L === 'sandya') {
+      v.judul = 'Puja Tri Sandya'; v.sub = 'Alarm pagi, siang, dan sore'; v.isSandya = true;
+      const BAW = { pagi: { nyala: false, jam: '06:00' }, siang: { nyala: false, jam: '12:00' }, sore: { nyala: false, jam: '18:00' }, panjang: 'Gayatri saja', suara: 'Normal', senyap: false, volume: 0.8 };
+      const c = Object.assign({}, BAW, this.baca('kb-sandya', {}));
+      const simpan = (d) => this.tulis('kb-sandya', Object.assign({}, c, d));
+      const au = this.audioSandya(c.volume);
+      const gay = c.panjang === 'Gayatri saja', mulai = gay ? 15 : 0, akhir = gay ? 66 : (au && isFinite(au.duration) ? au.duration : 0);
+      const dur = Math.max(0, akhir - mulai), kini = au ? Math.max(0, Math.min(au.currentTime, akhir || au.currentTime) - mulai) : 0;
+      const mmss = (d) => { const x = Math.max(0, Math.floor(d)); return Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0'); };
+      const main = au && !au.paused;
+      v.sPutar = () => { if (!au) return; if (!au.paused) { au.pause(); return; } if (au.currentTime < mulai || (akhir && au.currentTime >= akhir - 0.5)) au.currentTime = mulai; au.play().catch(() => {}); };
+      v.sPutarLabel = main ? 'Jeda' : 'Putar'; v.sIkon = main ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M7 4l13 8-13 8z';
+      v.sPanjang = c.panjang; v.sDurasi = mmss(dur); v.sKini = mmss(kini); v.sPos = String(dur ? Math.round(kini / dur * 1000) : 0);
+      v.sGeser = (e) => { if (au && dur) au.currentTime = mulai + (+e.target.value / 1000) * dur; this.setState({ rev: Date.now() }); };
+      v.sVol = String(Math.round(c.volume * 100));
+      v.sVolUbah = (e) => { const x = +e.target.value / 100; if (au) au.volume = x; simpan({ volume: x }); };
+      const geserJam = (jam, m) => { const p = /^(\d{1,2}):(\d{2})$/.exec(jam) || [0, 0, 0]; const t = ((((+p[1]) * 60 + (+p[2]) + m) % 1440) + 1440) % 1440; return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
+      const NS = { pagi: 'Pagi', siang: 'Siang', sore: 'Sore' };
+      v.tombolKecil = 'width:36px;height:36px;border-radius:50%;border:1px solid var(--line3);background:transparent;color:var(--amber);font:inherit;font-size:20px;font-weight:600;display:flex;align-items:center;justify-content:center;cursor:pointer';
+      v.sSesi = ['pagi', 'siang', 'sore'].map((k) => { const on = !!c[k].nyala, buka = S.sBuka === k, ubahJ = (m) => simpan({ [k]: { nyala: c[k].nyala, jam: geserJam(c[k].jam, m) } }); return {
+        nama: NS[k], jam: c[k].jam, on: String(on), buka, labelJam: 'Ubah jam ' + NS[k].toLowerCase(),
+        bukaJam: () => this.setState({ sBuka: buka ? null : k }),
+        jamStyle: 'padding:5px 10px;border-radius:8px;border:1px solid ' + (buka ? 'var(--amber)' : 'transparent') + ';background:var(--line2);color:var(--fg);font:inherit;font-size:calc(16px * var(--fs));font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer',
+        toggle: () => simpan({ [k]: { nyala: !on, jam: c[k].jam } }),
+        sw: 'flex:none;position:relative;width:51px;height:31px;border-radius:999px;border:none;padding:0;background:' + (on ? 'var(--amber)' : 'var(--line3)'), knob: 'position:absolute;top:2px;left:' + (on ? 22 : 2) + 'px;width:27px;height:27px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 3px rgba(0,0,0,0.3);transition:left .2s',
+        jamKurang: () => ubahJ(-60), jamTambah: () => ubahJ(60), mntKurang: () => ubahJ(-5), mntTambah: () => ubahJ(5) }; });
+      v.sPanjangSeg = this.seg(['Gayatri saja', 'Lengkap'], c.panjang, (t) => { if (au) { au.pause(); au.currentTime = t === 'Gayatri saja' ? 15 : 0; } simpan({ panjang: t }); });
+      v.sKet = c.panjang === 'Lengkap' ? 'Notifikasi berbunyi singkat; ketuk notifikasi untuk membuka pemutar yang memutar sampai habis.' : 'Notifikasi memutar bait Gayatri (di iPhone 30 detik pertama). Ketuk notifikasi untuk memutarnya utuh.';
+      const sOn = !!c.senyap;
+      v.sSenyapOn = String(sOn); v.sSenyapToggle = () => simpan({ senyap: !sOn });
+      v.sSenyapSw = 'flex:none;position:relative;width:51px;height:31px;border-radius:999px;border:none;padding:0;background:' + (sOn ? 'var(--amber)' : 'var(--line3)');
+      v.sSenyapKnob = 'position:absolute;top:2px;left:' + (sOn ? 22 : 2) + 'px;width:27px;height:27px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 3px rgba(0,0,0,0.3);transition:left .2s';
+      v.sSenyapTeks = sOn; v.sSuaraTampil = !sOn;
+      v.sSuaraSeg = this.seg(['Pelan', 'Normal'], c.suara, (t) => simpan({ suara: t })).map((o) => Object.assign(o, { style: o.style.replace('flex:1;min-width:0;', '') + ';padding:0 12px' }));
+      v.sCatatan = 'Pilihan ini sudah disimpan. Alarm akan berbunyi setelah aplikasi dipasang dari Play Store/App Store (versi web ini hanya bisa memutar di halaman).';
+    }
     let LL = L;
     if (L === 'saran') {
       const md = S.md || 'Laporkan tanggal';
@@ -427,13 +514,11 @@ class Component extends DCLogic {
         v.setUAlasan = (e) => this.setState({ uAlasan: e.target.value, uSalin: false });
         v.setUNama = (e) => this.setState({ uNama: e.target.value, uSalin: false });
         const teks = 'Usulan fitur Kalender Bali (demo)\nFitur: ' + (v.uIsi || '-') + (v.uAlasan ? '\nAlasan: ' + v.uAlasan : '') + (v.uNama ? '\nDari: ' + v.uNama : '');
-        v.uTeks = teks;
-        const fU = this.linkForm({ jenis: 'Usulan fitur', cerita: v.uIsi + (v.uAlasan ? '\nAlasan: ' + v.uAlasan : ''), kontak: v.uNama });
-        v.uWa = fU || 'https://wa.me/?text=' + encodeURIComponent(teks); v.uKirimLabel = fU ? 'Kirim usulan' : 'Kirim lewat WhatsApp';
+        v.uTeks = teks; v.uWa = 'https://wa.me/?text=' + encodeURIComponent(teks);
         v.uSalin = () => { try { if (navigator.clipboard) navigator.clipboard.writeText(teks).then(() => this.setState({ uSalin: 'ok' }), () => this.setState({ uSalin: 'manual' })); } catch (e) {} this.setState({ uSalin: 'ok' }); };
         v.uSalinLabel = S.uSalin === 'ok' ? 'Teks tersalin ✓' : 'Salin teks usulan';
         v.uTeksTampil = !!S.uSalin;
-        v.catatan = fU ? 'Tulis fitur yang Anda inginkan, lalu tekan Kirim usulan. Form terbuka sudah terisi; tinggal tekan Kirim di form.' : 'Tulis fitur yang Anda inginkan, lalu kirim lewat WhatsApp atau salin teksnya.';
+        v.catatan = 'Tulis fitur yang Anda inginkan, lalu kirim lewat WhatsApp atau salin teksnya.';
       }
       v.judul = 'Saran & Laporan'; v.sub = 'Usulkan fitur atau laporkan tanggal keliru';
     }
@@ -448,9 +533,7 @@ class Component extends DCLogic {
       v.setLNama = (e) => this.setState({ lNama: e.target.value, lSalin: false });
       v.lBagian = ['Wewaran', 'Wuku', 'Rahinan', 'Purnama / Tilem', 'Sasih', 'Lainnya'].map((nama) => ({ nama, pick: () => this.setState({ lBag: nama, lSalin: false }), style: 'height:36px;padding:0 14px;border-radius:999px;font:inherit;font-size:calc(13px * var(--fs));' + (nama === bg ? 'border:none;background:var(--amber);color:#141414;font-weight:600' : 'border:1px solid var(--line3);background:transparent;color:var(--fg)') }));
       const teks = 'Laporan Kalender Bali (demo)\nTanggal: ' + this.label(this.hariKe(tg)) + '\nDi aplikasi: ' + app + '\nBagian keliru: ' + bg + '\nSeharusnya: ' + (v.lIsi || '-') + (v.lNama ? '\nPelapor: ' + v.lNama : '');
-      v.lTeks = teks;
-      const fL = this.linkForm({ jenis: 'Tanggal atau wewaran keliru', cerita: v.lIsi, tanggal: this.label(this.hariKe(tg)), bagian: bg, diAplikasi: app, kontak: v.lNama });
-      v.lWa = fL || 'https://wa.me/?text=' + encodeURIComponent(teks); v.lKirimLabel = fL ? 'Kirim laporan' : 'Kirim lewat WhatsApp';
+      v.lTeks = teks; v.lWa = 'https://wa.me/?text=' + encodeURIComponent(teks);
       const catat = () => { const a = this.baca('kb-lapor', []); this.tulis('kb-lapor', a.concat([{ n: this.hariKe(tg), bg, isi: v.lIsi, t: Date.now() }]).slice(-30)); };
       v.lCatat = () => catat();
       v.lSalin = () => { let ok = false; try { if (navigator.clipboard) { navigator.clipboard.writeText(teks).then(() => this.setState({ lSalin: 'ok' }), () => this.setState({ lSalin: 'manual' })); ok = true; } } catch (e) {} catat(); this.setState({ lSalin: ok ? 'ok' : 'manual' }); };
@@ -458,7 +541,7 @@ class Component extends DCLogic {
       v.lTeksTampil = !!S.lSalin;
       const lap = this.baca('kb-lapor', []);
       if (lap.length) v.grup = [{ judul: 'SUDAH DILAPORKAN DARI HP INI', baris: lap.slice().reverse().map((x) => row({ nama: this.label(x.n), ket: x.bg + (x.isi ? ' · ' + x.isi : ''), tag: '', tagStyle: '' })) }];
-      v.catatan = fL ? 'Pilih tanggal, tandai bagian yang keliru, tulis yang benar, lalu tekan Kirim laporan. Form terbuka sudah terisi; tinggal tekan Kirim di form.' : 'Pilih tanggal, tandai bagian yang keliru, tulis yang benar, lalu kirim lewat WhatsApp atau salin teksnya.';
+      v.catatan = 'Pilih tanggal, tandai bagian yang keliru, tulis yang benar, lalu kirim lewat WhatsApp atau salin teksnya.';
     }
     if (L === 'dukung') {
       v.judul = 'Dukung Bli Bali'; v.sub = 'Sukarela, semua fitur tetap gratis'; v.isDukung = true;

@@ -14,20 +14,22 @@ import {
 } from 'react-native';
 import { dariKunci, keKunci, type Tanggal } from '@/mesin';
 import { useMendatar } from '@/tata-letak';
+import { usePapanKetikWeb } from '@/papan-ketik-web';
 import { useGaya, useTema, type Tema } from '@/tema';
+import { tr } from '@/bahasa';
 
 /* ---------- Teks ---------- */
 
 export function JudulBagian({ children }: { children: string }) {
   const g = useGaya(gayaUi);
-  return <Text style={g.judulBagian}>{children.toUpperCase()}</Text>;
+  return <Text style={g.judulBagian}>{tr(children).toUpperCase()}</Text>;
 }
 
 export function Catatan({ children }: { children: ReactNode }) {
   const g = useGaya(gayaUi);
   return (
     <View style={g.catatan}>
-      <Text style={g.catatanTeks}>{children}</Text>
+      <Text style={g.catatanTeks}>{typeof children === 'string' ? tr(children) : children}</Text>
     </View>
   );
 }
@@ -57,8 +59,8 @@ export function Baris({ judul, sub, kanan, kiri, onPress, akhir, chevron, aksesL
     <>
       {kiri}
       <View style={{ flex: 1, gap: 2 }}>
-        <Text style={[g.barisJudul, sub ? g.barisJudulTebal : null]}>{judul}</Text>
-        {sub ? <Text style={g.barisSub}>{sub}</Text> : null}
+        <Text style={[g.barisJudul, sub ? g.barisJudulTebal : null]}>{tr(judul)}</Text>
+        {sub ? <Text style={g.barisSub}>{tr(sub)}</Text> : null}
       </View>
       {kanan}
       {chevron && <Text style={{ color: t.w.abuGelap, fontSize: 20, marginLeft: 4 }}>›</Text>}
@@ -70,7 +72,7 @@ export function Baris({ judul, sub, kanan, kiri, onPress, akhir, chevron, aksesL
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={aksesLabel ?? judul}
+      accessibilityLabel={aksesLabel ?? tr(judul)}
       style={({ pressed }) => [...gaya, pressed && { opacity: 0.6 }]}
     >
       {isi}
@@ -108,7 +110,7 @@ export function Segmen<T extends string>({
             style={[g.segmenItem, ringkas && g.segmenItemRingkas, aktif && g.segmenAktif]}
           >
             <Text style={[g.segmenTeks, aktif && g.segmenTeksAktif]} numberOfLines={1}>
-              {label ? label(p) : p}
+              {label ? label(p) : tr(p)}
             </Text>
           </Pressable>
         );
@@ -127,7 +129,7 @@ export function Chip({ teks, aktif, onPress, penuh }: { teks: string; aktif?: bo
       style={({ pressed }) => [g.chip, penuh && g.chipPenuh, aktif && g.chipAktif, pressed && { opacity: 0.7 }]}
     >
       <Text style={[g.chipTeks, aktif && g.chipTeksAktif]} numberOfLines={1} adjustsFontSizeToFit={penuh}>
-        {teks}
+        {tr(teks)}
       </Text>
     </Pressable>
   );
@@ -159,7 +161,7 @@ export function Saklar({ nyala, ubah, label }: { nyala: boolean; ubah: (b: boole
       onPress={() => ubah(!nyala)}
       accessibilityRole="switch"
       accessibilityState={{ checked: nyala }}
-      accessibilityLabel={label}
+      accessibilityLabel={tr(label)}
       hitSlop={8}
     >
       <Animated.View
@@ -185,6 +187,74 @@ export function Saklar({ nyala, ubah, label }: { nyala: boolean; ubah: (b: boole
   );
 }
 
+/**
+ * Penggeser 0..1 (volume, posisi pemutar). `ubah` dipanggil selama digeser, `selesai` saat dilepas.
+ */
+export function Penggeser({
+  nilai,
+  ubah,
+  selesai,
+  label,
+  langkah = 0.1,
+}: {
+  nilai: number;
+  ubah: (v: number) => void;
+  selesai?: (v: number) => void;
+  label: string;
+  langkah?: number;
+}) {
+  const t = useTema();
+  const lebar = useRef(1);
+  const akhir = useRef(nilai);
+  const v = Math.max(0, Math.min(1, nilai));
+  const hitung = (x: number) => {
+    const n = Math.max(0, Math.min(1, x / lebar.current));
+    akhir.current = n;
+    ubah(n);
+  };
+  const atur = (n: number) => {
+    const b = Math.max(0, Math.min(1, n));
+    ubah(b);
+    selesai?.(b);
+  };
+  return (
+    <View
+      onLayout={(e) => (lebar.current = Math.max(1, e.nativeEvent.layout.width))}
+      onStartShouldSetResponder={() => true}
+      onMoveShouldSetResponder={() => true}
+      onResponderTerminationRequest={() => false}
+      onResponderGrant={(e) => hitung(e.nativeEvent.locationX)}
+      onResponderMove={(e) => hitung(e.nativeEvent.locationX)}
+      onResponderRelease={() => selesai?.(akhir.current)}
+      accessibilityRole="adjustable"
+      accessibilityLabel={tr(label)}
+      accessibilityValue={{ min: 0, max: 100, now: Math.round(v * 100) }}
+      accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+      onAccessibilityAction={(e) => atur(v + (e.nativeEvent.actionName === 'increment' ? langkah : -langkah))}
+      style={[{ height: 32, justifyContent: 'center', flex: 1 }, gayaTarik]}
+    >
+      <View pointerEvents="none" style={{ height: 4, borderRadius: 2, backgroundColor: t.w.garis3 }}>
+        <View style={{ width: `${v * 100}%`, height: 4, borderRadius: 2, backgroundColor: t.w.amber }} />
+      </View>
+      <View
+        pointerEvents="none"
+        style={{
+          position: 'absolute',
+          left: `${v * 100}%`,
+          marginLeft: -10,
+          width: 20,
+          height: 20,
+          borderRadius: 10,
+          backgroundColor: '#FFFFFF',
+          borderWidth: StyleSheet.hairlineWidth,
+          borderColor: t.w.garis3,
+        }}
+      />
+    </View>
+  );
+}
+const gayaTarik = { userSelect: 'none', touchAction: 'none', cursor: 'pointer' } as object;
+
 export function Tombol({
   teks,
   onPress,
@@ -204,7 +274,7 @@ export function Tombol({
       accessibilityRole="button"
       style={({ pressed }) => [utama ? g.tombolUtama : g.tombolGaris, (pressed || nonaktif) && { opacity: 0.5 }]}
     >
-      <Text style={utama ? g.tombolUtamaTeks : g.tombolGarisTeks}>{teks}</Text>
+      <Text style={utama ? g.tombolUtamaTeks : g.tombolGarisTeks}>{tr(teks)}</Text>
     </Pressable>
   );
 }
@@ -227,13 +297,13 @@ export function IsianTeks({
   const t = useTema();
   return (
     <View style={[g.baris, !akhir && g.barisGaris]}>
-      <Text style={[g.barisJudul, { flexShrink: 0 }]}>{label}</Text>
+      <Text style={[g.barisJudul, { flexShrink: 0 }]}>{tr(label)}</Text>
       <TextInput
         value={nilai}
         onChangeText={ubah}
-        placeholder={contoh}
+        placeholder={contoh ? tr(contoh) : undefined}
         placeholderTextColor={t.w.abuGelap}
-        accessibilityLabel={label}
+        accessibilityLabel={tr(label)}
         style={g.isian}
       />
     </View>
@@ -267,7 +337,7 @@ export function IsianTanggal({
   const salah = teks.replace(/\D/g, '').length === 8 && !nilai;
   return (
     <View style={[g.baris, !akhir && g.barisGaris]}>
-      <Text style={[g.barisJudul, { flexShrink: 0 }]}>{label}</Text>
+      <Text style={[g.barisJudul, { flexShrink: 0 }]}>{tr(label)}</Text>
       <TextInput
         value={teks}
         onChangeText={(s) => {
@@ -282,11 +352,11 @@ export function IsianTanggal({
           const tgl = d.length === 8 ? dariKunci(`${d.slice(4)}-${d.slice(2, 4)}-${d.slice(0, 2)}`) : null;
           ubah(tgl && tgl.tahun >= 1900 && tgl.tahun <= 2100 ? tgl : null);
         }}
-        placeholder="hh/bb/tttt"
+        placeholder={tr('hh/bb/tttt')}
         placeholderTextColor={t.w.abuGelap}
         keyboardType="number-pad"
         maxLength={10}
-        accessibilityLabel={`${label}, format hari bulan tahun`}
+        accessibilityLabel={tr('{label}, format hari bulan tahun', { label: tr(label) })}
         style={[g.isian, salah && { color: t.w.tilem }]}
       />
     </View>
@@ -305,6 +375,7 @@ export function Lembar({
   teksTutup = 'Tutup',
   children,
   mengambang,
+  ringkas,
   tinggi,
 }: {
   judul: string;
@@ -313,11 +384,30 @@ export function Lembar({
   children: ReactNode;
   /** true = panel berbingkai di atas dock; false = lembar menempel di bawah layar. */
   mengambang?: boolean;
+  /** Panel mengambang setinggi isinya saja (menempel di atas dock), mis. panel +. */
+  ringkas?: boolean;
   tinggi?: number | `${number}%`;
 }) {
   const g = useGaya(gayaUi);
   const t = useTema();
   const mendatar = useMendatar();
+  // Papan ketik (web): naikkan tepi bawah panel di atas papan ketik, tata letak lain tetap diam.
+  const papan = usePapanKetikWeb();
+  const kotak = useRef<unknown>(null);
+  const [angkat, setAngkat] = useState(0);
+  useEffect(() => {
+    if (!mengambang) return;
+    const el = kotak.current as unknown as HTMLElement | null;
+    const induk = el?.parentElement;
+    if (!papan || !induk) return setAngkat(0);
+    // Jarak tepi bawah wadah panel ke bawah layar (tanpa imbangan geser di #root).
+    const vv = window.visualViewport;
+    const geser = vv && Math.abs(vv.scale - 1) < 0.01 ? Math.max(0, Math.round(vv.offsetTop)) : 0;
+    const sisaBawah = window.innerHeight - (induk.getBoundingClientRect().bottom - geser);
+    setAngkat(Math.max(0, papan - sisaBawah));
+    // Setelah panel memendek, pastikan isian yang aktif tetap terlihat.
+    setTimeout(() => (document.activeElement as HTMLElement | null)?.scrollIntoView?.({ block: 'nearest' }), 60);
+  }, [papan, mengambang]);
   const naik = useRef(new Animated.Value(t.gerak ? 0 : 1)).current;
   useEffect(() => {
     if (!t.gerak) return;
@@ -343,10 +433,12 @@ export function Lembar({
   );
   return (
     <Animated.View
+      ref={kotak as never}
       accessibilityViewIsModal
       style={[
-        mengambang ? g.panel : [g.lembar, { alignSelf: 'center', width: '100%', maxWidth: 640 }],
+        mengambang ? [g.panel, ringkas && g.panelRingkas] : [g.lembar, { alignSelf: 'center', width: '100%', maxWidth: 640 }],
         tinggi !== undefined && { height: tinggi },
+        angkat > 0 && { bottom: 6 + angkat },
         {
           opacity: naik,
           transform: [{ translateY: Animated.add(naik.interpolate({ inputRange: [0, 1], outputRange: [40, 0] }), tarik) }],
@@ -356,16 +448,16 @@ export function Lembar({
       <View {...pan.panHandlers} style={g.areaTarik}>
         <View style={g.pegangan} />
         <View style={g.lembarKepala}>
-          <Text style={mengambang && !mendatar ? g.lembarJudulBesar : g.lembarJudul} accessibilityRole="header">
-            {judul}
+          <Text style={mengambang && !mendatar && !ringkas ? g.lembarJudulBesar : g.lembarJudul} accessibilityRole="header">
+            {tr(judul)}
           </Text>
           <Pressable
             onPress={tutup}
             hitSlop={10}
             accessibilityRole="button"
-            style={mengambang && !mendatar && { position: 'absolute', right: 0, top: -6 }}
+            style={mengambang && !mendatar && !ringkas && { position: 'absolute', right: 0, top: -6 }}
           >
-            <Text style={g.tutup}>{teksTutup}</Text>
+            <Text style={g.tutup}>{tr(teksTutup)}</Text>
           </Pressable>
         </View>
       </View>
@@ -412,7 +504,8 @@ export function gayaUi(t: Tema) {
     isian: {
       flex: 1,
       color: w.fg,
-      fontSize: t.fs(15),
+      // Min 16px: di bawah itu Safari iOS memperbesar layar saat isian disentuh.
+      fontSize: Math.max(16, t.fs(15)),
       textAlign: 'right',
       paddingVertical: 4,
       minWidth: 80,
@@ -432,6 +525,8 @@ export function gayaUi(t: Tema) {
       paddingTop: 8,
       overflow: 'hidden',
     },
+    // Panel setinggi isi, menempel di atas dock (panel +).
+    panelRingkas: { top: 'auto', maxHeight: '100%' },
     lembar: {
       position: 'absolute',
       left: 0,

@@ -16,8 +16,9 @@ import { hariDalamMinggu, hitungHari, jumlahHariBulan, samaTanggal, type Tanggal
 import { useMendatar } from '@/tata-letak';
 import { useGaya, useTema, type Tema } from '@/tema';
 import { IkonGaris, IkonPanah } from './Ikon';
+import { namaBulanPendek, tr } from '@/bahasa';
 
-const NAMA = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const NAMA = Array.from({ length: 12 }, (_, i) => i);
 const NAMA_PANJANG = [
   'Januari',
   'Februari',
@@ -35,8 +36,6 @@ const NAMA_PANJANG = [
 export const TAHUN_MIN = 1950;
 export const TAHUN_MAX = 2100;
 const TINGGI_ROL = 44;
-/** Tahun yang Purnama/Tilem-nya sudah dari tabel resmi; di luar ini perkiraan. */
-const bertabel = (th: number) => th >= 2026 && th <= 2027;
 
 function useMuncul(dari: number) {
   const { gerak } = useTema();
@@ -121,19 +120,19 @@ export function PemilihBulan({
     >
       <View style={g.kepala}>
         <Pressable
-          accessibilityLabel="Tahun sebelumnya"
+          accessibilityLabel={tr('Tahun sebelumnya')}
           onPress={() => setTh((y) => Math.max(TAHUN_MIN, y - 1))}
           style={g.nav}
           hitSlop={6}
         >
           <IkonPanah warna={w.merah} arah="kiri" tinggi={18} />
         </Pressable>
-        <Pressable accessibilityLabel="Pilih tahun" accessibilityRole="button" onPress={() => setRol(true)} style={g.tahun}>
+        <Pressable accessibilityLabel={tr('Pilih tahun')} accessibilityRole="button" onPress={() => setRol(true)} style={g.tahun}>
           <Text style={g.tahunTeks}>{th}</Text>
           <IkonGaris d="M4 8l8 8 8-8" warna={w.amber} ukuran={13} />
         </Pressable>
         <Pressable
-          accessibilityLabel="Tahun berikutnya"
+          accessibilityLabel={tr('Tahun berikutnya')}
           onPress={() => setTh((y) => Math.min(TAHUN_MAX, y + 1))}
           style={g.nav}
           hitSlop={6}
@@ -142,7 +141,7 @@ export function PemilihBulan({
         </Pressable>
       </View>
       <Text style={g.sub}>
-        Saka {th - 79}/{th - 78} · ketuk bulan untuk membuka
+        Saka {th - 79}/{th - 78} · {tr('ketuk bulan untuk membuka')}
       </Text>
       <ScrollView contentContainerStyle={g.isi}>
         <View style={g.grid}>
@@ -158,7 +157,7 @@ export function PemilihBulan({
                 style={({ pressed }) => [g.bulan, { width: `${100 / kolom}%` }, pressed && { opacity: 0.6 }]}
               >
                 <View style={[g.bulanDalam, aktif && { backgroundColor: w.kartu }]}>
-                  <Text style={[g.namaBulan, { color: aktif ? w.amber : sekarang ? w.merah : w.fg }]}>{NAMA[bi]}</Text>
+                  <Text style={[g.namaBulan, { color: aktif ? w.amber : sekarang ? w.merah : w.fg }]}>{namaBulanPendek(bi)}</Text>
                   <View style={g.hari}>
                     {sel.map((c, i) => (
                       <View key={i} style={g.selWadah}>
@@ -207,10 +206,9 @@ export function PemilihBulan({
           <View style={[g.bulat, { backgroundColor: w.tilem, marginLeft: 10 }]} />
           <Text style={g.legendaTeks}>Tilem</Text>
         </View>
-        {!bertabel(th) && <Text style={g.perkiraan}>Purnama dan Tilem tahun ini masih perkiraan.</Text>}
       </ScrollView>
       <Pressable onPress={tutup} accessibilityRole="button" style={g.tutup}>
-        <Text style={g.tutupTeks}>Tutup</Text>
+        <Text style={g.tutupTeks}>{tr('Tutup')}</Text>
       </Pressable>
       {rol && (
         <RollerTahun
@@ -226,7 +224,7 @@ export function PemilihBulan({
   );
 }
 
-/** Roller tahun 1950–2100 di lembar bawah; tahun di luar tabel resmi diberi label perkiraan. */
+/** Roller tahun 1950–2100 di lembar bawah. */
 export function RollerTahun({ awal, pilih, tutup }: { awal: number; pilih: (th: number) => void; tutup: () => void }) {
   const t = useTema();
   const g = useGaya(buatGaya);
@@ -255,16 +253,16 @@ export function RollerTahun({ awal, pilih, tutup }: { awal: number; pilih: (th: 
 
   return (
     <View style={StyleSheet.absoluteFill}>
-      <Pressable style={[StyleSheet.absoluteFill, g.latar]} onPress={tutup} accessibilityLabel="Tutup" />
+      <Pressable style={[StyleSheet.absoluteFill, g.latar]} onPress={tutup} accessibilityLabel={tr('Tutup')} />
       <Animated.View style={[g.lembar, { paddingBottom: Math.max(bottom, 16) + 8 }, muncul]} accessibilityViewIsModal>
         <View style={g.pegangan} />
         <View style={g.rolKepala}>
           <Pressable onPress={tutup} style={g.rolTombol} accessibilityRole="button">
-            <Text style={[g.rolAksi, { color: t.w.fg2 }]}>Batal</Text>
+            <Text style={[g.rolAksi, { color: t.w.fg2 }]}>{tr('Batal')}</Text>
           </Pressable>
-          <Text style={g.rolJudul}>Pilih tahun</Text>
+          <Text style={g.rolJudul}>{tr('Pilih tahun')}</Text>
           <Pressable onPress={() => pilih(th)} style={g.rolTombol} accessibilityRole="button">
-            <Text style={[g.rolAksi, { color: t.w.amber, fontWeight: '700' }]}>Pilih</Text>
+            <Text style={[g.rolAksi, { color: t.w.amber, fontWeight: '700' }]}>{tr('Pilih')}</Text>
           </Pressable>
         </View>
         <View style={g.rolWadah}>
@@ -292,7 +290,7 @@ export function RollerTahun({ awal, pilih, tutup }: { awal: number; pilih: (th: 
                     });
                   }}
                   accessibilityRole="button"
-                  accessibilityLabel={`${y}${bertabel(y) ? '' : ', perkiraan'}`}
+                  accessibilityLabel={String(y)}
                   accessibilityState={{ selected: y === th }}
                 >
                   <Text
@@ -300,13 +298,11 @@ export function RollerTahun({ awal, pilih, tutup }: { awal: number; pilih: (th: 
                   >
                     {y}
                   </Text>
-                  {!bertabel(y) && <Text style={g.rolKira}>perkiraan</Text>}
                 </Pressable>
               );
             })}
           </ScrollView>
         </View>
-        <Text style={g.rolCatatan}>1950–2100 · sudah bertabel: 2026–2027, lainnya perkiraan</Text>
       </Animated.View>
     </View>
   );
@@ -386,12 +382,6 @@ const buatGaya = (t: Tema) => {
     },
     bulat: { width: 10, height: 10, borderRadius: 5 },
     legendaTeks: { color: w.fg2, fontSize: t.fs(12) },
-    perkiraan: {
-      textAlign: 'center',
-      color: w.amber,
-      fontSize: t.fs(11),
-      marginBottom: 12,
-    },
     tutup: {
       alignSelf: 'center',
       minWidth: 140,
@@ -454,13 +444,5 @@ const buatGaya = (t: Tema) => {
     },
     rolTahun: { color: w.fg2, fontSize: t.fs(18) },
     rolAktif: { color: w.fg, fontSize: t.fs(22), fontWeight: '700' },
-    rolKira: { color: w.fg2, fontSize: t.fs(11) },
-    rolCatatan: {
-      textAlign: 'center',
-      color: w.fg2,
-      opacity: 0.75,
-      fontSize: t.fs(11),
-      marginTop: 10,
-    },
   });
 };

@@ -1,21 +1,13 @@
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
-import {
-  PANCAWARA,
-  SAPTAWARA,
-  WUKU,
-  cariRahinan,
-  hitungHari,
-  indeksDari,
-  tanggalBerikutnya,
-  type Tanggal,
-} from '@/mesin';
+import { PANCAWARA, SAPTAWARA, WUKU, cariRahinan, hitungHari, indeksDari, tanggalBerikutnya, type Tanggal } from '@/mesin';
 import { useKalender } from '@/state/kalender';
 import { useMilik } from '@/state/milik';
 import { useEja } from '@/state/pengaturan';
 import { useTema } from '@/tema';
 import { BarisTanggal } from './BarisTanggal';
 import { BarisChip, Catatan, Chip, IsianTanggal, JudulBagian, Kelompok, Lembar } from './ui';
+import { tr } from '@/bahasa';
 
 type Tab = 'Tanggal' | 'Rahinan' | 'Wewaran' | 'Otonan';
 const SARAN_RAHINAN = ['Galungan', 'Kuningan', 'Saraswati', 'Pagerwesi', 'Kajeng Kliwon', 'Tumpek', 'Purnama', 'Tilem', 'Nyepi'];
@@ -32,7 +24,11 @@ export function PanelCari({ tutup }: { tutup: () => void }) {
           </View>
         ))}
       </View>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ paddingBottom: 24 }}
+        showsVerticalScrollIndicator={false}
+      >
         {tab === 'Tanggal' && <CariTanggal />}
         {tab === 'Rahinan' && <CariRahinan />}
         {tab === 'Wewaran' && <CariWewaran />}
@@ -82,9 +78,9 @@ function CariRahinan() {
       <TextInput
         value={q}
         onChangeText={setQ}
-        placeholder="mis. Galungan"
+        placeholder={tr('mis. Galungan')}
         placeholderTextColor={t.w.abuGelap}
-        accessibilityLabel="Nama rahinan"
+        accessibilityLabel={tr('Nama rahinan')}
         style={{
           backgroundColor: t.w.kartu,
           color: t.w.fg,
@@ -93,7 +89,7 @@ function CariRahinan() {
           borderColor: t.w.garis3,
           paddingHorizontal: 14,
           paddingVertical: 12,
-          fontSize: t.fs(16),
+          fontSize: Math.max(16, t.fs(16)),
           marginBottom: 10,
         }}
       />
@@ -117,7 +113,7 @@ function CariRahinan() {
         </Kelompok>
       ) : (
         <Text style={{ color: t.w.abu, fontSize: t.fs(14), marginLeft: 4 }}>
-          {q.trim() ? 'Tidak ditemukan dalam 3 tahun ke depan.' : 'Ketik nama rahinan.'}
+          {q.trim() ? tr('Tidak ditemukan dalam 3 tahun ke depan.') : tr('Ketik nama rahinan.')}
         </Text>
       )}
     </>
@@ -148,7 +144,7 @@ function CariWewaran() {
         ))}
       </BarisChip>
       <Text style={{ color: t.w.abu, fontSize: t.fs(13), marginTop: 10, marginLeft: 4 }}>
-        Pancawara mengikuti otomatis:{' '}
+        {tr('Pancawara mengikuti otomatis:')}{' '}
         <Text style={{ color: t.w.fg, fontWeight: '700' }}>{eja(`${SAPTAWARA[sapta]} ${panca} ${WUKU[wuku]}`)}</Text>
       </Text>
       <JudulBagian>Tanggal berikutnya (tiap 210 hari)</JudulBagian>
@@ -184,7 +180,7 @@ function CariOtonan() {
       {h ? (
         <>
           <Text style={{ color: t.w.abu, fontSize: t.fs(13), marginTop: 10, marginLeft: 4 }}>
-            Otonan: <Text style={{ color: t.w.fg, fontWeight: '700' }}>{nama}</Text>
+            {tr('Otonan:')} <Text style={{ color: t.w.fg, fontWeight: '700' }}>{nama}</Text>
           </Text>
           <JudulBagian>Otonan berikutnya</JudulBagian>
           <Kelompok>
@@ -194,16 +190,14 @@ function CariOtonan() {
           </Kelompok>
         </>
       ) : (
-        <Text style={{ color: t.w.abu, fontSize: t.fs(13), marginTop: 10, marginLeft: 4 }}>Isi tanggal lahir untuk melihat otonan.</Text>
+        <Text style={{ color: t.w.abu, fontSize: t.fs(13), marginTop: 10, marginLeft: 4 }}>
+          {tr('Isi tanggal lahir untuk melihat otonan.')}
+        </Text>
       )}
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <JudulBagian>Otonan dan odalan saya</JudulBagian>
-        <Pressable
-          onPress={() => bukaFitur('/fitur/saya', 'cari')}
-          hitSlop={8}
-          style={{ marginTop: 12 }}
-        >
-          <Text style={{ color: t.w.amber, fontSize: t.fs(14) }}>+ Tambah</Text>
+        <Pressable onPress={() => bukaFitur('/fitur/saya', 'cari')} hitSlop={8} style={{ marginTop: 12 }}>
+          <Text style={{ color: t.w.amber, fontSize: t.fs(14) }}>{tr('+ Tambah')}</Text>
         </Pressable>
       </View>
       {daftar.length ? (
