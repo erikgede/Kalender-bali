@@ -7,6 +7,7 @@ import { copyFileSync, readFileSync, writeFileSync } from 'node:fs';
 
 const DASAR = '/Kalender-bali/app';
 copyFileSync('assets/icon.png', 'docs/app/icon.png');
+for (const f of ['icon-192.png', 'icon-512.png', 'icon-maskable-512.png']) copyFileSync(`assets/web/${f}`, `docs/app/${f}`);
 writeFileSync(
   'docs/app/manifest.json',
   JSON.stringify(
@@ -19,7 +20,12 @@ writeFileSync(
       orientation: 'any',
       background_color: '#000000',
       theme_color: '#000000',
-      icons: [{ src: `${DASAR}/icon.png`, sizes: '1024x1024', type: 'image/png', purpose: 'any' }],
+      icons: [
+        { src: `${DASAR}/icon-192.png`, sizes: '192x192', type: 'image/png', purpose: 'any' },
+        { src: `${DASAR}/icon-512.png`, sizes: '512x512', type: 'image/png', purpose: 'any' },
+        { src: `${DASAR}/icon-maskable-512.png`, sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        { src: `${DASAR}/icon.png`, sizes: '1024x1024', type: 'image/png', purpose: 'any' },
+      ],
     },
     null,
     2,

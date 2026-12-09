@@ -1,0 +1,140 @@
+# Listing toko: Kalender Bali by Bli Bali
+
+Draf untuk Google Play Console dan App Store Connect. Batas karakter dicek oleh `node scripts/cek-listing.mjs`.
+Kebijakan privasi: https://erikgede.github.io/Kalender-bali/privasi.html
+Kontak dukungan: blibaliblog@gmail.com
+
+## Aset
+| Toko | Berkas | Ukuran |
+|---|---|---|
+| Play: ikon | `store/play-icon-512.png` | 512 × 512 |
+| Play: feature graphic | `store/feature-graphic-1024x500.png` | 1024 × 500 |
+| Play: screenshot HP | `store/screenshot/play-hp/` | 1080 × 2160 (6 buah) |
+| App Store: iPhone 6,9" | `store/screenshot/ios-6.9/` | 1320 × 2868 |
+| App Store: iPhone 6,5" | `store/screenshot/ios-6.5/` | 1242 × 2688 |
+| App Store: iPhone 6,1" | `store/screenshot/ios-6.1/` | 1179 × 2556 |
+| App Store: iPad 13" | `store/screenshot/ipad-13/` | 2064 × 2752 |
+| App Store: ikon | `assets/icon.png` (Expo memasang otomatis) | 1024 × 1024, tanpa transparansi |
+
+Urutan screenshot: 1 beranda 3 ring, 2 sepuluh ring wewaran, 3 kalender bulan, 4 penjelasan rahinan, 5 rahinan setahun, 6 cari.
+Buat ulang: `npm run web:pages`, sajikan `docs/`, lalu jalankan skrip screenshot (lihat deskripsi PR).
+
+---
+
+## Bahasa Indonesia
+
+<!-- nama -->
+### Nama aplikasi (Play maks 30, App Store maks 30)
+Kalender Bali by Bli Bali
+
+<!-- subjudul -->
+### Subjudul App Store (maks 30)
+Rahinan, wewaran & otonan
+
+<!-- singkat -->
+### Deskripsi singkat Play (maks 80)
+Kalender Bali lengkap: rahinan, wewaran, Purnama-Tilem, otonan, dan Tri Sandya.
+
+<!-- promo -->
+### Teks promosi App Store (maks 170)
+Lihat rahinan, wewaran, dan wuku hari ini dalam sekali lirik. Gratis, tanpa akun, dan bisa dipakai tanpa internet.
+
+<!-- kata-kunci -->
+### Kata kunci App Store (maks 100, dipisah koma)
+kalender,bali,hindu,rahinan,wewaran,pawukon,wuku,otonan,odalan,purnama,tilem,galungan,saka,dewasa
+
+<!-- panjang -->
+### Deskripsi panjang (Play & App Store, maks 4000)
+Kalender Bali by Bli Bali menampilkan hari ini menurut kalender Bali dengan cepat dan jelas. Buka aplikasinya, dan rahinan, wewaran, serta wuku hari ini langsung terlihat.
+
+HARI INI DALAM SEKALI LIRIK
+• Tiga ring berwarna menunjukkan Triwara, Pancawara, dan Saptawara hari ini.
+• Ketuk ring untuk melihat 10 wewaran lengkap, dari Ekawara sampai Dasawara.
+• Wuku tampil di beranda; sasih dan tahun Saka di kalender bulan.
+• Geser ke kiri atau kanan untuk berpindah hari.
+
+RAHINAN DAN HARI RAYA
+• Galungan, Kuningan, Saraswati, Pagerwesi, Nyepi, Tumpek, Kajeng Kliwon, Anggara Kasih, Buda Cemeng, dan lainnya.
+• Purnama dan Tilem sepanjang tahun.
+• Penjelasan singkat setiap rahinan dan kamus rahinan A-Z.
+• Hari libur nasional Indonesia.
+
+KALENDER BULAN
+• Tampilan sebulan lengkap dengan wuku, titik rahinan, Purnama, dan Tilem.
+• Pindah ke bulan atau tahun mana pun dengan cepat.
+
+CARI
+• Cari tanggal, rahinan, dan wewaran.
+• Hitung otonan dari tanggal lahir.
+
+MILIK SAYA
+• Simpan otonan keluarga dan odalan pura, lalu dapatkan pengingat sebelum harinya tiba.
+• Alarm Puja Tri Sandya pagi, siang, dan sore.
+
+NYAMAN DIPAKAI
+• Tema gelap dan terang, ukuran huruf yang bisa diperbesar.
+• Bahasa Indonesia dan Inggris.
+• Bisa dipakai tanpa internet.
+• Tanpa akun, tanpa pelacak. Data Anda tetap tersimpan di HP.
+
+Gratis untuk semua, didukung sponsor lokal. Ada saran atau menemukan tanggal yang keliru? Kirim lewat menu Saran & Laporan di aplikasi.
+
+---
+
+## English
+
+<!-- nama -->
+### App name (max 30)
+Kalender Bali by Bli Bali
+
+<!-- subjudul -->
+### App Store subtitle (max 30)
+Balinese calendar & holy days
+
+<!-- singkat -->
+### Play short description (max 80)
+Balinese calendar: holy days, wewaran, full & new moon, otonan and Tri Sandya.
+
+<!-- promo -->
+### App Store promotional text (max 170)
+See today's Balinese holy days, wewaran and wuku at a glance. Free, no account needed, and works offline.
+
+<!-- kata-kunci -->
+### App Store keywords (max 100, comma separated)
+balinese,calendar,bali,hindu,pawukon,wuku,otonan,odalan,galungan,nyepi,full moon,saka,ceremony
+
+<!-- panjang -->
+### Full description (Play & App Store, max 4000)
+Kalender Bali by Bli Bali shows today in the Balinese calendar, quickly and clearly. Open the app and today's holy days (rahinan), wewaran and wuku are right there.
+
+TODAY AT A GLANCE
+• Three colored rings show today's Triwara, Pancawara and Saptawara.
+• Tap the rings to see all 10 wewaran, from Ekawara to Dasawara.
+• Wuku on the home screen; sasih and Saka year in the month view.
+• Swipe left or right to move between days.
+
+HOLY DAYS AND CEREMONIES
+• Galungan, Kuningan, Saraswati, Pagerwesi, Nyepi, Tumpek, Kajeng Kliwon, Anggara Kasih, Buda Cemeng and more.
+• Purnama (full moon) and Tilem (new moon) all year.
+• A short explanation of each holy day, plus an A-Z glossary.
+• Indonesian public holidays.
+
+MONTH VIEW
+• A full month with wuku, holy-day dots, full moon and new moon.
+• Jump to any month or year quickly.
+
+SEARCH
+• Find dates, holy days and wewaran.
+• Work out an otonan from a birth date.
+
+MINE
+• Save your family's otonan and your temple's odalan, and get a reminder before the day.
+• Puja Tri Sandya alarms for morning, midday and evening.
+
+EASY TO USE
+• Dark and light themes, adjustable text size.
+• Indonesian and English.
+• Works offline.
+• No account, no trackers. Your data stays on your phone.
+
+Free for everyone, supported by local sponsors. Have a suggestion or found a wrong date? Send it from Feedback & Reports in the app.
