@@ -12,6 +12,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { hitungHari, tambahHari, type HariBali, type Tanggal } from "@/mesin";
 import { useGaya, useTema, type Tema } from "@/tema";
 import { useEja, usePengaturan } from "@/state/pengaturan";
+import { useKalender } from "@/state/kalender";
 import { IkonLonceng } from "./Ikon";
 import { RuangSponsor } from "./RuangSponsor";
 import { TINGGI_DOCK_MENDATAR, useTataLetak } from "@/tata-letak";
@@ -29,7 +30,6 @@ export function labelTanggal(h: HariBali) {
 export interface Acara {
   nama: string;
   sub: string;
-  perkiraan?: boolean;
   /** 'rahinan' = kartu rahinan (boleh berlabel libur), 'libur' = kartu libur nasional/cuti bersama saja. */
   jenis: "rahinan" | "libur";
   /** Label merah bila hari itu libur nasional atau cuti bersama. */
@@ -48,7 +48,6 @@ export function acaraHari(
   const out: Acara[] = x.rahinan.map((r) => ({
     nama: r.nama,
     sub,
-    perkiraan: r.perkiraan,
     jenis: "rahinan",
   }));
   if (!denganLibur) return out;
@@ -74,12 +73,10 @@ export function acaraHari(
 interface Props {
   hari: HariBali;
   geser: number;
-  /** Lompat ke tanggal rahinan berikutnya (k hari dari tanggal yang sedang dilihat). */
-  lompat: (k: number) => void;
 }
 
 /** Kartu rahinan di bawah ring: rahinan hari itu, atau rahinan berikutnya dalam 60 hari. */
-export function KartuRahinan({ hari, geser, lompat }: Props) {
+export function KartuRahinan({ hari, geser }: Props) {
   const [buka, setBuka] = useState(false);
   const t = useTema();
   const w = t.w;
@@ -90,6 +87,7 @@ export function KartuRahinan({ hari, geser, lompat }: Props) {
   const { mendatar, kiri, tepiKanan } = useTataLetak();
   const tinggiLayar = useWindowDimensions().height;
   const { indikatorLibur } = usePengaturan();
+  const { setLembar } = useKalender();
   const { judul, kapan, isi, k } = useMemo(() => {
     const ini = acaraHari(
       hari,
@@ -151,6 +149,15 @@ export function KartuRahinan({ hari, geser, lompat }: Props) {
   }, [hari, isi, k, bhs, indikatorLibur]);
 
   if (!isi.length) return null;
+  const bukaLembar = (x: Acara, j: number) => {
+    setBuka(false);
+    setLembar({
+      nama: x.nama,
+      kunci: x.jenis === "libur" ? "libur" : undefined,
+      tanggal: tambahHari(hari.tanggal as Tanggal, j),
+      libur: x.libur,
+    });
+  };
   const lain = isi.length - 1 + (lanjut?.isi.length ?? 0);
 
   const kartu = (
@@ -182,9 +189,6 @@ export function KartuRahinan({ hari, geser, lompat }: Props) {
       </View>
       <Text style={gaya.judul}>
         {x.jenis === "libur" ? tr(x.nama) : eja(x.nama)}
-        {x.perkiraan ? (
-          <Text style={gaya.perkiraan}> {tr("perkiraan")}</Text>
-        ) : null}
       </Text>
       <Text style={gaya.sub}>{eja(x.sub)}</Text>
     </View>
@@ -268,10 +272,8 @@ export function KartuRahinan({ hari, geser, lompat }: Props) {
               <View key={x.nama} style={{ gap: 8 }}>
                 <Pressable
                   accessibilityRole="button"
-                  onPress={() => {
-                    setBuka(false);
-                    if (k) lompat(k);
-                  }}
+                  accessibilityHint={tr("Buka penjelasan singkat")}
+                  onPress={() => bukaLembar(x, k)}
                 >
                   {kartu(x)}
                 </Pressable>
@@ -282,10 +284,8 @@ export function KartuRahinan({ hari, geser, lompat }: Props) {
               <Pressable
                 key={`l-${x.nama}`}
                 accessibilityRole="button"
-                onPress={() => {
-                  setBuka(false);
-                  lompat(lanjut.j);
-                }}
+                accessibilityHint={tr("Buka penjelasan singkat")}
+                onPress={() => bukaLembar(x, lanjut.j)}
               >
                 {kartu(x, false, lanjut.kapan)}
               </Pressable>
@@ -356,7 +356,6 @@ const buatGaya = (t: Tema) => {
     },
     tagLiburTeks: { fontSize: t.fs(10.5), fontWeight: "600", color: w.tilem },
     judul: { fontSize: t.fs(15), fontWeight: "600", color: w.fg, marginTop: 1 },
-    perkiraan: { fontSize: 11, fontWeight: "500", color: w.amber },
     sub: { fontSize: t.fs(13), color: w.abu, marginTop: 1 },
     lainnya: {
       position: "absolute",

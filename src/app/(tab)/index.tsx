@@ -327,7 +327,7 @@ export default function Beranda() {
 
   const bawah = (
     <View style={gaya.bawah}>
-      <KartuRahinan hari={h} geser={geser} lompat={(k) => gantiHari(k)} />
+      <KartuRahinan hari={h} geser={geser} />
       {geser !== 0 && (
         <Pressable onPress={() => setGeser(0)} style={gaya.keHariIni} accessibilityRole="button">
           <Text style={gaya.teksHariIni}>{tr('Kembali ke hari ini')}</Text>

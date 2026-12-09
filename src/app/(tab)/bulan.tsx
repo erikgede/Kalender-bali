@@ -114,7 +114,6 @@ export default function Bulan() {
         </View>
         <View style={gaya.sakaBaris}>
           <Text style={gaya.saka}>Saka {sakaInfo.tahunSaka}</Text>
-          {sakaInfo.perkiraan && <Text style={gaya.lencana}>{tr('perkiraan')}</Text>}
         </View>
       </View>
       <Pressable accessibilityLabel={tr('Bulan sebelumnya')} onPress={() => pindah(-1)} style={gaya.navBtn} hitSlop={6}>
@@ -226,7 +225,6 @@ export default function Bulan() {
       <Text style={gaya.panelSub}>
         {hp.wewaran[6]} {eja(hp.wewaran[4])} {hp.wuku} · Urip {hp.pawukon.urip} · Sasih {hp.sasih.sasih}
         {hp.sasih.nampih ? ' (nampih)' : ''}
-        {hp.sasih.perkiraan ? ` (${tr('perkiraan')})` : ''}
       </Text>
       {hp.rahinan.length ? (
         hp.rahinan.map((r) => (
@@ -241,7 +239,6 @@ export default function Bulan() {
             />
             <Text style={gaya.rahinan}>
               {eja(r.nama)}
-              {r.perkiraan ? <Text style={gaya.perk}> {tr('perkiraan')}</Text> : null}
             </Text>
           </View>
         ))
@@ -386,14 +383,6 @@ const buatGaya = (t: Tema) => {
       marginTop: 2,
     },
     saka: { color: w.abu, fontSize: 13 },
-    lencana: {
-      fontSize: 11,
-      color: w.amber,
-      borderWidth: 1,
-      borderColor: w.amber,
-      borderRadius: 6,
-      paddingHorizontal: 5,
-    },
     navBtn: {
       width: 40,
       height: 40,
@@ -463,7 +452,6 @@ const buatGaya = (t: Tema) => {
     },
     panelSub: { color: w.abu, fontSize: t.fs(13) },
     rahinan: { color: w.fg, fontSize: t.fs(14) },
-    perk: { color: w.amber, fontSize: 11 },
     kosong: { color: w.abuGelap, fontSize: t.fs(13) },
     aksi: { flexDirection: 'row', gap: 8, marginTop: 8 },
     tombol: {

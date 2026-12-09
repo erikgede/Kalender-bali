@@ -7,6 +7,18 @@ export type ModeRing = '3' | '10';
 export type Panel = 'cari' | 'atur' | null;
 /** Lapisan asal sebuah layar fitur, dibuka lagi saat menekan Kembali. */
 export type Asal = 'menu' | 'tambah' | 'cari' | 'atur' | null;
+/** Isi lembar penjelasan singkat rahinan (lihat komponen/LembarRahinan). */
+export interface InfoLembar {
+  /** Nama rahinan/libur seperti dari mesin, atau nama entri kamus. */
+  nama: string;
+  /** Kunci entri di src/penjelasan/isi.ts ('libur' untuk kartu libur); bila kosong dicari dari nama. */
+  kunci?: string;
+  /** Tanggal rahinan; bila kosong (dari Kamus) ditampilkan tanggal berikutnya. */
+  tanggal?: Tanggal;
+  libur?: 'Libur nasional' | 'Cuti bersama';
+  /** Semua rahinan pada tanggal yang sama (pilihan di atas lembar bila lebih dari satu). */
+  semua?: string[];
+}
 
 interface NilaiKalender {
   /** Selisih hari dari hari ini yang sedang dilihat di beranda. */
@@ -29,6 +41,9 @@ interface NilaiKalender {
   kembali: () => void;
   /** Pulang ke beranda dan lupakan semua asal. */
   keBeranda: () => void;
+  /** Lembar penjelasan singkat rahinan yang sedang terbuka. */
+  lembar: InfoLembar | null;
+  setLembar: (l: InfoLembar | null) => void;
 }
 
 const Ctx = createContext<NilaiKalender | null>(null);
@@ -41,6 +56,7 @@ export function PenyediaKalender({ children }: { children: ReactNode }) {
   const [panel, setPanel] = useState<Panel>(null);
   const [menu, setMenu] = useState(false);
   const [tambah, setTambah] = useState(false);
+  const [lembar, setLembar] = useState<InfoLembar | null>(null);
   const asal = useRef<Asal[]>([]);
 
   const bukaUlang = useCallback((a: Asal) => {
@@ -66,6 +82,7 @@ export function PenyediaKalender({ children }: { children: ReactNode }) {
 
   const keBeranda = useCallback(() => {
     asal.current = [];
+    setLembar(null);
     setGeser(0);
     setPanel(null);
     setMenu(false);
@@ -107,8 +124,10 @@ export function PenyediaKalender({ children }: { children: ReactNode }) {
       bukaFitur,
       kembali,
       keBeranda,
+      lembar,
+      setLembar,
     }),
-    [geser, hari, ring, setRing, panel, menu, tambah, bukaFitur, kembali, keBeranda],
+    [geser, hari, ring, setRing, panel, menu, tambah, bukaFitur, kembali, keBeranda, lembar],
   );
   return <Ctx.Provider value={nilai}>{children}</Ctx.Provider>;
 }

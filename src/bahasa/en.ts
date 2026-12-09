@@ -25,7 +25,6 @@ export const EN: Record<string, string> = {
   kemarin: 'yesterday',
   '{n} hari lagi': 'in {n} days',
   '{n} hari lalu': '{n} days ago',
-  perkiraan: 'estimate',
   opsional: 'optional',
   Nama: 'Name',
   Tanggal: 'Date',
@@ -77,8 +76,6 @@ export const EN: Record<string, string> = {
   'cuti bersama': 'collective leave',
   'Lihat ring': 'View rings',
   'ketuk bulan untuk membuka': 'tap a month to open it',
-  'Purnama dan Tilem tahun ini masih perkiraan.': 'Purnama and Tilem for this year are still estimates.',
-  '1950–2100 · sudah bertabel: 2026–2027, lainnya perkiraan': '1950–2100 · official tables: 2026–2027, other years are estimates',
 
   // Cari
   'Lompat ke tanggal': 'Go to date',
@@ -335,4 +332,80 @@ export const EN: Record<string, string> = {
   "Puja Tri Sandya {sesi}": "{sesi} Puja Tri Sandya",
   "Ketuk untuk memutar Puja Tri Sandya lengkap": "Tap to play the full Puja Tri Sandya",
   "Saatnya Puja Tri Sandya": "Time for Puja Tri Sandya",
+
+  // Penjelasan singkat rahinan (src/penjelasan/isi.ts) dan Kamus rahinan
+  'Kamus rahinan': 'Rahinan glossary',
+  'Arti singkat rahinan, A–Z': 'Short meaning of each rahinan, A–Z',
+  'Arti singkat rahinan, urut A–Z': 'Short meaning of each rahinan, A to Z',
+  'HARI RAYA': 'MAJOR HOLY DAY',
+  'Persembahyangan umum': 'General practice',
+  'PERSEMBAHYANGAN UMUM': 'GENERAL PRACTICE',
+  'Lihat di kalender': 'View in calendar',
+  'Tutup penjelasan': 'Close explanation',
+  'Buka penjelasan singkat': 'Opens a short explanation',
+  'Jatuh setiap 35 hari, saat Anggara (Selasa) bertemu Kliwon. Dikenal sebagai hari baik untuk penyucian diri dan memohon keselamatan.':
+    'Falls every 35 days, when Anggara (Tuesday) meets Kliwon. Known as a good day for self-purification and praying for safety.',
+  'Umat menghaturkan canang dan bersembahyang di sanggah atau merajan, sesuai kebiasaan setempat.':
+    'People offer canang and pray at the family shrine (sanggah or merajan), following local custom.',
+  'Jatuh setiap 35 hari, saat Buda (Rabu) bertemu Wage. Umumnya diisi dengan persembahyangan sederhana di rumah.':
+    'Falls every 35 days, when Buda (Wednesday) meets Wage. Usually marked with a simple prayer at home.',
+  'Umat menghaturkan canang di sanggah atau merajan, sesuai kebiasaan setempat.':
+    'People offer canang at the family shrine (sanggah or merajan), following local custom.',
+  'Buda Wage wuku Klawu, dikenal sebagai hari pemujaan Bhatari Rambut Sedana, manifestasi Tuhan sebagai pemberi kemakmuran.':
+    'Buda Wage of wuku Klawu, known as the day to worship Bhatari Rambut Sedana, the manifestation of God as the giver of prosperity.',
+  'Uang dan tempat menyimpannya diberi banten. Sebagian umat memilih tidak mengeluarkan uang pada hari ini.':
+    'Money and the places where it is kept receive offerings. Some people choose not to spend money on this day.',
+  'Hari raya kemenangan dharma (kebaikan) atas adharma. Jatuh setiap 210 hari pada Buda Kliwon wuku Dungulan. Para leluhur diyakini turun mengunjungi keluarganya.':
+    'Celebrates the victory of dharma (good) over adharma. Falls every 210 days on Buda Kliwon of wuku Dungulan. The ancestors are believed to come down to visit their families.',
+  'Umat bersembahyang di sanggah atau merajan dan di pura. Penjor dipasang di depan rumah sehari sebelumnya, pada Penampahan Galungan.':
+    'People pray at the family shrine and at temples. Penjor poles are put up in front of houses the day before, on Penampahan Galungan.',
+  'Jatuh setiap 15 hari, saat triwara Kajeng bertemu pancawara Kliwon. Diyakini sebagai hari ketika kekuatan niskala sedang kuat, sehingga umat memohon perlindungan.':
+    'Falls every 15 days, when triwara Kajeng meets pancawara Kliwon. Believed to be a day when unseen (niskala) forces are strong, so people pray for protection.',
+  'Segehan dihaturkan di depan pintu masuk pekarangan dan canang di sanggah atau merajan.':
+    'Segehan offerings are placed at the entrance of the house compound, and canang at the family shrine.',
+  'Hari raya sepuluh hari sesudah Galungan, pada Saniscara Kliwon wuku Kuningan. Diyakini sebagai saat para dewata dan leluhur kembali ke kahyangan sesudah memberi berkah.':
+    'Holy day ten days after Galungan, on Saniscara Kliwon of wuku Kuningan. Believed to be when the gods and ancestors return to heaven after giving their blessings.',
+  'Persembahyangan umumnya selesai sebelum tengah hari. Banten berisi nasi kuning, dihias tamiang dan endongan.':
+    'Prayers are usually finished before midday. Offerings contain yellow rice, decorated with tamiang and endongan.',
+  'Tahun Baru Saka, sehari sesudah Tilem Kasanga. Hari hening untuk mawas diri. Didahului Melasti dan Tawur Kasanga (Pengerupukan), lalu diikuti Ngembak Geni.':
+    'The Saka New Year, the day after Tilem Kasanga. A day of silence for self-reflection. Preceded by Melasti and Tawur Kasanga (Pengerupukan), and followed by Ngembak Geni.',
+  'Umat menjalankan Catur Brata Penyepian: tidak menyalakan api, tidak bekerja, tidak bepergian, dan tidak bersenang-senang.':
+    'People observe Catur Brata Penyepian: no fire or lights, no work, no travel, and no entertainment.',
+  'Pagerwesi berarti pagar besi: hari untuk meneguhkan diri dengan ilmu pengetahuan dan keyakinan. Jatuh pada Buda Kliwon wuku Sinta, empat hari sesudah Saraswati.':
+    'Pagerwesi means "iron fence": a day to strengthen oneself with knowledge and faith. Falls on Buda Kliwon of wuku Sinta, four days after Saraswati.',
+  'Umat bersembahyang di sanggah atau merajan dan di pura, memuja Sang Hyang Pramesti Guru.':
+    'People pray at the family shrine and at temples, worshipping Sang Hyang Pramesti Guru.',
+  'Bulan penuh, datang sekitar 30 hari sekali. Hari suci untuk penyucian diri, dan banyak pura menggelar piodalan pada Purnama.':
+    'The full moon, about every 30 days. A holy day for self-purification, and many temples hold their piodalan on Purnama.',
+  'Umat bersembahyang di sanggah, merajan, atau pura dengan canang atau banten, sesuai kebiasaan setempat.':
+    'People pray at the family shrine or at a temple with canang or other offerings, following local custom.',
+  'Hari turunnya ilmu pengetahuan, memuja Dewi Saraswati. Jatuh pada Saniscara Umanis wuku Watugunung, hari terakhir siklus pawukon.':
+    'The day knowledge descends, honouring Dewi Saraswati. Falls on Saniscara Umanis of wuku Watugunung, the last day of the pawukon cycle.',
+  'Buku, lontar, dan sarana belajar diberi banten, lalu umat bersembahyang di rumah, sekolah, dan pura. Keesokan harinya adalah Banyu Pinaruh.':
+    'Books, lontar manuscripts and study tools receive offerings, and people pray at home, at school and at temples. The next day is Banyu Pinaruh.',
+  'Bulan mati, datang sekitar 30 hari sekali. Hari suci untuk merenung dan memohon penyucian diri.':
+    'The dark moon, about every 30 days. A holy day for reflection and praying for purification.',
+  'Jatuh setiap 35 hari pada Saniscara Kliwon. Ada enam Tumpek dalam satu siklus pawukon, masing-masing untuk mensyukuri ciptaan Tuhan yang berbeda.':
+    'Falls every 35 days on Saniscara Kliwon. There are six Tumpek in one pawukon cycle, each giving thanks for a different part of creation.',
+  'Banten dihaturkan sesuai jenis Tumpek-nya, di rumah atau di pura.':
+    'Offerings are made according to the kind of Tumpek, at home or at a temple.',
+  'Tumpek untuk gamelan dan kesenian, sekaligus mengingatkan pada rasa kasih dan keharmonisan.':
+    'The Tumpek for gamelan and the arts, also a reminder of love and harmony.',
+  'Gamelan dan perlengkapan kesenian diberi banten.': 'Gamelan and performance equipment receive offerings.',
+  'Tumpek untuk benda tajam dari logam seperti keris, kini juga kendaraan dan alat kerja. Maknanya: menajamkan pikiran.':
+    'The Tumpek for sharp metal objects such as the keris, today also vehicles and work tools. Its meaning: sharpening the mind.',
+  'Benda-benda logam dan alat kerja diberi banten, lalu umat bersembahyang.':
+    'Metal objects and work tools receive offerings, and people pray.',
+  'Disebut juga Tumpek Kandang. Hari untuk mensyukuri hewan, terutama ternak.':
+    'Also called Tumpek Kandang. A day of thanks for animals, especially livestock.',
+  'Hewan peliharaan dan ternak diberi banten sesuai jenisnya.': 'Pets and livestock receive offerings suited to each kind.',
+  'Disebut juga Tumpek Bubuh atau Tumpek Pengatag. Hari untuk mensyukuri tumbuh-tumbuhan, 25 hari sebelum Galungan.':
+    'Also called Tumpek Bubuh or Tumpek Pengatag. A day of thanks for plants, 25 days before Galungan.',
+  'Pohon dan tanaman diberi banten, termasuk bubur (bubuh), dengan harapan berbuah lebat menjelang Galungan.':
+    'Trees and plants receive offerings, including rice porridge (bubuh), in the hope of a rich harvest before Galungan.',
+  'Tumpek untuk wayang dan seni pertunjukan. Anak yang lahir pada wuku Wayang umumnya diupacarai sapuh leger.':
+    'The Tumpek for wayang puppets and the performing arts. Children born in wuku Wayang usually receive the sapuh leger ceremony.',
+  'Wayang dan perlengkapannya diberi banten.': 'Wayang puppets and their equipment receive offerings.',
+  'Hari libur nasional atau cuti bersama yang ditetapkan pemerintah lewat SKB 3 Menteri.':
+    'A national holiday or collective leave day set by the government through the joint ministerial decree (SKB 3 Menteri).',
 };

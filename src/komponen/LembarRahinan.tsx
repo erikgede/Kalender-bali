@@ -1,0 +1,221 @@
+import { useEffect, useMemo, useRef } from 'react';
+import { Animated, BackHandler, Easing, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { hariRahinan, hitungHari, hariDalamMinggu, nomorHari, type Tanggal } from '@/mesin';
+import { PENJELASAN, cocokKamus, kunciPenjelasan } from '@/penjelasan/isi';
+import { useKalender } from '@/state/kalender';
+import { useEja } from '@/state/pengaturan';
+import { useGaya, useTema, type Tema } from '@/tema';
+import { bahasaAktif, namaBulanPendek, namaHari, tr } from '@/bahasa';
+import { useBukaTanggal, kapan } from './BarisTanggal';
+import { IkonGaris, IkonLonceng, PATH } from './Ikon';
+import { RuangSponsor } from './RuangSponsor';
+
+function labelPanjang(t: Tanggal) {
+  const h = namaHari(hariDalamMinggu(t));
+  const b = namaBulanPendek(t.bulan - 1);
+  return bahasaAktif() === 'en' ? `${h}, ${b} ${t.hari}, ${t.tahun}` : `${h}, ${t.hari} ${b} ${t.tahun}`;
+}
+
+/**
+ * Lembar penjelasan singkat rahinan: nama, tanggal, makna, persembahyangan umum, lalu ruang sponsor.
+ * Dibuka dari daftar kartu rahinan di beranda, Rahinan setahun, Purnama dan Tilem, dan Kamus rahinan.
+ */
+export function LembarRahinan() {
+  const { lembar, setLembar, hariIni } = useKalender();
+  const t = useTema();
+  const w = t.w;
+  const gaya = useGaya(buatGaya);
+  const eja = useEja();
+  const { bottom, top } = useSafeAreaInsets();
+  const tinggi = useWindowDimensions().height;
+  const bukaTanggal = useBukaTanggal();
+  const muncul = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (!lembar) return;
+    muncul.setValue(t.gerak ? 0 : 1);
+    if (t.gerak)
+      Animated.timing(muncul, { toValue: 1, duration: 240, easing: Easing.bezier(0.2, 0.8, 0.2, 1), useNativeDriver: true }).start();
+    const b = BackHandler.addEventListener('hardwareBackPress', () => {
+      setLembar(null);
+      return true;
+    });
+    return () => b.remove();
+  }, [lembar, t.gerak, muncul, setLembar]);
+
+  const isi = useMemo(() => {
+    if (!lembar) return null;
+    const kunci = lembar.kunci ?? kunciPenjelasan(lembar.nama);
+    const p = PENJELASAN[kunci] ?? PENJELASAN.libur;
+    let tanggal = lembar.tanggal;
+    let berikut = false;
+    if (!tanggal) {
+      // Dari Kamus: tanggal berikutnya (hari ini termasuk) dalam ~14 bulan.
+      const h = hariRahinan(hariIni, 430).find((x) => x.rahinan.some((r) => cocokKamus(kunci, r.nama)));
+      if (h) {
+        tanggal = h.tanggal;
+        berikut = true;
+      }
+    }
+    let ket = '';
+    if (tanggal) {
+      const h = hitungHari(tanggal);
+      const sisa = nomorHari(tanggal) - nomorHari(hariIni);
+      ket = berikut
+        ? `${tr('Berikutnya')}: ${labelPanjang(tanggal)} · ${kapan(sisa)}`
+        : `${labelPanjang(tanggal)} · ${h.wewaran[6]} ${h.wewaran[4]}, wuku ${h.wuku}`;
+    }
+    return { p, tanggal, ket, kunci };
+  }, [lembar, hariIni]);
+
+  if (!lembar || !isi) return null;
+  const { p, tanggal, ket } = isi;
+  const libur = p.jenis === 'Libur' || !!lembar.libur;
+  const label =
+    p.jenis === 'Libur'
+      ? tr(lembar.libur ?? 'Libur nasional').toUpperCase()
+      : p.jenis === 'Rahinan'
+        ? tr('RAHINAN')
+        : p.jenis === 'Hari raya'
+          ? tr('HARI RAYA')
+          : 'PURNAMA & TILEM';
+  const tutup = () => setLembar(null);
+
+  return (
+    <View style={StyleSheet.absoluteFill}>
+      <Animated.View style={[StyleSheet.absoluteFill, gaya.redup, { opacity: muncul }]}>
+        <Pressable style={StyleSheet.absoluteFill} onPress={tutup} accessibilityLabel={tr('Tutup penjelasan')} />
+      </Animated.View>
+      <Animated.View
+        accessibilityViewIsModal
+        style={[
+          gaya.lembar,
+          { bottom: bottom + 16, maxHeight: tinggi - top - bottom - 40 },
+          { opacity: muncul, transform: [{ translateY: muncul.interpolate({ inputRange: [0, 1], outputRange: [28, 0] }) }] },
+        ]}
+      >
+        <ScrollView contentContainerStyle={gaya.isi} bounces={false}>
+          <View style={gaya.kepala}>
+            <View style={[gaya.lencana, libur && p.jenis === 'Libur' && { backgroundColor: w.tilem }]}>
+              <IkonLonceng warna={libur && p.jenis === 'Libur' ? '#FFFFFF' : w.gelapTeks} />
+            </View>
+            <Text style={gaya.label}>{label}</Text>
+            {lembar.libur && p.jenis !== 'Libur' && (
+              <View style={gaya.tagLibur}>
+                <Text style={gaya.tagLiburTeks}>{tr(lembar.libur)}</Text>
+              </View>
+            )}
+            <Pressable onPress={tutup} hitSlop={10} style={gaya.tutup} accessibilityRole="button" accessibilityLabel={tr('Tutup')}>
+              <IkonGaris d={PATH.silang} warna={w.abu} ukuran={18} />
+            </Pressable>
+          </View>
+          {lembar.semua && lembar.semua.length > 1 && (
+            <View style={gaya.pilihan}>
+              {lembar.semua.map((n) => {
+                const aktif = n === lembar.nama;
+                return (
+                  <Pressable
+                    key={n}
+                    onPress={() => !aktif && setLembar({ ...lembar, nama: n, kunci: undefined })}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: aktif }}
+                    style={[gaya.chip, aktif && gaya.chipAktif]}
+                  >
+                    <Text style={[gaya.chipTeks, aktif && gaya.chipTeksAktif]}>{eja(n)}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          )}
+          <Text style={gaya.judul} accessibilityRole="header">
+            {p.jenis === 'Libur' ? tr(lembar.nama) : eja(lembar.nama)}
+          </Text>
+          {ket ? <Text style={gaya.tanggal}>{eja(ket)}</Text> : null}
+          <Text style={gaya.makna}>{eja(tr(p.makna))}</Text>
+          {p.umum ? (
+            <>
+              <Text style={gaya.subjudul}>{tr('Persembahyangan umum').toUpperCase()}</Text>
+              <Text style={gaya.makna}>{eja(tr(p.umum))}</Text>
+            </>
+          ) : null}
+          {tanggal && (
+            <Pressable
+              onPress={() => {
+                tutup();
+                bukaTanggal(tanggal);
+              }}
+              accessibilityRole="button"
+              style={({ pressed }) => [gaya.tombol, pressed && { opacity: 0.7 }]}
+            >
+              <Text style={gaya.tombolTeks}>{tr('Lihat di kalender')}</Text>
+            </Pressable>
+          )}
+          <View style={{ marginTop: 12 }}>
+            <RuangSponsor />
+          </View>
+        </ScrollView>
+      </Animated.View>
+    </View>
+  );
+}
+
+const buatGaya = (t: Tema) => {
+  const w = t.w;
+  return StyleSheet.create({
+    redup: { backgroundColor: 'rgba(0,0,0,0.55)' },
+    lembar: {
+      position: 'absolute',
+      left: 12,
+      right: 12,
+      maxWidth: 560,
+      alignSelf: 'center',
+      marginHorizontal: 'auto',
+      borderRadius: 24,
+      backgroundColor: w.bg,
+      borderWidth: 1,
+      borderColor: w.garis3,
+      overflow: 'hidden',
+    },
+    isi: { padding: 16, paddingTop: 14 },
+    kepala: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+    lencana: {
+      width: 20,
+      height: 20,
+      borderRadius: 6,
+      backgroundColor: w.amber,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    label: { fontSize: t.fs(11.5), letterSpacing: 0.7, color: w.abu },
+    tagLibur: { paddingHorizontal: 6, paddingVertical: 1, borderRadius: 6, borderWidth: 1, borderColor: w.tilem },
+    tagLiburTeks: { fontSize: t.fs(10.5), fontWeight: '600', color: w.tilem },
+    tutup: {
+      marginLeft: 'auto',
+      width: 32,
+      height: 32,
+      borderRadius: 16,
+      backgroundColor: w.garis2,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    pilihan: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 12 },
+    chip: { height: 32, paddingHorizontal: 12, borderRadius: 99, borderWidth: 1, borderColor: w.garis3, justifyContent: 'center' },
+    chipAktif: { backgroundColor: w.amber, borderColor: w.amber },
+    chipTeks: { color: w.fg, fontSize: t.fs(13) },
+    chipTeksAktif: { color: w.gelapTeks, fontWeight: '600' },
+    judul: { color: w.fg, fontSize: t.fs(22), fontWeight: '700', marginTop: 8 },
+    tanggal: { color: w.abu, fontSize: t.fs(13), marginTop: 2 },
+    makna: { color: w.fg2, fontSize: t.fs(15), lineHeight: t.fs(22), marginTop: 10 },
+    subjudul: { color: w.abu, fontSize: t.fs(12), letterSpacing: 0.6, marginTop: 16 },
+    tombol: {
+      marginTop: 16,
+      height: 44,
+      borderRadius: 12,
+      backgroundColor: w.amber,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    tombolTeks: { color: w.gelapTeks, fontSize: t.fs(15), fontWeight: '700' },
+  });
+};

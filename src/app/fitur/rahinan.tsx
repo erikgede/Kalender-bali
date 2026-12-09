@@ -23,7 +23,7 @@ function cocok(r: Rahinan, s: Saring) {
 }
 
 export default function RahinanSetahun() {
-  const { hariIni } = useKalender();
+  const { hariIni, setLembar } = useKalender();
   const t = useTema();
   const eja = useEja();
   const y = hariIni.tahun;
@@ -58,8 +58,8 @@ export default function RahinanSetahun() {
             tanggal={x.h.tanggal}
             bawahAngka={hariPendek(x.h.tanggal)}
             judul={eja(x.r.map((r) => r.nama).join(' · '))}
-            sub={x.r.some((r) => r.perkiraan) ? 'perkiraan' : undefined}
             kanan=""
+            onPress={() => setLembar({ nama: x.r[0].nama, tanggal: x.h.tanggal, semua: x.r.map((r) => r.nama) })}
             akhir={akhir}
           />
         )}

@@ -35,17 +35,19 @@ interface Props {
   lencana?: { teks: string; warna: string; isi?: boolean };
   akhir?: boolean;
   sorot?: boolean;
+  /** Ganti aksi ketuk (bawaan: buka tanggal di beranda). */
+  onPress?: () => void;
 }
 
 /** Baris daftar tanggal: angka besar di kiri, judul & keterangan, sisa hari di kanan. Ketuk = buka di beranda. */
-export function BarisTanggal({ tanggal, judul, sub, kanan, bawahAngka, lencana, akhir, sorot }: Props) {
+export function BarisTanggal({ tanggal, judul, sub, kanan, bawahAngka, lencana, akhir, sorot, onPress }: Props) {
   const gaya = useGaya(buatGaya);
   const { hariIni } = useKalender();
   const buka = useBukaTanggal();
   const sisa = nomorHari(tanggal) - nomorHari(hariIni);
   return (
     <Pressable
-      onPress={() => buka(tanggal)}
+      onPress={onPress ?? (() => buka(tanggal))}
       accessibilityRole="button"
       accessibilityLabel={`${tanggal.hari} ${namaBulanPendek(tanggal.bulan - 1)} ${tanggal.tahun}, ${tr(judul)}. ${kapan(sisa)}`}
       style={({ pressed }) => [gaya.baris, !akhir && gaya.garis, sorot && gaya.sorot, pressed && { opacity: 0.6 }]}

@@ -34,6 +34,13 @@ const KELOMPOK: { judul: string; item: Item[] }[] = [
         ke: '/fitur/panduan',
       },
       {
+        judul: 'Kamus rahinan',
+        sub: 'Arti singkat rahinan, A–Z',
+        ikon: PATH.buku,
+        warna: 'kuning',
+        ke: '/fitur/kamus',
+      },
+      {
         judul: 'Cara pakai',
         sub: 'Geser, tombol, dan mode tampilan',
         ikon: PATH.tanya,

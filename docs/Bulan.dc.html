@@ -5,6 +5,7 @@
 <title>Kalender satu bulan</title>
 <script src="./fit.js"></script>
 <script src="./bahasa.js"></script>
+<script src="./penjelasan.js"></script>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -38,7 +39,7 @@ a{color:var(--amber);text-decoration:none}a:hover{color:#FFD27A}
   <div class="kb-judul" style="padding:6px 16px 10px;display:flex;justify-content:space-between;align-items:flex-end">
     <div>
       <h1 style="margin:0;white-space:nowrap;font-size:min(calc(30px * var(--fs)), 32px);font-weight:700;letter-spacing:-0.02em;display:flex;gap:8px"><button onClick="{{bukaPB}}" aria-label="Pilih bulan" style="border:none;background:transparent;padding:0;font:inherit;color:inherit;letter-spacing:inherit;cursor:pointer">{{namaBulan}}</button><button onClick="{{bukaRol}}" aria-label="Pilih tahun" style="border:none;background:transparent;padding:0;font:inherit;color:inherit;letter-spacing:inherit;cursor:pointer;display:flex;align-items:center;gap:3px">{{tahunJdl}}<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" style="color:var(--amber)"><path d="M2 4l4 4 4-4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"></path></svg></button></h1>
-      <div style="font-size:calc(13px * var(--fs));color:#8E8E93;margin-top:2px;display:flex;align-items:center;gap:6px">Saka {{saka}}<sc-if value="{{perkiraan}}" hint-placeholder-val="{{ false }}"><span style="font-size:calc(11px * var(--fs));color:var(--amber);border:1px solid var(--amber);border-radius:6px;padding:0 5px">perkiraan</span></sc-if></div>
+      <div style="font-size:calc(13px * var(--fs));color:#8E8E93;margin-top:2px;display:flex;align-items:center;gap:6px">Saka {{saka}}</div>
     </div>
     <div style="display:flex;gap:4px;flex:none">
       <button aria-label="Bulan sebelumnya" onClick="{{prev}}" style="width:44px;height:44px;border:none;background:transparent;color:#FF453A;font-size:calc(26px * var(--fs))">‹</button>
@@ -178,7 +179,6 @@ a{color:var(--amber);text-decoration:none}a:hover{color:#FFD27A}
           <span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:50%;background:var(--purnama)"></span>Purnama</span>
           <span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:50%;background:#FF453A"></span>Tilem</span>
         </div>
-        <sc-if value="{{pbPerkiraan}}" hint-placeholder-val="{{ false }}"><div style="text-align:center;font-size:calc(11px * var(--fs));color:var(--amber);margin-bottom:12px">Purnama dan Tilem tahun ini masih perkiraan, belum dicek pakar.</div></sc-if>
       </div>
       <div style="padding:8px 16px 26px;display:flex;justify-content:center">
         <button onClick="{{tutupPB}}" style="min-width:140px;height:44px;border-radius:22px;border:1px solid var(--line3);background:transparent;color:var(--fg);font:inherit;font-size:calc(15px * var(--fs));font-weight:600;cursor:pointer">Tutup</button>
@@ -199,12 +199,11 @@ a{color:var(--amber);text-decoration:none}a:hover{color:#FFD27A}
         <div id="kb-roller" class="kb-roller" onScroll="{{rolScroll}}" style="position:relative;height:220px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;-webkit-mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent)">
           <div style="height:88px"></div>
           <sc-for list="{{rolTahun}}" as="t" hint-placeholder-count="151">
-            <div onClick="{{t.ketuk}}" style="height:44px;scroll-snap-align:center;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;{{t.st}}">{{t.y}}<sc-if value="{{t.kira}}" hint-placeholder-val="{{ false }}"><span style="font-size:calc(11px * var(--fs));color:var(--fg2);font-weight:400">perkiraan</span></sc-if></div>
+            <div onClick="{{t.ketuk}}" style="height:44px;scroll-snap-align:center;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;{{t.st}}">{{t.y}}</div>
           </sc-for>
           <div style="height:88px"></div>
         </div>
       </div>
-      <div style="text-align:center;font-size:calc(11px * var(--fs));color:var(--fg2);opacity:0.75;margin-top:10px">1950–2100 · sudah bertabel: 2026–2027, lainnya perkiraan</div>
     </div>
   </sc-if>
   <sc-if value="{{menu}}" hint-placeholder-val="{{ false }}">
@@ -244,6 +243,11 @@ a{color:var(--amber);text-decoration:none}a:hover{color:#FFD27A}
       <a href="FiturPanduan.dc.html" onClick="{{dariMenu}}" style="display:flex;align-items:center;gap:12px;min-height:50px;padding:6px 18px;color:var(--fg)">
         <span style="width:34px;height:34px;flex:none;border-radius:10px;background:var(--line2);display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h6" stroke="var(--kuning)" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
         <span style="display:flex;flex-direction:column;gap:1px;min-width:0"><span style="font-size:calc(15px * var(--fs));font-weight:600">Panduan wewaran</span><span style="font-size:calc(12px * var(--fs));color:#8E8E93">Arti wara, wuku, dan cara membaca ring</span></span>
+        
+      </a>
+      <a href="FiturKamus.dc.html" onClick="{{dariMenu}}" style="display:flex;align-items:center;gap:12px;min-height:50px;padding:6px 18px;color:var(--fg)">
+        <span style="width:34px;height:34px;flex:none;border-radius:10px;background:var(--line2);display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h6" stroke="var(--kuning)" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+        <span style="display:flex;flex-direction:column;gap:1px;min-width:0"><span style="font-size:calc(15px * var(--fs));font-weight:600">Kamus rahinan</span><span style="font-size:calc(12px * var(--fs));color:#8E8E93">Arti singkat rahinan, A–Z</span></span>
         
       </a>
       <a href="FiturCaraPakai.dc.html" onClick="{{dariMenu}}" style="display:flex;align-items:center;gap:12px;min-height:50px;padding:6px 18px;color:var(--fg)">
@@ -320,7 +324,7 @@ class Component extends DCLogic {
   const TILEM = {'2026-01-18':'Kapitu','2026-02-16':'Kawolu','2026-03-18':'Kasanga','2026-04-16':'Kadasa','2026-05-16':'Desta','2026-06-14':'Sada','2026-07-14':'Kasa','2026-08-12':'Karo','2026-09-11':'Katiga','2026-10-11':'Kapat','2026-11-09':'Kalima','2026-12-09':'Kanem','2027-01-07':'Kapitu','2027-02-06':'Kawolu','2027-03-07':'Kasanga','2027-04-06':'Kadasa','2027-05-05':'Desta','2027-06-04':'Desta','2027-07-03':'Sada','2027-08-02':'Kasa','2027-08-31':'Karo','2027-09-30':'Katiga','2027-10-29':'Kapat','2027-11-28':'Kalima','2027-12-28':'Kanem'};
   if (PURNAMA[key]) r.unshift('Purnama ' + PURNAMA[key]);
   if (TILEM[key]) r.unshift('Tilem ' + TILEM[key]);
-  if (!PURNAMA[key] && !TILEM[key] && (y < 2026 || y > 2027)) { const f = this.fasa(y, mo, d); if (f === 'P') r.unshift('Purnama (perkiraan)'); else if (f === 'T') r.unshift('Tilem (perkiraan)'); }
+  if (!PURNAMA[key] && !TILEM[key] && (y < 2026 || y > 2027)) { const f = this.fasa(y, mo, d); if (f === 'P') r.unshift('Purnama'); else if (f === 'T') r.unshift('Tilem'); }
   if (key === '2026-03-19' || key === '2027-03-08') r.unshift('Nyepi');
   return {
     bulan: BLN[mo], tgl: d, tahun: y, wuku: WUKU[w], wukuNo: w, urip, rahinan: r,
@@ -400,7 +404,7 @@ class Component extends DCLogic {
     return {
       temaCss, masukAnim: this.arahMasuk(),
       judul: BULAN[mo] + ' ' + y,
-      namaBulan: BULAN[mo], tahunJdl: String(y), perkiraan: y < 2026 || y > 2027,
+      namaBulan: BULAN[mo], tahunJdl: String(y),
       ...(() => {
         const animOn = (() => { try { return window.localStorage.getItem('kb-anim') !== '0'; } catch (e) { return true; } })();
         const keBulan = (ty, tm) => this.setState({ off: (ty - y0) * 12 + (tm - mo0), pilih: null, pb: false, rol: false });
@@ -419,9 +423,9 @@ class Component extends DCLogic {
         const rolY = st.rolY || y;
         const geserKe = (yy) => setTimeout(() => { try { const el = document.getElementById('kb-roller'); if (el) el.scrollTop = (yy - 1950) * 44; } catch (e) {} }, 40);
         const rolTahun = [];
-        for (let yy = 1950; yy <= 2100; yy++) { const on = yy === rolY; rolTahun.push({ y: String(yy), kira: yy < 2026 || yy > 2027, st: on ? 'font-size:calc(22px * var(--fs));font-weight:700;color:var(--fg)' : 'font-size:calc(18px * var(--fs));color:var(--fg2);opacity:' + (Math.abs(yy - rolY) === 1 ? 0.7 : 0.4), ketuk: () => { this.setState({ rolY: yy }); try { const el = document.getElementById('kb-roller'); if (el) el.scrollTo({ top: (yy - 1950) * 44, behavior: 'smooth' }); } catch (e) {} } }); }
+        for (let yy = 1950; yy <= 2100; yy++) { const on = yy === rolY; rolTahun.push({ y: String(yy), st: on ? 'font-size:calc(22px * var(--fs));font-weight:700;color:var(--fg)' : 'font-size:calc(18px * var(--fs));color:var(--fg2);opacity:' + (Math.abs(yy - rolY) === 1 ? 0.7 : 0.4), ketuk: () => { this.setState({ rolY: yy }); try { const el = document.getElementById('kb-roller'); if (el) el.scrollTo({ top: (yy - 1950) * 44, behavior: 'smooth' }); } catch (e) {} } }); }
         return {
-          pb: !!st.pb, rol: !!st.rol, pbY: String(pbY), pbSaka: (pbY - 79) + '/' + (pbY - 78), pbPerkiraan: pbY < 2026 || pbY > 2027, pbBulan, rolTahun,
+          pb: !!st.pb, rol: !!st.rol, pbY: String(pbY), pbSaka: (pbY - 79) + '/' + (pbY - 78), pbBulan, rolTahun,
           popAnim: animOn ? 'animation:kbMuncul .22s cubic-bezier(.2,.8,.2,1) both;' : '', rolAnim: animOn ? 'animation:kbNaik .28s cubic-bezier(.2,.8,.2,1) both;' : '',
           bukaPB: () => this.setState({ pb: true, pbY: y, menu: false, sheet: false, pn: '' }),
           tutupPB: () => this.setState({ pb: false }),
