@@ -1,18 +1,72 @@
-import { useMemo, useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { hitungHari, tambahHari, type HariBali, type Tanggal } from '@/mesin';
-import { useGaya, useTema, type Tema } from '@/tema';
-import { useEja } from '@/state/pengaturan';
-import { IkonLonceng } from './Ikon';
-import { RuangSponsor } from './RuangSponsor';
-import { bahasaAktif, namaBulanPendek, namaHari, tr } from '@/bahasa';
+import { useMemo, useState } from "react";
+import {
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { hitungHari, tambahHari, type HariBali, type Tanggal } from "@/mesin";
+import { useGaya, useTema, type Tema } from "@/tema";
+import { useEja, usePengaturan } from "@/state/pengaturan";
+import { IkonLonceng } from "./Ikon";
+import { RuangSponsor } from "./RuangSponsor";
+import { bahasaAktif, namaBulanPendek, namaHari, tr } from "@/bahasa";
 
 export function labelTanggal(h: HariBali) {
-  const d = new Date(Date.UTC(h.tanggal.tahun, h.tanggal.bulan - 1, h.tanggal.hari));
-  return bahasaAktif() === 'en'
+  const d = new Date(
+    Date.UTC(h.tanggal.tahun, h.tanggal.bulan - 1, h.tanggal.hari),
+  );
+  return bahasaAktif() === "en"
     ? `${namaHari(d.getUTCDay())}, ${namaBulanPendek(h.tanggal.bulan - 1)} ${h.tanggal.hari}`
     : `${namaHari(d.getUTCDay())}, ${h.tanggal.hari} ${namaBulanPendek(h.tanggal.bulan - 1)}`;
+}
+
+export interface Acara {
+  nama: string;
+  sub: string;
+  perkiraan?: boolean;
+  /** 'rahinan' = kartu rahinan (boleh berlabel libur), 'libur' = kartu libur nasional/cuti bersama saja. */
+  jenis: "rahinan" | "libur";
+  /** Label merah bila hari itu libur nasional atau cuti bersama. */
+  libur?: "Libur nasional" | "Cuti bersama";
+}
+
+/**
+ * Rahinan + libur pada satu hari, untuk tumpukan kartu. Libur yang sama dengan rahinan (mis. Nyepi)
+ * tidak dibuat kartu kedua: kartu rahinannya diberi label libur.
+ */
+export function acaraHari(
+  x: HariBali,
+  denganLibur: boolean,
+  sub: string,
+): Acara[] {
+  const out: Acara[] = x.rahinan.map((r) => ({
+    nama: r.nama,
+    sub,
+    perkiraan: r.perkiraan,
+    jenis: "rahinan",
+  }));
+  if (!denganLibur) return out;
+  for (const l of x.libur) {
+    const label = l.cutiBersama ? "Cuti bersama" : "Libur nasional";
+    const sama = out.find(
+      (a) =>
+        a.jenis === "rahinan" &&
+        l.nama.toLowerCase().includes(a.nama.toLowerCase()),
+    );
+    if (sama) {
+      if (sama.libur !== "Libur nasional") sama.libur = label;
+    } else if (!out.some((a) => a.jenis === "libur" && a.nama === l.nama)) {
+      out.push({ nama: l.nama, sub, jenis: "libur", libur: label });
+    } else if (!l.cutiBersama) {
+      const a = out.find((b) => b.jenis === "libur" && b.nama === l.nama);
+      if (a) a.libur = "Libur nasional";
+    }
+  }
+  return out;
 }
 
 interface Props {
@@ -31,69 +85,102 @@ export function KartuRahinan({ hari, geser, lompat }: Props) {
   const eja = useEja();
   const bhs = bahasaAktif();
   const bawah = useSafeAreaInsets().bottom;
+  const { indikatorLibur } = usePengaturan();
   const { judul, kapan, isi, k } = useMemo(() => {
-    if (hari.rahinan.length)
+    const ini = acaraHari(
+      hari,
+      indikatorLibur,
+      `${hari.wewaran[6]} ${hari.wewaran[4]}, wuku ${hari.wuku}`,
+    );
+    if (ini.length) {
+      const adaRahinan = hari.rahinan.length > 0;
       return {
-        judul: geser === 0 ? tr('Rahinan hari ini') : tr('Rahinan {tgl}', { tgl: labelTanggal(hari) }),
-        kapan: geser === 0 ? tr('Hari ini') : labelTanggal(hari),
-        isi: hari.rahinan.map((r) => ({
-          nama: r.nama,
-          sub: `${hari.wewaran[6]} ${hari.wewaran[4]}, wuku ${hari.wuku}`,
-          perkiraan: r.perkiraan,
-        })),
+        judul:
+          geser === 0
+            ? tr(adaRahinan ? "Rahinan hari ini" : "Libur hari ini")
+            : tr(adaRahinan ? "Rahinan {tgl}" : "Libur {tgl}", {
+                tgl: labelTanggal(hari),
+              }),
+        kapan: geser === 0 ? tr("Hari ini") : labelTanggal(hari),
+        isi: ini,
         k: 0,
       };
+    }
     for (let k = 1; k <= 60; k++) {
       const x = hitungHari(tambahHari(hari.tanggal as Tanggal, k));
-      if (x.rahinan.length)
+      const a = acaraHari(
+        x,
+        indikatorLibur,
+        `${labelTanggal(x)} · ${x.wewaran[6]} ${x.wewaran[4]}`,
+      );
+      if (a.length)
         return {
-          judul: tr('Rahinan berikutnya'),
-          kapan: k === 1 ? tr('Besok') : tr('{n} hari lagi', { n: k }),
-          isi: x.rahinan.map((r) => ({
-            nama: r.nama,
-            sub: `${labelTanggal(x)} · ${x.wewaran[6]} ${x.wewaran[4]}`,
-            perkiraan: r.perkiraan,
-          })),
+          judul: tr(
+            x.rahinan.length ? "Rahinan berikutnya" : "Libur berikutnya",
+          ),
+          kapan: k === 1 ? tr("Besok") : tr("{n} hari lagi", { n: k }),
+          isi: a,
           k,
         };
     }
-    return { judul: '', kapan: '', isi: [], k: 0 };
-  }, [hari, geser, bhs]);
+    return { judul: "", kapan: "", isi: [] as Acara[], k: 0 };
+  }, [hari, geser, bhs, indikatorLibur]);
 
-  // Rahinan berikutnya sesudah hari di atas (untuk daftar yang dibuka).
+  // Rahinan/libur berikutnya sesudah hari di atas (untuk daftar yang dibuka).
   const lanjut = useMemo(() => {
     if (!isi.length) return null;
     for (let j = k + 1; j <= k + 60; j++) {
       const x = hitungHari(tambahHari(hari.tanggal as Tanggal, j));
-      if (x.rahinan.length)
+      const a = acaraHari(
+        x,
+        indikatorLibur,
+        `${labelTanggal(x)} · ${x.wewaran[6]} ${x.wewaran[4]}`,
+      );
+      if (a.length)
         return {
           j,
-          kapan: j === 1 ? tr('Besok') : tr('{n} hari lagi', { n: j }),
-          isi: x.rahinan.map((r) => ({
-            nama: r.nama,
-            sub: `${labelTanggal(x)} · ${x.wewaran[6]} ${x.wewaran[4]}`,
-            perkiraan: r.perkiraan,
-          })),
+          kapan: j === 1 ? tr("Besok") : tr("{n} hari lagi", { n: j }),
+          isi: a,
         };
     }
     return null;
-  }, [hari, isi, k, bhs]);
+  }, [hari, isi, k, bhs, indikatorLibur]);
 
   if (!isi.length) return null;
   const lain = isi.length - 1 + (lanjut?.isi.length ?? 0);
 
-  const kartu = (x: (typeof isi)[number], bayang?: boolean, kapanLain?: string) => (
+  const kartu = (
+    x: (typeof isi)[number],
+    bayang?: boolean,
+    kapanLain?: string,
+  ) => (
     <View style={[gaya.kartu, bayang && gaya.bayang]}>
       <View style={gaya.kepala}>
-        <View style={gaya.lencana}>
-          <IkonLonceng warna={w.gelapTeks} />
+        <View
+          style={[
+            gaya.lencana,
+            x.jenis === "libur" && { backgroundColor: w.tilem },
+          ]}
+        >
+          <IkonLonceng warna={x.jenis === "libur" ? "#FFFFFF" : w.gelapTeks} />
         </View>
-        <Text style={gaya.label}>{tr('RAHINAN')}</Text>
+        <Text style={gaya.label}>
+          {x.jenis === "libur"
+            ? tr(x.libur ?? "Libur nasional").toUpperCase()
+            : tr("RAHINAN")}
+        </Text>
+        {x.jenis === "rahinan" && x.libur && (
+          <View style={gaya.tagLibur}>
+            <Text style={gaya.tagLiburTeks}>{tr(x.libur)}</Text>
+          </View>
+        )}
         <Text style={gaya.kapan}>{kapanLain ?? kapan}</Text>
       </View>
       <Text style={gaya.judul}>
-        {eja(x.nama)}
-        {x.perkiraan ? <Text style={gaya.perkiraan}> {tr('perkiraan')}</Text> : null}
+        {x.jenis === "libur" ? tr(x.nama) : eja(x.nama)}
+        {x.perkiraan ? (
+          <Text style={gaya.perkiraan}> {tr("perkiraan")}</Text>
+        ) : null}
       </Text>
       <Text style={gaya.sub}>{eja(x.sub)}</Text>
     </View>
@@ -104,26 +191,60 @@ export function KartuRahinan({ hari, geser, lompat }: Props) {
       <Pressable
         onPress={() => setBuka(true)}
         accessibilityRole="button"
-        accessibilityLabel={`${judul}: ${isi[0].nama}. ${tr('Ketuk untuk membuka daftar rahinan')}`}
-        style={({ pressed }) => [gaya.tumpuk, { paddingBottom: 18 }, pressed && { opacity: 0.85 }]}
+        accessibilityLabel={`${judul}: ${isi[0].nama}${isi[0].libur ? ` (${tr(isi[0].libur)})` : ""}. ${tr("Ketuk untuk membuka daftar rahinan")}`}
+        style={({ pressed }) => [
+          gaya.tumpuk,
+          { paddingBottom: 18 },
+          pressed && { opacity: 0.85 },
+        ]}
       >
         {/* Selalu 3 lapis: rahinan ini, ruang sponsor, rahinan berikutnya (tampak saat daftar dibuka). */}
-        <View style={[gaya.lapis, { left: 22, right: 22, bottom: 0, opacity: 0.6 }]} />
-        <View style={[gaya.lapis, { left: 11, right: 11, bottom: 9, opacity: 0.85 }]} />
+        <View
+          style={[gaya.lapis, { left: 22, right: 22, bottom: 0, opacity: 0.6 }]}
+        />
+        <View
+          style={[
+            gaya.lapis,
+            { left: 11, right: 11, bottom: 9, opacity: 0.85 },
+          ]}
+        />
         {kartu(isi[0], true)}
-        {lain > 0 && <Text style={[gaya.lainnya, { bottom: 30 }]}>{tr('+{n} lainnya', { n: lain })}</Text>}
+        {lain > 0 && (
+          <Text style={[gaya.lainnya, { bottom: 30 }]}>
+            {tr("+{n} lainnya", { n: lain })}
+          </Text>
+        )}
       </Pressable>
       {/* Daftar rahinan = lapisan melayang di atas dock; tata letak di belakangnya tidak bergeser. */}
-      <Modal visible={buka} transparent animationType={t.gerak ? 'fade' : 'none'} onRequestClose={() => setBuka(false)}>
-        <Pressable style={gaya.redup} onPress={() => setBuka(false)} accessibilityLabel={tr('Tutup daftar rahinan')} />
-        <View style={[gaya.dialog, { bottom: bawah + 104 }]} accessibilityViewIsModal>
+      <Modal
+        visible={buka}
+        transparent
+        animationType={t.gerak ? "fade" : "none"}
+        onRequestClose={() => setBuka(false)}
+      >
+        <Pressable
+          style={gaya.redup}
+          onPress={() => setBuka(false)}
+          accessibilityLabel={tr("Tutup daftar rahinan")}
+        />
+        <View
+          style={[gaya.dialog, { bottom: bawah + 104 }]}
+          accessibilityViewIsModal
+        >
           <View style={gaya.dialogKepala}>
             <Text style={gaya.dialogJudul}>{judul}</Text>
-            <Pressable onPress={() => setBuka(false)} style={gaya.ciutkan} accessibilityRole="button">
-              <Text style={gaya.ciutkanTeks}>{tr('Ciutkan')}</Text>
+            <Pressable
+              onPress={() => setBuka(false)}
+              style={gaya.ciutkan}
+              accessibilityRole="button"
+            >
+              <Text style={gaya.ciutkanTeks}>{tr("Ciutkan")}</Text>
             </Pressable>
           </View>
-          <ScrollView style={{ maxHeight: 420 }} contentContainerStyle={{ gap: 8 }}>
+          <ScrollView
+            style={{ maxHeight: 420 }}
+            contentContainerStyle={{ gap: 8 }}
+          >
             {isi.map((x, i) => (
               <View key={x.nama} style={{ gap: 8 }}>
                 <Pressable
@@ -161,13 +282,13 @@ const buatGaya = (t: Tema) => {
   const w = t.w;
   return StyleSheet.create({
     tumpuk: {
-      width: '100%',
+      width: "100%",
       maxWidth: 560,
-      alignSelf: 'center',
+      alignSelf: "center",
       paddingHorizontal: 16,
     },
     lapis: {
-      position: 'absolute',
+      position: "absolute",
       height: 24,
       borderBottomLeftRadius: 16,
       borderBottomRightRadius: 16,
@@ -177,7 +298,7 @@ const buatGaya = (t: Tema) => {
       marginHorizontal: 16,
     },
     bayang: {
-      shadowColor: '#000',
+      shadowColor: "#000",
       shadowOpacity: 0.25,
       shadowRadius: 9,
       shadowOffset: { width: 0, height: 6 },
@@ -192,8 +313,8 @@ const buatGaya = (t: Tema) => {
       borderColor: w.garis2,
     },
     kepala: {
-      flexDirection: 'row',
-      alignItems: 'center',
+      flexDirection: "row",
+      alignItems: "center",
       gap: 8,
       marginBottom: 2,
     },
@@ -202,35 +323,43 @@ const buatGaya = (t: Tema) => {
       height: 20,
       borderRadius: 6,
       backgroundColor: w.amber,
-      alignItems: 'center',
-      justifyContent: 'center',
+      alignItems: "center",
+      justifyContent: "center",
     },
     label: { fontSize: t.fs(11.5), letterSpacing: 0.7, color: w.abu },
-    kapan: { marginLeft: 'auto', fontSize: t.fs(12), color: w.abu },
-    judul: { fontSize: t.fs(15), fontWeight: '600', color: w.fg, marginTop: 1 },
-    perkiraan: { fontSize: 11, fontWeight: '500', color: w.amber },
+    kapan: { marginLeft: "auto", fontSize: t.fs(12), color: w.abu },
+    tagLibur: {
+      paddingHorizontal: 6,
+      paddingVertical: 1,
+      borderRadius: 6,
+      borderWidth: 1,
+      borderColor: w.tilem,
+    },
+    tagLiburTeks: { fontSize: t.fs(10.5), fontWeight: "600", color: w.tilem },
+    judul: { fontSize: t.fs(15), fontWeight: "600", color: w.fg, marginTop: 1 },
+    perkiraan: { fontSize: 11, fontWeight: "500", color: w.amber },
     sub: { fontSize: t.fs(13), color: w.abu, marginTop: 1 },
     lainnya: {
-      position: 'absolute',
+      position: "absolute",
       right: 28,
       fontSize: t.fs(11),
       color: w.amber,
     },
     redup: {
-      position: 'absolute',
+      position: "absolute",
       top: 0,
       left: 0,
       right: 0,
       bottom: 0,
-      backgroundColor: 'rgba(0,0,0,0.5)',
+      backgroundColor: "rgba(0,0,0,0.5)",
     },
     dialog: {
-      position: 'absolute',
+      position: "absolute",
       left: 12,
       right: 12,
       maxWidth: 560,
-      alignSelf: 'center',
-      marginHorizontal: 'auto',
+      alignSelf: "center",
+      marginHorizontal: "auto",
       padding: 10,
       paddingTop: 12,
       borderRadius: 24,
@@ -239,19 +368,19 @@ const buatGaya = (t: Tema) => {
       borderColor: w.garis3,
     },
     dialogKepala: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'space-between',
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
       paddingHorizontal: 6,
       paddingBottom: 6,
     },
-    dialogJudul: { color: w.fg2, fontSize: t.fs(13), fontWeight: '600' },
+    dialogJudul: { color: w.fg2, fontSize: t.fs(13), fontWeight: "600" },
     ciutkan: {
       height: 28,
       paddingHorizontal: 12,
       borderRadius: 99,
       backgroundColor: w.garis2,
-      justifyContent: 'center',
+      justifyContent: "center",
     },
     ciutkanTeks: { color: w.fg, fontSize: t.fs(12.5) },
   });

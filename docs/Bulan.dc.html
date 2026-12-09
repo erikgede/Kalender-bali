@@ -65,7 +65,7 @@ a{color:var(--amber);text-decoration:none}a:hover{color:#FFD27A}
             <div style="position:relative"><div style="{{c.numStyle}}">{{c.num}}</div><div style="position:absolute;top:-1px;right:-4px;{{c.bulanDot}}"></div></div>
             <div style="display:flex;gap:3px;height:5px;{{c.dotsStyle}}">
               <sc-for list="{{c.dots}}" as="d" hint-placeholder-count="1">
-                <span style="width:5px;height:5px;border-radius:50%;background:{{d.warna}};display:inline-block"></span>
+                <span style="{{d.st}}">{{d.t}}</span>
               </sc-for>
             </div>
           </button>
@@ -320,6 +320,14 @@ class Component extends DCLogic {
   };
 }
   fasa(y, mo, d) { const dd = Math.round((Date.UTC(y, mo, d) - Date.UTC(2026, 0, 18)) / 864e5); const i0 = dd + Math.floor((dd + 46) / 63), i1 = dd + 1 + Math.floor((dd + 47) / 63); const m = Math.ceil(i0 / 15) * 15; if (m < i1) return (((m % 30) + 30) % 30) === 0 ? 'T' : 'P'; return ''; }
+  // Titik di bawah tanggal, paling banyak 4: maks. 3 kuning (lebih dari 3 rahinan = 2 kuning + "+") lalu 1 merah libur.
+  titik(n, indR, adaLibur, u) {
+    const bulat = (c) => ({ t: '', st: 'width:' + u + 'px;height:' + u + 'px;border-radius:50%;display:inline-block;background:' + c });
+    const out = [];
+    if (indR) { if (n <= 3) for (let i = 0; i < n; i++) out.push(bulat('var(--amber)')); else out.push(bulat('var(--amber)'), bulat('var(--amber)'), { t: '+', st: 'width:' + u + 'px;height:' + u + 'px;display:inline-flex;align-items:center;justify-content:center;color:var(--amber);font-weight:700;font-size:' + Math.round(u * 1.9) + 'px;line-height:' + u + 'px' }); }
+    if (adaLibur) out.push(bulat('#FF453A'));
+    return out;
+  }
   arahMasuk() { const st = this.state || {}; if (!st.masukN) return ''; const nm = (st.masukD === 'mundur' ? 'kbMasukKiri' : 'kbMasukKanan') + (st.masukN % 2 ? 'A' : 'B'); return 'animation:' + nm + (st.masukD === 'mundur' ? ' .28s' : ' .3s') + ' cubic-bezier(.2,.8,.2,1) both;'; }
   cekArah() { let d = null; try { d = JSON.parse(window.localStorage.getItem('kb-arah') || 'null'); if (window.localStorage.getItem('kb-anim') === '0') return; } catch (e) {} if (!d || !d.t || d.t === this.arahT || Date.now() - d.t > 3000 || d.ke !== 'Bulan') return; this.arahT = d.t; this.setState({ masukN: ((this.state && this.state.masukN) || 0) + 1, masukD: d.d }); }
   dengarArah() { this.onArah = () => this.cekArah(); try { window.addEventListener('kb-arah', this.onArah); window.addEventListener('storage', this.onArah); } catch (e) {} }
@@ -369,7 +377,7 @@ class Component extends DCLogic {
           label: HARI[d] + ' ' + dt.getDate() + ' ' + BULAN[dt.getMonth()],
           numStyle: 'width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:calc(17px * var(--fs));font-weight:' + (isToday || isPick ? 700 : 400) + ';color:' + color + ';background:' + bg + ';box-shadow:' + ring,
           bulanDot: 'width:9px;height:9px;box-sizing:border-box;border-radius:50%;' + (pur ? 'background:var(--purnama);border:1.5px solid var(--bg)' : til ? 'background:#FF453A;border:1.5px solid var(--bg)' : '') + (inMonth ? '' : ';opacity:0.35'),
-          dots: [].concat(indR && h.rahinan.length ? [{ warna: 'var(--amber)' }] : [], indL && libur ? [{ warna: '#FF453A' }] : []), dotsStyle: inMonth ? '' : 'opacity:0.35',
+          dots: this.titik(h.rahinan.length, indR, indL && !!libur, 5), dotsStyle: inMonth ? '' : 'opacity:0.35',
           pick: () => { const lompat = () => { try { window.localStorage.setItem('kb-lompat', JSON.stringify({ key, t: Date.now() })); window.dispatchEvent(new Event('storage')); } catch (e) {} const a = document.getElementById('kb-ke-beranda'); if (a) a.click(); }; const t = Date.now(), l = this.ketukAkhir; this.ketukAkhir = { key, t }; if (l && l.key === key && t - l.t < 400) { this.ketukAkhir = null; lompat(); } else this.setState({ pilih: key }); },
         });
       }
@@ -380,7 +388,7 @@ class Component extends DCLogic {
     const pdt = new Date(p[0], p[1] - 1, p[2]);
     const isoP = p[0] + '-' + String(p[1]).padStart(2, '0') + '-' + String(p[2]).padStart(2, '0');
     const acara = ph.rahinan.map((nama) => ({ nama, warna: nama.indexOf('Purnama') === 0 ? 'var(--purnama)' : nama.indexOf('Tilem') === 0 ? '#FF453A' : 'var(--amber)' }));
-    if (LIBUR[isoP]) acara.push({ nama: LIBUR[isoP], warna: '#FF6B60' });
+    if (indL && LIBUR[isoP]) acara.push({ nama: LIBUR[isoP], warna: '#FF6B60' });
     return {
       temaCss, masukAnim: this.arahMasuk(),
       judul: BULAN[mo] + ' ' + y,

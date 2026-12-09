@@ -15,6 +15,7 @@ import { BilahAtas, TINGGI_ATAS } from '@/komponen/BilahAtas';
 import { IkonPanah, IkonTangan } from '@/komponen/Ikon';
 import { Jam } from '@/komponen/Jam';
 import { KartuRahinan } from '@/komponen/KartuRahinan';
+import { BarisTitik } from '@/komponen/BarisTitik';
 import { Ring3 } from '@/komponen/Ring3';
 import { Ring10 } from '@/komponen/Ring10';
 import { hariDalamMinggu, hitungHari } from '@/mesin';
@@ -126,7 +127,7 @@ export default function Beranda() {
   const [tinggi, setTinggi] = useState(0);
   const [tahan, setTahan] = useState(false);
   const gerak = t.gerak;
-  const { petunjukUlang, indikatorRahinan, indikatorLibur } = usePengaturan();
+  const { petunjukUlang } = usePengaturan();
 
   // Info gestur geser tampil sekali saat pertama buka (atau setelah "Ulang" di Pengaturan).
   const [infoGeser, setInfoGeser] = useState(false);
@@ -210,11 +211,6 @@ export default function Beranda() {
 
   const purnama = h.sasih.purnama;
   const tilem = h.sasih.tilem;
-  // Sama dengan mode bulan: kuning = rahinan (satu titik per rahinan), merah = libur nasional/cuti bersama; ikut sakelar Pengaturan.
-  const titik = [
-    ...(indikatorRahinan ? h.rahinan.slice(0, 4).map((r) => ({ k: r.nama, warna: w.amber })) : []),
-    ...(indikatorLibur && h.libur.length ? [{ k: 'libur', warna: w.tilem }] : []),
-  ];
 
   const lebarPanggung = mendatar ? lebar + 44 : width;
   const panggung = (
@@ -291,17 +287,7 @@ export default function Beranda() {
               {namaBulanPendek(tanggal.bulan - 1)}-{String(tanggal.tahun % 100).padStart(2, '0')}
             </Text>
             <View style={[gaya.titikBaris, { gap: 7 * s, marginTop: 3 * s }]}>
-              {titik.map((d) => (
-                <View
-                  key={d.k}
-                  style={{
-                    width: 8 * s,
-                    height: 8 * s,
-                    borderRadius: 4 * s,
-                    backgroundColor: d.warna,
-                  }}
-                />
-              ))}
+              <BarisTitik hari={h} ukuran={8 * s} jarak={7 * s} />
             </View>
           </View>
         </Pressable>
