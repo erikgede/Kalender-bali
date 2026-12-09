@@ -187,6 +187,74 @@ export function Saklar({ nyala, ubah, label }: { nyala: boolean; ubah: (b: boole
   );
 }
 
+/**
+ * Penggeser 0..1 (volume, posisi pemutar). `ubah` dipanggil selama digeser, `selesai` saat dilepas.
+ */
+export function Penggeser({
+  nilai,
+  ubah,
+  selesai,
+  label,
+  langkah = 0.1,
+}: {
+  nilai: number;
+  ubah: (v: number) => void;
+  selesai?: (v: number) => void;
+  label: string;
+  langkah?: number;
+}) {
+  const t = useTema();
+  const lebar = useRef(1);
+  const akhir = useRef(nilai);
+  const v = Math.max(0, Math.min(1, nilai));
+  const hitung = (x: number) => {
+    const n = Math.max(0, Math.min(1, x / lebar.current));
+    akhir.current = n;
+    ubah(n);
+  };
+  const atur = (n: number) => {
+    const b = Math.max(0, Math.min(1, n));
+    ubah(b);
+    selesai?.(b);
+  };
+  return (
+    <View
+      onLayout={(e) => (lebar.current = Math.max(1, e.nativeEvent.layout.width))}
+      onStartShouldSetResponder={() => true}
+      onMoveShouldSetResponder={() => true}
+      onResponderTerminationRequest={() => false}
+      onResponderGrant={(e) => hitung(e.nativeEvent.locationX)}
+      onResponderMove={(e) => hitung(e.nativeEvent.locationX)}
+      onResponderRelease={() => selesai?.(akhir.current)}
+      accessibilityRole="adjustable"
+      accessibilityLabel={tr(label)}
+      accessibilityValue={{ min: 0, max: 100, now: Math.round(v * 100) }}
+      accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+      onAccessibilityAction={(e) => atur(v + (e.nativeEvent.actionName === 'increment' ? langkah : -langkah))}
+      style={[{ height: 32, justifyContent: 'center', flex: 1 }, gayaTarik]}
+    >
+      <View pointerEvents="none" style={{ height: 4, borderRadius: 2, backgroundColor: t.w.garis3 }}>
+        <View style={{ width: `${v * 100}%`, height: 4, borderRadius: 2, backgroundColor: t.w.amber }} />
+      </View>
+      <View
+        pointerEvents="none"
+        style={{
+          position: 'absolute',
+          left: `${v * 100}%`,
+          marginLeft: -10,
+          width: 20,
+          height: 20,
+          borderRadius: 10,
+          backgroundColor: '#FFFFFF',
+          borderWidth: StyleSheet.hairlineWidth,
+          borderColor: t.w.garis3,
+        }}
+      />
+    </View>
+  );
+}
+const gayaTarik = { userSelect: 'none', touchAction: 'none', cursor: 'pointer' } as object;
+
 export function Tombol({
   teks,
   onPress,

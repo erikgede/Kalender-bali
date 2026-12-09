@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { AccessibilityInfo } from 'react-native';
 import { aturBahasa, type Bahasa } from '@/bahasa';
+import { rapikanSandya, SANDYA_BAWAAN, type PengaturanSandya } from '@/sandya/rencana';
 
 export type JenisPengingat =
   | 'Kajeng Kliwon'
@@ -39,6 +40,8 @@ export interface Pengaturan {
   waktuPengingat: 'H-1 18.00' | 'Hari H 06.00' | 'Keduanya';
   /** Penanda kapan petunjuk gestur terakhir diatur ulang. */
   petunjukUlang: number;
+  /** Alarm Puja Tri Sandya (pagi, siang, sore) dan pemutarnya. */
+  triSandya: PengaturanSandya;
 }
 
 const BAWAAN: Pengaturan = {
@@ -53,6 +56,7 @@ const BAWAAN: Pengaturan = {
   pengingat: ['Kajeng Kliwon', 'Purnama', 'Tilem', 'Hari raya besar', 'Otonan dan odalan saya'],
   waktuPengingat: 'H-1 18.00',
   petunjukUlang: 0,
+  triSandya: SANDYA_BAWAAN,
 };
 
 interface Nilai extends Pengaturan {
@@ -71,7 +75,14 @@ export function PenyediaPengaturan({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     AsyncStorage.getItem(KUNCI)
-      .then((v) => v && setP((lama) => ({ ...lama, ...JSON.parse(v) })))
+      .then(
+        (v) =>
+          v &&
+          setP((lama) => {
+            const simpan = JSON.parse(v);
+            return { ...lama, ...simpan, triSandya: rapikanSandya(simpan.triSandya) };
+          }),
+      )
       .catch(() => {})
       .finally(() => setSiap(true));
     AccessibilityInfo.isReduceMotionEnabled()

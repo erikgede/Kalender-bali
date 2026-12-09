@@ -3,7 +3,13 @@ import { Pressable, ScrollView, Text } from 'react-native';
 import { usePengaturan } from '@/state/pengaturan';
 import { useTema } from '@/tema';
 import { tr } from '@/bahasa';
+import { SEMUA_SESI, type PengaturanSandya } from '@/sandya/rencana';
 import { Baris, JudulBagian, Kelompok, Lembar, Saklar, Segmen } from './ui';
+
+function ringkasSandya(s: PengaturanSandya) {
+  const on = SEMUA_SESI.filter((k) => s[k].nyala).map((k) => s[k].jam);
+  return on.length ? on.join(' · ') : 'Mati';
+}
 
 /** Panel Pengaturan mengambang di atas dock. */
 export function PanelPengaturan({ tutup }: { tutup: () => void }) {
@@ -101,6 +107,17 @@ export function PanelPengaturan({ tutup }: { tutup: () => void }) {
             chevron
             kanan={<Text style={{ color: t.w.abu, fontSize: t.fs(14) }}>{tr(p.waktuPengingat)}</Text>}
             onPress={() => bukaFitur('/fitur/pengingat', 'atur')}
+          />
+        </Kelompok>
+
+        <JudulBagian>Puja Tri Sandya</JudulBagian>
+        <Kelompok>
+          <Baris
+            judul="Alarm Tri Sandya"
+            sub={ringkasSandya(p.triSandya)}
+            akhir
+            chevron
+            onPress={() => bukaFitur('/fitur/tri-sandya', 'atur')}
           />
         </Kelompok>
 

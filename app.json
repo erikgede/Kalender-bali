@@ -41,6 +41,25 @@
           "image": "./assets/logo.png",
           "imageWidth": 96
         }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "enableBackgroundPlayback": true
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "sounds": [
+            "./assets/audio/tri_sandya_normal.wav",
+            "./assets/audio/tri_sandya_pelan.wav",
+            "./assets/audio/tri_sandya_normal_android.ogg",
+            "./assets/audio/tri_sandya_pelan_android.ogg"
+          ]
+        }
       ]
     ],
     "experiments": {
