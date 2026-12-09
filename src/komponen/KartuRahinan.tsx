@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import {
+  useWindowDimensions,
   Modal,
   Pressable,
   ScrollView,
@@ -13,6 +14,7 @@ import { useGaya, useTema, type Tema } from "@/tema";
 import { useEja, usePengaturan } from "@/state/pengaturan";
 import { IkonLonceng } from "./Ikon";
 import { RuangSponsor } from "./RuangSponsor";
+import { TINGGI_DOCK_MENDATAR, useTataLetak } from "@/tata-letak";
 import { bahasaAktif, namaBulanPendek, namaHari, tr } from "@/bahasa";
 
 export function labelTanggal(h: HariBali) {
@@ -85,6 +87,8 @@ export function KartuRahinan({ hari, geser, lompat }: Props) {
   const eja = useEja();
   const bhs = bahasaAktif();
   const bawah = useSafeAreaInsets().bottom;
+  const { mendatar, kiri } = useTataLetak();
+  const tinggiLayar = useWindowDimensions().height;
   const { indikatorLibur } = usePengaturan();
   const { judul, kapan, isi, k } = useMemo(() => {
     const ini = acaraHari(
@@ -222,13 +226,26 @@ export function KartuRahinan({ hari, geser, lompat }: Props) {
         animationType={t.gerak ? "fade" : "none"}
         onRequestClose={() => setBuka(false)}
       >
+        {/* Mendatar: daftar terbuka di kolom kanan saja; ring di kiri tetap terlihat (tidak diredupkan). */}
         <Pressable
-          style={gaya.redup}
+          style={[gaya.redup, mendatar && { left: kiri }]}
           onPress={() => setBuka(false)}
           accessibilityLabel={tr("Tutup daftar rahinan")}
         />
+        {mendatar && (
+          <Pressable
+            style={[gaya.redup, { right: undefined, width: kiri, backgroundColor: "transparent" }]}
+            onPress={() => setBuka(false)}
+            accessible={false}
+          />
+        )}
         <View
-          style={[gaya.dialog, { bottom: bawah + 104 }]}
+          style={[
+            gaya.dialog,
+            mendatar
+              ? { left: kiri + 12, right: 12, bottom: bawah + TINGGI_DOCK_MENDATAR + 6 }
+              : { bottom: bawah + 104 },
+          ]}
           accessibilityViewIsModal
         >
           <View style={gaya.dialogKepala}>
@@ -242,7 +259,9 @@ export function KartuRahinan({ hari, geser, lompat }: Props) {
             </Pressable>
           </View>
           <ScrollView
-            style={{ maxHeight: 420 }}
+            style={{
+              maxHeight: mendatar ? Math.max(120, tinggiLayar - bawah - TINGGI_DOCK_MENDATAR - 80) : 420,
+            }}
             contentContainerStyle={{ gap: 8 }}
           >
             {isi.map((x, i) => (
