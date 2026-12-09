@@ -5,6 +5,7 @@
 <title>Beranda wewaran</title>
 <script src="./fit.js"></script>
 <script src="./bahasa.js"></script>
+<script src="./penjelasan.js"></script>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -318,6 +319,11 @@ a{color:var(--amber);text-decoration:none}a:hover{color:#FFD27A}
         <span style="display:flex;flex-direction:column;gap:1px;min-width:0"><span style="font-size:calc(15px * var(--fs));font-weight:600">Panduan wewaran</span><span style="font-size:calc(12px * var(--fs));color:#8E8E93">Arti wara, wuku, dan cara membaca ring</span></span>
         
       </a>
+      <a href="FiturKamus.dc.html" onClick="{{dariMenu}}" style="display:flex;align-items:center;gap:12px;min-height:50px;padding:6px 18px;color:var(--fg)">
+        <span style="width:34px;height:34px;flex:none;border-radius:10px;background:var(--line2);display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h6" stroke="var(--kuning)" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+        <span style="display:flex;flex-direction:column;gap:1px;min-width:0"><span style="font-size:calc(15px * var(--fs));font-weight:600">Kamus rahinan</span><span style="font-size:calc(12px * var(--fs));color:#8E8E93">Arti singkat rahinan, A–Z</span></span>
+        
+      </a>
       <a href="FiturCaraPakai.dc.html" onClick="{{dariMenu}}" style="display:flex;align-items:center;gap:12px;min-height:50px;padding:6px 18px;color:var(--fg)">
         <span style="width:34px;height:34px;flex:none;border-radius:10px;background:var(--line2);display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="var(--kuning)" stroke-width="1.8" fill="none"></circle><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01" stroke="var(--kuning)" stroke-width="1.8" fill="none" stroke-linecap="round"></path></svg></span>
         <span style="display:flex;flex-direction:column;gap:1px;min-width:0"><span style="font-size:calc(15px * var(--fs));font-weight:600">Cara pakai</span><span style="font-size:calc(12px * var(--fs));color:#8E8E93">Geser, tombol, dan mode tampilan</span></span>
@@ -542,7 +548,12 @@ class Component extends DCLogic {
         const acara = (x, sub, kapan, pilih) => {
           const out = x.rahinan.map((nm) => ({ judul: nm, sub, kapan, pilih, jenis: 'r', tag: '' }));
           liburDi(x).forEach((l) => { const lab = l[2] === 'L' ? 'Libur nasional' : 'Cuti bersama'; const sama = out.find((o) => o.jenis === 'r' && l[1].toLowerCase().indexOf(o.judul.toLowerCase()) >= 0); if (sama) { if (sama.tag !== 'Libur nasional') sama.tag = lab; } else { const ada = out.find((o) => o.jenis === 'l' && o.judul === l[1]); if (ada) { if (lab === 'Libur nasional') ada.tag = lab; } else out.push({ judul: l[1], sub, kapan, pilih, jenis: 'l', tag: lab }); } });
-          return out.map((o) => Object.assign(o, { badge: o.jenis === 'l' ? '#FF453A' : 'var(--amber)', ikon: o.jenis === 'l' ? '#FFFFFF' : '#141414', label: o.jenis === 'l' ? o.tag.toUpperCase() : 'RAHINAN', adaTag: o.jenis === 'r' && !!o.tag }));
+          // Ketuk kartu di daftar = lembar penjelasan singkat (docs/penjelasan.js); "Lihat di kalender" pindah ke tanggalnya.
+          const iso = x.tahun + '-' + String(BL.indexOf(x.bulan) + 1).padStart(2, '0') + '-' + String(x.tgl).padStart(2, '0');
+          const mT = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(tg), kk = Math.round((Date.UTC(x.tahun, BL.indexOf(x.bulan), x.tgl) - Date.UTC(+mT[1], +mT[2] - 1, +mT[3])) / 864e5);
+          const ket = tglLabel(x) + ' ' + x.tahun + ' · ' + x.wara[6] + ' ' + x.wara[4] + ', wuku ' + x.wuku;
+          return out.map((o) => Object.assign(o, { badge: o.jenis === 'l' ? '#FF453A' : 'var(--amber)', ikon: o.jenis === 'l' ? '#FFFFFF' : '#141414', label: o.jenis === 'l' ? o.tag.toUpperCase() : 'RAHINAN', adaTag: o.jenis === 'r' && !!o.tag,
+            pilih: () => { this.setState({ nb: false }); if (window.KBPenjelasan) window.KBPenjelasan.buka({ nama: o.judul, kunci: o.jenis === 'l' ? 'libur' : '', libur: o.tag || '', iso, ket, lihat: () => this.setState({ off: off + kk, nb: false }) }); } }));
         };
         let notifs = [], judul = '', k0 = 0;
         const ini = acara(h, h.wara[6] + ' ' + h.wara[4] + ', wuku ' + h.wuku, off === 0 ? 'Hari ini' : tglLabel(h), () => this.setState({ nb: false }));

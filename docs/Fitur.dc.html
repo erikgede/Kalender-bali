@@ -5,6 +5,7 @@
 <title>Fitur</title>
 <script src="./fit.js"></script>
 <script src="./bahasa.js"></script>
+<script src="./penjelasan.js"></script>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -70,7 +71,7 @@ input,select{color-scheme:dark}
       <div style="margin:20px 28px 0;font-size:calc(12px * var(--fs));letter-spacing:0.08em;color:#8E8E93">{{g.judul}}</div>
       <div style="margin:6px 16px 0;border-radius:14px;background:var(--card);overflow:hidden">
         <sc-for list="{{g.baris}}" as="b" hint-placeholder-count="3">
-          <div style="display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 14px;border-bottom:1px solid var(--line2);{{b.hl}}">
+          <div onClick="{{b.buka}}" role="{{b.peran}}" style="display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 14px;border-bottom:1px solid var(--line2);{{b.kursor}}{{b.hl}}">
             <sc-if value="{{b.adaTgl}}" hint-placeholder-val="{{ true }}">
               <div style="width:40px;flex:none;text-align:center"><div style="font-size:calc(19px * var(--fs));font-weight:700;line-height:1.1">{{b.tgl}}</div><div style="font-size:calc(11px * var(--fs));color:#8E8E93">{{b.hari}}</div></div>
             </sc-if>
@@ -251,7 +252,7 @@ input,select{color-scheme:dark}
     </nav>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"petunjuk": {"editor": null, "options": ["Otomatis", "Selalu tampil", "Sembunyi"], "default": "Otomatis"}, "layar": {"editor": null, "options": ["rahinan", "purnama", "saya", "panduan", "carapakai", "libur", "tentang", "pengingat", "sandya", "otonan", "piodalan", "lapor", "dukung", "saran"], "default": "rahinan"}, "tema": {"editor": null, "options": ["Gelap", "Terang"], "default": "Gelap"}, "huruf": {"editor": null, "options": ["A", "A+", "A++"], "default": "A"}, "kembali": {"editor": null, "options": ["Main", "Pengaturan", "Saya"], "default": "Main"}, "$preview": {"width": 390, "height": 844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"petunjuk": {"editor": null, "options": ["Otomatis", "Selalu tampil", "Sembunyi"], "default": "Otomatis"}, "layar": {"editor": null, "options": ["rahinan", "purnama", "saya", "panduan", "kamus", "carapakai", "libur", "tentang", "pengingat", "sandya", "otonan", "piodalan", "lapor", "dukung", "saran"], "default": "rahinan"}, "tema": {"editor": null, "options": ["Gelap", "Terang"], "default": "Gelap"}, "huruf": {"editor": null, "options": ["A", "A+", "A++"], "default": "A"}, "kembali": {"editor": null, "options": ["Main", "Pengaturan", "Saya"], "default": "Main"}, "$preview": {"width": 390, "height": 844}}'>
 class Component extends DCLogic {
   temaAktif() { let t = this.props.tema || 'Gelap'; try { t = window.localStorage.getItem('kb-tema') || t; } catch (e) {} if (this.state && this.state.tema) t = this.state.tema; return t; }
   temaVars() {
@@ -336,11 +337,11 @@ class Component extends DCLogic {
     const today = this.hariIni(), tn = this.hariKe(today), thisYear = today.slice(0, 4);
     const tagS = (k) => k === 'merah' ? 'background:#F0193A;color:#FFFFFF' : k === 'putih' ? 'border:1.5px solid var(--fg);color:var(--fg)' : k === 'amber' ? 'background:var(--amber);color:#141414' : 'border:1px solid var(--line3);color:#8E8E93';
     const HL = 'background:rgba(245,184,61,0.14)';
-    const row = (o) => Object.assign({ adaTgl: false, tgl: '', hari: '', nama: '', ket: '', tag: '', tagStyle: '', hl: '', hapus: false }, o);
+    const row = (o) => Object.assign({ adaTgl: false, tgl: '', hari: '', nama: '', ket: '', tag: '', tagStyle: '', hl: '', hapus: false, buka: () => {}, peran: 'listitem', kursor: '' }, o, o.buka ? { peran: 'button', kursor: 'cursor:pointer;' } : {});
     const byMonth = (items) => { const g = []; items.forEach((it) => { const t = new Date(it.n * 864e5), j = BLN[t.getUTCMonth()] + ' ' + t.getUTCFullYear(); let G = g[g.length - 1]; if (!G || G.judul !== j) { G = { judul: j, baris: [] }; g.push(G); } G.baris.push(row(Object.assign({ adaTgl: true, tgl: String(t.getUTCDate()), hari: HR[t.getUTCDay()], hl: it.n === tn ? HL : '' }, it.r))); }); return g; };
     const ambilAsal = () => { try { return (JSON.parse(window.localStorage.getItem('kb-asal') || '[]') || []).filter((x) => x && Date.now() - x.t < 3600e3); } catch (e) { return []; } };
     const tumpuk = ambilAsal(), atas = tumpuk[tumpuk.length - 1];
-    const NAMA_F = { FiturTentang: 'Tentang', FiturCaraPakai: 'Cara pakai', FiturPanduan: 'Panduan', FiturSaya: 'Otonan saya', FiturPiodalan: 'Piodalan', FiturOtonan: 'Otonan', FiturSaran: 'Saran' };
+    const NAMA_F = { FiturKamus: 'Kamus', FiturTentang: 'Tentang', FiturCaraPakai: 'Cara pakai', FiturPanduan: 'Panduan', FiturSaya: 'Otonan saya', FiturPiodalan: 'Piodalan', FiturOtonan: 'Otonan', FiturSaran: 'Saran' };
     let kembaliKe = (this.props.kembali || 'Main') + '.dc.html';
     let kembaliLabel = this.props.kembali === 'FiturTentang' ? 'Tentang' : this.props.kembali === 'Pengaturan' ? 'Pengaturan' : this.props.kembali === 'Saya' ? 'Otonan saya' : 'Beranda';
     if (atas) {
@@ -374,7 +375,7 @@ class Component extends DCLogic {
       const f = S.f || 'Semua';
       v.adaChip = true; v.chips = ['Semua', 'Hari raya', 'Purnama & Tilem', 'Kajeng Kliwon', 'Tumpek', 'Lainnya'].map((nama) => ({ nama, on: String(nama === f), pick: () => this.setState({ f: nama }), style: 'height:34px;padding:0 13px;border-radius:999px;font:inherit;font-size:calc(13px * var(--fs));' + (nama === f ? 'border:none;background:var(--amber);color:#141414;font-weight:600' : 'border:1px solid var(--line3);background:transparent;color:var(--fg2)') }));
       const items = []; const a = th === 'Mendatang' ? tn : this.hariKe(th + '-01-01'), b = th === 'Mendatang' ? tn + 364 : this.hariKe(th + '-12-31');
-      for (let n = a; n <= b; n++) { const h = this.hitung(this.iso(n)); const r = h.rahinan.filter((x) => f === 'Semua' || jenisRh(x) === f); if (r.length) items.push({ n, r: { nama: r.join(' · '), tag: r.some((x) => jenisRh(x) === 'Hari raya') ? 'Hari raya' : '', tagStyle: tagS('amber') } }); }
+      for (let n = a; n <= b; n++) { const h = this.hitung(this.iso(n)); const r = h.rahinan.filter((x) => f === 'Semua' || jenisRh(x) === f); if (r.length) { const iso = this.iso(n), ket = this.label(n) + ' · ' + h.wara[6] + ' ' + h.wara[4] + ', wuku ' + h.wuku; items.push({ n, r: { nama: r.join(' · '), tag: r.some((x) => jenisRh(x) === 'Hari raya') ? 'Hari raya' : '', tagStyle: tagS('amber'), buka: () => window.KBPenjelasan && window.KBPenjelasan.buka({ nama: r[0], iso, ket, semua: r.map((nama) => ({ nama, iso, ket })) }) } }); } }
       v.grup = byMonth(items);
       if (th !== '2026') v.catatan = 'Purnama dan Tilem 2027 dari kalenderbali.com, menunggu cek pakar. Tahun ini ada nampih Desta (dua kali Desta).';
       if (!items.length) v.kosong = 'Tidak ada rahinan untuk saringan ini.';
@@ -384,7 +385,7 @@ class Component extends DCLogic {
       const all = Object.keys(PUR).map((k) => ({ k, j: 'Purnama', s: PUR[k] })).concat(Object.keys(TIL).map((k) => ({ k, j: 'Tilem', s: TIL[k] }))).sort((x, y) => x.k < y.k ? -1 : 1);
       const nx = all.find((x) => this.hariKe(x.k) >= tn);
       const pm = S.pm || 'Mendatang'; v.adaTahun = true; v.tahunSeg = this.seg(['Mendatang', 'Semua'], pm, (t) => this.setState({ pm: t }));
-      v.grup = byMonth(all.filter((x) => pm === 'Semua' || this.hariKe(x.k) >= tn).map((x) => ({ n: this.hariKe(x.k), r: { nama: x.j + ' ' + x.s, ket: nx === x ? 'Berikutnya · ' + this.lagi(this.hariKe(x.k)) : '', tag: x.j, tagStyle: tagS(x.j === 'Tilem' ? 'merah' : 'putih'), hl: nx === x ? HL : '' } })));
+      v.grup = byMonth(all.filter((x) => pm === 'Semua' || this.hariKe(x.k) >= tn).map((x) => ({ n: this.hariKe(x.k), r: { nama: x.j + ' ' + x.s, ket: nx === x ? 'Berikutnya · ' + this.lagi(this.hariKe(x.k)) : '', tag: x.j, tagStyle: tagS(x.j === 'Tilem' ? 'merah' : 'putih'), hl: nx === x ? HL : '', buka: () => { const h = this.hitung(x.k); window.KBPenjelasan && window.KBPenjelasan.buka({ nama: x.j + ' ' + x.s, iso: x.k, ket: this.label(this.hariKe(x.k)) + ' · ' + h.wara[6] + ' ' + h.wara[4] + ', wuku ' + h.wuku }); } } })));
       v.catatan = 'Tabel tersedia sampai Desember 2027 (2027 dari kalenderbali.com, menunggu cek pakar).';
     }
     if (L === 'libur') {
@@ -395,6 +396,20 @@ class Component extends DCLogic {
       const LL = (lt === 'Mendatang' ? ['2026', '2027'] : [lt]).reduce((a, y) => a.concat(D[y].map((x) => ({ n: this.hariKe(y + '-' + x[0]), x }))), []).filter((o) => lt !== 'Mendatang' || (o.n >= tn && o.n < tn + 366));
       v.grup = byMonth(LL.map(({ n, x }) => ({ n, r: { nama: x[1], tag: x[2] === 'L' ? 'Libur' : 'Cuti bersama', tagStyle: tagS(x[2] === 'L' ? 'merah' : '') } })));
       v.catatan = 'Sumber: SKB 3 Menteri 2026 dan 2027 (setneg.go.id). Libur khusus daerah Bali, seperti Galungan, belum dimasukkan.';
+    }
+    if (L === 'kamus') {
+      v.judul = 'Kamus rahinan'; v.sub = 'Arti singkat rahinan, urut A–Z';
+      const KP = window.KBPenjelasan, hari = [];
+      for (let n = tn; n < tn + 430; n++) { const h = this.hitung(this.iso(n)); if (h.rahinan.length) hari.push({ n, h }); }
+      const g = [];
+      (KP ? KP.kamus() : []).forEach(({ kunci, p }) => {
+        const d = hari.find((x) => x.h.rahinan.some((nm) => KP.cocok(kunci, nm)));
+        const huruf = p.nama.charAt(0).toUpperCase(); let G = g[g.length - 1];
+        if (!G || G.judul !== huruf) { G = { judul: huruf, baris: [] }; g.push(G); }
+        const ket = d ? 'Berikutnya: ' + this.label(d.n) + ' · ' + this.lagi(d.n) : '';
+        G.baris.push(row({ nama: p.nama, ket: p.jenis, tag: d ? this.lagi(d.n) : '', tagStyle: 'color:var(--amber);padding:0', buka: () => KP.buka({ nama: p.nama, kunci, ket, iso: d ? this.iso(d.n) : '' }) }));
+      });
+      v.grup = g;
     }
     if (L === 'panduan') {
       v.judul = 'Panduan wewaran'; v.sub = 'Arti wara, wuku, dan cara membaca ring';

@@ -9,7 +9,7 @@ import { useTema } from '@/tema';
 import { tr } from '@/bahasa';
 
 export default function PurnamaTilem() {
-  const { hariIni } = useKalender();
+  const { hariIni, setLembar } = useKalender();
   const t = useTema();
   const [mode, setMode] = useState<'Mendatang' | 'Semua'>('Mendatang');
   const daftar = useMemo(() => {
@@ -35,7 +35,8 @@ export default function PurnamaTilem() {
               tanggal={x.h.tanggal}
               bawahAngka={hariPendek(x.h.tanggal)}
               judul={x.r.nama + (x.h.sasih.nampih ? ' (nampih)' : '')}
-              sub={isBerikut ? `${tr('Berikutnya')} · ${kapan(sisa)}` : x.r.perkiraan ? 'perkiraan' : undefined}
+              sub={isBerikut ? `${tr('Berikutnya')} · ${kapan(sisa)}` : undefined}
+              onPress={() => setLembar({ nama: x.r.nama, tanggal: x.h.tanggal })}
               lencana={tilem ? { teks: 'Tilem', warna: t.w.merah, isi: true } : { teks: 'Purnama', warna: t.w.fg }}
               sorot={isBerikut}
               akhir={akhir}

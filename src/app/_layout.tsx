@@ -10,6 +10,7 @@ import { PenyediaPengaturan, usePengaturan } from '@/state/pengaturan';
 import { useTema } from '@/tema';
 import { usePapanKetikWeb } from '@/papan-ketik-web';
 import { SinkronSandya } from '@/sandya/Sinkron';
+import { LembarRahinan } from '@/komponen/LembarRahinan';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -42,6 +43,7 @@ function Isi() {
       <Stack
         screenOptions={{ headerShown: false, contentStyle: { backgroundColor: t.w.bg }, animation: t.gerak ? 'default' : 'none' }}
       />
+      <LembarRahinan />
       <SinkronSandya />
     </>
   );

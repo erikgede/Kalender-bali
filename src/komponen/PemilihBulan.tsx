@@ -36,8 +36,6 @@ const NAMA_PANJANG = [
 export const TAHUN_MIN = 1950;
 export const TAHUN_MAX = 2100;
 const TINGGI_ROL = 44;
-/** Tahun yang Purnama/Tilem-nya sudah dari tabel resmi; di luar ini perkiraan. */
-const bertabel = (th: number) => th >= 2026 && th <= 2027;
 
 function useMuncul(dari: number) {
   const { gerak } = useTema();
@@ -208,7 +206,6 @@ export function PemilihBulan({
           <View style={[g.bulat, { backgroundColor: w.tilem, marginLeft: 10 }]} />
           <Text style={g.legendaTeks}>Tilem</Text>
         </View>
-        {!bertabel(th) && <Text style={g.perkiraan}>{tr('Purnama dan Tilem tahun ini masih perkiraan.')}</Text>}
       </ScrollView>
       <Pressable onPress={tutup} accessibilityRole="button" style={g.tutup}>
         <Text style={g.tutupTeks}>{tr('Tutup')}</Text>
@@ -227,7 +224,7 @@ export function PemilihBulan({
   );
 }
 
-/** Roller tahun 1950–2100 di lembar bawah; tahun di luar tabel resmi diberi label perkiraan. */
+/** Roller tahun 1950–2100 di lembar bawah. */
 export function RollerTahun({ awal, pilih, tutup }: { awal: number; pilih: (th: number) => void; tutup: () => void }) {
   const t = useTema();
   const g = useGaya(buatGaya);
@@ -293,7 +290,7 @@ export function RollerTahun({ awal, pilih, tutup }: { awal: number; pilih: (th: 
                     });
                   }}
                   accessibilityRole="button"
-                  accessibilityLabel={`${y}${bertabel(y) ? '' : ', ' + tr('perkiraan')}`}
+                  accessibilityLabel={String(y)}
                   accessibilityState={{ selected: y === th }}
                 >
                   <Text
@@ -301,13 +298,11 @@ export function RollerTahun({ awal, pilih, tutup }: { awal: number; pilih: (th: 
                   >
                     {y}
                   </Text>
-                  {!bertabel(y) && <Text style={g.rolKira}>{tr('perkiraan')}</Text>}
                 </Pressable>
               );
             })}
           </ScrollView>
         </View>
-        <Text style={g.rolCatatan}>{tr('1950–2100 · sudah bertabel: 2026–2027, lainnya perkiraan')}</Text>
       </Animated.View>
     </View>
   );
@@ -387,12 +382,6 @@ const buatGaya = (t: Tema) => {
     },
     bulat: { width: 10, height: 10, borderRadius: 5 },
     legendaTeks: { color: w.fg2, fontSize: t.fs(12) },
-    perkiraan: {
-      textAlign: 'center',
-      color: w.amber,
-      fontSize: t.fs(11),
-      marginBottom: 12,
-    },
     tutup: {
       alignSelf: 'center',
       minWidth: 140,
@@ -455,13 +444,5 @@ const buatGaya = (t: Tema) => {
     },
     rolTahun: { color: w.fg2, fontSize: t.fs(18) },
     rolAktif: { color: w.fg, fontSize: t.fs(22), fontWeight: '700' },
-    rolKira: { color: w.fg2, fontSize: t.fs(11) },
-    rolCatatan: {
-      textAlign: 'center',
-      color: w.fg2,
-      opacity: 0.75,
-      fontSize: t.fs(11),
-      marginTop: 10,
-    },
   });
 };
