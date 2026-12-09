@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Pengaturan</title>
 <script src="./fit.js"></script>
+<script src="./bahasa.js"></script>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -21,12 +22,16 @@ a{color:var(--amber);text-decoration:none}a:hover{color:#FFD27A}
 
     <div style="margin:22px 28px 0;font-size:calc(12px * var(--fs));letter-spacing:0.08em;color:#8E8E93">PENGINGAT</div>
     <div style="margin:6px 16px 0;border-radius:14px;background:var(--card);overflow:hidden">
+      <a href="FiturSandya.dc.html" onClick="{{keFitur}}" style="display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 14px;border-bottom:1px solid var(--line2);font-size:calc(15px * var(--fs));color:var(--fg)"><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span>Alarm Tri Sandya</span><span style="font-size:calc(12px * var(--fs));color:#8E8E93">{{sandyaRingkas}}</span></span><span style="margin-left:auto"></span><svg width="8" height="14" viewBox="0 0 8 14" aria-hidden="true"><path d="M1.5 1.5l5 5.5-5 5.5" stroke="#636366" stroke-width="2" fill="none"></path></svg></a>
       <div style="display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;border-bottom:1px solid var(--line2);font-size:calc(15px * var(--fs))"><span id="lbl-notif">Notifikasi rahinan</span><button role="switch" aria-labelledby="lbl-notif" aria-checked="{{notifOn}}" onClick="{{notifToggle}}" style="color:var(--fg);{{notifTrack}}"><span style="{{notifKnob}}"></span></button></div>
       <a href="FiturPengingat.dc.html" onClick="{{keFitur}}" style="display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;border-bottom:1px solid var(--line2);font-size:calc(15px * var(--fs));color:var(--fg)"><span style="min-width:0">Pengingat per rahinan</span><span style="margin-left:auto;color:#8E8E93;white-space:nowrap">{{waktuP}}</span><svg width="8" height="14" viewBox="0 0 8 14" aria-hidden="true"><path d="M1.5 1.5l5 5.5-5 5.5" stroke="#636366" stroke-width="2" fill="none"></path></svg></a>
     </div>
 
     <div style="margin:22px 28px 0;font-size:calc(12px * var(--fs));letter-spacing:0.08em;color:#8E8E93">TAMPILAN</div>
     <div style="margin:6px 16px 0;border-radius:14px;background:var(--card);overflow:hidden">
+      <div style="display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;border-bottom:1px solid var(--line2);font-size:calc(15px * var(--fs))"><span>Bahasa</span><div role="group" aria-label="Bahasa" style="margin-left:auto;display:flex;background:var(--line2);border-radius:9px;padding:2px">
+          <sc-for list="{{bahasa}}" as="o" hint-placeholder-count="2"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="color:var(--fg);{{o.style}}">{{o.nama}}</button></sc-for>
+        </div></div>
       <div style="display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;border-bottom:1px solid var(--line2);font-size:calc(15px * var(--fs))"><span>Tema</span><div role="group" aria-label="Tema" style="margin-left:auto;display:flex;background:var(--line2);border-radius:9px;padding:2px">
           <sc-for list="{{tema}}" as="o" hint-placeholder-count="2"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="color:var(--fg);{{o.style}}">{{o.nama}}</button></sc-for>
         </div></div>
@@ -107,6 +112,10 @@ class Component extends DCLogic {
       tema: seg('tema', ['Gelap', 'Terang'], 'Gelap'),
       huruf: seg('huruf', ['A', 'A+', 'A++'], this.props.huruf || 'A'),
       ejaan: seg('ejaan', ['Kliwon', 'Keliwon'], 'Kliwon'),
+      bahasa: ['Indonesia', 'English'].map((nama) => { let cur = 'id'; try { cur = window.localStorage.getItem('kb-bahasa') || 'id'; } catch (e) {} const kode = nama === 'English' ? 'en' : 'id', on = cur === kode;
+        return { nama, on: String(on), pick: () => { try { window.localStorage.setItem('kb-bahasa', kode); window.dispatchEvent(new Event('storage')); window.dispatchEvent(new Event('kb-bahasa')); } catch (e) {} this.setState({ bhs: kode }); },
+          style: 'height:30px;padding:0 12px;border:none;border-radius:7px;font:inherit;font-size:calc(13px * var(--fs));' + (on ? 'background:var(--seg);color:var(--fg);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,0.25)' : 'background:transparent;color:var(--fg2)') }; }),
+      sandyaRingkas: (() => { let c = {}; try { c = JSON.parse(window.localStorage.getItem('kb-sandya') || '{}') || {}; } catch (e) {} const B = { pagi: '06:00', siang: '12:00', sore: '18:00' }; const on = ['pagi', 'siang', 'sore'].filter((k) => c[k] && c[k].nyala).map((k) => (c[k] && c[k].jam) || B[k]); return on.length ? on.join(' · ') : 'Mati'; })(),
       ...sw('anim', this.props.animasi === undefined ? true : (this.props.animasi === true || this.props.animasi === 'true')), ...sw('notif', true), ...sw('indr', true), ...sw('indl', true)
     };
   }
