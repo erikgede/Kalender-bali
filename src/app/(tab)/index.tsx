@@ -126,7 +126,7 @@ export default function Beranda() {
   const [tinggi, setTinggi] = useState(0);
   const [tahan, setTahan] = useState(false);
   const gerak = t.gerak;
-  const { petunjukUlang } = usePengaturan();
+  const { petunjukUlang, indikatorRahinan, indikatorLibur } = usePengaturan();
 
   // Info gestur geser tampil sekali saat pertama buka (atau setelah "Ulang" di Pengaturan).
   const [infoGeser, setInfoGeser] = useState(false);
@@ -210,7 +210,11 @@ export default function Beranda() {
 
   const purnama = h.sasih.purnama;
   const tilem = h.sasih.tilem;
-  const titikRahinan = h.rahinan.filter((r) => r.jenis !== 'bulan');
+  // Sama dengan mode bulan: kuning = rahinan (satu titik per rahinan), merah = libur nasional/cuti bersama; ikut sakelar Pengaturan.
+  const titik = [
+    ...(indikatorRahinan ? h.rahinan.slice(0, 4).map((r) => ({ k: r.nama, warna: w.amber })) : []),
+    ...(indikatorLibur && h.libur.length ? [{ k: 'libur', warna: w.tilem }] : []),
+  ];
 
   const lebarPanggung = mendatar ? lebar + 44 : width;
   const panggung = (
@@ -287,14 +291,14 @@ export default function Beranda() {
               {namaBulanPendek(tanggal.bulan - 1)}-{String(tanggal.tahun % 100).padStart(2, '0')}
             </Text>
             <View style={[gaya.titikBaris, { gap: 7 * s, marginTop: 3 * s }]}>
-              {titikRahinan.slice(0, 4).map((r) => (
+              {titik.map((d) => (
                 <View
-                  key={r.nama}
+                  key={d.k}
                   style={{
                     width: 8 * s,
                     height: 8 * s,
                     borderRadius: 4 * s,
-                    backgroundColor: w.merah,
+                    backgroundColor: d.warna,
                   }}
                 />
               ))}
