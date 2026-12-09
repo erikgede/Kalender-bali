@@ -39,8 +39,8 @@
         "expo-splash-screen",
         {
           "backgroundColor": "#000000",
-          "image": "./assets/logo.png",
-          "imageWidth": 96
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 140
         }
       ],
       [
@@ -54,6 +54,8 @@
       [
         "expo-notifications",
         {
+          "icon": "./assets/notification-icon.png",
+          "color": "#F5B83D",
           "sounds": [
             "./assets/audio/tri_sandya_normal.wav",
             "./assets/audio/tri_sandya_pelan.wav",
