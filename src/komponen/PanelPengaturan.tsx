@@ -19,6 +19,27 @@ export function PanelPengaturan({ tutup }: { tutup: () => void }) {
   return (
     <Lembar judul="Pengaturan" tutup={tutup} mengambang>
       <ScrollView contentContainerStyle={{ paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
+        <JudulBagian>Pengingat</JudulBagian>
+        <Kelompok>
+          <Baris
+            judul="Alarm Tri Sandya"
+            sub={ringkasSandya(p.triSandya)}
+            chevron
+            onPress={() => bukaFitur('/fitur/tri-sandya', 'atur')}
+          />
+          <Baris
+            judul="Notifikasi rahinan"
+            kanan={<Saklar label="Notifikasi rahinan" nyala={p.notifikasi} ubah={(notifikasi) => p.ubah({ notifikasi })} />}
+          />
+          <Baris
+            judul="Pengingat per rahinan"
+            akhir
+            chevron
+            kanan={<Text style={{ color: t.w.abu, fontSize: t.fs(14) }}>{tr(p.waktuPengingat)}</Text>}
+            onPress={() => bukaFitur('/fitur/pengingat', 'atur')}
+          />
+        </Kelompok>
+
         <JudulBagian>Tampilan</JudulBagian>
         <Kelompok>
           <Baris
@@ -57,7 +78,7 @@ export function PanelPengaturan({ tutup }: { tutup: () => void }) {
           />
         </Kelompok>
 
-        <JudulBagian>Mode bulan</JudulBagian>
+        <JudulBagian>Kalender</JudulBagian>
         <Kelompok>
           <Baris
             judul="Indikator rahinan"
@@ -73,7 +94,6 @@ export function PanelPengaturan({ tutup }: { tutup: () => void }) {
           <Baris
             judul="Indikator libur nasional"
             sub="Titik merah, termasuk cuti bersama"
-            akhir
             kanan={
               <Saklar
                 label="Indikator libur nasional"
@@ -82,10 +102,6 @@ export function PanelPengaturan({ tutup }: { tutup: () => void }) {
               />
             }
           />
-        </Kelompok>
-
-        <JudulBagian>Ejaan</JudulBagian>
-        <Kelompok>
           <Baris
             judul="Ejaan"
             akhir
@@ -95,42 +111,25 @@ export function PanelPengaturan({ tutup }: { tutup: () => void }) {
           />
         </Kelompok>
 
-        <JudulBagian>Pengingat</JudulBagian>
-        <Kelompok>
-          <Baris
-            judul="Notifikasi rahinan"
-            kanan={<Saklar label="Notifikasi rahinan" nyala={p.notifikasi} ubah={(notifikasi) => p.ubah({ notifikasi })} />}
-          />
-          <Baris
-            judul="Pengingat per rahinan"
-            akhir
-            chevron
-            kanan={<Text style={{ color: t.w.abu, fontSize: t.fs(14) }}>{tr(p.waktuPengingat)}</Text>}
-            onPress={() => bukaFitur('/fitur/pengingat', 'atur')}
-          />
-        </Kelompok>
-
-        <JudulBagian>Puja Tri Sandya</JudulBagian>
-        <Kelompok>
-          <Baris
-            judul="Alarm Tri Sandya"
-            sub={ringkasSandya(p.triSandya)}
-            akhir
-            chevron
-            onPress={() => bukaFitur('/fitur/tri-sandya', 'atur')}
-          />
-        </Kelompok>
-
-        <JudulBagian>Privasi</JudulBagian>
+        <JudulBagian>Info</JudulBagian>
         <Kelompok>
           <Baris
             judul="Kebijakan Privasi"
             sub="Data Anda tetap di HP, tanpa akun dan pelacak"
             chevron
-            akhir
             onPress={() => bukaFitur('/fitur/privasi', 'atur')}
           />
+          <Baris
+            judul="Tentang aplikasi"
+            sub="Kontak dan beri nilai"
+            chevron
+            akhir
+            onPress={() => bukaFitur('/fitur/tentang', 'atur')}
+          />
         </Kelompok>
+        <Text style={{ marginTop: 14, marginHorizontal: 28, color: t.w.abu, fontSize: t.fs(12) }}>
+          Bli Bali · Kalender Bali {tr('Versi')} 0.1{process.env.EXPO_PUBLIC_BUILD ? ` · build ${process.env.EXPO_PUBLIC_BUILD}` : ''}
+        </Text>
       </ScrollView>
     </Lembar>
   );
