@@ -15,9 +15,9 @@ export default function TataLetakTab() {
   const { panel, setPanel, menu, tambah, setTambah } = useKalender();
   const { w } = useTema();
   const { top: atas, bottom: bawah } = useSafeAreaInsets();
-  const { mendatar, kiri } = useTataLetak();
+  const { mendatar, kiri, tepiKanan } = useTataLetak();
   // Mendatar: panel, daftar dan dock berada di kolom kanan; ring/grid di kolom kiri tidak pernah tertutup.
-  const kolomKanan = mendatar ? { left: kiri, bottom: TINGGI_DOCK_MENDATAR + bawah } : null;
+  const kolomKanan = mendatar ? { left: kiri, right: tepiKanan - 8, bottom: TINGGI_DOCK_MENDATAR + bawah } : null;
   // Kembali dari layar fitur (mis. Tentang lewat logo): beranda/bulan masuk dari kiri seperti demo.
   const masuk = useMasukLayar(null);
   return (
@@ -53,7 +53,7 @@ export default function TataLetakTab() {
           <TabTrigger name="bulan" href="/bulan" />
         </TabList>
         {mendatar ? (
-          <View style={[gaya.dockMendatar, { left: kiri }]} pointerEvents="box-none">
+          <View style={[gaya.dockMendatar, { left: kiri, right: tepiKanan - 10 }]} pointerEvents="box-none">
             <Dock />
           </View>
         ) : (
