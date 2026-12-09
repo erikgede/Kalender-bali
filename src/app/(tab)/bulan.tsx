@@ -8,7 +8,7 @@ import { hariDalamMinggu, hitungHari, jumlahHariBulan, nomorHari, samaTanggal, t
 import { BilahAtas } from '@/komponen/BilahAtas';
 import { useKalender } from '@/state/kalender';
 import { useMendatar } from '@/tata-letak';
-import { useEja } from '@/state/pengaturan';
+import { useEja, usePengaturan } from '@/state/pengaturan';
 import { useGaya, useTema, type Tema } from '@/tema';
 import { bahasaAktif, namaBulan, namaHari, namaHariPendek, tr } from '@/bahasa';
 
@@ -20,6 +20,7 @@ export default function Bulan() {
   const w = t.w;
   const gaya = useGaya(buatGaya);
   const eja = useEja();
+  const { indikatorRahinan, indikatorLibur } = usePengaturan();
   const [bulan, setBulan] = useState({
     tahun: tanggal.tahun,
     bulan: tanggal.bulan,
@@ -148,8 +149,9 @@ export default function Bulan() {
             const luar = h.tanggal.bulan !== bulan.bulan;
             const kini = samaTanggal(h.tanggal, hariIni);
             const dipilih = samaTanggal(h.tanggal, pilih);
-            const merah = r === 0 || h.libur.some((l) => !l.cutiBersama);
-            const titik = h.rahinan.some((x) => x.jenis !== 'bulan');
+            const merah = r === 0 || (indikatorLibur && h.libur.some((l) => !l.cutiBersama));
+            const titikRahinan = indikatorRahinan && h.rahinan.length > 0;
+            const titikLibur = indikatorLibur && h.libur.length > 0;
             return (
               <Pressable
                 key={r}
@@ -187,7 +189,10 @@ export default function Bulan() {
                     />
                   )}
                 </View>
-                <View style={[gaya.titik, { opacity: titik ? (luar ? 0.3 : 1) : 0 }]} />
+                <View style={[gaya.titikBaris, luar && { opacity: 0.3 }]}>
+                  {titikRahinan && <View style={[gaya.titik, gaya.titikRahinan]} />}
+                  {titikLibur && <View style={[gaya.titik, gaya.titikLibur]} />}
+                </View>
               </Pressable>
             );
           })}
@@ -263,8 +268,18 @@ export default function Bulan() {
         <Text style={gaya.legendaTeks}>Purnama</Text>
         <View style={[gaya.bulatLegenda, { backgroundColor: w.tilem }]} />
         <Text style={gaya.legendaTeks}>Tilem</Text>
-        <View style={[gaya.titik, { opacity: 1 }]} />
-        <Text style={gaya.legendaTeks}>{tr('Rahinan')}</Text>
+        {indikatorRahinan && (
+          <>
+            <View style={[gaya.titik, gaya.titikRahinan]} />
+            <Text style={gaya.legendaTeks}>{tr('Rahinan')}</Text>
+          </>
+        )}
+        {indikatorLibur && (
+          <>
+            <View style={[gaya.titik, gaya.titikLibur]} />
+            <Text style={gaya.legendaTeks}>{tr('Libur')}</Text>
+          </>
+        )}
       </View>
     </ScrollView>
   );
@@ -430,13 +445,10 @@ const buatGaya = (t: Tema) => {
       height: 8,
       borderRadius: 4,
     },
-    titik: {
-      width: 4,
-      height: 4,
-      borderRadius: 2,
-      backgroundColor: w.merah,
-      marginTop: 2,
-    },
+    titikBaris: { flexDirection: 'row', gap: 3, height: 5, marginTop: 2 },
+    titik: { width: 5, height: 5, borderRadius: 2.5 },
+    titikRahinan: { backgroundColor: w.amber },
+    titikLibur: { backgroundColor: w.tilem },
     panel: { flex: 1, paddingHorizontal: 16, paddingTop: 12 },
     panelJudul: {
       color: w.fg,

@@ -63,9 +63,9 @@ a{color:var(--amber);text-decoration:none}a:hover{color:#FFD27A}
         <sc-for list="{{k.sel}}" as="c" hint-placeholder-count="7">
           <button onClick="{{c.pick}}" aria-label="{{c.label}}" style="color:var(--fg);height:50px;border:none;border-bottom:1px solid var(--line);background:transparent;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:inherit">
             <div style="position:relative"><div style="{{c.numStyle}}">{{c.num}}</div><div style="position:absolute;top:-1px;right:-4px;{{c.bulanDot}}"></div></div>
-            <div style="display:flex;gap:2px;height:4px">
+            <div style="display:flex;gap:3px;height:5px;{{c.dotsStyle}}">
               <sc-for list="{{c.dots}}" as="d" hint-placeholder-count="1">
-                <span style="width:4px;height:4px;border-radius:50%;background:#FF453A;display:inline-block"></span>
+                <span style="width:5px;height:5px;border-radius:50%;background:{{d.warna}};display:inline-block"></span>
               </sc-for>
             </div>
           </button>
@@ -96,7 +96,8 @@ a{color:var(--amber);text-decoration:none}a:hover{color:#FFD27A}
   <div style="margin:8px 16px 0;display:flex;gap:14px;font-size:calc(11px * var(--fs));color:#8E8E93">
     <span><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--purnama)"></span> Purnama</span>
     <span><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#FF453A"></span> Tilem</span>
-    <span><span style="display:inline-block;width:4px;height:4px;border-radius:50%;background:#FF453A"></span> Rahinan (titik kecil di bawah)</span>
+    <sc-if value="{{indR}}" hint-placeholder-val="{{ true }}"><span><span style="display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--amber)"></span> Rahinan</span></sc-if>
+    <sc-if value="{{indL}}" hint-placeholder-val="{{ true }}"><span><span style="display:inline-block;width:5px;height:5px;border-radius:50%;background:#FF453A"></span> Libur</span></sc-if>
   </div>
 
   <nav style="margin:auto 10px 18px;height:74px;border-radius:30px;border:1.5px solid var(--line3);display:flex;justify-content:space-around;align-items:center">
@@ -328,7 +329,10 @@ class Component extends DCLogic {
     const HARI = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
     const BHATARA = ['Yama','Mahadewa','Mahayekti','Langsur','Bayu','Candra','Asmara','Maharesi','Sambu','Gana','Kamajaya','Indra','Kala','Brahma','Guritna','Tantra','Wisnu','Suranggana','Siwa','Basuki','Sakri','Kuwera','Citragotra','Bisma','Durga','Singajanma','Sri','Sadana','Sakri','Antaboga'];
     const INGKEL = ['Wong','Sato','Mina','Manuk','Taru','Buku'];
-    const LIBUR = {'2026-12-25':'Hari Raya Natal','2027-01-01':'Tahun Baru Masehi'};
+    const LIBUR = {}; { const D = { '2026': [['01-01','Tahun Baru 2026 Masehi','L'],['01-16','Isra Mikraj Nabi Muhammad saw.','L'],['02-16','Tahun Baru Imlek 2577 Kongzili','C'],['02-17','Tahun Baru Imlek 2577 Kongzili','L'],['03-18','Hari Suci Nyepi (Tahun Baru Saka 1948)','C'],['03-19','Hari Suci Nyepi (Tahun Baru Saka 1948)','L'],['03-20','Idulfitri 1447 H','C'],['03-21','Idulfitri 1447 H','L'],['03-22','Idulfitri 1447 H','L'],['03-23','Idulfitri 1447 H','C'],['03-24','Idulfitri 1447 H','C'],['04-03','Wafat Yesus Kristus','L'],['04-05','Kebangkitan Yesus Kristus (Paskah)','L'],['05-01','Hari Buruh Internasional','L'],['05-14','Kenaikan Yesus Kristus','L'],['05-15','Kenaikan Yesus Kristus','C'],['05-27','Iduladha 1447 H','L'],['05-28','Iduladha 1447 H','C'],['05-31','Hari Raya Waisak 2570 BE','L'],['06-01','Hari Lahir Pancasila','L'],['06-16','1 Muharam Tahun Baru Islam 1448 H','L'],['08-17','Proklamasi Kemerdekaan','L'],['08-25','Maulid Nabi Muhammad saw.','L'],['12-24','Kelahiran Yesus Kristus','C'],['12-25','Kelahiran Yesus Kristus','L']],
+        '2027': [['01-01','Tahun Baru 2027 Masehi','L'],['01-05','Isra Mikraj Nabi Muhammad saw.','L'],['02-05','Tahun Baru Imlek 2578 Kongzili','C'],['02-06','Tahun Baru Imlek 2578 Kongzili','L'],['03-08','Hari Suci Nyepi (Tahun Baru Saka 1949)','L'],['03-09','Idulfitri 1448 H','C'],['03-10','Idulfitri 1448 H','L'],['03-11','Idulfitri 1448 H','L'],['03-12','Idulfitri 1448 H','C'],['03-15','Idulfitri 1448 H','C'],['03-25','Wafat Yesus Kristus','C'],['03-26','Wafat Yesus Kristus','L'],['03-28','Kebangkitan Yesus Kristus (Paskah)','L'],['05-01','Hari Buruh Internasional','L'],['05-06','Kenaikan Yesus Kristus','L'],['05-17','Iduladha 1448 H','L'],['05-18','Iduladha 1448 H','C'],['05-19','Waisak 2571 BE','C'],['05-20','Hari Raya Waisak 2571 BE','L'],['06-01','Hari Lahir Pancasila','L'],['06-06','1 Muharam Tahun Baru Islam 1449 H','L'],['08-15','Maulid Nabi Muhammad saw.','L'],['08-17','Proklamasi Kemerdekaan','L'],['12-24','Kelahiran Yesus Kristus','C'],['12-25','Kelahiran Yesus Kristus','L'],['12-26','Isra Mikraj Nabi Muhammad saw.','L']] }; Object.keys(D).forEach((th) => D[th].forEach((x) => { const k = th + '-' + x[0]; LIBUR[k] = (LIBUR[k] ? LIBUR[k] + ', ' : '') + x[1] + (x[2] === 'C' ? ' (cuti bersama)' : ''); if (x[2] === 'L') LIBUR[k + 'L'] = 1; })); }
+    const ind = (k) => { try { return window.localStorage.getItem(k) !== '0'; } catch (e) { return true; } };
+    const indR = ind('kb-ind-rahinan'), indL = ind('kb-ind-libur');
     const now = new Date();
     const todayKey = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate();
     const st = this.state || {};
@@ -356,8 +360,7 @@ class Component extends DCLogic {
         const pur = h.rahinan.some((r) => r.indexOf('Purnama') === 0), til = h.rahinan.some((r) => r.indexOf('Tilem') === 0);
         const iso = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
         const libur = LIBUR[iso];
-        const others = h.rahinan.filter((r) => r.indexOf('Purnama') !== 0 && r.indexOf('Tilem') !== 0);
-        let color = inMonth ? ((d === 0 || libur) ? '#FF6B60' : 'var(--fg)') : 'var(--line3)';
+        let color = inMonth ? ((d === 0 || (indL && LIBUR[iso + 'L'])) ? '#FF6B60' : 'var(--fg)') : 'var(--line3)';
         let bg = 'transparent';
         let ring = 'none';
         if (isToday) { bg = 'var(--fg)'; color = 'var(--bg)'; } else if (isPick) { ring = 'inset 0 0 0 1.5px var(--fg)'; }
@@ -366,7 +369,7 @@ class Component extends DCLogic {
           label: HARI[d] + ' ' + dt.getDate() + ' ' + BULAN[dt.getMonth()],
           numStyle: 'width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:calc(17px * var(--fs));font-weight:' + (isToday || isPick ? 700 : 400) + ';color:' + color + ';background:' + bg + ';box-shadow:' + ring,
           bulanDot: 'width:9px;height:9px;box-sizing:border-box;border-radius:50%;' + (pur ? 'background:var(--purnama);border:1.5px solid var(--bg)' : til ? 'background:#FF453A;border:1.5px solid var(--bg)' : '') + (inMonth ? '' : ';opacity:0.35'),
-          dots: inMonth ? others.slice(0, 3).map(() => ({})) : [],
+          dots: [].concat(indR && h.rahinan.length ? [{ warna: 'var(--amber)' }] : [], indL && libur ? [{ warna: '#FF453A' }] : []), dotsStyle: inMonth ? '' : 'opacity:0.35',
           pick: () => { const lompat = () => { try { window.localStorage.setItem('kb-lompat', JSON.stringify({ key, t: Date.now() })); window.dispatchEvent(new Event('storage')); } catch (e) {} const a = document.getElementById('kb-ke-beranda'); if (a) a.click(); }; const t = Date.now(), l = this.ketukAkhir; this.ketukAkhir = { key, t }; if (l && l.key === key && t - l.t < 400) { this.ketukAkhir = null; lompat(); } else this.setState({ pilih: key }); },
         });
       }
@@ -376,7 +379,7 @@ class Component extends DCLogic {
     const ph = this.hitung(pilih);
     const pdt = new Date(p[0], p[1] - 1, p[2]);
     const isoP = p[0] + '-' + String(p[1]).padStart(2, '0') + '-' + String(p[2]).padStart(2, '0');
-    const acara = ph.rahinan.map((nama) => ({ nama, warna: nama.indexOf('Purnama') === 0 ? 'var(--purnama)' : '#FF453A' }));
+    const acara = ph.rahinan.map((nama) => ({ nama, warna: nama.indexOf('Purnama') === 0 ? 'var(--purnama)' : nama.indexOf('Tilem') === 0 ? '#FF453A' : 'var(--amber)' }));
     if (LIBUR[isoP]) acara.push({ nama: LIBUR[isoP], warna: '#FF6B60' });
     return {
       temaCss, masukAnim: this.arahMasuk(),
@@ -425,7 +428,7 @@ class Component extends DCLogic {
       hiniW: pilih !== todayKey ? 600 : 400,
       pilihJudul: HARI[pdt.getDay()] + ', ' + p[2] + ' ' + BULAN[p[1] - 1] + ' ' + p[0],
       pilihWara: ph.wara[6] + ' ' + ph.wara[4] + ' ' + ph.wuku + ' · Urip ' + ph.urip,
-      pilihAcara: acara, kosong: acara.length === 0,
+      pilihAcara: acara, kosong: acara.length === 0, indR, indL,
       prev: () => this.setState({ off: off - 1, pilih: null }),
       next: () => this.setState({ off: off + 1, pilih: null }),
       goToday: () => this.setState({ off: 0, pilih: null }),

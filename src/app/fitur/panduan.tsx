@@ -5,7 +5,8 @@ import { useEja } from '@/state/pengaturan';
 const BACA = [
   ['3 ring', 'Dalam merah = Triwara, tengah putih = Pancawara, luar kuning = Saptawara'],
   ['10 ring', 'Ring 1 paling dalam = Ekawara, ring 10 paling luar = Dasawara; nomor label sama dengan urutan ring'],
-  ['Titik merah kecil di bawah tanggal', 'Satu titik = satu rahinan pada hari itu'],
+  ['Titik kuning di bawah tanggal', 'Ada rahinan pada hari itu (mode bulan)'],
+  ['Titik merah di bawah tanggal', 'Libur nasional atau cuti bersama (mode bulan)'],
   ['Lingkaran putih di atas tanggal', 'Purnama (bulan penuh)'],
   ['Lingkaran merah di atas tanggal', 'Tilem (bulan mati)'],
   ['Wuku di bawah ring', 'Wuku yang berjalan (30 wuku x 7 hari = 210 hari)'],
