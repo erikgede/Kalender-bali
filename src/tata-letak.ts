@@ -7,6 +7,8 @@ import { BIDANG } from '@/tema';
 export const TINGGI_DOCK_MENDATAR = 60;
 /** Ruang di bawah bidang ring untuk label "Wuku ..." di 10 ring. */
 export const RUANG_WUKU = 30;
+/** Jarak minimal dari tepi kiri/kanan saat mendatar, di luar area aman (kamera/poni iPhone, navigasi Android). */
+export const TEPI_MENDATAR = 16;
 
 /**
  * Mendatar = layar lebih lebar dari tingginya (HP dimiringkan, tablet mendatar, jendela web lebar).
@@ -20,11 +22,14 @@ export function useTataLetak() {
   const papan = usePapanKetikWeb();
   const tinggi = height + papan;
   const mendatar = width > tinggi * 1.15;
-  // Lebar kolom kiri: ring setinggi layar yang terlihat, paling lebar 58% layar.
+  // Dua kolom sama lebar (50/50). Tepi kiri/kanan = area aman + jarak minimal.
+  const tepiKiri = sisi.left + TEPI_MENDATAR;
+  const tepiKanan = sisi.right + TEPI_MENDATAR;
+  const kiri = mendatar ? Math.round(width / 2) : 0;
   const ruangTinggi = tinggi - sisi.top - sisi.bottom - 16 - RUANG_WUKU;
-  const lebarRing = Math.max(160, Math.min(width * 0.58 - 16, (ruangTinggi * BIDANG.lebar) / BIDANG.tinggi));
-  const kiri = mendatar ? Math.round(lebarRing + 16 + sisi.left) : 0;
-  return { mendatar, kiri, lebarRing };
+  const ruangLebar = kiri - tepiKiri - TEPI_MENDATAR / 2;
+  const lebarRing = Math.max(160, Math.min(ruangLebar, (ruangTinggi * BIDANG.lebar) / BIDANG.tinggi));
+  return { mendatar, kiri, lebarRing, tepiKiri, tepiKanan };
 }
 
 /** true bila tata letak dua kolom (mendatar) dipakai. */

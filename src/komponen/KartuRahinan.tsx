@@ -87,7 +87,7 @@ export function KartuRahinan({ hari, geser, lompat }: Props) {
   const eja = useEja();
   const bhs = bahasaAktif();
   const bawah = useSafeAreaInsets().bottom;
-  const { mendatar, kiri } = useTataLetak();
+  const { mendatar, kiri, tepiKanan } = useTataLetak();
   const tinggiLayar = useWindowDimensions().height;
   const { indikatorLibur } = usePengaturan();
   const { judul, kapan, isi, k } = useMemo(() => {
@@ -243,7 +243,7 @@ export function KartuRahinan({ hari, geser, lompat }: Props) {
           style={[
             gaya.dialog,
             mendatar
-              ? { left: kiri + 12, right: 12, bottom: bawah + TINGGI_DOCK_MENDATAR + 6 }
+              ? { left: kiri + 12, right: tepiKanan, bottom: bawah + TINGGI_DOCK_MENDATAR + 6 }
               : { bottom: bawah + 104 },
           ]}
           accessibilityViewIsModal

@@ -179,7 +179,7 @@ export default function Beranda() {
   // Bidang ring diskalakan agar muat di lebar dan tinggi layar yang benar-benar terlihat.
   // Tegak: ring di atas, kartu di bawah. Mendatar (HP dimiringkan, web lebar): ring setinggi layar di kolom kiri,
   // bilah atas, kartu rahinan dan dock di kolom kanan.
-  const { mendatar, kiri, lebarRing } = useTataLetak();
+  const { mendatar, kiri, lebarRing, tepiKiri, tepiKanan } = useTataLetak();
   const lebarMaks = Math.min(width, 520);
   const sisaTinggi = tinggi - TINGGI_ATAS - RUANG_KARTU;
   const lebar = mendatar
@@ -210,7 +210,7 @@ export default function Beranda() {
   const purnama = h.sasih.purnama;
   const tilem = h.sasih.tilem;
 
-  const lebarPanggung = mendatar ? kiri : width;
+  const lebarPanggung = mendatar ? lebarRing : width;
   const panggung = (
     <View
       style={{
@@ -353,8 +353,8 @@ export default function Beranda() {
     >
       {mendatar ? (
         <View style={gaya.baris}>
-          <View style={[gaya.kolomRing, { width: kiri, paddingBottom: RUANG_WUKU }]}>{panggung}</View>
-          <View style={[gaya.kolomKanan, { paddingBottom: TINGGI_DOCK_MENDATAR + bawahAman }]}>
+          <View style={[gaya.kolomRing, { width: kiri, paddingBottom: RUANG_WUKU, paddingLeft: tepiKiri - 8 }]}>{panggung}</View>
+          <View style={[gaya.kolomKanan, { paddingBottom: TINGGI_DOCK_MENDATAR + bawahAman, paddingRight: tepiKanan - 8 }]}>
             <BilahAtas />
             {bawah}
           </View>

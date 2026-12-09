@@ -27,7 +27,7 @@ export default function Bulan() {
     bulan: tanggal.bulan,
   });
   const [pilih, setPilih] = useState<Tanggal>(tanggal);
-  const { mendatar, kiri } = useTataLetak();
+  const { mendatar, kiri, tepiKiri, tepiKanan } = useTataLetak();
   const [pemilih, setPemilih] = useState<'bulan' | 'tahun' | null>(null);
   const [tinggi, setTinggi] = useState(0);
   // Tinggi baris menyesuaikan layar yang terlihat: tegak menyisakan ruang panel tanggal, mendatar memenuhi tinggi.
@@ -35,16 +35,17 @@ export default function Bulan() {
   const tKepala = mendatar ? 34 : 44;
   const tKaki = mendatar ? 18 : 26;
   // Mendatar: grid di kolom kiri dengan proporsi sel seperti tegak (lebar sel ≈ 1,1 x tinggi), setinggi layar.
-  const lebarSel = (kiri - 60) / 6;
+  // Judul bulan pindah ke kolom kanan, jadi grid memakai seluruh tinggi layar.
+  const lebarSel = (kiri - tepiKiri - 8 - 52) / 6;
   const tBaris = !tinggi
     ? 50
     : mendatar
-      ? jepit(Math.min((tinggi - 56 - tKepala - tKaki) / 7, lebarSel / 1.1), 24, 110)
+      ? jepit(Math.min((tinggi - 16 - tKepala - tKaki) / 7, lebarSel / 1.1), 20, 110)
       : jepit((tinggi - 64 - 70 - tKepala - tKaki - 150) / 7, 34, 50);
   // Sel besar (web lebar): angka ikut membesar.
   const skalaSel = mendatar ? Math.max(0.85, tBaris / 50) : 1;
   const tAngka = mendatar ? Math.min(tBaris - 4, 32 * skalaSel) : Math.min(32, tBaris - 4);
-  const lebarGrid = mendatar ? Math.min(kiri - 8, 52 + 6 * tBaris * 1.1) : undefined;
+  const lebarGrid = mendatar ? Math.min(kiri - tepiKiri - 8, 52 + 6 * tBaris * 1.1) : undefined;
 
   // Ganti bulan: tanggal terpilih pindah ke hari ini (bila di bulan itu) atau tanggal 1, seperti demo.
   useEffect(() => {
@@ -296,14 +297,12 @@ export default function Bulan() {
     >
       {mendatar ? (
         <View style={{ flex: 1, flexDirection: 'row' }}>
-          <View style={{ width: kiri, justifyContent: 'center', alignItems: 'center' }}>
-            <View style={{ width: lebarGrid }}>
-              {kepala}
-              {grid}
-            </View>
+          <View style={{ width: kiri, paddingLeft: tepiKiri, paddingRight: 8, justifyContent: 'center', alignItems: 'center' }}>
+            <View style={{ width: lebarGrid }}>{grid}</View>
           </View>
-          <View style={{ flex: 1, paddingBottom: TINGGI_DOCK_MENDATAR + bawahAman }}>
+          <View style={{ flex: 1, paddingBottom: TINGGI_DOCK_MENDATAR + bawahAman, paddingRight: tepiKanan - 8 }}>
             <BilahAtas />
+            {kepala}
             {panel}
           </View>
         </View>
