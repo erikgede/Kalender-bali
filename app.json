@@ -2,6 +2,7 @@
   "expo": {
     "name": "Kalender Bali",
     "slug": "kalender-bali",
+    "owner": "bli-bali",
     "version": "0.1.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
