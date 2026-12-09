@@ -8,14 +8,16 @@ import { PanelCari } from '@/komponen/PanelCari';
 import { PanelPengaturan } from '@/komponen/PanelPengaturan';
 import { PanelTambah } from '@/komponen/PanelTambah';
 import { useKalender } from '@/state/kalender';
-import { useMendatar } from '@/tata-letak';
+import { TINGGI_DOCK_MENDATAR, useTataLetak } from '@/tata-letak';
 import { useTema } from '@/tema';
 
 export default function TataLetakTab() {
   const { panel, setPanel, menu, tambah, setTambah } = useKalender();
   const { w } = useTema();
-  const atas = useSafeAreaInsets().top;
-  const mendatar = useMendatar();
+  const { top: atas, bottom: bawah } = useSafeAreaInsets();
+  const { mendatar, kiri } = useTataLetak();
+  // Mendatar: panel, daftar dan dock berada di kolom kanan; ring/grid di kolom kiri tidak pernah tertutup.
+  const kolomKanan = mendatar ? { left: kiri, bottom: TINGGI_DOCK_MENDATAR + bawah } : null;
   // Kembali dari layar fitur (mis. Tentang lewat logo): beranda/bulan masuk dari kiri seperti demo.
   const masuk = useMasukLayar(null);
   return (
@@ -28,7 +30,7 @@ export default function TataLetakTab() {
           {/* Panel Cari / Pengaturan mengambang di atas dock; layar di belakang tidak bergeser. */}
           {panel && (
             <View
-              style={[StyleSheet.absoluteFill, mendatar ? gaya.panelMendatar : { top: atas + 150 }, { alignItems: 'center' }]}
+              style={[StyleSheet.absoluteFill, mendatar ? [gaya.panelMendatar, kolomKanan] : { top: atas + 150 }, { alignItems: 'center' }]}
               pointerEvents="box-none"
             >
               <View style={gaya.panelLebar} pointerEvents="box-none">
@@ -38,7 +40,7 @@ export default function TataLetakTab() {
           )}
           {/* Panel + juga mengambang di atas dock, sama seperti Cari dan Pengaturan (dock tetap terlihat). */}
           {tambah && !panel && (
-            <View style={[StyleSheet.absoluteFill, { alignItems: 'center' }]} pointerEvents="box-none">
+            <View style={[StyleSheet.absoluteFill, kolomKanan, { alignItems: 'center' }]} pointerEvents="box-none">
               <View style={gaya.panelLebar} pointerEvents="box-none">
                 <PanelTambah tutup={() => setTambah(false)} />
               </View>
@@ -50,7 +52,13 @@ export default function TataLetakTab() {
           <TabTrigger name="index" href="/" />
           <TabTrigger name="bulan" href="/bulan" />
         </TabList>
-        <Dock />
+        {mendatar ? (
+          <View style={[gaya.dockMendatar, { left: kiri }]} pointerEvents="box-none">
+            <Dock />
+          </View>
+        ) : (
+          <Dock />
+        )}
       </Tabs>
       {menu && <MenuSamping />}
     </View>
@@ -61,5 +69,6 @@ const gaya = StyleSheet.create({
   akar: { flex: 1 },
   sembunyi: { display: 'none' },
   panelMendatar: { top: 6 },
+  dockMendatar: { position: 'absolute', right: 0, bottom: 0 },
   panelLebar: { flex: 1, width: '100%', maxWidth: 560 },
 });

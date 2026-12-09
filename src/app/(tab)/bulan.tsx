@@ -8,7 +8,7 @@ import { hariDalamMinggu, hitungHari, jumlahHariBulan, nomorHari, samaTanggal, t
 import { BilahAtas } from '@/komponen/BilahAtas';
 import { BarisTitik } from '@/komponen/BarisTitik';
 import { useKalender } from '@/state/kalender';
-import { useMendatar } from '@/tata-letak';
+import { TINGGI_DOCK_MENDATAR, useTataLetak } from '@/tata-letak';
 import { useEja, usePengaturan } from '@/state/pengaturan';
 import { useGaya, useTema, type Tema } from '@/tema';
 import { bahasaAktif, namaBulan, namaHari, namaHariPendek, tr } from '@/bahasa';
@@ -16,7 +16,7 @@ import { bahasaAktif, namaBulan, namaHari, namaHariPendek, tr } from '@/bahasa';
 /** Mode bulan: kolom = wuku (Redite s/d Saniscara), baris = hari, seperti demo. */
 export default function Bulan() {
   const { hariIni, tanggal, setGeser } = useKalender();
-  const atas = useSafeAreaInsets().top;
+  const { top: atas, bottom: bawahAman } = useSafeAreaInsets();
   const t = useTema();
   const w = t.w;
   const gaya = useGaya(buatGaya);
@@ -27,19 +27,24 @@ export default function Bulan() {
     bulan: tanggal.bulan,
   });
   const [pilih, setPilih] = useState<Tanggal>(tanggal);
-  const mendatar = useMendatar();
+  const { mendatar, kiri } = useTataLetak();
   const [pemilih, setPemilih] = useState<'bulan' | 'tahun' | null>(null);
   const [tinggi, setTinggi] = useState(0);
   // Tinggi baris menyesuaikan layar yang terlihat: tegak menyisakan ruang panel tanggal, mendatar memenuhi tinggi.
   const jepit = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
   const tKepala = mendatar ? 34 : 44;
   const tKaki = mendatar ? 18 : 26;
+  // Mendatar: grid di kolom kiri dengan proporsi sel seperti tegak (lebar sel ≈ 1,1 x tinggi), setinggi layar.
+  const lebarSel = (kiri - 60) / 6;
   const tBaris = !tinggi
     ? 50
     : mendatar
-      ? jepit((tinggi - 46 - tKepala - tKaki) / 7, 24, 50)
+      ? jepit(Math.min((tinggi - 56 - tKepala - tKaki) / 7, lebarSel / 1.1), 24, 110)
       : jepit((tinggi - 64 - 70 - tKepala - tKaki - 150) / 7, 34, 50);
-  const tAngka = Math.min(32, tBaris - 4);
+  // Sel besar (web lebar): angka ikut membesar.
+  const skalaSel = mendatar ? Math.max(0.85, tBaris / 50) : 1;
+  const tAngka = mendatar ? Math.min(tBaris - 4, 32 * skalaSel) : Math.min(32, tBaris - 4);
+  const lebarGrid = mendatar ? Math.min(kiri - 8, 52 + 6 * tBaris * 1.1) : undefined;
 
   // Ganti bulan: tanggal terpilih pindah ke hari ini (bila di bulan itu) atau tanggal 1, seperti demo.
   useEffect(() => {
@@ -169,6 +174,7 @@ export default function Bulan() {
                   <Text
                     style={[
                       gaya.angka,
+                      skalaSel !== 1 && { fontSize: 17 * skalaSel },
                       merah && { color: w.minggu },
                       luar && { opacity: 0.3 },
                       kini && { color: w.bg, fontWeight: '700' },
@@ -290,11 +296,13 @@ export default function Bulan() {
     >
       {mendatar ? (
         <View style={{ flex: 1, flexDirection: 'row' }}>
-          <View style={{ flex: 1.5 }}>
-            {kepala}
-            {grid}
+          <View style={{ width: kiri, justifyContent: 'center', alignItems: 'center' }}>
+            <View style={{ width: lebarGrid }}>
+              {kepala}
+              {grid}
+            </View>
           </View>
-          <View style={{ flex: 1 }}>
+          <View style={{ flex: 1, paddingBottom: TINGGI_DOCK_MENDATAR + bawahAman }}>
             <BilahAtas />
             {panel}
           </View>
