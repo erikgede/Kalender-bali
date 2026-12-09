@@ -14,6 +14,13 @@ const ITEM: { judul: string; sub: string; ikon: string; warna: 'fg' | 'merah' | 
     warna: 'fg',
     ke: '/fitur/pengingat',
   },
+  {
+    judul: 'Puja Tri Sandya',
+    sub: 'Alarm pagi, siang, dan sore',
+    ikon: PATH.matahari,
+    warna: 'kuning',
+    ke: '/fitur/tri-sandya',
+  },
   { judul: 'Otonan', sub: 'Dari tanggal lahir, berulang tiap 210 hari', ikon: PATH.kue, warna: 'merah', ke: '/fitur/otonan' },
   { judul: 'Piodalan pura', sub: 'Ikut wuku (tiap 210 hari)', ikon: PATH.pura, warna: 'kuning', ke: '/fitur/piodalan' },
 ];
