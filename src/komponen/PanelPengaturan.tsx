@@ -111,6 +111,17 @@ export function PanelPengaturan({ tutup }: { tutup: () => void }) {
           />
         </Kelompok>
 
+        <JudulBagian>Data</JudulBagian>
+        <Kelompok>
+          <Baris
+            judul="Ekspor & impor data"
+            sub="Pindah HP atau simpan salinan otonan, odalan, dan pengaturan"
+            chevron
+            akhir
+            onPress={() => bukaFitur('/fitur/data', 'atur')}
+          />
+        </Kelompok>
+
         <JudulBagian>Info</JudulBagian>
         <Kelompok>
           <Baris

@@ -16,6 +16,8 @@ interface Nilai {
   daftar: ItemMilik[];
   tambah: (i: Omit<ItemMilik, 'id'>) => void;
   hapus: (id: string) => void;
+  /** Ganti seluruh daftar (impor cadangan). */
+  ganti: (d: ItemMilik[]) => void;
 }
 
 const Ctx = createContext<Nilai | null>(null);
@@ -40,6 +42,7 @@ export function PenyediaMilik({ children }: { children: ReactNode }) {
       daftar,
       tambah: (i) => simpan((d) => [...d, { ...i, id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}` }]),
       hapus: (id) => simpan((d) => d.filter((x) => x.id !== id)),
+      ganti: (baru) => simpan(() => baru),
     }),
     [daftar, simpan],
   );

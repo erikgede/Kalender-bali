@@ -1,63 +1,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { AccessibilityInfo } from 'react-native';
-import { aturBahasa, type Bahasa } from '@/bahasa';
-import { rapikanSandya, SANDYA_BAWAAN, type PengaturanSandya } from '@/sandya/rencana';
+import { aturBahasa } from '@/bahasa';
+import { BAWAAN, type Pengaturan } from './pengaturan-dasar';
+import { rapikanSandya } from '@/sandya/rencana';
 
-export type JenisPengingat =
-  | 'Kajeng Kliwon'
-  | 'Purnama'
-  | 'Tilem'
-  | 'Tumpek'
-  | 'Buda Cemeng'
-  | 'Anggara Kasih'
-  | 'Hari raya besar'
-  | 'Otonan dan odalan saya';
-
-export const SEMUA_PENGINGAT: JenisPengingat[] = [
-  'Kajeng Kliwon',
-  'Purnama',
-  'Tilem',
-  'Tumpek',
-  'Buda Cemeng',
-  'Anggara Kasih',
-  'Hari raya besar',
-  'Otonan dan odalan saya',
-];
-
-export interface Pengaturan {
-  bahasa: Bahasa;
-  tema: 'Gelap' | 'Terang';
-  huruf: 'A' | 'A+' | 'A++';
-  animasi: boolean;
-  /** Titik kuning rahinan di bawah tanggal pada mode bulan. */
-  indikatorRahinan: boolean;
-  /** Titik merah (dan angka merah) libur nasional & cuti bersama pada mode bulan. */
-  indikatorLibur: boolean;
-  ejaan: 'Kliwon' | 'Keliwon';
-  notifikasi: boolean;
-  pengingat: JenisPengingat[];
-  waktuPengingat: 'H-1 18.00' | 'Hari H 06.00' | 'Keduanya';
-  /** Penanda kapan petunjuk gestur terakhir diatur ulang. */
-  petunjukUlang: number;
-  /** Alarm Puja Tri Sandya (pagi, siang, sore) dan pemutarnya. */
-  triSandya: PengaturanSandya;
-}
-
-const BAWAAN: Pengaturan = {
-  bahasa: 'id',
-  tema: 'Gelap',
-  huruf: 'A',
-  animasi: true,
-  indikatorRahinan: true,
-  indikatorLibur: true,
-  ejaan: 'Kliwon',
-  notifikasi: true,
-  pengingat: ['Kajeng Kliwon', 'Purnama', 'Tilem', 'Hari raya besar', 'Otonan dan odalan saya'],
-  waktuPengingat: 'H-1 18.00',
-  petunjukUlang: 0,
-  triSandya: SANDYA_BAWAAN,
-};
+export { SEMUA_PENGINGAT, BAWAAN } from './pengaturan-dasar';
+export type { JenisPengingat, Pengaturan } from './pengaturan-dasar';
 
 interface Nilai extends Pengaturan {
   ubah: (p: Partial<Pengaturan>) => void;
