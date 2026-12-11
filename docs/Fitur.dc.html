@@ -283,17 +283,30 @@ class Component extends DCLogic {
   const aw = i <= 70 ? i % 8 : i <= 72 ? 6 : (i - 2) % 8;
   const sw = i <= 3 ? 0 : (i - 3) % 9;
   const r = [];
+  if (w === 29 && s === 2) r.push('Paid-paidan');
+  if (w === 29 && s === 3) r.push('Urip');
+  if (w === 29 && s === 4) r.push('Pategtegan');
+  if (w === 29 && s === 5) r.push('Pangredanaan');
+  if (w === 29 && s === 6) r.push('Saraswati');
+  if (w === 0 && s === 0) r.push('Banyu Pinaruh');
+  if (w === 0 && s === 1) r.push('Soma Ribek');
+  if (w === 0 && s === 2) r.push('Sabuh Mas');
+  if (w === 0 && s === 3) r.push('Pagerwesi');
+  if (w === 9 && s === 4) r.push('Sugihan Jawa');
+  if (w === 9 && s === 5) r.push('Sugihan Bali');
   if (w === 10 && s === 0) r.push('Penyekeban');
   if (w === 10 && s === 1) r.push('Penyajaan');
   if (w === 10 && s === 2) r.push('Penampahan Galungan');
   if (w === 10 && s === 3) r.push('Galungan');
   if (w === 10 && s === 4) r.push('Umanis Galungan');
+  if (w === 10 && s === 6) r.push('Pemaridan Guru');
+  if (w === 11 && s === 5) r.push('Penampahan Kuningan');
   if (w === 11 && s === 6) r.push('Kuningan');
   if (w === 12 && s === 0) r.push('Umanis Kuningan');
   if (w === 15 && s === 3 && p === 4) r.push('Pegatwakan');
-  if (w === 7 && s === 5 && p === 0) r.push('Pujawali Bhatara Sri');
-  if (w === 29 && s === 6) r.push('Saraswati');
-  if (w === 0 && s === 3) r.push('Pagerwesi');
+  if (w === 2 && s === 0 && p === 0) r.push('Pujawali Bhatara Guru');
+  if (w === 7 && s === 1 && p === 1) r.push('Pujawali Bhatara Brahma');
+  if (w === 7 && s === 5 && p === 0) r.push('Pujawali Bhatari Sri');
   if (s === 6 && p === 4 && w !== 11) r.push('Tumpek ' + WUKU[w]);
   if (s === 3 && p === 3) r.push('Buda Cemeng ' + WUKU[w]);
   if (s === 2 && p === 4) r.push('Anggara Kasih ' + WUKU[w]);
@@ -380,7 +393,7 @@ class Component extends DCLogic {
       geserSelesai: (e) => { const g = this.g0; this.g0 = null; if (!g) return; const dx = (e.clientX - g.x) / g.w, dy = Math.abs(e.clientY - g.y) / g.w; if (dy < 70 && g.tepi && dx > 70) { const b = document.getElementById('kb-kembali'); if (b) { this.catatPetunjuk('kb-hint-geser'); b.click(); } } } };
     const PUR = {'2026-01-03':'Kapitu','2026-02-02':'Kawolu','2026-03-03':'Kasanga','2026-04-02':'Kadasa','2026-05-01':'Desta','2026-05-31':'Sada','2026-06-29':'Kasa','2026-07-29':'Karo','2026-08-27':'Katiga','2026-09-26':'Kapat','2026-10-25':'Kalima','2026-11-24':'Kanem','2026-12-23':'Kapitu','2027-01-22':'Kawolu','2027-02-20':'Kasanga','2027-03-22':'Kadasa','2027-04-20':'Desta','2027-05-20':'Desta','2027-06-19':'Sada','2027-07-18':'Kasa','2027-08-17':'Karo','2027-09-15':'Katiga','2027-10-15':'Kapat','2027-11-13':'Kalima','2027-12-13':'Kanem'};
     const TIL = {'2026-01-18':'Kapitu','2026-02-16':'Kawolu','2026-03-18':'Kasanga','2026-04-16':'Kadasa','2026-05-16':'Desta','2026-06-14':'Sada','2026-07-14':'Kasa','2026-08-12':'Karo','2026-09-11':'Katiga','2026-10-11':'Kapat','2026-11-09':'Kalima','2026-12-09':'Kanem','2027-01-07':'Kapitu','2027-02-06':'Kawolu','2027-03-07':'Kasanga','2027-04-06':'Kadasa','2027-05-05':'Desta','2027-06-04':'Desta','2027-07-03':'Sada','2027-08-02':'Kasa','2027-08-31':'Karo','2027-09-30':'Katiga','2027-10-29':'Kapat','2027-11-28':'Kalima','2027-12-28':'Kanem'};
-    const jenisRh = (nm) => /^(Galungan|Kuningan|Saraswati|Pagerwesi|Nyepi|Siwaratri|Penyekeban|Penyajaan|Penampahan|Umanis Galungan|Umanis Kuningan|Pegatwakan)/.test(nm) ? 'Hari raya' : /^(Purnama|Tilem)/.test(nm) ? 'Purnama & Tilem' : nm === 'Kajeng Kliwon' ? 'Kajeng Kliwon' : /^Tumpek/.test(nm) ? 'Tumpek' : 'Lainnya';
+    const jenisRh = (nm) => /^(Galungan|Kuningan|Saraswati|Pagerwesi|Nyepi|Siwaratri|Penyekeban|Penyajaan|Penampahan|Umanis Galungan|Umanis Kuningan|Pegatwakan|Paid-paidan|Urip|Pategtegan|Pangredanaan|Banyu Pinaruh|Soma Ribek|Sabuh Mas|Sugihan|Pemaridan)/.test(nm) ? 'Hari raya' : /^(Purnama|Tilem)/.test(nm) ? 'Purnama & Tilem' : nm === 'Kajeng Kliwon' ? 'Kajeng Kliwon' : /^Tumpek/.test(nm) ? 'Tumpek' : 'Lainnya';
 
     if (L === 'rahinan') {
       v.judul = 'Rahinan setahun'; v.sub = 'Semua rahinan, bisa disaring per jenis';

@@ -540,4 +540,50 @@ export const EN: Record<string, string> = {
     'Falls on Sukra Umanis of wuku Warigadean. A day to worship Bhatari Sri, the manifestation of God as the giver of fertility and prosperity.',
   'Banten dihaturkan di lumbung atau tempat menyimpan beras, dan di sanggah atau merajan, sesuai kebiasaan setempat.':
     'Offerings are made at the rice granary or rice store, and at the family shrine, following local custom.',
+  'Sehari sesudah Saraswati, pada Redite Paing wuku Sinta, hari pertama siklus pawukon. Banyu pinaruh berarti air pengetahuan: hari untuk menyucikan diri dengan ilmu.':
+    'The day after Saraswati, on Redite Paing of wuku Sinta, the first day of the pawukon cycle. Banyu pinaruh means the water of knowledge: a day to purify oneself through learning.',
+  'Umat mandi atau melukat di laut, sungai, atau mata air pada pagi hari, lalu bersembahyang.':
+    'Devotees bathe or perform melukat at the sea, a river, or a spring in the morning, then pray.',
+  'Dua hari sesudah Saraswati, pada Soma Pon wuku Sinta. Hari untuk mensyukuri pangan, terutama beras, sebagai anugerah Dewi Sri.':
+    'Two days after Saraswati, on Soma Pon of wuku Sinta. A day of thanks for food, especially rice, as a gift of Dewi Sri.',
+  'Banten dihaturkan di lumbung atau tempat menyimpan beras. Sebagian umat tidak menumbuk padi atau menjual beras pada hari ini.':
+    'Offerings are made at the rice granary or rice store. Some devotees avoid pounding rice or selling rice on this day.',
+  'Tiga hari sesudah Saraswati, pada Anggara Wage wuku Sinta. Hari untuk memuja Sang Hyang Mahadewa, memohon berkah atas harta benda dan perhiasan.':
+    'Three days after Saraswati, on Anggara Wage of wuku Sinta. A day to worship Sang Hyang Mahadewa, asking for blessings on wealth and jewelry.',
+  'Perhiasan dan benda berharga diberi banten, sesuai kebiasaan setempat.':
+    'Jewelry and valuables receive offerings, following local custom.',
+  'Jatuh pada Anggara wuku Watugunung, empat hari sebelum Saraswati. Bagian dari rangkaian hari akhir wuku Watugunung yang diyakini kurang baik untuk memulai pekerjaan penting.':
+    'Falls on Anggara of wuku Watugunung, four days before Saraswati. Part of the closing days of wuku Watugunung, considered unfavorable for starting important work.',
+  'Umat menghaturkan canang dan mawas diri, sesuai kebiasaan setempat.':
+    'Devotees offer canang and practice self-reflection, following local custom.',
+  'Jatuh pada Buda wuku Watugunung, tiga hari sebelum Saraswati. Hari untuk mensyukuri kehidupan (urip) yang dianugerahkan Tuhan.':
+    'Falls on Buda of wuku Watugunung, three days before Saraswati. A day of thanks for the life (urip) granted by God.',
+  'Jatuh pada Wraspati wuku Watugunung, dua hari sebelum Saraswati. Hari untuk meneguhkan (negtegang) pikiran menjelang turunnya ilmu pengetahuan.':
+    'Falls on Wraspati of wuku Watugunung, two days before Saraswati. A day to steady (negtegang) the mind before the descent of knowledge.',
+  'Jatuh pada Sukra wuku Watugunung, sehari sebelum Saraswati. Hari untuk menenangkan dan menyucikan pikiran menyambut Saraswati.':
+    'Falls on Sukra of wuku Watugunung, the day before Saraswati. A day to calm and purify the mind in welcoming Saraswati.',
+  'Disebut juga Parerebon. Jatuh pada Wraspati Wage wuku Sungsang, enam hari sebelum Galungan. Hari untuk menyucikan bhuana agung (alam dan lingkungan) menjelang Galungan.':
+    'Also called Parerebon. Falls on Wraspati Wage of wuku Sungsang, six days before Galungan. A day to purify the bhuana agung (nature and surroundings) ahead of Galungan.',
+  'Sanggah, merajan, dan pura dibersihkan, lalu dihaturkan banten pererebon.':
+    'Family shrines and temples are cleaned, then pererebon offerings are made.',
+  'Jatuh pada Sukra Kliwon wuku Sungsang, lima hari sebelum Galungan. Hari untuk menyucikan bhuana alit, yaitu diri sendiri, menjelang Galungan.':
+    'Falls on Sukra Kliwon of wuku Sungsang, five days before Galungan. A day to purify the bhuana alit, one\'s own self, ahead of Galungan.',
+  'Umat melukat atau mandi suci, lalu bersembahyang memohon penyucian diri.':
+    'Devotees perform melukat or a purifying bath, then pray for self-purification.',
+  'Jatuh pada Saniscara Pon wuku Dungulan, tiga hari sesudah Galungan. Diyakini sebagai saat para dewata kembali ke kahyangan dan meninggalkan berkah.':
+    'Falls on Saniscara Pon of wuku Dungulan, three days after Galungan. Believed to be when the gods return to heaven, leaving their blessings.',
+  'Umat menghaturkan banten dan menikmati lungsuran (sisa persembahan) sebagai anugerah.':
+    'Devotees make offerings and partake of the lungsuran (blessed offering food) as a gift.',
+  'Sehari sebelum Kuningan, pada Sukra Wage wuku Kuningan. Hari untuk menyiapkan diri dan banten menyambut Kuningan.':
+    'The day before Kuningan, on Sukra Wage of wuku Kuningan. A day to prepare oneself and the offerings for Kuningan.',
+  'Keluarga menyiapkan banten Kuningan, termasuk nasi kuning, tamiang, dan endongan.':
+    'Families prepare the Kuningan offerings, including yellow rice, tamiang, and endongan.',
+  'Jatuh pada Redite Umanis wuku Ukir. Hari pemujaan Bhatara Guru (Siwa sebagai guru semesta) di sanggah kemulan.':
+    'Falls on Redite Umanis of wuku Ukir. A day to worship Bhatara Guru (Siwa as the teacher of the universe) at the sanggah kemulan.',
+  'Banten dihaturkan di sanggah kemulan atau merajan, sesuai kebiasaan setempat.':
+    'Offerings are made at the sanggah kemulan or family shrine, following local custom.',
+  'Jatuh pada Soma Paing wuku Warigadean. Hari pemujaan Bhatara Brahma, manifestasi Tuhan sebagai pencipta.':
+    'Falls on Soma Paing of wuku Warigadean. A day to worship Bhatara Brahma, the manifestation of God as creator.',
+  'Banten dihaturkan di merajan atau sanggah kemulan, sesuai kebiasaan setempat.':
+    'Offerings are made at the family shrine (merajan or sanggah kemulan), following local custom.',
 };

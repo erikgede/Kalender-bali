@@ -160,9 +160,28 @@ describe('rahinan tambahan & penanggal (dicocokkan dengan m.kalenderbali.org dan
     expect(nama(2027, 1, 24)).toContain('Umanis Kuningan');
     expect(nama(2027, 8, 8)).toContain('Penyekeban');
   });
-  it('Pegatwakan dan Pujawali Bhatara Sri', () => {
+  it('Pegatwakan dan pujawali', () => {
     expect(nama(2027, 2, 17)).toContain('Pegatwakan');
-    expect(nama(2026, 12, 25)).toContain('Pujawali Bhatara Sri');
+    expect(nama(2026, 12, 25)).toContain('Pujawali Bhatari Sri');
+    expect(nama(2026, 12, 21)).toContain('Pujawali Bhatara Brahma');
+    expect(nama(2027, 6, 13)).toContain('Pujawali Bhatara Guru');
+  });
+  it('rangkaian Galungan-Kuningan lainnya (Januari 2027)', () => {
+    expect(nama(2027, 1, 7)).toContain('Sugihan Jawa');
+    expect(nama(2027, 1, 8)).toContain('Sugihan Bali');
+    expect(nama(2027, 1, 16)).toContain('Pemaridan Guru');
+    expect(nama(2027, 1, 22)).toContain('Penampahan Kuningan');
+  });
+  it('rangkaian Saraswati (Mei-Juni 2027)', () => {
+    expect(nama(2027, 5, 25)).toContain('Paid-paidan');
+    expect(nama(2027, 5, 26)).toContain('Urip');
+    expect(nama(2027, 5, 27)).toContain('Pategtegan');
+    expect(nama(2027, 5, 28)).toContain('Pangredanaan');
+    expect(nama(2027, 5, 29)).toContain('Saraswati');
+    expect(nama(2027, 5, 30)).toContain('Banyu Pinaruh');
+    expect(nama(2027, 5, 31)).toContain('Soma Ribek');
+    expect(nama(2027, 6, 1)).toContain('Sabuh Mas');
+    expect(nama(2027, 6, 2)).toContain('Pagerwesi');
   });
   it('penanggal/pangelong seperti m.kalenderbali.org', () => {
     const t = (y: number, m: number, d: number) => teksPenanggal(hitungHari({ tahun: y, bulan: m, hari: d }).sasih);
