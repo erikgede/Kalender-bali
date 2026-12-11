@@ -134,6 +134,153 @@ export const PENJELASAN: Record<string, Penjelasan> = {
       'Tumpek untuk wayang dan seni pertunjukan. Anak yang lahir pada wuku Wayang umumnya diupacarai sapuh leger.',
     umum: 'Wayang dan perlengkapannya diberi banten.',
   },
+  'siwaratri': {
+    nama: 'Siwaratri',
+    jenis: 'Hari raya',
+    makna:
+      'Malam suci untuk memuja Sang Hyang Siwa dan merenungkan perbuatan diri. Jatuh pada Purwaning Tilem Kapitu, sehari sebelum Tilem sasih Kapitu.',
+    umum: 'Umat bersembahyang lalu menjalankan brata Siwaratri sesuai kemampuan: jagra (tidak tidur semalam), upawasa (puasa), dan monabrata (berdiam diri).',
+  },
+  'penyekeban': {
+    nama: 'Penyekeban',
+    jenis: 'Rahinan',
+    makna:
+      'Tiga hari sebelum Galungan, pada Redite Pahing wuku Dungulan. Penyekeban berarti memeram: buah untuk banten mulai diperam, dan umat diingatkan untuk mengekang diri.',
+    umum: 'Keluarga mulai menyiapkan bahan banten Galungan, sesuai kebiasaan setempat.',
+  },
+  'penyajaan': {
+    nama: 'Penyajaan',
+    jenis: 'Rahinan',
+    makna:
+      'Dua hari sebelum Galungan, pada Soma Pon wuku Dungulan. Hari untuk meneguhkan tekad menyambut Galungan.',
+    umum: 'Keluarga umumnya membuat jaja (kue) untuk banten Galungan.',
+  },
+  'penampahan-galungan': {
+    nama: 'Penampahan Galungan',
+    jenis: 'Rahinan',
+    makna:
+      'Sehari sebelum Galungan, pada Anggara Wage wuku Dungulan. Penampahan berarti menyembelih, dimaknai sebagai mengalahkan sifat buruk dalam diri.',
+    umum: 'Hewan disembelih untuk hidangan dan banten, lalu penjor dipasang di depan rumah.',
+  },
+  'umanis-galungan': {
+    nama: 'Umanis Galungan',
+    jenis: 'Rahinan',
+    makna:
+      'Sehari sesudah Galungan, pada Wraspati Umanis wuku Dungulan. Hari untuk bersilaturahmi dengan keluarga dan sanak saudara.',
+    umum: 'Umat menghaturkan canang di rumah, lalu saling berkunjung.',
+  },
+  'umanis-kuningan': {
+    nama: 'Umanis Kuningan',
+    jenis: 'Rahinan',
+    makna:
+      'Sehari sesudah Kuningan, pada Redite Umanis wuku Langkir. Seperti Umanis Galungan, diisi dengan bersilaturahmi.',
+    umum: 'Umat menghaturkan canang di rumah, lalu saling berkunjung.',
+  },
+  'pegatwakan': {
+    nama: 'Pegatwakan',
+    jenis: 'Rahinan',
+    makna:
+      'Jatuh pada Buda Kliwon wuku Pahang, 35 hari sesudah Galungan, sebagai penutup rangkaian hari raya Galungan.',
+    umum: 'Penjor Galungan umumnya dicabut, lalu hiasannya dibakar dan abunya ditanam atau dihanyutkan, sesuai kebiasaan setempat.',
+  },
+  'pujawali-bhatari-sri': {
+    nama: 'Pujawali Bhatari Sri',
+    jenis: 'Rahinan',
+    makna:
+      'Jatuh pada Sukra Umanis wuku Warigadean. Hari pemujaan Bhatari Sri, manifestasi Tuhan sebagai pemberi kesuburan dan kemakmuran.',
+    umum: 'Banten dihaturkan di lumbung atau tempat menyimpan beras, dan di sanggah atau merajan, sesuai kebiasaan setempat.',
+  },
+  'banyu-pinaruh': {
+    nama: 'Banyu Pinaruh',
+    jenis: 'Rahinan',
+    makna:
+      'Sehari sesudah Saraswati, pada Redite Paing wuku Sinta, hari pertama siklus pawukon. Banyu pinaruh berarti air pengetahuan: hari untuk menyucikan diri dengan ilmu.',
+    umum: 'Umat mandi atau melukat di laut, sungai, atau mata air pada pagi hari, lalu bersembahyang.',
+  },
+  'soma-ribek': {
+    nama: 'Soma Ribek',
+    jenis: 'Rahinan',
+    makna:
+      'Dua hari sesudah Saraswati, pada Soma Pon wuku Sinta. Hari untuk mensyukuri pangan, terutama beras, sebagai anugerah Dewi Sri.',
+    umum: 'Banten dihaturkan di lumbung atau tempat menyimpan beras. Sebagian umat tidak menumbuk padi atau menjual beras pada hari ini.',
+  },
+  'sabuh-mas': {
+    nama: 'Sabuh Mas',
+    jenis: 'Rahinan',
+    makna:
+      'Tiga hari sesudah Saraswati, pada Anggara Wage wuku Sinta. Hari untuk memuja Sang Hyang Mahadewa, memohon berkah atas harta benda dan perhiasan.',
+    umum: 'Perhiasan dan benda berharga diberi banten, sesuai kebiasaan setempat.',
+  },
+  'paid-paidan': {
+    nama: 'Paid-paidan',
+    jenis: 'Rahinan',
+    makna:
+      'Jatuh pada Anggara wuku Watugunung, empat hari sebelum Saraswati. Bagian dari rangkaian hari akhir wuku Watugunung yang diyakini kurang baik untuk memulai pekerjaan penting.',
+    umum: 'Umat menghaturkan canang dan mawas diri, sesuai kebiasaan setempat.',
+  },
+  'urip': {
+    nama: 'Urip',
+    jenis: 'Rahinan',
+    makna:
+      'Jatuh pada Buda wuku Watugunung, tiga hari sebelum Saraswati. Hari untuk mensyukuri kehidupan (urip) yang dianugerahkan Tuhan.',
+    umum: 'Umat menghaturkan canang di sanggah atau merajan, sesuai kebiasaan setempat.',
+  },
+  'pategtegan': {
+    nama: 'Pategtegan',
+    jenis: 'Rahinan',
+    makna:
+      'Jatuh pada Wraspati wuku Watugunung, dua hari sebelum Saraswati. Hari untuk meneguhkan (negtegang) pikiran menjelang turunnya ilmu pengetahuan.',
+    umum: 'Umat menghaturkan canang di sanggah atau merajan, sesuai kebiasaan setempat.',
+  },
+  'pangredanaan': {
+    nama: 'Pangredanaan',
+    jenis: 'Rahinan',
+    makna:
+      'Jatuh pada Sukra wuku Watugunung, sehari sebelum Saraswati. Hari untuk menenangkan dan menyucikan pikiran menyambut Saraswati.',
+    umum: 'Umat menghaturkan canang di sanggah atau merajan, sesuai kebiasaan setempat.',
+  },
+  'sugihan-jawa': {
+    nama: 'Sugihan Jawa',
+    jenis: 'Rahinan',
+    makna:
+      'Disebut juga Parerebon. Jatuh pada Wraspati Wage wuku Sungsang, enam hari sebelum Galungan. Hari untuk menyucikan bhuana agung (alam dan lingkungan) menjelang Galungan.',
+    umum: 'Sanggah, merajan, dan pura dibersihkan, lalu dihaturkan banten pererebon.',
+  },
+  'sugihan-bali': {
+    nama: 'Sugihan Bali',
+    jenis: 'Rahinan',
+    makna:
+      'Jatuh pada Sukra Kliwon wuku Sungsang, lima hari sebelum Galungan. Hari untuk menyucikan bhuana alit, yaitu diri sendiri, menjelang Galungan.',
+    umum: 'Umat melukat atau mandi suci, lalu bersembahyang memohon penyucian diri.',
+  },
+  'pemaridan-guru': {
+    nama: 'Pemaridan Guru',
+    jenis: 'Rahinan',
+    makna:
+      'Jatuh pada Saniscara Pon wuku Dungulan, tiga hari sesudah Galungan. Diyakini sebagai saat para dewata kembali ke kahyangan dan meninggalkan berkah.',
+    umum: 'Umat menghaturkan banten dan menikmati lungsuran (sisa persembahan) sebagai anugerah.',
+  },
+  'penampahan-kuningan': {
+    nama: 'Penampahan Kuningan',
+    jenis: 'Rahinan',
+    makna:
+      'Sehari sebelum Kuningan, pada Sukra Wage wuku Kuningan. Hari untuk menyiapkan diri dan banten menyambut Kuningan.',
+    umum: 'Keluarga menyiapkan banten Kuningan, termasuk nasi kuning, tamiang, dan endongan.',
+  },
+  'pujawali-bhatara-guru': {
+    nama: 'Pujawali Bhatara Guru',
+    jenis: 'Rahinan',
+    makna:
+      'Jatuh pada Redite Umanis wuku Ukir. Hari pemujaan Bhatara Guru (Siwa sebagai guru semesta) di sanggah kemulan.',
+    umum: 'Banten dihaturkan di sanggah kemulan atau merajan, sesuai kebiasaan setempat.',
+  },
+  'pujawali-bhatara-brahma': {
+    nama: 'Pujawali Bhatara Brahma',
+    jenis: 'Rahinan',
+    makna:
+      'Jatuh pada Soma Paing wuku Warigadean. Hari pemujaan Bhatara Brahma, manifestasi Tuhan sebagai pencipta.',
+    umum: 'Banten dihaturkan di merajan atau sanggah kemulan, sesuai kebiasaan setempat.',
+  },
   libur: {
     nama: 'Libur nasional',
     jenis: 'Libur',

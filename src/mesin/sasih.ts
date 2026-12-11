@@ -124,3 +124,20 @@ export function hitungSasih(t: Tanggal): InfoSasih {
 export function tanggalNyepi(tahun: number): Tanggal {
   return dariNomorHari(tilemKasanga(tahun) + 1);
 }
+
+/**
+ * Teks penanggal/pangelong untuk satu hari, mis. "Penanggal 2" atau "Pangelong 14"; hari Purnama/Tilem
+ * cukup "Purnama"/"Tilem". Hari ngunaratri (dua tithi) memakai tithi terakhir, sama dengan m.kalenderbali.org
+ * (15 Des 2026 = Penanggal 7, 24 Agu 2027 = Pangelong 8, 28 Des 2027 = Tilem).
+ */
+export function teksPenanggal(s: InfoSasih): string {
+  if (s.purnama) return 'Purnama';
+  if (s.tilem) return 'Tilem';
+  // Bila satu hari memuat pangelong 15 dan penanggal 1, urutan tithinya pangelong dulu.
+  const pen = s.penanggal ?? [];
+  const pang = s.pangelong ?? [];
+  const penanggalTerakhir = pen.length > 0 && (!pang.length || pang.includes(15));
+  if (penanggalTerakhir) return `Penanggal ${pen[pen.length - 1]}`;
+  if (pang.length) return `Pangelong ${pang[pang.length - 1]}`;
+  return '';
+}

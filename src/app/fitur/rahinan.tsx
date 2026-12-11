@@ -15,11 +15,11 @@ type Saring = (typeof SARING)[number];
 
 function cocok(r: Rahinan, s: Saring) {
   if (s === 'Semua') return true;
-  if (s === 'Hari raya') return r.jenis === 'hari-raya';
+  if (s === 'Hari raya') return r.jenis === 'hari-raya' || r.jenis === 'rangkaian';
   if (s === 'Purnama & Tilem') return r.jenis === 'bulan';
   if (s === 'Kajeng Kliwon') return r.jenis === 'kajeng-kliwon';
   if (s === 'Tumpek') return r.jenis === 'tumpek';
-  return r.jenis === 'buda-cemeng' || r.jenis === 'anggara-kasih';
+  return r.jenis === 'buda-cemeng' || r.jenis === 'anggara-kasih' || r.jenis === 'pujawali';
 }
 
 export default function RahinanSetahun() {

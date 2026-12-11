@@ -139,10 +139,30 @@ class Component extends DCLogic {
   const aw = i <= 70 ? i % 8 : i <= 72 ? 6 : (i - 2) % 8;
   const sw = i <= 3 ? 0 : (i - 3) % 9;
   const r = [];
-  if (w === 10 && s === 3) r.push('Galungan');
-  if (w === 11 && s === 6) r.push('Kuningan');
+  if (w === 29 && s === 2) r.push('Paid-paidan');
+  if (w === 29 && s === 3) r.push('Urip');
+  if (w === 29 && s === 4) r.push('Pategtegan');
+  if (w === 29 && s === 5) r.push('Pangredanaan');
   if (w === 29 && s === 6) r.push('Saraswati');
+  if (w === 0 && s === 0) r.push('Banyu Pinaruh');
+  if (w === 0 && s === 1) r.push('Soma Ribek');
+  if (w === 0 && s === 2) r.push('Sabuh Mas');
   if (w === 0 && s === 3) r.push('Pagerwesi');
+  if (w === 9 && s === 4) r.push('Sugihan Jawa');
+  if (w === 9 && s === 5) r.push('Sugihan Bali');
+  if (w === 10 && s === 0) r.push('Penyekeban');
+  if (w === 10 && s === 1) r.push('Penyajaan');
+  if (w === 10 && s === 2) r.push('Penampahan Galungan');
+  if (w === 10 && s === 3) r.push('Galungan');
+  if (w === 10 && s === 4) r.push('Umanis Galungan');
+  if (w === 10 && s === 6) r.push('Pemaridan Guru');
+  if (w === 11 && s === 5) r.push('Penampahan Kuningan');
+  if (w === 11 && s === 6) r.push('Kuningan');
+  if (w === 12 && s === 0) r.push('Umanis Kuningan');
+  if (w === 15 && s === 3 && p === 4) r.push('Pegatwakan');
+  if (w === 2 && s === 0 && p === 0) r.push('Pujawali Bhatara Guru');
+  if (w === 7 && s === 1 && p === 1) r.push('Pujawali Bhatara Brahma');
+  if (w === 7 && s === 5 && p === 0) r.push('Pujawali Bhatari Sri');
   if (s === 6 && p === 4 && w !== 11) r.push('Tumpek ' + WUKU[w]);
   if (s === 3 && p === 3) r.push('Buda Cemeng ' + WUKU[w]);
   if (s === 2 && p === 4) r.push('Anggara Kasih ' + WUKU[w]);
@@ -152,9 +172,15 @@ class Component extends DCLogic {
   const TILEM = {'2026-01-18':'Kapitu','2026-02-16':'Kawolu','2026-03-18':'Kasanga','2026-04-16':'Kadasa','2026-05-16':'Desta','2026-06-14':'Sada','2026-07-14':'Kasa','2026-08-12':'Karo','2026-09-11':'Katiga','2026-10-11':'Kapat','2026-11-09':'Kalima','2026-12-09':'Kanem','2027-01-07':'Kapitu'};
   if (PURNAMA[key]) r.unshift('Purnama ' + PURNAMA[key]);
   if (TILEM[key]) r.unshift('Tilem ' + TILEM[key]);
+  const besok = new Date(Date.UTC(y, mo, d + 1)).toISOString().slice(0, 10);
+  if (TILEM[besok] === 'Kapitu') r.unshift('Siwaratri');
+  // Penanggal/pangelong (pola pengalantaka, sama dengan mesin app): hari ngunaratri memakai tithi terakhir.
+  const tithi = (k) => k + Math.floor((k + 51) / 63) + 24;
+  const ti = (((tithi(n) - 1) % 30) + 30) % 30 + 1;
+  const penanggal = PURNAMA[key] ? 'Purnama' : TILEM[key] ? 'Tilem' : ti <= 15 ? 'Penanggal ' + ti : 'Pangelong ' + (ti - 15);
   if (key === '2026-03-19' || key === '2027-03-08') r.unshift('Nyepi');
   return {
-    bulan: BLN[mo], tgl: d, tahun: y, wuku: WUKU[w], wukuNo: w, urip, rahinan: r,
+    bulan: BLN[mo], tgl: d, tahun: y, wuku: WUKU[w], wukuNo: w, urip, rahinan: r, penanggal,
     wara: [urip % 2 ? 'Luang' : '—', urip % 2 ? 'Pepet' : 'Menga', TRI[i % 3], CATUR[cw], PANCA[p], SAD[i % 6], SAPTA[s], ASTA[aw], SANGA[sw], DASA[urip % 10]],
   };
 }
@@ -190,7 +216,8 @@ class Component extends DCLogic {
     } else if (mode === 'Rahinan') {
       const ql = q.trim().toLowerCase();
       hasilJudul = ql ? 'TANGGAL BERIKUTNYA' : 'KETIK NAMA RAHINAN';
-      hasil = ql ? next((h) => h.rahinan.find((r) => r.toLowerCase().indexOf(ql) >= 0), 6) : [];
+      const persis = ql ? next((h) => h.rahinan.find((r) => r.toLowerCase() === ql), 6) : [];
+      hasil = persis.length ? persis : ql ? next((h) => h.rahinan.find((r) => r.toLowerCase().indexOf(ql) >= 0), 6) : [];
     } else if (mode === 'Wewaran') {
       hasilJudul = 'TANGGAL BERIKUTNYA (TIAP 210 HARI)';
       hasil = next((h) => h.wukuNo === wuku && h.wara[6] === SAPTA[sapta] ? true : null, 4);

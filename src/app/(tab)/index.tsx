@@ -18,7 +18,7 @@ import { KartuRahinan } from '@/komponen/KartuRahinan';
 import { BarisTitik } from '@/komponen/BarisTitik';
 import { Ring3 } from '@/komponen/Ring3';
 import { Ring10 } from '@/komponen/Ring10';
-import { hariDalamMinggu, hitungHari } from '@/mesin';
+import { hariDalamMinggu, hitungHari, teksPenanggal } from '@/mesin';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useKembaliFokus } from '@/gerak-layar';
 import { useKalender } from '@/state/kalender';
@@ -288,12 +288,14 @@ export default function Beranda() {
         </Pressable>
       </View>
 
-      {/* Di 10 ring, label wewaran memenuhi bagian bawah, jadi wuku ditulis lurus tepat di bawah bidang ring. */}
-      {sepuluh && (
-        <View style={[gaya.wuku10, { top: BIDANG.tinggi * s + 4 }]} accessibilityLabel={`Wuku ${h.wuku}`}>
-          <Text style={gaya.wuku10Teks}>Wuku {h.wuku}</Text>
-        </View>
-      )}
+      {/* Di 10 ring, label wewaran memenuhi bagian bawah, jadi wuku ditulis lurus tepat di bawah bidang ring.
+          Penanggal/pangelong ditulis lurus di tempat yang sama (3 ring: wuku sudah melengkung di bawah ring). */}
+      <View
+        style={[gaya.wuku10, { top: BIDANG.tinggi * s + 4 }]}
+        accessibilityLabel={sepuluh ? `Wuku ${h.wuku}, ${teksPenanggal(h.sasih)}` : teksPenanggal(h.sasih)}
+      >
+        <Text style={gaya.wuku10Teks}>{sepuluh ? `Wuku ${h.wuku} · ${teksPenanggal(h.sasih)}` : teksPenanggal(h.sasih)}</Text>
+      </View>
 
       <Pressable
         accessibilityLabel={tr('Hari sebelumnya')}

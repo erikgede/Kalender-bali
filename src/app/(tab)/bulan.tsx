@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { IkonGaris, IkonPanah, PATH } from '@/komponen/Ikon';
 import { kunciPenjelasan } from '@/penjelasan/isi';
 import { PemilihBulan, RollerTahun } from '@/komponen/PemilihBulan';
-import { hariDalamMinggu, hitungHari, jumlahHariBulan, nomorHari, samaTanggal, tambahHari, type Tanggal } from '@/mesin';
+import { hariDalamMinggu, hitungHari, jumlahHariBulan, teksPenanggal, nomorHari, samaTanggal, tambahHari, type Tanggal } from '@/mesin';
 import { BilahAtas } from '@/komponen/BilahAtas';
 import { BarisTitik } from '@/komponen/BarisTitik';
 import { useKalender } from '@/state/kalender';
@@ -239,7 +239,7 @@ export default function Bulan() {
       </View>
       <Text style={gaya.panelSub}>
         {hp.wewaran[6]} {eja(hp.wewaran[4])} {hp.wuku} · Urip {hp.pawukon.urip} · Sasih {hp.sasih.sasih}
-        {hp.sasih.nampih ? ' (nampih)' : ''}
+        {hp.sasih.nampih ? ' (nampih)' : ''} · {teksPenanggal(hp.sasih)}
       </Text>
       {hp.rahinan.length ? (
         hp.rahinan.map((r) => (
