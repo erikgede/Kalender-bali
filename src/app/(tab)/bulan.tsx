@@ -2,7 +2,8 @@ import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { PanResponder, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { IkonGaris, IkonPanah } from '@/komponen/Ikon';
+import { IkonGaris, IkonPanah, PATH } from '@/komponen/Ikon';
+import { kunciPenjelasan } from '@/penjelasan/isi';
 import { PemilihBulan, RollerTahun } from '@/komponen/PemilihBulan';
 import { hariDalamMinggu, hitungHari, jumlahHariBulan, nomorHari, samaTanggal, tambahHari, type Tanggal } from '@/mesin';
 import { BilahAtas } from '@/komponen/BilahAtas';
@@ -15,7 +16,7 @@ import { bahasaAktif, namaBulan, namaHari, namaHariPendek, tr } from '@/bahasa';
 
 /** Mode bulan: kolom = wuku (Redite s/d Saniscara), baris = hari, seperti demo. */
 export default function Bulan() {
-  const { hariIni, tanggal, setGeser } = useKalender();
+  const { hariIni, tanggal, setGeser, setLembar } = useKalender();
   const { top: atas, bottom: bawahAman } = useSafeAreaInsets();
   const t = useTema();
   const w = t.w;
@@ -208,6 +209,20 @@ export default function Bulan() {
     </View>
   );
 
+  // Ketuk rahinan/libur di panel tanggal = lembar penjelasan singkat; tombolnya "Lihat ring".
+  const bukaPenjelasan = (nama: string) => {
+    const libur = indikatorLibur ? hp.libur : [];
+    const tagLibur = libur.some((l) => !l.cutiBersama) ? 'Libur nasional' : libur.length ? 'Cuti bersama' : undefined;
+    setLembar({
+      nama,
+      tanggal: pilih,
+      // Nyepi sekaligus libur: rahinan diberi tag libur seperti di kartu beranda.
+      libur: nama.toLowerCase().includes('nyepi') ? tagLibur : undefined,
+      semua: hp.rahinan.map((r) => r.nama),
+      lihatRing: true,
+    });
+  };
+
   const panel = (
     <ScrollView style={gaya.panel} contentContainerStyle={{ gap: 4, paddingBottom: 16 }}>
       <View style={gaya.panelKepala}>
@@ -228,7 +243,13 @@ export default function Bulan() {
       </Text>
       {hp.rahinan.length ? (
         hp.rahinan.map((r) => (
-          <View key={r.nama} style={gaya.acara}>
+          <Pressable
+            key={r.nama}
+            onPress={() => bukaPenjelasan(r.nama)}
+            accessibilityRole="button"
+            accessibilityHint={tr('Ketuk untuk penjelasan singkat')}
+            style={({ pressed }) => [gaya.acara, pressed && { opacity: 0.6 }]}
+          >
             <View
               style={[
                 gaya.garisAcara,
@@ -237,22 +258,36 @@ export default function Bulan() {
                 },
               ]}
             />
-            <Text style={gaya.rahinan}>
-              {eja(r.nama)}
-            </Text>
-          </View>
+            <Text style={[gaya.rahinan, { flexShrink: 1 }]}>{eja(r.nama)}</Text>
+            <IkonGaris d={PATH.info} warna={w.abu} ukuran={16} />
+          </Pressable>
         ))
       ) : (
         <Text style={gaya.kosong}>{tr('Tidak ada rahinan')}</Text>
       )}
       {(indikatorLibur ? hp.libur : []).map((l) => (
-        <View key={l.nama} style={gaya.acara}>
+        <Pressable
+          key={l.nama}
+          onPress={() =>
+            setLembar({
+              nama: l.nama,
+              kunci: kunciPenjelasan(l.nama, true),
+              tanggal: pilih,
+              libur: l.cutiBersama ? 'Cuti bersama' : 'Libur nasional',
+              lihatRing: true,
+            })
+          }
+          accessibilityRole="button"
+          accessibilityHint={tr('Ketuk untuk penjelasan singkat')}
+          style={({ pressed }) => [gaya.acara, pressed && { opacity: 0.6 }]}
+        >
           <View style={[gaya.garisAcara, { backgroundColor: w.minggu }]} />
           <Text style={[gaya.rahinan, { flexShrink: 1 }]}>
             {tr(l.nama)}
             {l.cutiBersama ? ` (${tr('cuti bersama')})` : ''}
           </Text>
-        </View>
+          <IkonGaris d={PATH.info} warna={w.abu} ukuran={16} />
+        </Pressable>
       ))}
       <View style={gaya.aksi}>
         <Pressable
@@ -373,7 +408,8 @@ const buatGaya = (t: Tema) => {
       flexDirection: 'row',
       alignItems: 'center',
       gap: 10,
-      marginTop: 4,
+      marginTop: 2,
+      minHeight: 32,
     },
     garisAcara: { width: 3, height: 18, borderRadius: 2 },
     sakaBaris: {

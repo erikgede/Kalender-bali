@@ -426,4 +426,49 @@ export const EN: Record<string, string> = {
   'Wayang dan perlengkapannya diberi banten.': 'Wayang puppets and their equipment receive offerings.',
   'Hari libur nasional atau cuti bersama yang ditetapkan pemerintah lewat SKB 3 Menteri.':
     'A national holiday or collective leave day set by the government through the joint ministerial decree (SKB 3 Menteri).',
+  // Penjelasan libur nasional, cari wuku
+  "Hari pertama tahun dalam kalender Masehi yang dipakai sehari-hari. Libur nasional setiap 1 Januari.":
+    "The first day of the year in the Gregorian calendar used every day. A national holiday every 1 January.",
+  "Tahun Baru dalam penanggalan Tionghoa (Kongzili), dirayakan umat Khonghucu dan masyarakat Tionghoa. Tanggalnya mengikuti peredaran bulan, sehingga berpindah setiap tahun.":
+    "New Year in the Chinese calendar (Kongzili), celebrated by Confucians and the Chinese community. It follows the moon, so the date moves every year.",
+  "Memperingati perjalanan malam Nabi Muhammad saw. dari Masjidilharam ke Masjidilaqsa, lalu naik ke Sidratulmuntaha, saat umat Islam menerima perintah salat lima waktu. Jatuh pada 27 Rajab kalender Hijriah.":
+    "Commemorates the Prophet Muhammad's night journey from Masjid al-Haram to Masjid al-Aqsa and his ascension, when Muslims received the command of the five daily prayers. Falls on 27 Rajab of the Hijri calendar.",
+  "Hari raya umat Islam sesudah sebulan berpuasa di bulan Ramadan, pada 1 Syawal kalender Hijriah. Tanggal pastinya ditetapkan pemerintah lewat sidang isbat, sehingga bisa bergeser sehari.":
+    "The Muslim holiday after a month of fasting in Ramadan, on 1 Shawwal of the Hijri calendar. The exact date is set by the government's isbat session, so it may shift by a day.",
+  "Hari raya kurban umat Islam pada 10 Zulhijah, bersamaan dengan puncak ibadah haji. Umat yang mampu menyembelih hewan kurban dan membagikan dagingnya.":
+    "The Muslim festival of sacrifice on 10 Dhu al-Hijjah, at the peak of the Hajj. Those who can afford it sacrifice an animal and share the meat.",
+  "Tahun Baru Hijriah, 1 Muharam, yang dihitung sejak hijrah Nabi Muhammad saw. dari Mekah ke Madinah.":
+    "The Hijri New Year, 1 Muharram, counted from the Prophet Muhammad's migration from Mecca to Medina.",
+  "Memperingati kelahiran Nabi Muhammad saw., pada 12 Rabiulawal kalender Hijriah.":
+    "Commemorates the birth of the Prophet Muhammad, on 12 Rabi al-Awwal of the Hijri calendar.",
+  "Jumat Agung, memperingati wafatnya Yesus Kristus di kayu salib. Jatuh pada hari Jumat sebelum Paskah.":
+    "Good Friday, commemorating the crucifixion of Jesus Christ. Falls on the Friday before Easter.",
+  "Memperingati kebangkitan Yesus Kristus, hari raya terpenting umat Kristiani. Jatuh pada hari Minggu, tanggalnya berpindah setiap tahun mengikuti peredaran bulan.":
+    "Commemorates the resurrection of Jesus Christ, the most important Christian feast. Always on a Sunday; the date moves every year with the moon.",
+  "Memperingati naiknya Yesus Kristus ke surga, 40 hari sesudah Paskah, selalu pada hari Kamis.":
+    "Commemorates the ascension of Jesus Christ into heaven, 40 days after Easter, always on a Thursday.",
+  "Memperingati kelahiran Yesus Kristus. Libur nasional setiap 25 Desember.":
+    "Commemorates the birth of Jesus Christ. A national holiday every 25 December.",
+  "Hari suci umat Buddha yang memperingati kelahiran Pangeran Siddharta, pencapaian Penerangan Sempurna, dan wafatnya Buddha Gautama. Jatuh pada purnama bulan Waisak.":
+    "The Buddhist holy day commemorating Prince Siddhartha's birth, his Enlightenment, and the passing of Gautama Buddha. Falls on the full moon of the month of Vesak.",
+  "Hari untuk menghargai perjuangan dan hak para pekerja. Libur nasional setiap 1 Mei.":
+    "A day honouring workers' struggles and rights. A national holiday every 1 May.",
+  "Memperingati pidato Bung Karno pada 1 Juni 1945 di sidang BPUPKI, yang pertama kali memperkenalkan Pancasila sebagai dasar negara.":
+    "Commemorates Sukarno's speech of 1 June 1945 to the BPUPKI, which first introduced Pancasila as the basis of the state.",
+  "Memperingati pembacaan Proklamasi Kemerdekaan Indonesia oleh Soekarno dan Mohammad Hatta pada 17 Agustus 1945.":
+    "Commemorates the reading of Indonesia's Proclamation of Independence by Sukarno and Mohammad Hatta on 17 August 1945.",
+  "Libur nasional ditetapkan pemerintah setiap tahun lewat SKB 3 Menteri. Kantor pemerintah, sekolah, dan bank umumnya tutup.":
+    "National holidays are set by the government every year through a joint decree of three ministers (SKB 3 Menteri). Government offices, schools and banks are usually closed.",
+  "Cuti bersama ditetapkan pemerintah di sekitar hari libur nasional supaya libur lebih panjang. Kantor pemerintah ikut libur; bagi karyawan swasta mengikuti kebijakan tempat kerja dan bisa mengurangi jatah cuti tahunan.":
+    "Collective leave days are set by the government around national holidays to make the break longer. Government offices close; for private-sector employees it follows company policy and may count against annual leave.",
+  "Keterangan":
+    "Notes",
+  "Cari wuku":
+    "Search wuku",
+  "Ketik nama wuku, mis. Dungulan":
+    "Type a wuku name, e.g. Dungulan",
+  "Wuku tidak ditemukan":
+    "No wuku found",
+  "Ketuk untuk penjelasan singkat":
+    "Tap for a short explanation",
 };

@@ -68,10 +68,17 @@ export async function aturJadwalSandya(s: PengaturanSandya): Promise<void> {
     });
 }
 
+const sudahDitangani = new Set<string>();
+
 /** Pantau ketukan notifikasi Tri Sandya (termasuk yang membuka aplikasi dari keadaan tertutup). */
 export function pantauKetukan(buka: (putar: boolean) => void): () => void {
   const tangani = (r: Notifications.NotificationResponse | null) => {
-    const d = r?.notification.request.content.data;
+    if (!r) return;
+    // Notifikasi yang sama tidak dibuka dua kali (mis. getLastNotificationResponseAsync saat layar dipasang ulang).
+    const id = `${r.notification.request.identifier}@${r.notification.date}`;
+    if (sudahDitangani.has(id)) return;
+    sudahDitangani.add(id);
+    const d = r.notification.request.content.data;
     if (d?.jenis === JENIS) buka(!!d.putar);
   };
   Notifications.getLastNotificationResponseAsync().then(tangani).catch(() => {});

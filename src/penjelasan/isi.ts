@@ -139,14 +139,148 @@ export const PENJELASAN: Record<string, Penjelasan> = {
     jenis: 'Libur',
     makna: 'Hari libur nasional atau cuti bersama yang ditetapkan pemerintah lewat SKB 3 Menteri.',
     bukanKamus: true,
+  },  'libur-tahun-baru': {
+    nama: 'Tahun Baru Masehi',
+    jenis: 'Libur',
+    makna:
+      "Hari pertama tahun dalam kalender Masehi yang dipakai sehari-hari. Libur nasional setiap 1 Januari.",
+    bukanKamus: true,
+  },
+  'libur-imlek': {
+    nama: 'Tahun Baru Imlek',
+    jenis: 'Libur',
+    makna:
+      "Tahun Baru dalam penanggalan Tionghoa (Kongzili), dirayakan umat Khonghucu dan masyarakat Tionghoa. Tanggalnya mengikuti peredaran bulan, sehingga berpindah setiap tahun.",
+    bukanKamus: true,
+  },
+  'libur-isra-mikraj': {
+    nama: 'Isra Mikraj',
+    jenis: 'Libur',
+    makna:
+      "Memperingati perjalanan malam Nabi Muhammad saw. dari Masjidilharam ke Masjidilaqsa, lalu naik ke Sidratulmuntaha, saat umat Islam menerima perintah salat lima waktu. Jatuh pada 27 Rajab kalender Hijriah.",
+    bukanKamus: true,
+  },
+  'libur-idulfitri': {
+    nama: 'Idulfitri',
+    jenis: 'Libur',
+    makna:
+      "Hari raya umat Islam sesudah sebulan berpuasa di bulan Ramadan, pada 1 Syawal kalender Hijriah. Tanggal pastinya ditetapkan pemerintah lewat sidang isbat, sehingga bisa bergeser sehari.",
+    bukanKamus: true,
+  },
+  'libur-iduladha': {
+    nama: 'Iduladha',
+    jenis: 'Libur',
+    makna:
+      "Hari raya kurban umat Islam pada 10 Zulhijah, bersamaan dengan puncak ibadah haji. Umat yang mampu menyembelih hewan kurban dan membagikan dagingnya.",
+    bukanKamus: true,
+  },
+  'libur-muharam': {
+    nama: 'Tahun Baru Islam',
+    jenis: 'Libur',
+    makna:
+      "Tahun Baru Hijriah, 1 Muharam, yang dihitung sejak hijrah Nabi Muhammad saw. dari Mekah ke Madinah.",
+    bukanKamus: true,
+  },
+  'libur-maulid': {
+    nama: 'Maulid Nabi Muhammad saw.',
+    jenis: 'Libur',
+    makna:
+      "Memperingati kelahiran Nabi Muhammad saw., pada 12 Rabiulawal kalender Hijriah.",
+    bukanKamus: true,
+  },
+  'libur-wafat-yesus': {
+    nama: 'Wafat Yesus Kristus',
+    jenis: 'Libur',
+    makna:
+      "Jumat Agung, memperingati wafatnya Yesus Kristus di kayu salib. Jatuh pada hari Jumat sebelum Paskah.",
+    bukanKamus: true,
+  },
+  'libur-paskah': {
+    nama: 'Paskah',
+    jenis: 'Libur',
+    makna:
+      "Memperingati kebangkitan Yesus Kristus, hari raya terpenting umat Kristiani. Jatuh pada hari Minggu, tanggalnya berpindah setiap tahun mengikuti peredaran bulan.",
+    bukanKamus: true,
+  },
+  'libur-kenaikan': {
+    nama: 'Kenaikan Yesus Kristus',
+    jenis: 'Libur',
+    makna:
+      "Memperingati naiknya Yesus Kristus ke surga, 40 hari sesudah Paskah, selalu pada hari Kamis.",
+    bukanKamus: true,
+  },
+  'libur-natal': {
+    nama: 'Natal',
+    jenis: 'Libur',
+    makna:
+      "Memperingati kelahiran Yesus Kristus. Libur nasional setiap 25 Desember.",
+    bukanKamus: true,
+  },
+  'libur-waisak': {
+    nama: 'Waisak',
+    jenis: 'Libur',
+    makna:
+      "Hari suci umat Buddha yang memperingati kelahiran Pangeran Siddharta, pencapaian Penerangan Sempurna, dan wafatnya Buddha Gautama. Jatuh pada purnama bulan Waisak.",
+    bukanKamus: true,
+  },
+  'libur-buruh': {
+    nama: 'Hari Buruh Internasional',
+    jenis: 'Libur',
+    makna:
+      "Hari untuk menghargai perjuangan dan hak para pekerja. Libur nasional setiap 1 Mei.",
+    bukanKamus: true,
+  },
+  'libur-pancasila': {
+    nama: 'Hari Lahir Pancasila',
+    jenis: 'Libur',
+    makna:
+      "Memperingati pidato Bung Karno pada 1 Juni 1945 di sidang BPUPKI, yang pertama kali memperkenalkan Pancasila sebagai dasar negara.",
+    bukanKamus: true,
+  },
+  'libur-proklamasi': {
+    nama: 'Hari Kemerdekaan RI',
+    jenis: 'Libur',
+    makna:
+      "Memperingati pembacaan Proklamasi Kemerdekaan Indonesia oleh Soekarno dan Mohammad Hatta pada 17 Agustus 1945.",
+    bukanKamus: true,
   },
 };
+
+/** Keterangan di lembar libur: libur nasional dan cuti bersama. */
+export const KET_LIBUR =
+  "Libur nasional ditetapkan pemerintah setiap tahun lewat SKB 3 Menteri. Kantor pemerintah, sekolah, dan bank umumnya tutup.";
+export const KET_CUTI =
+  "Cuti bersama ditetapkan pemerintah di sekitar hari libur nasional supaya libur lebih panjang. Kantor pemerintah ikut libur; bagi karyawan swasta mengikuti kebijakan tempat kerja dan bisa mengurangi jatah cuti tahunan.";
+
+/** Kunci penjelasan untuk nama libur nasional/cuti bersama dari data SKB (src/mesin/data/libur.ts). */
+export function kunciLibur(nama: string): string {
+  const n = nama.toLowerCase();
+  const pola: [RegExp, string][] = [
+    [/nyepi/, 'nyepi'],
+    [/imlek/, 'libur-imlek'],
+    [/tahun baru islam|muharam/, 'libur-muharam'],
+    [/tahun baru .*masehi/, 'libur-tahun-baru'],
+    [/isra/, 'libur-isra-mikraj'],
+    [/idulfitri/, 'libur-idulfitri'],
+    [/iduladha/, 'libur-iduladha'],
+    [/maulid/, 'libur-maulid'],
+    [/wafat yesus|jumat agung/, 'libur-wafat-yesus'],
+    [/kebangkitan|paskah/, 'libur-paskah'],
+    [/kenaikan yesus/, 'libur-kenaikan'],
+    [/kelahiran yesus|natal/, 'libur-natal'],
+    [/waisak/, 'libur-waisak'],
+    [/buruh/, 'libur-buruh'],
+    [/pancasila/, 'libur-pancasila'],
+    [/proklamasi|kemerdekaan/, 'libur-proklamasi'],
+  ];
+  return pola.find(([r]) => r.test(n))?.[1] ?? 'libur';
+}
 
 /** Kunci penjelasan untuk nama rahinan/libur seperti yang dihasilkan mesin. */
 export function kunciPenjelasan(nama: string, libur?: boolean): string {
   const n = nama.toLowerCase();
   if (n.includes('nyepi')) return 'nyepi';
-  if (libur) return 'libur';
+  if (libur) return kunciLibur(nama);
   if (n.startsWith('purnama')) return 'purnama';
   if (n.startsWith('tilem')) return 'tilem';
   if (n.startsWith('buda cemeng')) return n.endsWith('klawu') ? 'buda-cemeng-klawu' : 'buda-cemeng';
