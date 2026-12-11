@@ -510,4 +510,34 @@ export const EN: Record<string, string> = {
     "No wuku found",
   "Ketuk untuk penjelasan singkat":
     "Tap for a short explanation",
+  'Malam suci untuk memuja Sang Hyang Siwa dan merenungkan perbuatan diri. Jatuh pada Purwaning Tilem Kapitu, sehari sebelum Tilem sasih Kapitu.':
+    'A holy night to worship Sang Hyang Siwa and reflect on one\'s own deeds. It falls on Purwaning Tilem Kapitu, the day before Tilem of the sasih Kapitu.',
+  'Umat bersembahyang lalu menjalankan brata Siwaratri sesuai kemampuan: jagra (tidak tidur semalam), upawasa (puasa), dan monabrata (berdiam diri).':
+    'Devotees pray, then keep the Siwaratri vows as they are able: jagra (staying awake all night), upawasa (fasting), and monabrata (keeping silent).',
+  'Tiga hari sebelum Galungan, pada Redite Pahing wuku Dungulan. Penyekeban berarti memeram: buah untuk banten mulai diperam, dan umat diingatkan untuk mengekang diri.':
+    'Three days before Galungan, on Redite Pahing of wuku Dungulan. Penyekeban means ripening: fruit for the offerings is set aside to ripen, and devotees are reminded to restrain themselves.',
+  'Keluarga mulai menyiapkan bahan banten Galungan, sesuai kebiasaan setempat.':
+    'Families begin preparing materials for the Galungan offerings, following local custom.',
+  'Dua hari sebelum Galungan, pada Soma Pon wuku Dungulan. Hari untuk meneguhkan tekad menyambut Galungan.':
+    'Two days before Galungan, on Soma Pon of wuku Dungulan. A day to strengthen one\'s resolve in welcoming Galungan.',
+  'Keluarga umumnya membuat jaja (kue) untuk banten Galungan.':
+    'Families usually make jaja (traditional cakes) for the Galungan offerings.',
+  'Sehari sebelum Galungan, pada Anggara Wage wuku Dungulan. Penampahan berarti menyembelih, dimaknai sebagai mengalahkan sifat buruk dalam diri.':
+    'The day before Galungan, on Anggara Wage of wuku Dungulan. Penampahan means slaughtering, understood as overcoming the bad traits within oneself.',
+  'Hewan disembelih untuk hidangan dan banten, lalu penjor dipasang di depan rumah.':
+    'Animals are slaughtered for the feast and offerings, and a penjor is set up in front of the house.',
+  'Sehari sesudah Galungan, pada Wraspati Umanis wuku Dungulan. Hari untuk bersilaturahmi dengan keluarga dan sanak saudara.':
+    'The day after Galungan, on Wraspati Umanis of wuku Dungulan. A day for visiting family and relatives.',
+  'Umat menghaturkan canang di rumah, lalu saling berkunjung.':
+    'Devotees offer canang at home, then visit one another.',
+  'Sehari sesudah Kuningan, pada Redite Umanis wuku Langkir. Seperti Umanis Galungan, diisi dengan bersilaturahmi.':
+    'The day after Kuningan, on Redite Umanis of wuku Langkir. Like Umanis Galungan, it is a day for visiting family.',
+  'Jatuh pada Buda Kliwon wuku Pahang, 35 hari sesudah Galungan, sebagai penutup rangkaian hari raya Galungan.':
+    'Falls on Buda Kliwon of wuku Pahang, 35 days after Galungan, closing the series of Galungan holy days.',
+  'Penjor Galungan umumnya dicabut, lalu hiasannya dibakar dan abunya ditanam atau dihanyutkan, sesuai kebiasaan setempat.':
+    'The Galungan penjor is usually taken down; its decorations are burned and the ashes buried or set adrift, following local custom.',
+  'Jatuh pada Sukra Umanis wuku Warigadean. Hari pemujaan Bhatari Sri, manifestasi Tuhan sebagai pemberi kesuburan dan kemakmuran.':
+    'Falls on Sukra Umanis of wuku Warigadean. A day to worship Bhatari Sri, the manifestation of God as the giver of fertility and prosperity.',
+  'Banten dihaturkan di lumbung atau tempat menyimpan beras, dan di sanggah atau merajan, sesuai kebiasaan setempat.':
+    'Offerings are made at the rice granary or rice store, and at the family shrine, following local custom.',
 };

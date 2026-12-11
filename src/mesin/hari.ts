@@ -2,7 +2,7 @@ import { LIBUR, type Libur } from './data/libur';
 import { BHATARA, INGKEL, WUKU, hitungPawukon, namaWewaran, type Pawukon } from './pawukon';
 import { daftarRahinan, type Rahinan } from './rahinan';
 import { hitungSasih, type InfoSasih } from './sasih';
-import { keKunci, type Tanggal } from './tanggal';
+import { dariNomorHari, keKunci, nomorHari, type Tanggal } from './tanggal';
 
 export interface HariBali {
   tanggal: Tanggal;
@@ -37,7 +37,7 @@ export function hitungHari(t: Tanggal): HariBali {
     bhatara: BHATARA[p.wuku],
     ingkel: INGKEL[p.ingkel],
     sasih: s,
-    rahinan: daftarRahinan(p, s),
+    rahinan: daftarRahinan(p, s, hitungSasih(dariNomorHari(nomorHari(t) + 1))),
     libur: liburPerTanggal.get(k) ?? [],
   };
   if (cache.size > 2000) cache.clear();

@@ -134,6 +134,62 @@ export const PENJELASAN: Record<string, Penjelasan> = {
       'Tumpek untuk wayang dan seni pertunjukan. Anak yang lahir pada wuku Wayang umumnya diupacarai sapuh leger.',
     umum: 'Wayang dan perlengkapannya diberi banten.',
   },
+  'siwaratri': {
+    nama: 'Siwaratri',
+    jenis: 'Hari raya',
+    makna:
+      'Malam suci untuk memuja Sang Hyang Siwa dan merenungkan perbuatan diri. Jatuh pada Purwaning Tilem Kapitu, sehari sebelum Tilem sasih Kapitu.',
+    umum: 'Umat bersembahyang lalu menjalankan brata Siwaratri sesuai kemampuan: jagra (tidak tidur semalam), upawasa (puasa), dan monabrata (berdiam diri).',
+  },
+  'penyekeban': {
+    nama: 'Penyekeban',
+    jenis: 'Rahinan',
+    makna:
+      'Tiga hari sebelum Galungan, pada Redite Pahing wuku Dungulan. Penyekeban berarti memeram: buah untuk banten mulai diperam, dan umat diingatkan untuk mengekang diri.',
+    umum: 'Keluarga mulai menyiapkan bahan banten Galungan, sesuai kebiasaan setempat.',
+  },
+  'penyajaan': {
+    nama: 'Penyajaan',
+    jenis: 'Rahinan',
+    makna:
+      'Dua hari sebelum Galungan, pada Soma Pon wuku Dungulan. Hari untuk meneguhkan tekad menyambut Galungan.',
+    umum: 'Keluarga umumnya membuat jaja (kue) untuk banten Galungan.',
+  },
+  'penampahan-galungan': {
+    nama: 'Penampahan Galungan',
+    jenis: 'Rahinan',
+    makna:
+      'Sehari sebelum Galungan, pada Anggara Wage wuku Dungulan. Penampahan berarti menyembelih, dimaknai sebagai mengalahkan sifat buruk dalam diri.',
+    umum: 'Hewan disembelih untuk hidangan dan banten, lalu penjor dipasang di depan rumah.',
+  },
+  'umanis-galungan': {
+    nama: 'Umanis Galungan',
+    jenis: 'Rahinan',
+    makna:
+      'Sehari sesudah Galungan, pada Wraspati Umanis wuku Dungulan. Hari untuk bersilaturahmi dengan keluarga dan sanak saudara.',
+    umum: 'Umat menghaturkan canang di rumah, lalu saling berkunjung.',
+  },
+  'umanis-kuningan': {
+    nama: 'Umanis Kuningan',
+    jenis: 'Rahinan',
+    makna:
+      'Sehari sesudah Kuningan, pada Redite Umanis wuku Langkir. Seperti Umanis Galungan, diisi dengan bersilaturahmi.',
+    umum: 'Umat menghaturkan canang di rumah, lalu saling berkunjung.',
+  },
+  'pegatwakan': {
+    nama: 'Pegatwakan',
+    jenis: 'Rahinan',
+    makna:
+      'Jatuh pada Buda Kliwon wuku Pahang, 35 hari sesudah Galungan, sebagai penutup rangkaian hari raya Galungan.',
+    umum: 'Penjor Galungan umumnya dicabut, lalu hiasannya dibakar dan abunya ditanam atau dihanyutkan, sesuai kebiasaan setempat.',
+  },
+  'pujawali-bhatara-sri': {
+    nama: 'Pujawali Bhatara Sri',
+    jenis: 'Rahinan',
+    makna:
+      'Jatuh pada Sukra Umanis wuku Warigadean. Hari pemujaan Bhatari Sri, manifestasi Tuhan sebagai pemberi kesuburan dan kemakmuran.',
+    umum: 'Banten dihaturkan di lumbung atau tempat menyimpan beras, dan di sanggah atau merajan, sesuai kebiasaan setempat.',
+  },
   libur: {
     nama: 'Libur nasional',
     jenis: 'Libur',

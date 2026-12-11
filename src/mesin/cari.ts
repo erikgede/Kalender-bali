@@ -25,22 +25,26 @@ export function hariRahinan(awal: Tanggal, jumlahHari: number): HariBali[] {
   return hasil;
 }
 
-/** Tanggal-tanggal berikutnya untuk rahinan yang namanya memuat `kata` (tanpa beda huruf besar/kecil). */
+/**
+ * Tanggal-tanggal berikutnya untuk rahinan yang namanya memuat `kata` (tanpa beda huruf besar/kecil).
+ * Bila ada rahinan yang namanya persis `kata` (mis. "Galungan"), hanya itu yang diambil, supaya
+ * rangkaiannya (Penampahan Galungan, Umanis Galungan) tidak menutupi hari rayanya.
+ */
 export function cariRahinan(kata: string, dari: Tanggal, jumlah = 6, batasHari = 1100): { hari: HariBali; nama: string }[] {
   const q = kata.trim().toLowerCase();
   if (!q) return [];
-  const n0 = nomorHari(dari);
-  const hasil: { hari: HariBali; nama: string }[] = [];
-  for (let k = 0; k < batasHari && hasil.length < jumlah; k++) {
-    const h = hitungHari(dariNomorHari(n0 + k));
-    for (const r of h.rahinan) {
-      if (r.nama.toLowerCase().includes(q)) {
-        hasil.push({ hari: h, nama: r.nama });
-        break;
-      }
+  const cari = (cocok: (nama: string) => boolean) => {
+    const n0 = nomorHari(dari);
+    const hasil: { hari: HariBali; nama: string }[] = [];
+    for (let k = 0; k < batasHari && hasil.length < jumlah; k++) {
+      const h = hitungHari(dariNomorHari(n0 + k));
+      const r = h.rahinan.find((x) => cocok(x.nama.toLowerCase()));
+      if (r) hasil.push({ hari: h, nama: r.nama });
     }
-  }
-  return hasil;
+    return hasil;
+  };
+  const persis = cari((n) => n === q);
+  return persis.length ? persis : cari((n) => n.includes(q));
 }
 
 export function selisihHari(a: Tanggal, b: Tanggal): number {

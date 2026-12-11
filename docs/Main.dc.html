@@ -172,7 +172,10 @@ a{color:var(--amber);text-decoration:none}a:hover{color:#FFD27A}
   </div>
 
   <sc-if value="{{isRing10}}" hint-placeholder-val="{{ false }}">
-    <div style="margin:4px 20px 0;display:flex;justify-content:center"><span style="padding:5px 12px;border-radius:999px;border:1px solid var(--line3);font-size:calc(13px * var(--fs))">Wuku {{wuku}}</span></div>
+    <div style="margin:4px 20px 0;display:flex;justify-content:center"><span style="padding:5px 12px;border-radius:999px;border:1px solid var(--line3);font-size:calc(13px * var(--fs))">Wuku {{wuku}} · {{penanggal}}</span></div>
+  </sc-if>
+  <sc-if value="{{isRing3}}" hint-placeholder-val="{{ true }}">
+    <div style="margin:4px 20px 0;display:flex;justify-content:center"><span style="padding:5px 12px;border-radius:999px;border:1px solid var(--line3);font-size:calc(13px * var(--fs))">{{penanggal}}</span></div>
   </sc-if>
   </div>
   <sc-if value="{{adaNotif}}" hint-placeholder-val="{{ true }}">
@@ -379,8 +382,15 @@ class Component extends DCLogic {
   const aw = i <= 70 ? i % 8 : i <= 72 ? 6 : (i - 2) % 8;
   const sw = i <= 3 ? 0 : (i - 3) % 9;
   const r = [];
+  if (w === 10 && s === 0) r.push('Penyekeban');
+  if (w === 10 && s === 1) r.push('Penyajaan');
+  if (w === 10 && s === 2) r.push('Penampahan Galungan');
   if (w === 10 && s === 3) r.push('Galungan');
+  if (w === 10 && s === 4) r.push('Umanis Galungan');
   if (w === 11 && s === 6) r.push('Kuningan');
+  if (w === 12 && s === 0) r.push('Umanis Kuningan');
+  if (w === 15 && s === 3 && p === 4) r.push('Pegatwakan');
+  if (w === 7 && s === 5 && p === 0) r.push('Pujawali Bhatara Sri');
   if (w === 29 && s === 6) r.push('Saraswati');
   if (w === 0 && s === 3) r.push('Pagerwesi');
   if (s === 6 && p === 4 && w !== 11) r.push('Tumpek ' + WUKU[w]);
@@ -392,9 +402,15 @@ class Component extends DCLogic {
   const TILEM = {'2026-01-18':'Kapitu','2026-02-16':'Kawolu','2026-03-18':'Kasanga','2026-04-16':'Kadasa','2026-05-16':'Desta','2026-06-14':'Sada','2026-07-14':'Kasa','2026-08-12':'Karo','2026-09-11':'Katiga','2026-10-11':'Kapat','2026-11-09':'Kalima','2026-12-09':'Kanem','2027-01-07':'Kapitu','2027-02-06':'Kawolu','2027-03-07':'Kasanga','2027-04-06':'Kadasa','2027-05-05':'Desta','2027-06-04':'Desta','2027-07-03':'Sada','2027-08-02':'Kasa','2027-08-31':'Karo','2027-09-30':'Katiga','2027-10-29':'Kapat','2027-11-28':'Kalima','2027-12-28':'Kanem'};
   if (PURNAMA[key]) r.unshift('Purnama ' + PURNAMA[key]);
   if (TILEM[key]) r.unshift('Tilem ' + TILEM[key]);
+  const besok = new Date(Date.UTC(y, mo, d + 1)).toISOString().slice(0, 10);
+  if (TILEM[besok] === 'Kapitu') r.unshift('Siwaratri');
+  // Penanggal/pangelong (pola pengalantaka, sama dengan mesin app): hari ngunaratri memakai tithi terakhir.
+  const tithi = (k) => k + Math.floor((k + 51) / 63) + 24;
+  const ti = (((tithi(n) - 1) % 30) + 30) % 30 + 1;
+  const penanggal = PURNAMA[key] ? 'Purnama' : TILEM[key] ? 'Tilem' : ti <= 15 ? 'Penanggal ' + ti : 'Pangelong ' + (ti - 15);
   if (key === '2026-03-19' || key === '2027-03-08') r.unshift('Nyepi');
   return {
-    bulan: BLN[mo], tgl: d, tahun: y, wuku: WUKU[w], wukuNo: w, urip, rahinan: r,
+    bulan: BLN[mo], tgl: d, tahun: y, wuku: WUKU[w], wukuNo: w, urip, rahinan: r, penanggal,
     wara: [urip % 2 ? 'Luang' : '—', urip % 2 ? 'Pepet' : 'Menga', TRI[i % 3], CATUR[cw], PANCA[p], SAD[i % 6], SAPTA[s], ASTA[aw], SANGA[sw], DASA[urip % 10]],
   };
 }
@@ -503,7 +519,7 @@ class Component extends DCLogic {
     });
     return {
       temaCss, masukAnim: this.arahMasuk(), ikonRing: (this.animOn() ? 'transition:transform .35s cubic-bezier(.16,1,.3,1),opacity .3s;' : '') + (ten ? 'transform:scale(1);opacity:1' : 'transform:scale(0.3);opacity:0'), ikonTitik: (this.animOn() ? 'transition:transform .3s cubic-bezier(.16,1,.3,1),opacity .25s;' : '') + (ten ? 'transform:scale(0.2);opacity:0' : 'transform:scale(1);opacity:1'), ringAnim: this.animOn() ? 'animation:kbSpin 0.9s cubic-bezier(.2,.8,.2,1)' : '', isRing3: !ten, isRing10: ten, rings,
-      bulan: h.bulan, tgl: String(h.tgl), tahun: String(h.tahun), hariNama: ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'][new Date(Date.UTC(h.tahun, ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'].indexOf(h.bulan), h.tgl)).getUTCDay()], blnThn: h.bulan + '-' + String(h.tahun % 100).padStart(2, '0'), wuku: h.wuku,
+      bulan: h.bulan, tgl: String(h.tgl), tahun: String(h.tahun), hariNama: ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'][new Date(Date.UTC(h.tahun, ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'].indexOf(h.bulan), h.tgl)).getUTCDay()], blnThn: h.bulan + '-' + String(h.tahun % 100).padStart(2, '0'), wuku: h.wuku, penanggal: h.penanggal,
       tri: h.wara[2], panca: h.wara[4], sapta: h.wara[6],
       ariaRing3: 'Triwara ' + h.wara[2] + ', Pancawara ' + h.wara[4] + ', Saptawara ' + h.wara[6],
       rahinan: h.rahinan.filter((nama) => !/^(Purnama|Tilem)/.test(nama)).map((nama) => ({ nama })),
