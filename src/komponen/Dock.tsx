@@ -71,7 +71,12 @@ export function Dock() {
               {tab.k === 'bulan' && <IkonBulan warna={c} />}
               {tab.k === 'cari' && <IkonCari warna={c} />}
               {tab.k === 'atur' && <IkonPengaturan warna={c} />}
-              <Text style={[gaya.label, { color: c }]} numberOfLines={1}>
+              <Text
+                style={[gaya.label, mendatar && gaya.labelMendatar, { color: c }]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.8}
+              >
                 {tr(tab.label)}
               </Text>
             </Pressable>
@@ -99,7 +104,9 @@ const buatGaya = (t: Tema) => {
     },
     tab: { flex: 1, alignItems: 'center', gap: 4, paddingVertical: 6, minHeight: 48 },
     dockMendatar: { paddingVertical: 2 },
-    tabMendatar: { flexDirection: 'row', justifyContent: 'center', gap: 8, minHeight: 40, paddingVertical: 4 },
-    label: { fontSize: Math.min(t.fs(12), 13), fontWeight: '500' },
+    // Mendatar: label tetap di bawah ikon seperti tegak (dulu di samping ikon dan bisa keluar dari dock), lebih rapat.
+    tabMendatar: { gap: 1, minHeight: 0, paddingVertical: 1, paddingHorizontal: 2 },
+    label: { fontSize: Math.min(t.fs(12), 13), fontWeight: '500', maxWidth: '100%' },
+    labelMendatar: { fontSize: Math.min(t.fs(11), 12) },
   });
 };

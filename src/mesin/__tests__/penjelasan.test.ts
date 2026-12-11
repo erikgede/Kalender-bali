@@ -13,7 +13,7 @@ describe('penjelasan rahinan', () => {
     expect(kunciPenjelasan('Tumpek Sinta')).toBe('tumpek');
     expect(kunciPenjelasan('Buda Cemeng Klawu')).toBe('buda-cemeng-klawu');
     expect(kunciPenjelasan('Hari Suci Nyepi (Tahun Baru Saka 1948)', true)).toBe('nyepi');
-    expect(kunciPenjelasan('Idulfitri 1447 H', true)).toBe('libur');
+    expect(kunciPenjelasan('Idulfitri 1447 H', true)).toBe('libur-idulfitri');
   });
   it('setiap entri kamus muncul dalam ~14 bulan', () => {
     const hari = hariRahinan({ tahun: 2026, bulan: 12, hari: 9 }, 430);
@@ -25,5 +25,12 @@ describe('penjelasan rahinan', () => {
       expect(EN[p.makna], p.nama).toBeTruthy();
       if (p.umum) expect(EN[p.umum], p.nama).toBeTruthy();
     }
+  });
+});
+
+describe('penjelasan libur nasional', () => {
+  it('setiap libur di data SKB punya penjelasan sendiri', async () => {
+    const { LIBUR } = await import('../data/libur');
+    for (const l of LIBUR) expect(kunciPenjelasan(l.nama, true), l.nama).not.toBe('libur');
   });
 });

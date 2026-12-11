@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { Animated, BackHandler, Easing, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { hariRahinan, hitungHari, hariDalamMinggu, nomorHari, type Tanggal } from '@/mesin';
-import { PENJELASAN, cocokKamus, kunciPenjelasan } from '@/penjelasan/isi';
+import { KET_CUTI, KET_LIBUR, PENJELASAN, cocokKamus, kunciPenjelasan } from '@/penjelasan/isi';
 import { useKalender } from '@/state/kalender';
 import { useEja } from '@/state/pengaturan';
 import { useGaya, useTema, type Tema } from '@/tema';
@@ -139,6 +139,12 @@ export function LembarRahinan() {
               <Text style={gaya.makna}>{eja(tr(p.umum))}</Text>
             </>
           ) : null}
+          {lembar.libur ? (
+            <>
+              <Text style={gaya.subjudul}>{tr(lembar.libur).toUpperCase()}</Text>
+              <Text style={gaya.makna}>{tr(lembar.libur === 'Cuti bersama' ? KET_CUTI : KET_LIBUR)}</Text>
+            </>
+          ) : null}
           {tanggal && (
             <Pressable
               onPress={() => {
@@ -148,7 +154,7 @@ export function LembarRahinan() {
               accessibilityRole="button"
               style={({ pressed }) => [gaya.tombol, pressed && { opacity: 0.7 }]}
             >
-              <Text style={gaya.tombolTeks}>{tr('Lihat di kalender')}</Text>
+              <Text style={gaya.tombolTeks}>{tr(lembar.lihatRing ? 'Lihat ring' : 'Lihat di kalender')}</Text>
             </Pressable>
           )}
           <View style={{ marginTop: 12 }}>

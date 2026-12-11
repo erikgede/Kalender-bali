@@ -76,7 +76,7 @@ const buatGaya = (t: Tema) => {
       paddingVertical: 10,
       gap: 2,
     },
-    berandaMendatar: { flexDirection: 'row', justifyContent: 'center', gap: 8, paddingVertical: 6 },
+    berandaMendatar: { gap: 1, paddingVertical: 4 },
     berandaTeks: { color: w.amber, fontSize: t.fs(12), fontWeight: '500' },
   });
 };

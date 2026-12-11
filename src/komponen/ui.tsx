@@ -107,7 +107,7 @@ export function Segmen<T extends string>({
             onPress={() => ubah(p)}
             accessibilityRole="tab"
             accessibilityState={{ selected: aktif }}
-            style={[g.segmenItem, ringkas && g.segmenItemRingkas, aktif && g.segmenAktif]}
+            style={[g.segmenItem, ringkas ? g.segmenItemRingkas : g.segmenItemPenuh, aktif && g.segmenAktif]}
           >
             <Text style={[g.segmenTeks, aktif && g.segmenTeksAktif]} numberOfLines={1}>
               {label ? label(p) : tr(p)}
@@ -207,9 +207,16 @@ export function Penggeser({
   const lebar = useRef(1);
   const akhir = useRef(nilai);
   const v = Math.max(0, Math.min(1, nilai));
+  // Posisi dihitung dari pageX relatif ke titik sentuh awal: locationX di Android bisa melompat
+  // (relatif ke anak yang tersentuh), yang membuat penggeser tersendat.
+  const awal = useRef({ x: 0, page: 0 });
+  const terakhir = useRef(-1);
   const hitung = (x: number) => {
     const n = Math.max(0, Math.min(1, x / lebar.current));
     akhir.current = n;
+    // Lewati perubahan yang terlalu kecil supaya layar tidak digambar ulang tiap piksel.
+    if (Math.abs(n - terakhir.current) < 0.004 && n !== 0 && n !== 1) return;
+    terakhir.current = n;
     ubah(n);
   };
   const atur = (n: number) => {
@@ -223,9 +230,19 @@ export function Penggeser({
       onStartShouldSetResponder={() => true}
       onMoveShouldSetResponder={() => true}
       onResponderTerminationRequest={() => false}
-      onResponderGrant={(e) => hitung(e.nativeEvent.locationX)}
-      onResponderMove={(e) => hitung(e.nativeEvent.locationX)}
-      onResponderRelease={() => selesai?.(akhir.current)}
+      onResponderGrant={(e) => {
+        awal.current = { x: e.nativeEvent.locationX, page: e.nativeEvent.pageX };
+        terakhir.current = -1;
+        hitung(awal.current.x);
+        // true = cegah ScrollView bawaan Android merebut sentuhan saat jari agak miring.
+        return true;
+      }}
+      onResponderMove={(e) => hitung(awal.current.x + e.nativeEvent.pageX - awal.current.page)}
+      onResponderRelease={() => {
+        ubah(akhir.current);
+        selesai?.(akhir.current);
+      }}
+      onResponderTerminate={() => selesai?.(akhir.current)}
       accessibilityRole="adjustable"
       accessibilityLabel={tr(label)}
       accessibilityValue={{ min: 0, max: 100, now: Math.round(v * 100) }}
@@ -487,8 +504,11 @@ export function gayaUi(t: Tema) {
     areaTarik: { userSelect: 'none' } as object,
     barisSub: { color: w.abu, fontSize: t.fs(12.5) },
     segmen: { flexDirection: 'row', backgroundColor: w.garis2, borderRadius: 9, padding: 2 },
-    segmenItem: { flex: 1, paddingVertical: 7, paddingHorizontal: 8, borderRadius: 7, alignItems: 'center' },
-    segmenItemRingkas: { flexGrow: 0, flexShrink: 0, flexBasis: 'auto', paddingHorizontal: 12 },
+    segmenItem: { paddingVertical: 7, paddingHorizontal: 8, borderRadius: 7, alignItems: 'center' },
+    // Jangan pakai `flex: 1` di sini: di Android (Yoga) flex > 0 membuat flexBasis 0 walau flexBasis 'auto',
+    // sehingga pilihan ringkas menyusut jadi kotak kosong tanpa teks.
+    segmenItemPenuh: { flexGrow: 1, flexShrink: 1, flexBasis: 0 },
+    segmenItemRingkas: { paddingHorizontal: 12 },
     segmenAktif: { backgroundColor: t.terang ? '#FFFFFF' : '#636366' },
     segmenTeks: { color: w.fg, fontSize: t.fs(13) },
     segmenTeksAktif: { fontWeight: '700' },

@@ -18,6 +18,8 @@ export interface InfoLembar {
   libur?: 'Libur nasional' | 'Cuti bersama';
   /** Semua rahinan pada tanggal yang sama (pilihan di atas lembar bila lebih dari satu). */
   semua?: string[];
+  /** Dibuka dari mode bulan: tombol bawah bertuliskan "Lihat ring" (membuka tanggal itu di beranda). */
+  lihatRing?: boolean;
 }
 
 interface NilaiKalender {

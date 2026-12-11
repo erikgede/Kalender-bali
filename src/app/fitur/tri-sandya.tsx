@@ -14,6 +14,9 @@ import { useGaya, useTema, type Tema } from '@/tema';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const REKAMAN = require('../../../assets/audio/tri-sandya.m4a');
+/** Potongan bait Gayatri saja (detik 15-66 rekaman, berkas sendiri), supaya berhenti tepat walau layar mati. */
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const GAYATRI = require('../../../assets/audio/gayatri.m4a');
 
 const mmss = (d: number) => {
   const s = Math.max(0, Math.floor(d));
@@ -29,19 +32,18 @@ export default function TriSandya() {
   const { putar: putarParam } = useLocalSearchParams<{ putar?: string }>();
   const ubah = (d: Partial<PengaturanSandya>) => p.ubah({ triSandya: { ...s, ...d } });
 
-  const pemutar = useAudioPlayer(REKAMAN, { updateInterval: 250 });
+  // "Gayatri saja" memutar berkas potongan sendiri: tidak bergantung pada pemantauan waktu di JS,
+  // yang berhenti saat aplikasi di latar belakang/layar mati (dulu berlanjut ke versi lengkap).
+  const gayatri = s.panjang === 'Gayatri saja';
+  const pemutar = useAudioPlayer(gayatri ? GAYATRI : REKAMAN, { updateInterval: 250 });
   const st = useAudioPlayerStatus(pemutar);
   const [volume, setVolume] = useState(s.volume);
   const [geser, setGeser] = useState<number | null>(null);
   const [buka, setBuka] = useState<SesiSandya | null>(null);
   const [ditolak, setDitolak] = useState(false);
 
-  // Waktu ditampilkan relatif terhadap awal potongan: "Gayatri saja" = 0:15-1:06 rekaman.
-  const gayatri = s.panjang === 'Gayatri saja';
-  const mulai = gayatri ? GAYATRI_MULAI : 0;
-  const akhir = gayatri ? GAYATRI_AKHIR : st.duration || 0;
-  const durasi = Math.max(0, akhir - mulai);
-  const kini = Math.max(0, Math.min(st.currentTime, akhir || st.currentTime) - mulai);
+  const durasi = st.duration || (gayatri ? GAYATRI_AKHIR - GAYATRI_MULAI : 0);
+  const kini = Math.max(0, Math.min(st.currentTime, durasi || st.currentTime));
   const posisi = geser != null ? geser * durasi : kini;
 
   useEffect(() => {
@@ -52,27 +54,24 @@ export default function TriSandya() {
     pemutar.volume = volume;
   }, [pemutar, volume]);
 
-  // "Gayatri saja": berhenti di akhir bait Gayatri. Selesai: kembali ke awal.
+  // Selesai: kembali ke awal.
   useEffect(() => {
-    if (gayatri && st.playing && st.currentTime >= akhir) {
-      pemutar.pause();
-      pemutar.seekTo(mulai);
-    } else if (st.didJustFinish) pemutar.seekTo(mulai);
-  }, [gayatri, mulai, akhir, st.playing, st.currentTime, st.didJustFinish, pemutar]);
+    if (st.didJustFinish) pemutar.seekTo(0);
+  }, [st.didJustFinish, pemutar]);
 
-  // Dibuka dari notifikasi "Lengkap": langsung putar sampai habis.
+  // Dibuka dari notifikasi: langsung putar (Gayatri saja atau Lengkap, sesuai pilihan).
   const sudahOtomatis = useRef(false);
   useEffect(() => {
     if (putarParam === '1' && st.isLoaded && !sudahOtomatis.current) {
       sudahOtomatis.current = true;
-      pemutar.seekTo(mulai);
+      pemutar.seekTo(0);
       pemutar.play();
     }
-  }, [putarParam, st.isLoaded, pemutar, mulai]);
+  }, [putarParam, st.isLoaded, pemutar]);
 
   const tekanPutar = () => {
     if (st.playing) return pemutar.pause();
-    if (st.currentTime < mulai || (akhir && st.currentTime >= akhir - 0.5)) pemutar.seekTo(mulai);
+    if (durasi && st.currentTime >= durasi - 0.5) pemutar.seekTo(0);
     pemutar.play();
   };
 
@@ -110,7 +109,7 @@ export default function TriSandya() {
           ubah={setGeser}
           selesai={(v) => {
             setGeser(null);
-            if (durasi) pemutar.seekTo(mulai + v * durasi);
+            if (durasi) pemutar.seekTo(v * durasi);
           }}
         />
         <View style={g.waktu}>
