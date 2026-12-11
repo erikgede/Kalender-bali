@@ -323,6 +323,8 @@ class Component extends DCLogic {
   const ti = (((tithi(n) - 1) % 30) + 30) % 30 + 1;
   const penanggal = PURNAMA[key] ? 'Purnama' : TILEM[key] ? 'Tilem' : ti <= 15 ? 'Penanggal ' + ti : 'Pangelong ' + (ti - 15);
   if (key === '2026-03-19' || key === '2027-03-08') r.unshift('Nyepi');
+  if (key === '2026-03-18' || key === '2027-03-07') r.unshift('Pengerupukan');
+  if (key === '2026-03-20' || key === '2027-03-09') r.unshift('Ngembak Geni');
   return {
     idx: i, bulan: BLN[mo], tgl: d, tahun: y, wuku: WUKU[w], wukuNo: w, urip, rahinan: r, penanggal,
     wara: [urip % 2 ? 'Luang' : '—', urip % 2 ? 'Pepet' : 'Menga', TRI[i % 3], CATUR[cw], PANCA[p], SAD[i % 6], SAPTA[s], ASTA[aw], SANGA[sw], DASA[urip % 10]],
@@ -393,7 +395,7 @@ class Component extends DCLogic {
       geserSelesai: (e) => { const g = this.g0; this.g0 = null; if (!g) return; const dx = (e.clientX - g.x) / g.w, dy = Math.abs(e.clientY - g.y) / g.w; if (dy < 70 && g.tepi && dx > 70) { const b = document.getElementById('kb-kembali'); if (b) { this.catatPetunjuk('kb-hint-geser'); b.click(); } } } };
     const PUR = {'2026-01-03':'Kapitu','2026-02-02':'Kawolu','2026-03-03':'Kasanga','2026-04-02':'Kadasa','2026-05-01':'Desta','2026-05-31':'Sada','2026-06-29':'Kasa','2026-07-29':'Karo','2026-08-27':'Katiga','2026-09-26':'Kapat','2026-10-25':'Kalima','2026-11-24':'Kanem','2026-12-23':'Kapitu','2027-01-22':'Kawolu','2027-02-20':'Kasanga','2027-03-22':'Kadasa','2027-04-20':'Desta','2027-05-20':'Desta','2027-06-19':'Sada','2027-07-18':'Kasa','2027-08-17':'Karo','2027-09-15':'Katiga','2027-10-15':'Kapat','2027-11-13':'Kalima','2027-12-13':'Kanem'};
     const TIL = {'2026-01-18':'Kapitu','2026-02-16':'Kawolu','2026-03-18':'Kasanga','2026-04-16':'Kadasa','2026-05-16':'Desta','2026-06-14':'Sada','2026-07-14':'Kasa','2026-08-12':'Karo','2026-09-11':'Katiga','2026-10-11':'Kapat','2026-11-09':'Kalima','2026-12-09':'Kanem','2027-01-07':'Kapitu','2027-02-06':'Kawolu','2027-03-07':'Kasanga','2027-04-06':'Kadasa','2027-05-05':'Desta','2027-06-04':'Desta','2027-07-03':'Sada','2027-08-02':'Kasa','2027-08-31':'Karo','2027-09-30':'Katiga','2027-10-29':'Kapat','2027-11-28':'Kalima','2027-12-28':'Kanem'};
-    const jenisRh = (nm) => /^(Galungan|Kuningan|Saraswati|Pagerwesi|Nyepi|Siwaratri|Penyekeban|Penyajaan|Penampahan|Umanis Galungan|Umanis Kuningan|Pegatwakan|Paid-paidan|Urip|Pategtegan|Pangredanaan|Banyu Pinaruh|Soma Ribek|Sabuh Mas|Sugihan|Pemaridan)/.test(nm) ? 'Hari raya' : /^(Purnama|Tilem)/.test(nm) ? 'Purnama & Tilem' : nm === 'Kajeng Kliwon' ? 'Kajeng Kliwon' : /^Tumpek/.test(nm) ? 'Tumpek' : 'Lainnya';
+    const jenisRh = (nm) => /^(Galungan|Kuningan|Saraswati|Pagerwesi|Nyepi|Siwaratri|Penyekeban|Penyajaan|Penampahan|Umanis Galungan|Umanis Kuningan|Pegatwakan|Paid-paidan|Urip|Pategtegan|Pangredanaan|Banyu Pinaruh|Soma Ribek|Sabuh Mas|Sugihan|Pemaridan|Pengerupukan|Ngembak Geni)/.test(nm) ? 'Hari raya' : /^(Purnama|Tilem)/.test(nm) ? 'Purnama & Tilem' : nm === 'Kajeng Kliwon' ? 'Kajeng Kliwon' : /^Tumpek/.test(nm) ? 'Tumpek' : 'Lainnya';
 
     if (L === 'rahinan') {
       v.judul = 'Rahinan setahun'; v.sub = 'Semua rahinan, bisa disaring per jenis';

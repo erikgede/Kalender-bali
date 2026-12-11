@@ -514,6 +514,14 @@ export const EN: Record<string, string> = {
     'A holy night to worship Sang Hyang Siwa and reflect on one\'s own deeds. It falls on Purwaning Tilem Kapitu, the day before Tilem of the sasih Kapitu.',
   'Umat bersembahyang lalu menjalankan brata Siwaratri sesuai kemampuan: jagra (tidak tidur semalam), upawasa (puasa), dan monabrata (berdiam diri).':
     'Devotees pray, then keep the Siwaratri vows as they are able: jagra (staying awake all night), upawasa (fasting), and monabrata (keeping silent).',
+  'Sehari sebelum Nyepi, bertepatan dengan Tilem Kasanga. Pagi hingga siang diadakan Tawur Kasanga untuk menyeimbangkan alam; sore harinya bhuta kala diusir dengan obor, bunyi-bunyian, dan arak-arakan ogoh-ogoh.':
+    'The day before Nyepi, falling on Tilem Kasanga. From morning to midday the Tawur Kasanga ritual restores the balance of nature; in the evening the bhuta kala are driven away with torches, noise, and ogoh-ogoh parades.',
+  'Segehan dan banten tawur dihaturkan di pekarangan dan perempatan, lalu rumah diasapi dan diobori, sesuai kebiasaan setempat.':
+    'Segehan and tawur offerings are placed in the yard and at crossroads, then the house is smoked and lit with torches, following local custom.',
+  'Sehari sesudah Nyepi, saat brata penyepian berakhir dan api boleh dinyalakan kembali. Hari untuk saling memaafkan dan bersilaturahmi dengan keluarga dan tetangga.':
+    'The day after Nyepi, when the vows of silence end and fires may be lit again. A day to forgive one another and visit family and neighbours.',
+  'Umat bersembahyang di rumah, lalu saling berkunjung untuk mempererat persaudaraan.':
+    'Devotees pray at home, then visit one another to strengthen family ties.',
   'Tiga hari sebelum Galungan, pada Redite Pahing wuku Dungulan. Penyekeban berarti memeram: buah untuk banten mulai diperam, dan umat diingatkan untuk mengekang diri.':
     'Three days before Galungan, on Redite Pahing of wuku Dungulan. Penyekeban means ripening: fruit for the offerings is set aside to ripen, and devotees are reminded to restrain themselves.',
   'Keluarga mulai menyiapkan bahan banten Galungan, sesuai kebiasaan setempat.':

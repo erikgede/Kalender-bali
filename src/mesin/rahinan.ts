@@ -12,16 +12,19 @@ export interface Rahinan {
 
 /**
  * Rahinan pada satu hari. Urutan: Nyepi, Siwaratri, Purnama/Tilem, hari raya pawukon (dengan rangkaiannya),
- * lalu rahinan rutin. `besok` = info sasih hari berikutnya (untuk Siwaratri, Purwaning Tilem Kapitu).
+ * lalu rahinan rutin. `besok` = info sasih hari berikutnya (untuk Siwaratri, Pengerupukan), `kemarin` = hari sebelumnya (Ngembak Geni).
  */
-export function daftarRahinan(p: Pawukon, s: InfoSasih, besok?: InfoSasih): Rahinan[] {
+export function daftarRahinan(p: Pawukon, s: InfoSasih, besok?: InfoSasih, kemarin?: InfoSasih): Rahinan[] {
   const r: Rahinan[] = [];
   const w = p.wuku;
   const sap = p.saptawara;
   const pan = p.pancawara;
   const perk = s.perkiraan || undefined;
 
+  // Rangkaian Nyepi: Pengerupukan (Tawur Kasanga, sehari sebelum = Tilem Kasanga), Nyepi, Ngembak Geni (sehari sesudah).
+  if (besok?.nyepi) r.push({ nama: 'Pengerupukan', jenis: 'rangkaian', perkiraan: besok.perkiraan || undefined });
   if (s.nyepi) r.push({ nama: 'Nyepi', jenis: 'hari-raya', perkiraan: perk });
+  if (kemarin?.nyepi) r.push({ nama: 'Ngembak Geni', jenis: 'rangkaian', perkiraan: kemarin.perkiraan || undefined });
   if (besok?.tilem && besok.sasih === 'Kapitu' && !s.tilem)
     r.push({ nama: 'Siwaratri', jenis: 'hari-raya', perkiraan: besok.perkiraan || undefined });
   if (s.tilem) r.push({ nama: `Tilem ${s.sasih}`, jenis: 'bulan', perkiraan: perk });
@@ -64,4 +67,13 @@ export function daftarRahinan(p: Pawukon, s: InfoSasih, besok?: InfoSasih): Rahi
   if (sap === 2 && pan === 4) r.push({ nama: `Anggara Kasih ${WUKU[w]}`, jenis: 'anggara-kasih' });
   if (p.triwara === 2 && pan === 4) r.push({ nama: 'Kajeng Kliwon', jenis: 'kajeng-kliwon' });
   return r;
+}
+
+/** Tingkat hari raya besar untuk ring merah di sekitar angka tanggal: utama (Galungan, Kuningan, Nyepi,
+ *  Saraswati, Pagerwesi, Siwaratri) = ring tebal; rangkaiannya = ring tipis. */
+export type TingkatHariRaya = 'utama' | 'rangkaian';
+export function tingkatHariRaya(daftar: Rahinan[]): TingkatHariRaya | undefined {
+  if (daftar.some((x) => x.jenis === 'hari-raya')) return 'utama';
+  if (daftar.some((x) => x.jenis === 'rangkaian')) return 'rangkaian';
+  return undefined;
 }

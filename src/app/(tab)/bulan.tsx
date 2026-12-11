@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { IkonGaris, IkonPanah, PATH } from '@/komponen/Ikon';
 import { kunciPenjelasan } from '@/penjelasan/isi';
 import { PemilihBulan, RollerTahun } from '@/komponen/PemilihBulan';
-import { hariDalamMinggu, hitungHari, jumlahHariBulan, teksPenanggal, nomorHari, samaTanggal, tambahHari, type Tanggal } from '@/mesin';
+import { hariDalamMinggu, hitungHari, jumlahHariBulan, teksPenanggal, tingkatHariRaya, nomorHari, samaTanggal, tambahHari, type Tanggal } from '@/mesin';
 import { BilahAtas } from '@/komponen/BilahAtas';
 import { BarisTitik } from '@/komponen/BarisTitik';
 import { useKalender } from '@/state/kalender';
@@ -157,6 +157,7 @@ export default function Bulan() {
             const kini = samaTanggal(h.tanggal, hariIni);
             const dipilih = samaTanggal(h.tanggal, pilih);
             const merah = r === 0 || (indikatorLibur && h.libur.some((l) => !l.cutiBersama));
+            const raya = indikatorRahinan ? tingkatHariRaya(h.rahinan) : undefined;
             return (
               <Pressable
                 key={r}
@@ -169,9 +170,25 @@ export default function Bulan() {
                     gaya.angkaWadah,
                     { width: tAngka, height: tAngka, borderRadius: tAngka / 2 },
                     kini && gaya.hariIni,
-                    dipilih && !kini && gaya.dipilih,
+                    dipilih && !kini && !raya && gaya.dipilih,
                   ]}
                 >
+                  {/* Ring merah hari raya besar: tebal = hari raya utama, tipis = rangkaiannya. Ukurannya sama
+                      dengan lingkaran angka, jadi angka & titik tidak bergeser. Bila dipilih, cincin kuning masuk ke dalam. */}
+                  {raya && (
+                    <View
+                      pointerEvents="none"
+                      style={[
+                        gaya.cincin,
+                        { borderRadius: tAngka / 2 },
+                        raya === 'utama' ? gaya.cincinUtama : gaya.cincinRangkaian,
+                        luar && { opacity: 0.3 },
+                      ]}
+                    />
+                  )}
+                  {raya && dipilih && !kini && (
+                    <View pointerEvents="none" style={[gaya.cincinPilih, { borderRadius: tAngka / 2 }]} />
+                  )}
                   <Text
                     style={[
                       gaya.angka,
@@ -190,6 +207,7 @@ export default function Bulan() {
                         {
                           backgroundColor: h.sasih.purnama ? w.purnama : w.tilem,
                         },
+                        raya && gaya.bulatBerbatas,
                         luar && { opacity: 0.3 },
                       ]}
                     />
@@ -315,6 +333,12 @@ export default function Bulan() {
           <>
             <View style={[gaya.titik, gaya.titikLibur]} />
             <Text style={gaya.legendaTeks}>{tr('Libur')}</Text>
+          </>
+        )}
+        {indikatorRahinan && (
+          <>
+            <View style={gaya.cincinLegenda} />
+            <Text style={gaya.legendaTeks}>{tr('Hari raya besar')}</Text>
           </>
         )}
       </View>
@@ -500,11 +524,19 @@ const buatGaya = (t: Tema) => {
     tombolTeks: { color: w.amber, fontSize: t.fs(13), fontWeight: '600' },
     legenda: {
       flexDirection: 'row',
+      flexWrap: 'wrap',
+      rowGap: 4,
       alignItems: 'center',
       gap: 6,
       marginTop: 10,
     },
     bulatLegenda: { width: 8, height: 8, borderRadius: 4 },
+    cincin: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
+    cincinUtama: { borderWidth: 2.5, borderColor: w.merah },
+    cincinRangkaian: { borderWidth: 1, borderColor: w.merah },
+    cincinPilih: { position: 'absolute', top: 3.5, left: 3.5, right: 3.5, bottom: 3.5, borderWidth: 1.5, borderColor: w.amber },
+    bulatBerbatas: { borderWidth: 1.5, borderColor: w.bg, width: 10, height: 10, borderRadius: 5, right: -4, top: -2 },
+    cincinLegenda: { width: 10, height: 10, borderRadius: 5, borderWidth: 2, borderColor: w.merah },
     legendaTeks: { color: w.abu, fontSize: 11, marginRight: 6 },
   });
 };

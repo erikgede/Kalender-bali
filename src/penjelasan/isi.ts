@@ -141,6 +141,20 @@ export const PENJELASAN: Record<string, Penjelasan> = {
       'Malam suci untuk memuja Sang Hyang Siwa dan merenungkan perbuatan diri. Jatuh pada Purwaning Tilem Kapitu, sehari sebelum Tilem sasih Kapitu.',
     umum: 'Umat bersembahyang lalu menjalankan brata Siwaratri sesuai kemampuan: jagra (tidak tidur semalam), upawasa (puasa), dan monabrata (berdiam diri).',
   },
+  'pengerupukan': {
+    nama: 'Pengerupukan',
+    jenis: 'Rahinan',
+    makna:
+      'Sehari sebelum Nyepi, bertepatan dengan Tilem Kasanga. Pagi hingga siang diadakan Tawur Kasanga untuk menyeimbangkan alam; sore harinya bhuta kala diusir dengan obor, bunyi-bunyian, dan arak-arakan ogoh-ogoh.',
+    umum: 'Segehan dan banten tawur dihaturkan di pekarangan dan perempatan, lalu rumah diasapi dan diobori, sesuai kebiasaan setempat.',
+  },
+  'ngembak-geni': {
+    nama: 'Ngembak Geni',
+    jenis: 'Rahinan',
+    makna:
+      'Sehari sesudah Nyepi, saat brata penyepian berakhir dan api boleh dinyalakan kembali. Hari untuk saling memaafkan dan bersilaturahmi dengan keluarga dan tetangga.',
+    umum: 'Umat bersembahyang di rumah, lalu saling berkunjung untuk mempererat persaudaraan.',
+  },
   'penyekeban': {
     nama: 'Penyekeban',
     jenis: 'Rahinan',

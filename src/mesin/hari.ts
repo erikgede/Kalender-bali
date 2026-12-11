@@ -37,7 +37,12 @@ export function hitungHari(t: Tanggal): HariBali {
     bhatara: BHATARA[p.wuku],
     ingkel: INGKEL[p.ingkel],
     sasih: s,
-    rahinan: daftarRahinan(p, s, hitungSasih(dariNomorHari(nomorHari(t) + 1))),
+    rahinan: daftarRahinan(
+      p,
+      s,
+      hitungSasih(dariNomorHari(nomorHari(t) + 1)),
+      hitungSasih(dariNomorHari(nomorHari(t) - 1)),
+    ),
     libur: liburPerTanggal.get(k) ?? [],
   };
   if (cache.size > 2000) cache.clear();

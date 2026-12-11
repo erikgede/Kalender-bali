@@ -352,6 +352,8 @@ class Component extends DCLogic {
   const penanggal = PURNAMA[key] ? 'Purnama' : TILEM[key] ? 'Tilem' : ti <= 15 ? 'Penanggal ' + ti : 'Pangelong ' + (ti - 15);
   if (!PURNAMA[key] && !TILEM[key] && (y < 2026 || y > 2027)) { const f = this.fasa(y, mo, d); if (f === 'P') r.unshift('Purnama'); else if (f === 'T') r.unshift('Tilem'); }
   if (key === '2026-03-19' || key === '2027-03-08') r.unshift('Nyepi');
+  if (key === '2026-03-18' || key === '2027-03-07') r.unshift('Pengerupukan');
+  if (key === '2026-03-20' || key === '2027-03-09') r.unshift('Ngembak Geni');
   return {
     bulan: BLN[mo], tgl: d, tahun: y, wuku: WUKU[w], wukuNo: w, urip, rahinan: r, penanggal,
     wara: [urip % 2 ? 'Luang' : '—', urip % 2 ? 'Pepet' : 'Menga', TRI[i % 3], CATUR[cw], PANCA[p], SAD[i % 6], SAPTA[s], ASTA[aw], SANGA[sw], DASA[urip % 10]],

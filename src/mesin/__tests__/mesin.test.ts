@@ -12,6 +12,7 @@ import {
   tithiAkhirHari,
   keKunci,
   teksPenanggal,
+  tingkatHariRaya,
   type Tanggal,
 } from '..';
 
@@ -159,6 +160,26 @@ describe('rahinan tambahan & penanggal (dicocokkan dengan m.kalenderbali.org dan
     expect(nama(2027, 1, 23)).toContain('Kuningan');
     expect(nama(2027, 1, 24)).toContain('Umanis Kuningan');
     expect(nama(2027, 8, 8)).toContain('Penyekeban');
+  });
+  it('rangkaian Nyepi: Pengerupukan (Tilem Kasanga) dan Ngembak Geni', () => {
+    for (const th of [2026, 2027, 2028]) {
+      const n = nomorHari(tanggalNyepi(th));
+      const d = (k: number) => hitungHari(dariNomorHari(n + k)).rahinan.map((r) => r.nama);
+      expect(d(-1)).toContain('Pengerupukan');
+      expect(d(-1).some((x) => x.startsWith('Tilem'))).toBe(true);
+      expect(d(0)).toContain('Nyepi');
+      expect(d(1)).toContain('Ngembak Geni');
+      expect(d(2)).not.toContain('Ngembak Geni');
+    }
+  });
+  it('tingkat ring merah: hari raya utama vs rangkaian', () => {
+    const tk = (y: number, m: number, d: number) => tingkatHariRaya(hitungHari({ tahun: y, bulan: m, hari: d }).rahinan);
+    expect(tk(2027, 1, 13)).toBe('utama'); // Galungan
+    expect(tk(2027, 1, 23)).toBe('utama'); // Kuningan
+    expect(tk(2027, 1, 6)).toBe('utama'); // Siwaratri
+    expect(tk(2027, 1, 12)).toBe('rangkaian'); // Penampahan Galungan
+    expect(tk(2027, 2, 17)).toBe('rangkaian'); // Pegatwakan
+    expect(tk(2027, 1, 15)).toBeUndefined();
   });
   it('Pegatwakan dan pujawali', () => {
     expect(nama(2027, 2, 17)).toContain('Pegatwakan');
