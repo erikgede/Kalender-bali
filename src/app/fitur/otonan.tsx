@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Keyboard, Text, View } from 'react-native';
 import { BarisTanggal } from '@/komponen/BarisTanggal';
 import { LayarFitur } from '@/komponen/LayarFitur';
 import { Baris, IsianTanggal, IsianTeks, JudulBagian, Kelompok, Tombol } from '@/komponen/ui';
@@ -11,13 +11,19 @@ import { useTema } from '@/tema';
 import { tr } from '@/bahasa';
 
 export default function Otonan() {
-  const { hariIni, bukaFitur } = useKalender();
+  const { hariIni, bukaFitur, kembali } = useKalender();
   const { daftar, tambah } = useMilik();
   const t = useTema();
   const eja = useEja();
   const [nama, setNama] = useState('');
   const [lahir, setLahir] = useState<Tanggal | null>(null);
   const [tersimpan, setTersimpan] = useState(false);
+  // Sesudah disimpan: tanda selesai sebentar, lalu kembali ke layar asal (panel + atau daftar Otonan dan odalan saya).
+  useEffect(() => {
+    if (!tersimpan) return;
+    const w = setTimeout(kembali, 900);
+    return () => clearTimeout(w);
+  }, [tersimpan, kembali]);
   const h = lahir ? hitungHari(lahir) : null;
   const wewaran = h ? eja(`${h.wewaran[6]} ${h.wewaran[4]} ${h.wuku}`) : '';
   return (
@@ -55,8 +61,9 @@ export default function Otonan() {
           <Tombol
             utama
             teks={tersimpan ? 'Tersimpan ✓' : 'Simpan ke Otonan saya'}
-            nonaktif={tersimpan}
             onPress={() => {
+              if (tersimpan) return;
+              Keyboard.dismiss();
               tambah({ jenis: 'otonan', nama: nama.trim() || 'tanpa nama', indeks: h.pawukon.indeks, lahir: keKunci(lahir!) });
               setTersimpan(true);
             }}

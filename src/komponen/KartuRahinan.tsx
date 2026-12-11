@@ -15,6 +15,7 @@ import { useEja, usePengaturan } from "@/state/pengaturan";
 import { useKalender } from "@/state/kalender";
 import { IkonLonceng } from "./Ikon";
 import { RuangSponsor } from "./RuangSponsor";
+import { kunciPenjelasan } from "@/penjelasan/isi";
 import { TINGGI_DOCK_MENDATAR, useTataLetak } from "@/tata-letak";
 import { bahasaAktif, namaBulanPendek, namaHari, tr } from "@/bahasa";
 
@@ -153,7 +154,7 @@ export function KartuRahinan({ hari, geser }: Props) {
     setBuka(false);
     setLembar({
       nama: x.nama,
-      kunci: x.jenis === "libur" ? "libur" : undefined,
+      kunci: x.jenis === "libur" ? kunciPenjelasan(x.nama, true) : undefined,
       tanggal: tambahHari(hari.tanggal as Tanggal, j),
       libur: x.libur,
     });
