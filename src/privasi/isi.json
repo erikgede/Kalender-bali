@@ -1,7 +1,7 @@
 {
   "berlaku": {
-    "id": "Berlaku sejak 8 Desember 2026",
-    "en": "Effective 8 December 2026"
+    "id": "Berlaku sejak 11 Desember 2026",
+    "en": "Effective 11 December 2026"
   },
   "judul": {
     "id": "Kebijakan Privasi",
@@ -25,11 +25,11 @@
     {
       "id": [
         "Cadangan data",
-        "Jika cadangan HP Anda aktif (iCloud di iPhone atau Google Drive di Android), sistem HP dapat menyertakan data aplikasi ini, seperti otonan dan odalan, di cadangan akun Anda sendiri sesuai kebijakan Apple atau Google. Bila fitur ekspor tersedia, Anda juga dapat menyimpan salinan data sebagai file di tempat pilihan Anda. Kami tidak dapat melihat isi cadangan tersebut."
+        "Jika cadangan HP Anda aktif (iCloud di iPhone atau Google Drive di Android), sistem HP dapat menyertakan data aplikasi ini, seperti pengaturan, otonan, dan odalan, di cadangan akun Anda sendiri sesuai kebijakan Apple atau Google. Lewat Pengaturan › Ekspor & impor data, Anda juga dapat menyimpan salinan data sebagai satu file di tempat pilihan Anda (misalnya Google Drive, iCloud Drive, WhatsApp, atau email) dan membukanya lagi di HP lain. File itu dibuat dan dibuka di HP Anda; kami tidak menerima dan tidak dapat melihat isinya. Simpan file tersebut dengan aman karena berisi nama dan tanggal lahir yang Anda masukkan."
       ],
       "en": [
         "Data backup",
-        "If your phone's backup is on (iCloud on iPhone or Google Drive on Android), the system may include this app's data, such as otonan and odalan, in your own account backup under Apple's or Google's policies. When the export feature is available, you can also save a copy of your data as a file wherever you choose. We cannot see the contents of these backups."
+        "If your phone backup is on (iCloud on iPhone or Google Drive on Android), the system may include this app's data, such as settings, otonan and odalan, in your own account backup under Apple's or Google's policies. Through Settings › Export & import data, you can also save a copy of your data as a single file wherever you choose (for example Google Drive, iCloud Drive, WhatsApp or email) and open it again on another phone. The file is created and opened on your phone; we do not receive it and cannot see its contents. Keep the file safe, as it contains the names and birth dates you entered."
       ]
     },
     {
