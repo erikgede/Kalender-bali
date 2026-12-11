@@ -127,7 +127,7 @@ export default function Beranda() {
   const { width } = useWindowDimensions();
   const [tinggi, setTinggi] = useState(0);
   const gerak = t.gerak;
-  const { petunjukUlang, indikatorRahinan } = usePengaturan();
+  const { petunjukUlang, indikatorRahinan, indikatorLibur } = usePengaturan();
 
   // Info gestur geser tampil sekali saat pertama buka (atau setelah "Ulang" di Pengaturan).
   const [infoGeser, setInfoGeser] = useState(false);
@@ -209,9 +209,13 @@ export default function Beranda() {
 
   const purnama = h.sasih.purnama;
   const tilem = h.sasih.tilem;
-  /** Ring merah di sekitar angka tanggal: tebal = hari raya utama, tipis = rangkaiannya (ikut sakelar indikator rahinan). */
+  /** Warna angka tanggal di tengah ring (usul pemilik 11 Des, pengganti ring merah yang bergeser di HP):
+   *  merah = libur nasional atau hari raya besar (Galungan, Kuningan, Nyepi, Saraswati, Pagerwesi, Siwaratri),
+   *  kuning = rahinan lain (termasuk rangkaian hari raya, Purnama/Tilem), putih = hari biasa. Ikut sakelar indikator. */
+  const liburNasional = indikatorLibur && h.libur.some((l) => !l.cutiBersama);
   const raya = indikatorRahinan ? tingkatHariRaya(h.rahinan) : undefined;
-  const R_CINCIN = 44;
+  const warnaTgl =
+    liburNasional || raya === 'utama' ? w.minggu : indikatorRahinan && h.rahinan.length ? w.amber : undefined;
 
   const lebarPanggung = mendatar ? lebarRing : width;
   const panggung = (
@@ -263,56 +267,27 @@ export default function Beranda() {
               },
             ]}
           >
-            <Text style={[gaya.kecil, { fontSize: 15 * s }, raya && [gaya.labelDiCincin, { paddingHorizontal: 4 * s }]]}>
-              {namaHari(hariDalamMinggu(tanggal))}
-            </Text>
+            <Text style={[gaya.kecil, { fontSize: 15 * s }]}>{namaHari(hariDalamMinggu(tanggal))}</Text>
             <View>
-              {/* Ring digambar mutlak di belakang angka, jadi angka tanggal tidak bergeser. Label hari & bulan
-                  di atas/bawah memotong ring (berlatar gelap). */}
-              {raya && (
-                <View
-                  style={[
-                    gaya.cincin,
-                    {
-                      width: 2 * R_CINCIN * s,
-                      height: 2 * R_CINCIN * s,
-                      borderRadius: R_CINCIN * s,
-                      marginLeft: -R_CINCIN * s,
-                      marginTop: -R_CINCIN * s - 1 * s,
-                      borderWidth: (raya === 'utama' ? 3.5 : 1.5) * s,
-                    },
-                  ]}
-                />
-              )}
-              <Text style={[gaya.tgl, { fontSize: 58 * s, lineHeight: 62 * s }]}>{tanggal.hari}</Text>
+              <Text style={[gaya.tgl, { fontSize: 58 * s, lineHeight: 62 * s }, warnaTgl && { color: warnaTgl }]}>
+                {tanggal.hari}
+              </Text>
               {(purnama || tilem) && (
                 <View
                   style={[
                     gaya.bulatBulan,
-                    raya
-                      ? {
-                          // Di atas ring (sudut kanan atas), berbingkai gelap supaya tidak menyatu dengan ring.
-                          left: '50%',
-                          top: '50%',
-                          marginLeft: (R_CINCIN * 0.7071 - 7) * s,
-                          marginTop: (-R_CINCIN * 0.7071 - 1 - 7) * s,
-                          width: 14 * s,
-                          height: 14 * s,
-                          borderWidth: 2 * s,
-                          borderColor: w.bg,
-                        }
-                      : {
-                          right: -13 * s,
-                          top: 4 * s,
-                          width: 12 * s,
-                          height: 12 * s,
-                        },
+                    {
+                      right: -13 * s,
+                      top: 4 * s,
+                      width: 12 * s,
+                      height: 12 * s,
+                    },
                     purnama ? gaya.purnama : gaya.tilem,
                   ]}
                 />
               )}
             </View>
-            <Text style={[gaya.kecil, { fontSize: 15 * s }, raya && [gaya.labelDiCincin, { paddingHorizontal: 4 * s }]]}>
+            <Text style={[gaya.kecil, { fontSize: 15 * s }]}>
               {namaBulanPendek(tanggal.bulan - 1)}-{String(tanggal.tahun % 100).padStart(2, '0')}
             </Text>
             <View style={[gaya.titikBaris, { gap: 7 * s, marginTop: 3 * s }]}>
@@ -425,8 +400,6 @@ const buatGaya = (t: Tema) => {
       fontVariant: ['tabular-nums'],
     },
     bulatBulan: { position: 'absolute', borderRadius: 99 },
-    cincin: { position: 'absolute', left: '50%', top: '50%', borderColor: w.merah },
-    labelDiCincin: { backgroundColor: w.bg, zIndex: 1 },
     purnama: {
       backgroundColor: w.purnama,
       shadowColor: '#fff',
