@@ -6,7 +6,7 @@ const { cx, cy } = BIDANG;
 
 /**
  * Jam analog yang mengorbit di luar ring: kotak jam emas (miring mengikuti sudut), segitiga menit
- * lancip ke luar, titik detik merah halus. Hanya komponen ini yang diperbarui tiap detik.
+ * lancip ke luar, titik detik merah halus di tengah garis skala, di atas kotak jam. Hanya komponen ini yang diperbarui tiap detik.
  */
 export function Jam({ skala, gerak }: { skala: number; gerak: boolean }) {
   const gaya = useGaya(buatGaya);
@@ -56,7 +56,7 @@ export function Jam({ skala, gerak }: { skala: number; gerak: boolean }) {
     };
   };
 
-  const R_DETIK = 189;
+  const R_DETIK = 177;
   const putarDetik = gerak
     ? detik.interpolate({
         inputRange: [0, 1],
@@ -66,6 +66,12 @@ export function Jam({ skala, gerak }: { skala: number; gerak: boolean }) {
 
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      {/* Kotak jam: lapisan paling bawah, lalu segitiga menit, lalu titik detik paling atas. */}
+      <View style={[gaya.kotakJam, posisi(jamDeg, 178, 22), { transform: [{ rotate: `${jamDeg}deg` }] }]}>
+        <Text style={[gaya.teksJam, { fontSize: px(11), transform: [{ rotate: `${-jamDeg}deg` }] }]}>
+          {String(H).padStart(2, '0')}
+        </Text>
+      </View>
       {/* Segitiga menit */}
       <View
         style={{
@@ -92,7 +98,7 @@ export function Jam({ skala, gerak }: { skala: number; gerak: boolean }) {
           {String(M).padStart(2, '0')}
         </Text>
       </View>
-      {/* Titik detik */}
+      {/* Titik detik: di tengah garis skala jam (r 172-182), digambar paling akhir = lapisan paling atas. */}
       <Animated.View
         style={{
           position: 'absolute',
@@ -105,12 +111,6 @@ export function Jam({ skala, gerak }: { skala: number; gerak: boolean }) {
       >
         <View style={[gaya.detik, { left: px(R_DETIK - 3), top: px(-3), width: px(6), height: px(6) }]} />
       </Animated.View>
-      {/* Kotak jam */}
-      <View style={[gaya.kotakJam, posisi(jamDeg, 178, 22), { transform: [{ rotate: `${jamDeg}deg` }] }]}>
-        <Text style={[gaya.teksJam, { fontSize: px(11), transform: [{ rotate: `${-jamDeg}deg` }] }]}>
-          {String(H).padStart(2, '0')}
-        </Text>
-      </View>
     </View>
   );
 }
