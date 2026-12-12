@@ -18,7 +18,7 @@ import { KartuRahinan } from '@/komponen/KartuRahinan';
 import { BarisTitik } from '@/komponen/BarisTitik';
 import { Ring3 } from '@/komponen/Ring3';
 import { Ring10 } from '@/komponen/Ring10';
-import { hariDalamMinggu, hitungHari, teksPenanggal, tingkatHariRaya } from '@/mesin';
+import { NAMA_WEWARAN, hariDalamMinggu, hitungHari, teksPenanggal, tingkatHariRaya } from '@/mesin';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useKembaliFokus } from '@/gerak-layar';
 import { useKalender } from '@/state/kalender';
@@ -27,7 +27,12 @@ import { useEja, usePengaturan } from '@/state/pengaturan';
 import { BIDANG, useGaya, useTema, type Tema } from '@/tema';
 import { namaBulanPendek, namaHari, tr } from '@/bahasa';
 
-const RUANG_KARTU = 140;
+/** Tinggi kartu rahinan + slot tetap di bawahnya (tombol "Kembali ke hari ini" atau petunjuk ketuk). */
+const RUANG_KARTU = 160;
+/** Slot tetap untuk label penanggal/wuku di bawah bidang ring (tegak), supaya tidak tertutup kartu rahinan. */
+const RUANG_PENANGGAL = 34;
+/** Tinggi slot tombol "Kembali ke hari ini"/petunjuk: selalu ada, jadi kartu tidak ikut naik saat pindah hari. */
+const SLOT_BAWAH = 44;
 /** Panah ‹ › di dalam lingkaran tengah, tepat di samping angka tanggal (usulan pemilik 8 Des). */
 const JARAK_PANAH = 52;
 /** Kunci lama dipertahankan: hitungan ketukan ring untuk menyembunyikan petunjuk (sama dengan demo). */
@@ -181,7 +186,7 @@ export default function Beranda() {
   // bilah atas, kartu rahinan dan dock di kolom kanan.
   const { mendatar, kiri, lebarRing, tepiKiri, tepiKanan } = useTataLetak();
   const lebarMaks = Math.min(width, 520);
-  const sisaTinggi = tinggi - TINGGI_ATAS - RUANG_KARTU;
+  const sisaTinggi = tinggi - TINGGI_ATAS - RUANG_KARTU - RUANG_PENANGGAL;
   const lebar = mendatar
     ? lebarRing
     : Math.max(160, tinggi ? Math.min(lebarMaks, (sisaTinggi * BIDANG.lebar) / BIDANG.tinggi) : lebarMaks);
@@ -218,11 +223,25 @@ export default function Beranda() {
     liburNasional || raya === 'utama' ? w.minggu : indikatorRahinan && h.rahinan.length ? w.amber : undefined;
 
   const lebarPanggung = mendatar ? lebarRing : width;
+  /** Ekawara (1) & Dasawara (10) di dalam lingkaran tengah 10 ring: nomor dalam lingkaran + nilai. */
+  const waraTengah = (k: number) => {
+    const c = w.label10 ?? w.kuning;
+    return (
+      <View style={[gaya.waraTengah, { gap: 3 * s }]} accessibilityLabel={`${NAMA_WEWARAN[k]} ${wewaranEja[k] || '–'}`}>
+        <View style={[gaya.nomorTengah, { borderColor: w.kuning, width: 14 * s, height: 14 * s }]}>
+          <Text style={{ color: c, fontSize: 9 * s, lineHeight: 11 * s, fontWeight: '700' }}>{k + 1}</Text>
+        </View>
+        <Text style={{ color: c, fontSize: 12 * s, lineHeight: 14 * s, fontWeight: '700' }} numberOfLines={1}>
+          {wewaranEja[k] || '–'}
+        </Text>
+      </View>
+    );
+  };
   const panggung = (
     <View
       style={{
         width: lebarPanggung,
-        height: BIDANG.tinggi * s,
+        height: BIDANG.tinggi * s + (mendatar ? 0 : RUANG_PENANGGAL),
         alignItems: 'center',
       }}
     >
@@ -267,9 +286,16 @@ export default function Beranda() {
               },
             ]}
           >
-            <Text style={[gaya.kecil, { fontSize: 15 * s }]}>{namaHari(hariDalamMinggu(tanggal))}</Text>
+            {sepuluh && waraTengah(9)}
+            <Text style={[gaya.kecil, { fontSize: (sepuluh ? 12 : 15) * s }]}>{namaHari(hariDalamMinggu(tanggal))}</Text>
             <View>
-              <Text style={[gaya.tgl, { fontSize: 58 * s, lineHeight: 62 * s }, warnaTgl && { color: warnaTgl }]}>
+              <Text
+                style={[
+                  gaya.tgl,
+                  sepuluh ? { fontSize: 42 * s, lineHeight: 44 * s } : { fontSize: 58 * s, lineHeight: 62 * s },
+                  warnaTgl && { color: warnaTgl },
+                ]}
+              >
                 {tanggal.hari}
               </Text>
               {(purnama || tilem) && (
@@ -287,12 +313,15 @@ export default function Beranda() {
                 />
               )}
             </View>
-            <Text style={[gaya.kecil, { fontSize: 15 * s }]}>
+            <Text style={[gaya.kecil, { fontSize: (sepuluh ? 12 : 15) * s }]}>
               {namaBulanPendek(tanggal.bulan - 1)}-{String(tanggal.tahun % 100).padStart(2, '0')}
             </Text>
-            <View style={[gaya.titikBaris, { gap: 7 * s, marginTop: 3 * s }]}>
-              <BarisTitik hari={h} ukuran={8 * s} jarak={7 * s} />
-            </View>
+            {sepuluh && waraTengah(0)}
+            {!sepuluh && (
+              <View style={[gaya.titikBaris, { gap: 7 * s, marginTop: 3 * s }]}>
+                <BarisTitik hari={h} ukuran={8 * s} jarak={7 * s} />
+              </View>
+            )}
           </View>
         </Pressable>
       </View>
@@ -300,28 +329,33 @@ export default function Beranda() {
       {/* Di 10 ring, label wewaran memenuhi bagian bawah, jadi wuku ditulis lurus tepat di bawah bidang ring.
           Penanggal/pangelong ditulis lurus di tempat yang sama (3 ring: wuku sudah melengkung di bawah ring). */}
       <View
-        style={[gaya.wuku10, { top: BIDANG.tinggi * s + 4 }]}
+        style={[gaya.wuku10, { top: BIDANG.tinggi * s + 2 }]}
         accessibilityLabel={sepuluh ? `Wuku ${h.wuku}, ${teksPenanggal(h.sasih)}` : teksPenanggal(h.sasih)}
       >
         <Text style={gaya.wuku10Teks}>{sepuluh ? `Wuku ${h.wuku} · ${teksPenanggal(h.sasih)}` : teksPenanggal(h.sasih)}</Text>
       </View>
 
-      <Pressable
-        accessibilityLabel={tr('Hari sebelumnya')}
-        onPress={() => gantiHari(-1)}
-        style={[gaya.panah, { left: lebarPanggung / 2 - JARAK_PANAH * s - 15, top: BIDANG.cy * s - 20 }]}
-        hitSlop={8}
-      >
-        <IkonPanah warna={w.fg} arah="kiri" tinggi={Math.max(16, 22 * s)} />
-      </Pressable>
-      <Pressable
-        accessibilityLabel={tr('Hari berikutnya')}
-        onPress={() => gantiHari(1)}
-        style={[gaya.panah, { left: lebarPanggung / 2 + JARAK_PANAH * s - 15, top: BIDANG.cy * s - 20 }]}
-        hitSlop={8}
-      >
-        <IkonPanah warna={w.fg} arah="kanan" tinggi={Math.max(16, 22 * s)} />
-      </Pressable>
+      {/* Di 10 ring, panah tengah disembunyikan: tempatnya dipakai Ekawara & Dasawara (geser tetap ganti hari). */}
+      {!sepuluh && (
+        <>
+          <Pressable
+            accessibilityLabel={tr('Hari sebelumnya')}
+            onPress={() => gantiHari(-1)}
+            style={[gaya.panah, { left: lebarPanggung / 2 - JARAK_PANAH * s - 15, top: BIDANG.cy * s - 20 }]}
+            hitSlop={8}
+          >
+            <IkonPanah warna={w.fg} arah="kiri" tinggi={Math.max(16, 22 * s)} />
+          </Pressable>
+          <Pressable
+            accessibilityLabel={tr('Hari berikutnya')}
+            onPress={() => gantiHari(1)}
+            style={[gaya.panah, { left: lebarPanggung / 2 + JARAK_PANAH * s - 15, top: BIDANG.cy * s - 20 }]}
+            hitSlop={8}
+          >
+            <IkonPanah warna={w.fg} arah="kanan" tinggi={Math.max(16, 22 * s)} />
+          </Pressable>
+        </>
+      )}
       {infoGeser && (
         <View pointerEvents="none" style={[gaya.infoGeser, { top: 70 * s }]}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
@@ -339,19 +373,21 @@ export default function Beranda() {
   const bawah = (
     <View style={gaya.bawah}>
       <KartuRahinan hari={h} geser={geser} />
-      {geser !== 0 && (
-        <Pressable onPress={() => setGeser(0)} style={gaya.keHariIni} accessibilityRole="button">
-          <Text style={gaya.teksHariIni}>{tr('Kembali ke hari ini')}</Text>
-        </Pressable>
-      )}
-      {petunjuk && geser === 0 && !sepuluh && (
-        <PetunjukKetuk
-          onPress={() => {
-            catatKetuk();
-            setRing('10');
-          }}
-        />
-      )}
+      <View style={{ minHeight: SLOT_BAWAH, justifyContent: 'center' }}>
+        {geser !== 0 && (
+          <Pressable onPress={() => setGeser(0)} style={gaya.keHariIni} accessibilityRole="button">
+            <Text style={gaya.teksHariIni}>{tr('Kembali ke hari ini')}</Text>
+          </Pressable>
+        )}
+        {petunjuk && geser === 0 && !sepuluh && (
+          <PetunjukKetuk
+            onPress={() => {
+              catatKetuk();
+              setRing('10');
+            }}
+          />
+        )}
+      </View>
     </View>
   );
 
@@ -391,6 +427,8 @@ const buatGaya = (t: Tema) => {
       justifyContent: 'center',
     },
     bulan: { color: w.fg, lineHeight: undefined },
+    waraTengah: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
+    nomorTengah: { borderWidth: 1.2, borderRadius: 99, alignItems: 'center', justifyContent: 'center' },
     // Hari & bulan-tahun di tengah ring: kecil dan samar, angka tanggal tetap paling menonjol.
     kecil: { color: w.fg2, opacity: 0.85 },
     tgl: {

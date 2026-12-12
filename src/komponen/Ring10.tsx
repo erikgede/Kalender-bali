@@ -11,6 +11,8 @@ const JANGKAR = [[195, 392], [290, 392], [100, 392], [305, 349], [85, 349], [305
 const SUDUT = [180, 160, 200, 130, 230, 50, 310, 20, 340, 0];
 /** Urutan munculnya label: 10, 8, 6, 4, 2, 1, 3, 5, 7, 9. */
 const URUTAN_LABEL = [5, 4, 6, 3, 7, 2, 8, 1, 9, 0];
+/** Ekawara (1) dan Dasawara (10) ditulis di dalam lingkaran tengah (lihat beranda), tanpa kotak & garis (usul pemilik 12 Des). */
+export const DI_TENGAH = [0, 9];
 
 const R0 = 69;
 const RW = 9.8;
@@ -63,7 +65,7 @@ const kurva = Easing.bezier(0.2, 0.8, 0.2, 1);
 
 /**
  * Beranda 10 ring: pita bersegmen tanpa teks (ring ke-n dibagi n, segmen hari ini menyala dan
- * menghadap labelnya). Label 2 baris (nomor + nama wara, nilai) dengan garis penunjuk.
+ * menghadap labelnya). Label 2 baris untuk wara 2-9 (1 dan 10 ada di dalam lingkaran tengah) (nomor + nama wara, nilai) dengan garis penunjuk.
  * Animasi masuk ~0,9 dtk: ring berputar dari -25°, lalu label muncul berurutan 10,8,6,4,2,1,3,5,7,9.
  */
 export function Ring10({ lebar, wewaran, gerak }: { lebar: number; wewaran: string[]; gerak: boolean }) {
@@ -131,6 +133,7 @@ export function Ring10({ lebar, wewaran, gerak }: { lebar: number; wewaran: stri
       ))}
 
       {label.map((v, k) => {
+        if (DI_TENGAH.includes(k)) return null;
         const { r } = geometri(k);
         const [dx, dy] = titik(SUDUT[k], r);
         const [ax, ay] = JANGKAR[k];
@@ -146,6 +149,7 @@ export function Ring10({ lebar, wewaran, gerak }: { lebar: number; wewaran: stri
       })}
 
       {label.map((v, k) => {
+        if (DI_TENGAH.includes(k)) return null;
         const c = lbl(k);
         const [bx, by] = KOTAK[k];
         return (
