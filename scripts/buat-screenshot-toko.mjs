@@ -1,4 +1,5 @@
 // Screenshot toko dari versi web app. Jalankan dulu `npm run web:pages`, lalu: node scripts/buat-screenshot-toko.mjs
+// Ruang sponsor disembunyikan di screenshot (aturan toko: tanpa iklan/slot kosong).
 // Butuh Playwright + Chromium dan ImageMagick (`convert`, untuk JPEG). Hasil: store/screenshot/<perangkat>/.
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
@@ -41,6 +42,13 @@ for (const [nama, w, h, dsf] of PERANGKAT) {
   const out = `store/screenshot/${nama}`;
   mkdirSync(out, { recursive: true });
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dsf, isMobile: w < 900, hasTouch: true });
+  // Khusus screenshot: sembunyikan ruang sponsor. App sendiri tidak berubah.
+  await ctx.addInitScript(() => {
+    const css = '[aria-label="Ruang sponsor"]{display:none!important}';
+    const pasang = () => document.head && document.head.appendChild(Object.assign(document.createElement('style'), { textContent: css }));
+    if (document.head) pasang();
+    else document.addEventListener('DOMContentLoaded', pasang);
+  });
   const p = await ctx.newPage();
   const shot = async (f) => {
     await p.waitForTimeout(2200);
