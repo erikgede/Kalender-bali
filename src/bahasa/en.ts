@@ -283,8 +283,8 @@ export const EN: Record<string, string> = {
   'Teks tersalin. Tempel di WhatsApp atau email.': 'Text copied. Paste it into WhatsApp or email.',
   'Gagal menyalin teks di perangkat ini.': 'Could not copy the text on this device.',
   'Sukarela, semua fitur tetap gratis': 'Voluntary, all features stay free',
-  'Kalender Bali ini gratis untuk semua, didukung sponsor lokal. Kalau aplikasi ini bermanfaat untuk Anda dan keluarga, Anda bisa ikut mendukung pengembangannya. Setiap dukungan membantu kami menjaga data tetap akurat dan menambah fitur baru. Suksma!':
-    'This Balinese calendar is free for everyone, supported by local sponsors. If it is useful to you and your family, you can help support its development. Every contribution helps us keep the data accurate and add new features. Suksma!',
+  'Kalender Bali ini gratis untuk semua. Kalau aplikasi ini bermanfaat untuk Anda dan keluarga, Anda bisa ikut mendukung pengembangannya. Setiap dukungan membantu kami menjaga data tetap akurat dan menambah fitur baru. Suksma!':
+    'This Balinese calendar is free for everyone. If it is useful to you and your family, you can help support its development. Every contribution helps us keep the data accurate and add new features. Suksma!',
   'Cara mendukung (rekening) akan diumumkan saat peluncuran.': 'Ways to support (bank details) will be announced at launch.',
   Sukarela: 'Voluntary',
   'Didukung oleh': 'Supported by',

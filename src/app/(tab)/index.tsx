@@ -22,6 +22,7 @@ import { hariDalamMinggu, hitungHari, teksPenanggal, tingkatHariRaya } from '@/m
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useKembaliFokus } from '@/gerak-layar';
 import { useKalender } from '@/state/kalender';
+import { GerakPutar } from '@/komponen/GerakPutar';
 import { RUANG_WUKU, TINGGI_DOCK_MENDATAR, useTataLetak } from '@/tata-letak';
 import { useEja, usePengaturan } from '@/state/pengaturan';
 import { BIDANG, useGaya, useTema, type Tema } from '@/tema';
@@ -395,7 +396,9 @@ export default function Beranda() {
           mendatar && { marginLeft: kiri, paddingBottom: TINGGI_DOCK_MENDATAR + bawahAman, paddingRight: tepiKanan - 8 },
         ]}
       >
-        <BilahAtas />
+        <GerakPutar mendatar={mendatar}>
+          <BilahAtas />
+        </GerakPutar>
         <View
           style={
             mendatar
@@ -403,9 +406,14 @@ export default function Beranda() {
               : undefined
           }
         >
-          {panggung}
+          {/* Saat diputar, ring meluncur & berubah ukuran dengan mulus dari tempat lama ke tempat baru. */}
+          <GerakPutar mendatar={mendatar} skala ukuran={lebar} pusatY={BIDANG.cy * s}>
+            {panggung}
+          </GerakPutar>
         </View>
-        {bawah}
+        <GerakPutar mendatar={mendatar} style={gaya.isi}>
+          {bawah}
+        </GerakPutar>
       </View>
     </View>
   );

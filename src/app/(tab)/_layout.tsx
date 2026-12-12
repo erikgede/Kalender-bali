@@ -8,23 +8,22 @@ import { PanelCari } from '@/komponen/PanelCari';
 import { PanelPengaturan } from '@/komponen/PanelPengaturan';
 import { PanelTambah } from '@/komponen/PanelTambah';
 import { useKalender } from '@/state/kalender';
-import { TINGGI_DOCK_MENDATAR, useTataLetak, useTransisiPutar } from '@/tata-letak';
+import { GerakPutar } from '@/komponen/GerakPutar';
+import { TINGGI_DOCK_MENDATAR, useTataLetak } from '@/tata-letak';
 import { useTema } from '@/tema';
 
 export default function TataLetakTab() {
   const { panel, setPanel, menu, tambah, setTambah } = useKalender();
-  const { w, gerak } = useTema();
+  const { w } = useTema();
   const { top: atas, bottom: bawah } = useSafeAreaInsets();
   const { mendatar, kiri, tepiKanan } = useTataLetak();
   // Mendatar: panel, daftar dan dock berada di kolom kanan; ring/grid di kolom kiri tidak pernah tertutup.
   const kolomKanan = mendatar ? { left: kiri, right: tepiKanan - 8, bottom: TINGGI_DOCK_MENDATAR + bawah } : null;
   // Kembali dari layar fitur (mis. Tentang lewat logo): beranda/bulan masuk dari kiri seperti demo.
   const masuk = useMasukLayar(null);
-  // HP diputar: isi muncul pelan dengan tata letak baru (tanpa lompatan patah). Ikut sakelar Gerak.
-  const putar = useTransisiPutar(mendatar, gerak);
   return (
     <View style={[gaya.akar, { backgroundColor: w.bg }]}>
-      <Animated.View style={[gaya.akar, { opacity: putar }]}>
+      <View style={gaya.akar}>
         <Tabs style={gaya.akar}>
           <View style={gaya.akar}>
             <Animated.View style={[gaya.akar, masuk]}>
@@ -56,11 +55,11 @@ export default function TataLetakTab() {
             <TabTrigger name="bulan" href="/bulan" />
           </TabList>
           {/* Dock selalu di dalam pembungkus yang sama (hanya gayanya berganti), supaya tidak dibuat ulang saat diputar. */}
-          <View style={mendatar ? [gaya.dockMendatar, { left: kiri, right: tepiKanan - 10 }] : undefined} pointerEvents="box-none">
+          <GerakPutar mendatar={mendatar} style={mendatar ? [gaya.dockMendatar, { left: kiri, right: tepiKanan - 10 }] : undefined}>
             <Dock />
-          </View>
+          </GerakPutar>
         </Tabs>
-      </Animated.View>
+      </View>
       {menu && <MenuSamping />}
     </View>
   );

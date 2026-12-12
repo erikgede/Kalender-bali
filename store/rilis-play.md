@@ -1,0 +1,8 @@
+# Rilis Google Play
+
+Mengubah file ini di main menjalankan build AAB produksi (`.github/workflows/build-aab.yml`).
+Hasilnya muncul di GitHub Releases dengan tag `android-play-<nomor>`, lalu diunggah manual ke Play Console.
+
+| Tanggal | Versi | Jalur |
+|---|---|---|
+| 12 Des 2026 | 0.1.6 | Uji tertutup |
