@@ -66,6 +66,12 @@ export function Jam({ skala, gerak }: { skala: number; gerak: boolean }) {
 
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      {/* Kotak jam: lapisan paling bawah, lalu segitiga menit, lalu titik detik paling atas. */}
+      <View style={[gaya.kotakJam, posisi(jamDeg, 178, 22), { transform: [{ rotate: `${jamDeg}deg` }] }]}>
+        <Text style={[gaya.teksJam, { fontSize: px(11), transform: [{ rotate: `${-jamDeg}deg` }] }]}>
+          {String(H).padStart(2, '0')}
+        </Text>
+      </View>
       {/* Segitiga menit */}
       <View
         style={{
@@ -90,12 +96,6 @@ export function Jam({ skala, gerak }: { skala: number; gerak: boolean }) {
           ]}
         >
           {String(M).padStart(2, '0')}
-        </Text>
-      </View>
-      {/* Kotak jam */}
-      <View style={[gaya.kotakJam, posisi(jamDeg, 178, 22), { transform: [{ rotate: `${jamDeg}deg` }] }]}>
-        <Text style={[gaya.teksJam, { fontSize: px(11), transform: [{ rotate: `${-jamDeg}deg` }] }]}>
-          {String(H).padStart(2, '0')}
         </Text>
       </View>
       {/* Titik detik: di tengah garis skala jam (r 172-182), digambar paling akhir = lapisan paling atas. */}

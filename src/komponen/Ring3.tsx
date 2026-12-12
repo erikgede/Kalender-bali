@@ -91,7 +91,7 @@ export const Ring3 = memo(function Ring3({ lebar, saptawara, pancawara, triwara,
         <TeksMelengkung teks={saptawara} r={150} ukuran={18} isi={w.gelapTeks} />
         <TeksMelengkung teks={pancawara} r={114} ukuran={15} isi={w.gelapTeks} />
         <TeksMelengkung teks={triwara} r={82} ukuran={13.5} isi="#FFFFFF" />
-        <TeksMelengkung teks={`Wuku ${wuku}`} r={207} ukuran={12} isi={w.fg2} />
+        <TeksMelengkung teks={`Wuku ${wuku}`} r={195} ukuran={12} isi={w.fg2} />
       </Svg>
     </View>
   );

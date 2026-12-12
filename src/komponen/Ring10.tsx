@@ -5,15 +5,18 @@ import { NAMA_WEWARAN } from '@/mesin';
 import { BIDANG, useGaya, useTema, type Tema } from '@/tema';
 
 const { cx, cy, lebar: LB, tinggi: TB } = BIDANG;
-/** Pusat kotak label, titik ujung garis, dan sudut segmen hari ini (derajat dari jam 12). Dari demo. */
-const KOTAK = [[195, 411], [330, 411], [60, 411], [342, 368], [48, 368], [342, 62], [48, 62], [330, 19], [60, 19], [195, 19]];
-const JANGKAR = [[195, 392], [290, 392], [100, 392], [305, 349], [85, 349], [305, 81], [85, 81], [290, 38], [100, 38], [195, 38]];
-const SUDUT = [180, 160, 200, 130, 230, 50, 310, 20, 340, 0];
+/** Sudut tiap wara (derajat dari jam 12): ke-10 label tersebar merata tiap 36°, Ekawara (1) di jam 12 lalu searah
+ *  jarum jam (usul pemilik 12 Des). Segmen hari ini menghadap labelnya. */
+const SUDUT = Array.from({ length: 10 }, (_, k) => k * 36);
+/** Pusat kotak label: di elips sekeliling ring (lebar bidang terbatas, jadi kotak samping menumpang di tepi ring). */
+const RX = 148;
+const RY = 190;
+const KOTAK = SUDUT.map((d) => {
+  const a = ((d - 90) * Math.PI) / 180;
+  return [195 + RX * Math.cos(a), 215 + RY * Math.sin(a)];
+});
 /** Urutan munculnya label: 10, 8, 6, 4, 2, 1, 3, 5, 7, 9. */
 const URUTAN_LABEL = [5, 4, 6, 3, 7, 2, 8, 1, 9, 0];
-/** Ekawara (1) dan Dasawara (10) ditulis di dalam lingkaran tengah (lihat beranda), tanpa kotak & garis (usul pemilik 12 Des). */
-export const DI_TENGAH = [0, 9];
-
 const R0 = 69;
 const RW = 9.8;
 const TEBAL = 8.4;
@@ -65,7 +68,7 @@ const kurva = Easing.bezier(0.2, 0.8, 0.2, 1);
 
 /**
  * Beranda 10 ring: pita bersegmen tanpa teks (ring ke-n dibagi n, segmen hari ini menyala dan
- * menghadap labelnya). Label 2 baris untuk wara 2-9 (1 dan 10 ada di dalam lingkaran tengah) (nomor + nama wara, nilai) dengan garis penunjuk.
+ * menghadap labelnya). Label 2 baris tersebar merata di sekeliling ring (nomor + nama wara, nilai) dengan garis penunjuk.
  * Animasi masuk ~0,9 dtk: ring berputar dari -25°, lalu label muncul berurutan 10,8,6,4,2,1,3,5,7,9.
  */
 export function Ring10({ lebar, wewaran, gerak }: { lebar: number; wewaran: string[]; gerak: boolean }) {
@@ -133,10 +136,9 @@ export function Ring10({ lebar, wewaran, gerak }: { lebar: number; wewaran: stri
       ))}
 
       {label.map((v, k) => {
-        if (DI_TENGAH.includes(k)) return null;
         const { r } = geometri(k);
         const [dx, dy] = titik(SUDUT[k], r);
-        const [ax, ay] = JANGKAR[k];
+        const [ax, ay] = KOTAK[k];
         const c = WARNA[k % 3];
         return (
           <Animated.View key={`g${k}`} style={[StyleSheet.absoluteFill, { opacity: v }]} pointerEvents="none">
@@ -149,7 +151,6 @@ export function Ring10({ lebar, wewaran, gerak }: { lebar: number; wewaran: stri
       })}
 
       {label.map((v, k) => {
-        if (DI_TENGAH.includes(k)) return null;
         const c = lbl(k);
         const [bx, by] = KOTAK[k];
         return (
