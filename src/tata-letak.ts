@@ -1,4 +1,5 @@
-import { useWindowDimensions } from 'react-native';
+import { useEffect, useRef } from 'react';
+import { Animated, Easing, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { usePapanKetikWeb } from '@/papan-ketik-web';
 import { BIDANG } from '@/tema';
@@ -35,4 +36,28 @@ export function useTataLetak() {
 /** true bila tata letak dua kolom (mendatar) dipakai. */
 export function useMendatar() {
   return useTataLetak().mendatar;
+}
+
+/**
+ * Transisi saat HP diputar (tegak <-> mendatar): isi layar langsung memakai tata letak baru lalu muncul pelan
+ * (pudar ~0,24 dtk), jadi lompatan susunan ring/kartu tidak terlihat patah. Kembalikan nilai untuk `opacity`.
+ */
+export function useTransisiPutar(mendatar: boolean, aktif = true) {
+  const v = useRef(new Animated.Value(1)).current;
+  const awal = useRef(mendatar);
+  useEffect(() => {
+    if (awal.current === mendatar) return;
+    awal.current = mendatar;
+    if (!aktif) return;
+    v.stopAnimation();
+    v.setValue(0);
+    Animated.timing(v, {
+      toValue: 1,
+      duration: 240,
+      delay: 40,
+      easing: Easing.out(Easing.quad),
+      useNativeDriver: true,
+    }).start();
+  }, [mendatar, aktif, v]);
+  return v;
 }

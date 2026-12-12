@@ -42,7 +42,13 @@
     atur('width=' + w + ', user-scalable=no');
   }
   fit();
-  window.addEventListener('orientationchange', function () { m.content = 'width=device-width'; setTimeout(fit, 300); });
+  // HP diputar: browser sering melaporkan ukuran sementara; ukur ulang beberapa kali sampai stabil (~1 dtk).
+  var putar = [];
+  window.addEventListener('orientationchange', function () {
+    m.content = 'width=device-width';
+    putar.forEach(clearTimeout);
+    putar = [150, 350, 650, 1100].map(function (ms) { return setTimeout(fit, ms); });
+  });
   var jeda;
   window.addEventListener('resize', function () { clearTimeout(jeda); jeda = setTimeout(fit, 120); });
   var L = '.kb-lanskap ';
