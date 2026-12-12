@@ -1,7 +1,7 @@
 {
   "berlaku": {
-    "id": "Berlaku sejak 11 Desember 2026",
-    "en": "Effective 11 December 2026"
+    "id": "Berlaku sejak 12 Desember 2026",
+    "en": "Effective 12 December 2026"
   },
   "judul": {
     "id": "Kebijakan Privasi",
@@ -55,11 +55,11 @@
     {
       "id": [
         "Sponsor",
-        "Aplikasi ini gratis untuk semua dan didukung sponsor lokal. Ruang sponsor berisi informasi usaha lokal yang kami pasang langsung, tanpa jaringan iklan, tanpa pelacakan, dan tanpa cookie iklan. Jika Anda mengetuk tautan sponsor, Anda akan dibawa ke situs atau aplikasi sponsor, yang memiliki kebijakan privasinya sendiri."
+        "Aplikasi ini gratis untuk semua. Saat ini aplikasi tidak memakai jaringan iklan, pelacakan, atau cookie iklan. Aplikasi dapat menampilkan ruang sponsor berisi informasi usaha lokal yang kami pasang langsung. Jika Anda mengetuk tautan sponsor, Anda akan dibawa ke situs atau aplikasi sponsor, yang memiliki kebijakan privasinya sendiri. Bila kelak kami menampilkan iklan dari jaringan iklan, kebijakan ini akan diperbarui lebih dulu dengan penjelasan data apa yang dipakai."
       ],
       "en": [
         "Sponsors",
-        "The app is free for everyone and supported by local sponsors. Sponsor spaces show information about local businesses that we place directly, without ad networks, tracking or advertising cookies. If you tap a sponsor link, you will be taken to the sponsor's website or app, which has its own privacy policy."
+        "The app is free for everyone. It currently uses no ad networks, tracking or advertising cookies. The app may show sponsor spaces with information about local businesses that we place directly. If you tap a sponsor link, you will be taken to the sponsor's website or app, which has its own privacy policy. If we ever show ads from an ad network, this policy will be updated first, explaining what data is used."
       ]
     },
     {
