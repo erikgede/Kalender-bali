@@ -351,25 +351,37 @@ export default function Bulan() {
       onLayout={(e) => setTinggi(e.nativeEvent.layout.height - atas)}
       {...pan.panHandlers}
     >
-      {mendatar ? (
-        <View style={{ flex: 1, flexDirection: 'row' }}>
-          <View style={{ width: kiri, paddingLeft: tepiKiri, paddingRight: 8, justifyContent: 'center', alignItems: 'center' }}>
-            <View style={{ width: lebarGrid }}>{grid}</View>
-          </View>
-          <View style={{ flex: 1, paddingBottom: TINGGI_DOCK_MENDATAR + bawahAman, paddingRight: tepiKanan - 8 }}>
-            <BilahAtas />
-            {kepala}
-            {panel}
-          </View>
+      {/* Pohon elemen sama untuk tegak & mendatar (hanya gaya yang berubah), jadi grid tidak dibuat ulang saat HP
+          diputar. Mendatar: grid melayang di kolom kiri setinggi layar; bilah atas, judul dan panel di kolom kanan. */}
+      <View
+        style={[
+          { flex: 1 },
+          mendatar && { marginLeft: kiri, paddingBottom: TINGGI_DOCK_MENDATAR + bawahAman, paddingRight: tepiKanan - 8 },
+        ]}
+      >
+        <BilahAtas />
+        {kepala}
+        <View
+          style={
+            mendatar
+              ? {
+                  position: 'absolute',
+                  top: 0,
+                  bottom: 0,
+                  left: -kiri,
+                  width: kiri,
+                  paddingLeft: tepiKiri,
+                  paddingRight: 8,
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                }
+              : undefined
+          }
+        >
+          <View style={mendatar ? { width: lebarGrid } : undefined}>{grid}</View>
         </View>
-      ) : (
-        <>
-          <BilahAtas />
-          {kepala}
-          {grid}
-          {panel}
-        </>
-      )}
+        {panel}
+      </View>
       {pemilih === 'bulan' && (
         <PemilihBulan
           tahunAwal={bulan.tahun}

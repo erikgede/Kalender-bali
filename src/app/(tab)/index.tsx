@@ -386,21 +386,27 @@ export default function Beranda() {
       onLayout={(e: LayoutChangeEvent) => setTinggi(e.nativeEvent.layout.height - atas)}
       {...pan.panHandlers}
     >
-      {mendatar ? (
-        <View style={gaya.baris}>
-          <View style={[gaya.kolomRing, { width: kiri, paddingBottom: RUANG_WUKU, paddingLeft: tepiKiri - 8 }]}>{panggung}</View>
-          <View style={[gaya.kolomKanan, { paddingBottom: TINGGI_DOCK_MENDATAR + bawahAman, paddingRight: tepiKanan - 8 }]}>
-            <BilahAtas />
-            {bawah}
-          </View>
-        </View>
-      ) : (
-        <>
-          <BilahAtas />
+      {/* Pohon elemen sama untuk tegak & mendatar (hanya gaya yang berubah), jadi ring, jam dan kartu tidak dibuat
+          ulang saat HP diputar: tidak ada animasi masuk yang terulang dan transisinya halus. Mendatar: ring di kolom
+          kiri (melayang setinggi layar), bilah atas dan kartu rahinan di kolom kanan. */}
+      <View
+        style={[
+          gaya.isi,
+          mendatar && { marginLeft: kiri, paddingBottom: TINGGI_DOCK_MENDATAR + bawahAman, paddingRight: tepiKanan - 8 },
+        ]}
+      >
+        <BilahAtas />
+        <View
+          style={
+            mendatar
+              ? [gaya.kolomRing, { left: -kiri, width: kiri, paddingBottom: RUANG_WUKU, paddingLeft: tepiKiri - 8 }]
+              : undefined
+          }
+        >
           {panggung}
-          {bawah}
-        </>
-      )}
+        </View>
+        {bawah}
+      </View>
     </View>
   );
 }
@@ -479,9 +485,8 @@ const buatGaya = (t: Tema) => {
     },
     wuku10Teks: { color: w.fg, fontSize: t.fs(13) },
     bawah: { flex: 1, justifyContent: 'center', gap: 10 },
-    baris: { flex: 1, flexDirection: 'row' },
-    kolomRing: { justifyContent: 'center', alignItems: 'center' },
-    kolomKanan: { flex: 1, paddingRight: 8 },
+    isi: { flex: 1 },
+    kolomRing: { position: 'absolute', top: 0, bottom: 0, justifyContent: 'center', alignItems: 'center' },
     keHariIni: {
       flexShrink: 0,
       paddingHorizontal: 12,
