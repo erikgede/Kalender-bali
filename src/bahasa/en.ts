@@ -594,4 +594,11 @@ export const EN: Record<string, string> = {
     'Falls on Soma Paing of wuku Warigadean. A day to worship Bhatara Brahma, the manifestation of God as creator.',
   'Banten dihaturkan di merajan atau sanggah kemulan, sesuai kebiasaan setempat.':
     'Offerings are made at the family shrine (merajan or sanggah kemulan), following local custom.',
+  // Dukung
+  Kontak: 'Contact',
+  WhatsApp: 'WhatsApp',
+  'Salin nomor WhatsApp': 'Copy WhatsApp number',
+  'Salin nomor rekening': 'Copy account number',
+  'Dukung lewat transfer': 'Support by bank transfer',
+  'Nomor tersalin.': 'Number copied.',
 };
