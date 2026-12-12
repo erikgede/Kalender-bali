@@ -9,6 +9,7 @@ import { hariDalamMinggu, hitungHari, jumlahHariBulan, teksPenanggal, tingkatHar
 import { BilahAtas } from '@/komponen/BilahAtas';
 import { BarisTitik } from '@/komponen/BarisTitik';
 import { useKalender } from '@/state/kalender';
+import { GerakPutar } from '@/komponen/GerakPutar';
 import { TINGGI_DOCK_MENDATAR, useTataLetak } from '@/tata-letak';
 import { useEja, usePengaturan } from '@/state/pengaturan';
 import { useGaya, useTema, type Tema } from '@/tema';
@@ -359,8 +360,10 @@ export default function Bulan() {
           mendatar && { marginLeft: kiri, paddingBottom: TINGGI_DOCK_MENDATAR + bawahAman, paddingRight: tepiKanan - 8 },
         ]}
       >
-        <BilahAtas />
-        {kepala}
+        <GerakPutar mendatar={mendatar}>
+          <BilahAtas />
+          {kepala}
+        </GerakPutar>
         <View
           style={
             mendatar
@@ -378,9 +381,14 @@ export default function Bulan() {
               : undefined
           }
         >
-          <View style={mendatar ? { width: lebarGrid } : undefined}>{grid}</View>
+          {/* Saat diputar, grid meluncur & berubah ukuran dengan mulus dari tempat lama ke tempat baru. */}
+          <GerakPutar mendatar={mendatar} skala style={mendatar ? { width: lebarGrid } : undefined}>
+            {grid}
+          </GerakPutar>
         </View>
-        {panel}
+        <GerakPutar mendatar={mendatar} style={{ flex: 1 }}>
+          {panel}
+        </GerakPutar>
       </View>
       {pemilih === 'bulan' && (
         <PemilihBulan
