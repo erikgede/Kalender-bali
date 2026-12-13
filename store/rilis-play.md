@@ -6,3 +6,4 @@ Hasilnya muncul di GitHub Releases dengan tag `android-play-<nomor>`, lalu diung
 | Tanggal | Versi | Jalur |
 |---|---|---|
 | 12 Des 2026 | 0.1.6 | Uji tertutup |
+| 14 Des 2026 | 0.1.7 | Uji tertutup (cari otonan dari wewaran, link Facebook) |

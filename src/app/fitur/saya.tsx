@@ -84,7 +84,7 @@ export default function MilikSaya() {
       )}
       <JudulBagian>Tambah</JudulBagian>
       <Kelompok>
-        <Baris judul="Tambah otonan" sub="Dari tanggal lahir" chevron onPress={() => bukaFitur('/fitur/otonan', null)} />
+        <Baris judul="Tambah otonan" sub="Dari tanggal lahir atau wewaran" chevron onPress={() => bukaFitur('/fitur/otonan', null)} />
         <Baris
           judul="Tambah piodalan pura"
           sub="Ikut wuku, tiap 210 hari"

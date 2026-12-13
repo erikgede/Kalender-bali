@@ -30,7 +30,12 @@ export function hariRahinan(awal: Tanggal, jumlahHari: number): HariBali[] {
  * Bila ada rahinan yang namanya persis `kata` (mis. "Galungan"), hanya itu yang diambil, supaya
  * rangkaiannya (Penampahan Galungan, Umanis Galungan) tidak menutupi hari rayanya.
  */
-export function cariRahinan(kata: string, dari: Tanggal, jumlah = 6, batasHari = 1100): { hari: HariBali; nama: string }[] {
+export function cariRahinan(
+  kata: string,
+  dari: Tanggal,
+  jumlah = 6,
+  batasHari = 1100,
+): { hari: HariBali; nama: string }[] {
   const q = kata.trim().toLowerCase();
   if (!q) return [];
   const cari = (cocok: (nama: string) => boolean) => {
@@ -49,4 +54,36 @@ export function cariRahinan(kata: string, dari: Tanggal, jumlah = 6, batasHari =
 
 export function selisihHari(a: Tanggal, b: Tanggal): number {
   return nomorHari(b) - nomorHari(a);
+}
+
+/** Pilihan wewaran kelahiran; null = tidak ingat. 0-based seperti SAPTAWARA, PANCAWARA, WUKU. */
+export interface PilihanWewaran {
+  sapta: number | null;
+  panca: number | null;
+  wuku: number | null;
+}
+
+/**
+ * Semua indeks pawukon (0–209) yang cocok dengan wewaran yang diingat.
+ * Mis. hanya Saptawara + Pancawara (Anggara Kasih) = 6 kemungkinan, satu tiap 35 hari.
+ */
+export function indeksCocok(p: PilihanWewaran): number[] {
+  const hasil: number[] = [];
+  for (let i = 0; i < 210; i++) {
+    if (p.sapta !== null && i % 7 !== p.sapta) continue;
+    if (p.panca !== null && (i + 1) % 5 !== p.panca) continue;
+    if (p.wuku !== null && Math.floor(i / 7) !== p.wuku) continue;
+    hasil.push(i);
+  }
+  return hasil;
+}
+
+/** Tanggal-tanggal dalam satu tahun Masehi yang indeks pawukonnya termasuk `indeks` (1–2 per indeks per tahun). */
+export function tanggalDalamTahun(tahun: number, indeks: number[]): Tanggal[] {
+  const awal = nomorHari({ tahun, bulan: 1, hari: 1 });
+  const akhir = nomorHari({ tahun: tahun + 1, bulan: 1, hari: 1 });
+  const cocok = new Set(indeks);
+  const hasil: Tanggal[] = [];
+  for (let n = awal; n < akhir; n++) if (cocok.has(indeksPawukon(n))) hasil.push(dariNomorHari(n));
+  return hasil;
 }

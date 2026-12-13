@@ -119,14 +119,33 @@ export function Segmen<T extends string>({
   );
 }
 
-export function Chip({ teks, aktif, onPress, penuh }: { teks: string; aktif?: boolean; onPress: () => void; penuh?: boolean }) {
+export function Chip({
+  teks,
+  aktif,
+  onPress,
+  penuh,
+  redup,
+}: {
+  teks: string;
+  aktif?: boolean;
+  onPress: () => void;
+  penuh?: boolean;
+  /** Pilihan yang tidak cocok dengan pilihan lain: tetap bisa diketuk, tapi samar. */
+  redup?: boolean;
+}) {
   const g = useGaya(gayaUi);
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected: !!aktif }}
-      style={({ pressed }) => [g.chip, penuh && g.chipPenuh, aktif && g.chipAktif, pressed && { opacity: 0.7 }]}
+      style={({ pressed }) => [
+        g.chip,
+        penuh && g.chipPenuh,
+        aktif && g.chipAktif,
+        redup && !aktif && { opacity: 0.3 },
+        pressed && { opacity: 0.7 },
+      ]}
     >
       <Text style={[g.chipTeks, aktif && g.chipTeksAktif]} numberOfLines={1} adjustsFontSizeToFit={penuh}>
         {tr(teks)}
@@ -303,12 +322,15 @@ export function IsianTeks({
   ubah,
   contoh,
   akhir,
+  angka,
 }: {
   label: string;
   nilai: string;
   ubah: (s: string) => void;
   contoh?: string;
   akhir?: boolean;
+  /** Papan ketik angka, maks. 4 digit (mis. tahun). */
+  angka?: boolean;
 }) {
   const g = useGaya(gayaUi);
   const t = useTema();
@@ -322,6 +344,8 @@ export function IsianTeks({
         placeholderTextColor={t.w.abuGelap}
         accessibilityLabel={tr(label)}
         style={g.isian}
+        keyboardType={angka ? 'number-pad' : undefined}
+        maxLength={angka ? 4 : undefined}
       />
     </View>
   );

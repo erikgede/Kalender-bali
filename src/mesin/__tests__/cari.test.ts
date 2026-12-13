@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { cariRahinan, dariKunci, hariRahinan, hitungHari, indeksDari, keKunci, tanggalBerikutnya } from '..';
+import {
+  cariRahinan,
+  dariKunci,
+  hariRahinan,
+  hitungHari,
+  indeksCocok,
+  indeksDari,
+  tanggalDalamTahun,
+  keKunci,
+  tanggalBerikutnya,
+} from '..';
 
 const T = (s: string) => dariKunci(s)!;
 
@@ -28,8 +38,45 @@ describe('pencarian', () => {
   });
 
   it('rahinan Desember 2026', () => {
-    const d = hariRahinan(T('2026-12-01'), 31).map((h) => `${h.tanggal.hari}:${h.rahinan.map((r) => r.nama).join('+')}`);
+    const d = hariRahinan(T('2026-12-01'), 31).map(
+      (h) => `${h.tanggal.hari}:${h.rahinan.map((r) => r.nama).join('+')}`,
+    );
     expect(d).toContain('9:Tilem Kanem+Kajeng Kliwon');
     expect(d).toContain('23:Purnama Kapitu+Buda Cemeng Warigadean');
+  });
+});
+
+describe('otonan dari wewaran', () => {
+  it('Saptawara + Pancawara + Wuku = satu hari pawukon', () => {
+    // Buda Kliwon Ugu
+    expect(indeksCocok({ sapta: 3, panca: 4, wuku: 25 })).toEqual([indeksDari(3, 25)]);
+  });
+  it('kombinasi mustahil = kosong', () => {
+    expect(indeksCocok({ sapta: 3, panca: 0, wuku: 25 })).toEqual([]);
+  });
+  it('tanpa wuku: Anggara Kliwon = 6 kemungkinan, tiap 35 hari', () => {
+    const c = indeksCocok({ sapta: 2, panca: 4, wuku: null });
+    expect(c).toHaveLength(6);
+    for (let k = 1; k < 6; k++) expect(c[k] - c[k - 1]).toBe(35);
+    for (const i of c) {
+      const t = tanggalBerikutnya(T('2026-12-13'), i, 1)[0];
+      expect(hitungHari(t).wewaran[6]).toBe('Anggara');
+      expect(hitungHari(t).wewaran[4]).toBe('Kliwon');
+    }
+  });
+});
+
+describe('tanggal lahir dari wewaran + tahun', () => {
+  it('17 Agustus 1995 ditemukan lagi dari wewaran dan tahunnya', () => {
+    const lahir = hitungHari(T('1995-08-17'));
+    const hasil = tanggalDalamTahun(1995, [lahir.pawukon.indeks]).map(keKunci);
+    expect(hasil).toContain('1995-08-17');
+    expect(hasil.length).toBeGreaterThanOrEqual(1);
+    expect(hasil.length).toBeLessThanOrEqual(2);
+  });
+  it('tanpa wuku: tiap 35 hari dalam setahun', () => {
+    const hasil = tanggalDalamTahun(2026, indeksCocok({ sapta: 2, panca: 4, wuku: null }));
+    expect(hasil.length).toBeGreaterThanOrEqual(10);
+    for (const t of hasil) expect(hitungHari(t).wewaran[6] + hitungHari(t).wewaran[4]).toBe('AnggaraKliwon');
   });
 });

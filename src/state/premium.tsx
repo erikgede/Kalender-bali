@@ -44,10 +44,15 @@ const EMAS = '#FFD66B';
 const K_PREMIUM = 'kb-premium';
 const K_SLOT = 'kb-slot';
 
+/** Kunci slot otonan tanpa tanggal lahir (dari wewaran): satu orang = indeks pawukon + nama. */
+export function kunciWewaran(indeks: number, nama: string): string {
+  return `wewaran:${indeks}:${nama.trim().toLowerCase()}`;
+}
+
 /** Kunci slot untuk data yang sudah tersimpan (dipakai saat migrasi dan meter slot). */
 export function kunciItem(x: ItemMilik): string {
   if (x.jenis === 'odalan') return kunciPura(x.indeks, x.nama);
-  return x.lahir ? kunciLahir(x.lahir) : `otonan:${x.id}`;
+  return x.lahir ? kunciLahir(x.lahir) : kunciWewaran(x.indeks, x.nama);
 }
 
 export function PenyediaPremium({ children }: { children: ReactNode }) {
