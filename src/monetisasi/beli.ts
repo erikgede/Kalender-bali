@@ -6,11 +6,17 @@ import { MONETISASI_AKTIF, PRODUK } from './atur';
  * risiko diakali di HP yang di-root diterima).
  */
 type Iap = typeof import('expo-iap');
-let iap: Iap | null = null;
+let iap: Iap | null | undefined;
 function modul(): Iap | null {
   if (!MONETISASI_AKTIF) return null;
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  iap ??= require('expo-iap') as Iap;
+  if (iap === undefined) {
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      iap = require('expo-iap') as Iap;
+    } catch {
+      iap = null; // modul native tidak ada / gagal dimuat: app tetap jalan tanpa fitur ini
+    }
+  }
   return iap;
 }
 
@@ -23,8 +29,8 @@ export interface Harga {
 
 let sambung: Promise<boolean> | null = null;
 function tersambung(m: Iap): Promise<boolean> {
-  sambung ??= m
-    .initConnection()
+  sambung ??= Promise.resolve()
+    .then(() => m.initConnection())
     .then(() => true)
     .catch(() => {
       sambung = null; // coba lagi lain kali (mis. Play Store belum siap)
@@ -40,16 +46,22 @@ function tersambung(m: Iap): Promise<boolean> {
 export function pantauPembelian(berubah: (premium: boolean) => void, gagal: (pesan: string) => void): () => void {
   const m = modul();
   if (!m) return () => {};
-  const a = m.purchaseUpdatedListener(async (p) => {
+  let a: { remove: () => void };
+  let b: { remove: () => void };
+  try {
+  a = m.purchaseUpdatedListener(async (p) => {
     if (!ID_PREMIUM.includes(p.productId)) return;
     if (p.purchaseState !== 'purchased') return; // 'pending' (mis. bayar di minimarket) menunggu lunas
     await m.finishTransaction({ purchase: p, isConsumable: false }).catch(() => {});
     berubah(true);
   });
-  const b = m.purchaseErrorListener((e) => {
+  b = m.purchaseErrorListener((e) => {
     if (e.code === m.ErrorCode.UserCancelled) return;
     gagal(e.message);
   });
+  } catch {
+    return () => {};
+  }
   return () => {
     a.remove();
     b.remove();

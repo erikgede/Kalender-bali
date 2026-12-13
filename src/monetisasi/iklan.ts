@@ -6,11 +6,17 @@ import { MONETISASI_AKTIF, UNIT_IKLAN_BERHADIAH } from './atur';
  * supaya build tanpa monetisasi tidak pernah menyentuhnya.
  */
 type Ads = typeof import('react-native-google-mobile-ads');
-let ads: Ads | null = null;
+let ads: Ads | null | undefined;
 function modul(): Ads | null {
   if (!MONETISASI_AKTIF) return null;
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  ads ??= require('react-native-google-mobile-ads') as Ads;
+  if (ads === undefined) {
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      ads = require('react-native-google-mobile-ads') as Ads;
+    } catch {
+      ads = null; // modul native tidak ada / gagal dimuat: app tetap jalan tanpa fitur ini
+    }
+  }
   return ads;
 }
 
