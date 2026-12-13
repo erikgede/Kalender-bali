@@ -1,7 +1,7 @@
 import * as Clipboard from 'expo-clipboard';
 import Constants from 'expo-constants';
 import { useState } from 'react';
-import { Linking, Platform, Share, Text, TextInput, View } from 'react-native';
+import { Linking, Platform, Text, TextInput, View } from 'react-native';
 import { LayarFitur } from '@/komponen/LayarFitur';
 import { BarisChip, Catatan, Chip, IsianTanggal, IsianTeks, JudulBagian, Kelompok, Segmen, Tombol } from '@/komponen/ui';
 import { hitungHari, type Tanggal } from '@/mesin';
@@ -26,9 +26,8 @@ function perangkat(): string {
 }
 
 /**
- * Saran & Laporan. Bila Google Form sudah dipasang (src/laporan/form.ts), tombol utama
- * membuka form yang sudah terisi otomatis; pelapor tinggal menekan Kirim.
- * Bila belum, laporan dikirim lewat lembar Bagikan bawaan HP (bisa pilih WhatsApp).
+ * Saran & Laporan. Tombol utama membuka Google Form (src/laporan/form.ts) yang sudah
+ * terisi otomatis; pelapor tinggal menekan Kirim. Laporan tidak lagi lewat WhatsApp.
  */
 export default function Saran() {
   const { hariIni } = useKalender();
@@ -91,9 +90,7 @@ export default function Saran() {
           : mode === 'Ada masalah'
             ? tr('Pilih layar tempat masalah terjadi, lalu ceritakan apa yang Anda lakukan dan apa yang terjadi.')
             : tr('Tulis fitur yang Anda inginkan.')) +
-          (FORM_LAPORAN
-            ? ' ' + tr('Setelah menekan Kirim laporan, form terbuka sudah terisi; tinggal tekan Kirim di form.')
-            : ' ' + tr('Lalu kirim lewat WhatsApp atau aplikasi lain.'))}
+          (FORM_LAPORAN ? ' ' + tr('Setelah menekan Kirim laporan, form terbuka sudah terisi; tinggal tekan Kirim di form.') : '')}
       </Catatan>
       {mode === 'Ada masalah' && (
         <>
@@ -137,7 +134,7 @@ export default function Saran() {
             ? tr('mis. Tanggal ini seharusnya Purnama Kadasa')
             : mode === 'Ada masalah'
               ? tr('mis. Saya geser ke kiri, tapi tanggal tidak berganti')
-              : tr('mis. Pengingat odalan lewat WhatsApp')
+              : tr('mis. Pengingat odalan di HP')
         }
         placeholderTextColor={t.w.abuGelap}
         style={kotak}
@@ -148,25 +145,17 @@ export default function Saran() {
         <IsianTeks label="Nama / kontak" nilai={nama} ubah={setNama} contoh="opsional" akhir />
       </Kelompok>
       <View style={{ height: 14 }} />
-      {FORM_LAPORAN ? (
-        <Tombol utama teks="Kirim laporan" onPress={kirimForm} />
-      ) : (
-        <Tombol
-          utama
-          teks="Kirim lewat WhatsApp / aplikasi lain"
-          onPress={() =>
-            Share.share({ message: teks })
-              .then(() => setStatus(tr('Terima kasih! Laporan siap dikirim.')))
-              .catch(() => setStatus(tr('Tidak bisa membuka lembar Bagikan di perangkat ini.')))
-          }
-        />
+      {FORM_LAPORAN && (
+        <>
+          <Tombol utama teks="Kirim laporan" onPress={kirimForm} />
+          <View style={{ height: 10 }} />
+        </>
       )}
-      <View style={{ height: 10 }} />
       <Tombol
         teks={mode === 'Usulan fitur' ? 'Salin teks usulan' : 'Salin teks laporan'}
         onPress={() =>
           Clipboard.setStringAsync(teks)
-            .then(() => setStatus(tr('Teks tersalin. Tempel di WhatsApp atau email.')))
+            .then(() => setStatus(tr('Teks tersalin.')))
             .catch(() => setStatus(tr('Gagal menyalin teks di perangkat ini.')))
         }
       />
