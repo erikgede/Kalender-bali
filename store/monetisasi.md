@@ -1,6 +1,6 @@
-# Iklan & bebas iklan (update setelah rilis 1 Januari 2027)
+# Iklan & bebas iklan
 
-Rilis 1 Januari tetap **tanpa iklan**. PR ini baru digabung ke `main` setelah versi 1 Januari terbit di Play Store.
+Keputusan pemilik 13 Des: iklan dan slot **ikut rilis 1 Januari 2027** (PR 46 digabung 13 Des). Formulir Play wajib diubah sebelum AAB berikutnya dikirim ke review. Selama AdMob belum menyetujui app (baru bisa setelah app terbit), iklan bisa belum tampil; app tetap memberi slot bila iklan gagal dimuat.
 
 ## Cara kerjanya di app
 
@@ -77,11 +77,10 @@ Melengkapi `formulir-play-console.md` (PR 45). Ubah **sebelum** versi beriklan d
 
 **Kebijakan Privasi**: teks baru sudah ada di `src/privasi/isi.json` (bagian Iklan + Pembelian bebas iklan). Terbit ke https://erikgede.github.io/Kalender-bali/privasi.html saat web dibangun ulang setelah PR ini digabung.
 
-## Urutan rilis yang disarankan
+## Urutan rilis
 
-1. 1 Januari: rilis produksi versi tanpa iklan.
-2. Pemilik menyelesaikan langkah 1-5 di atas.
-3. Gabung PR ini + id asli. Build AAB, kirim ke **uji tertutup** dulu, penguji mencoba iklan, beli (license tester), pulihkan, dan formulir persetujuan Eropa.
-4. Ubah formulir App content, lalu promosikan ke produksi (target pertengahan Januari).
+1. Sekarang: pemilik membuat profil pembayaran Play, akun AdMob, produk bebas iklan, license tester.
+2. Ubah formulir App content (Iklan = Ya, ID iklan, Keamanan Data) sebelum AAB berikutnya dikirim ke uji tertutup/produksi.
+3. Claude memasang App ID & unit iklan asli, lalu build AAB baru.
+4. Rilis 1 Januari. Setelah terbit, sambungkan app di AdMob ke listing Play supaya AdMob meninjau (beberapa hari).
 
-Bisa juga uji lebih awal: Actions > Build Android > Run workflow > pilih branch PR ini, maka APK uji dibuat tanpa menggabung ke `main`.
