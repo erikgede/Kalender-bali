@@ -1,5 +1,7 @@
 # Iklan & bebas iklan
 
+> **13 Des, SEMENTARA DIKELUARKAN (0.1.9):** APK 0.1.7 dan 0.1.8 berhenti di layar logo setelah AdMob (`react-native-google-mobile-ads`) dan `expo-iap` dipasang. Kedua modul, plugin app.json, dan sakelar (`EXPO_PUBLIC_MONETISASI=0`) dicabut; `src/monetisasi/iklan.ts` & `beli.ts` jadi versi kosong; Kebijakan Privasi kembali ke versi tanpa iklan. Slot keluarga & layar Bebas iklan tetap di kode tapi tidak aktif. Untuk memasang lagi: ambil kode asli dari commit `288decd`, pasang SATU modul dulu per APK uji (AdMob dulu, lalu expo-iap) supaya ketahuan mana yang membuat app berhenti, lalu ubah formulir Play ke Iklan = Ya. Formulir Play untuk 0.1.9: Iklan = Tidak, ID iklan = Tidak, Keamanan Data = tidak ada data dikumpulkan.
+
 Keputusan pemilik 13 Des: iklan dan slot **ikut rilis 1 Januari 2027** (PR 46 digabung 13 Des). Formulir Play wajib diubah sebelum AAB berikutnya dikirim ke review. Selama AdMob belum menyetujui app (baru bisa setelah app terbit), iklan bisa belum tampil; app tetap memberi slot bila iklan gagal dimuat.
 
 ## Cara kerjanya di app

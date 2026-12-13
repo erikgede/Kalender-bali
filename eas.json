@@ -11,13 +11,13 @@
       },
       "autoIncrement": true,
       "env": {
-        "EXPO_PUBLIC_MONETISASI": "1"
+        "EXPO_PUBLIC_MONETISASI": "0"
       }
     },
     "production": {
       "autoIncrement": true,
       "env": {
-        "EXPO_PUBLIC_MONETISASI": "1"
+        "EXPO_PUBLIC_MONETISASI": "0"
       }
     }
   }

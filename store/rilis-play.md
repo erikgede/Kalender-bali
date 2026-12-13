@@ -8,3 +8,4 @@ Hasilnya muncul di GitHub Releases dengan tag `android-play-<nomor>`, lalu diung
 | 12 Des 2026 | 0.1.6 | Uji tertutup |
 | 14 Des 2026 | 0.1.7 | Uji tertutup (cari otonan dari wewaran, link Facebook) |
 | 14 Des 2026 | 0.1.8 | Uji tertutup (perbaikan app berhenti di layar logo) |
+| 14 Des 2026 | 0.1.9 | Uji tertutup (iklan & pembayaran dikeluarkan sementara; app bisa dibuka lagi) |
