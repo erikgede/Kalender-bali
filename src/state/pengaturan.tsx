@@ -17,8 +17,19 @@ interface Nilai extends Pengaturan {
 const Ctx = createContext<Nilai | null>(null);
 const KUNCI = 'kb-pengaturan';
 
+/** Bahasa awal mengikuti perangkat: Indonesia bila HP berbahasa Indonesia, selain itu Inggris
+ *  (pengguna di luar negeri). Setelah pengguna memilih di Pengaturan, pilihannya yang dipakai. */
+function bahasaPerangkat(): Pengaturan['bahasa'] {
+  try {
+    const l = Intl.DateTimeFormat().resolvedOptions().locale.toLowerCase();
+    return l.startsWith('id') || l.startsWith('in') ? 'id' : 'en';
+  } catch {
+    return BAWAAN.bahasa;
+  }
+}
+
 export function PenyediaPengaturan({ children }: { children: ReactNode }) {
-  const [p, setP] = useState<Pengaturan>(BAWAAN);
+  const [p, setP] = useState<Pengaturan>(() => ({ ...BAWAAN, bahasa: bahasaPerangkat() }));
   const [siap, setSiap] = useState(false);
   const [kurangiGerak, setKurangiGerak] = useState(false);
 

@@ -47,6 +47,8 @@ kalender,bali,hindu,rahinan,wewaran,pawukon,wuku,otonan,odalan,purnama,tilem,gal
 ### Deskripsi panjang (Play & App Store, maks 4000)
 Kalender Bali by Bli Bali menampilkan hari ini menurut kalender Bali dengan cepat dan jelas. Buka aplikasinya, dan rahinan, wewaran, serta wuku hari ini langsung terlihat.
 
+Cocok untuk umat Hindu Bali di mana pun, di Bali, di luar Bali, maupun di luar negeri. Tersedia di semua negara, dan tanggal mengikuti hari di HP Anda, jadi rahinan tetap tepat di zona waktu mana pun.
+
 HARI INI DALAM SEKALI LIRIK
 • Tiga ring berwarna menunjukkan Triwara, Pancawara, dan Saptawara hari ini.
 • Ketuk ring untuk melihat 10 wewaran lengkap, dari Ekawara sampai Dasawara.
@@ -77,7 +79,7 @@ NYAMAN DIPAKAI
 • Bisa dipakai tanpa internet.
 • Tanpa akun, tanpa pelacak. Data Anda tetap tersimpan di HP.
 
-Gratis untuk semua, didukung sponsor lokal. Ada saran atau menemukan tanggal yang keliru? Kirim lewat menu Saran & Laporan di aplikasi.
+Gratis untuk semua. Ada saran atau menemukan tanggal yang keliru? Kirim lewat menu Saran & Laporan di aplikasi.
 
 ---
 
@@ -97,7 +99,7 @@ Balinese calendar: holy days, wewaran, full & new moon, otonan and Tri Sandya.
 
 <!-- promo -->
 ### App Store promotional text (max 170)
-See today's Balinese holy days, wewaran and wuku at a glance. Free, no account needed, and works offline.
+See today's Balinese holy days, wewaran and wuku at a glance, wherever you are. Free, no account needed, and works offline.
 
 <!-- kata-kunci -->
 ### App Store keywords (max 100, comma separated)
@@ -106,6 +108,8 @@ balinese,calendar,bali,hindu,pawukon,wuku,otonan,odalan,galungan,nyepi,full moon
 <!-- panjang -->
 ### Full description (Play & App Store, max 4000)
 Kalender Bali by Bli Bali shows today in the Balinese calendar, quickly and clearly. Open the app and today's holy days (rahinan), wewaran and wuku are right there.
+
+Made for Balinese Hindus wherever they live, in Bali, elsewhere in Indonesia or abroad. Available in every country, and dates follow the day on your phone, so holy days stay correct in any time zone.
 
 TODAY AT A GLANCE
 • Three colored rings show today's Triwara, Pancawara and Saptawara.
@@ -137,4 +141,4 @@ EASY TO USE
 • Works offline.
 • No account, no trackers. Your data stays on your phone.
 
-Free for everyone, supported by local sponsors. Have a suggestion or found a wrong date? Send it from Feedback & Reports in the app.
+Free for everyone. Have a suggestion or found a wrong date? Send it from Feedback & Reports in the app.
