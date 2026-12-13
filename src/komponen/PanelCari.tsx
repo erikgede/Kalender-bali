@@ -1,16 +1,27 @@
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
-import { PANCAWARA, SAPTAWARA, WUKU, cariRahinan, hitungHari, indeksDari, tanggalBerikutnya, type Tanggal } from '@/mesin';
+import { cariRahinan, hitungHari, tanggalBerikutnya, type PilihanWewaran, type Tanggal } from '@/mesin';
 import { useKalender } from '@/state/kalender';
 import { useMilik } from '@/state/milik';
 import { useEja } from '@/state/pengaturan';
 import { useTema } from '@/tema';
 import { BarisTanggal } from './BarisTanggal';
+import { HasilWewaran, OtonanDariWewaran, PemilihWewaran, PilihDasarOtonan } from './PemilihWewaran';
 import { BarisChip, Catatan, Chip, IsianTanggal, JudulBagian, Kelompok, Lembar } from './ui';
 import { tr } from '@/bahasa';
 
 type Tab = 'Tanggal' | 'Rahinan' | 'Wewaran' | 'Otonan';
-const SARAN_RAHINAN = ['Galungan', 'Kuningan', 'Saraswati', 'Pagerwesi', 'Kajeng Kliwon', 'Tumpek', 'Purnama', 'Tilem', 'Nyepi'];
+const SARAN_RAHINAN = [
+  'Galungan',
+  'Kuningan',
+  'Saraswati',
+  'Pagerwesi',
+  'Kajeng Kliwon',
+  'Tumpek',
+  'Purnama',
+  'Tilem',
+  'Nyepi',
+];
 
 /** Panel Cari: tanggal, rahinan, wewaran ke tanggal, otonan. */
 export function PanelCari({ tutup }: { tutup: () => void }) {
@@ -121,44 +132,16 @@ function CariRahinan() {
 }
 
 function CariWewaran() {
-  const { hariIni } = useKalender();
-  const t = useTema();
-  const eja = useEja();
-  const [sapta, setSapta] = useState(3);
-  const [wuku, setWuku] = useState(25);
-  const indeks = indeksDari(sapta, wuku);
-  const panca = PANCAWARA[(indeks + 1) % 5];
-  const hasil = useMemo(() => tanggalBerikutnya(hariIni, indeks, 3), [hariIni, indeks]);
+  // Bawaan: Buda Kliwon Ugu (Pagerwesi). Pancawara kini bisa dipilih juga; yang tidak cocok tampil samar.
+  const [pilihan, setPilihan] = useState<PilihanWewaran>({
+    sapta: 3,
+    panca: 4,
+    wuku: 25,
+  });
   return (
     <>
-      <JudulBagian>Saptawara</JudulBagian>
-      <BarisChip gulir>
-        {SAPTAWARA.map((x, i) => (
-          <Chip key={x} teks={x} aktif={sapta === i} onPress={() => setSapta(i)} />
-        ))}
-      </BarisChip>
-      <JudulBagian>Wuku</JudulBagian>
-      <BarisChip gulir>
-        {WUKU.map((x, i) => (
-          <Chip key={x} teks={`${i + 1}. ${x}`} aktif={wuku === i} onPress={() => setWuku(i)} />
-        ))}
-      </BarisChip>
-      <Text style={{ color: t.w.abu, fontSize: t.fs(13), marginTop: 10, marginLeft: 4 }}>
-        {tr('Pancawara mengikuti otomatis:')}{' '}
-        <Text style={{ color: t.w.fg, fontWeight: '700' }}>{eja(`${SAPTAWARA[sapta]} ${panca} ${WUKU[wuku]}`)}</Text>
-      </Text>
-      <JudulBagian>Tanggal berikutnya (tiap 210 hari)</JudulBagian>
-      <Kelompok>
-        {hasil.map((tg, i) => (
-          <BarisTanggal
-            key={i}
-            tanggal={tg}
-            judul={eja(`${SAPTAWARA[sapta]} ${panca} ${WUKU[wuku]}`)}
-            sub={`Urip ${hitungHari(tg).pawukon.urip}`}
-            akhir={i === hasil.length - 1}
-          />
-        ))}
-      </Kelompok>
+      <PemilihWewaran nilai={pilihan} ubah={setPilihan} />
+      <HasilWewaran nilai={pilihan} ubah={setPilihan} />
     </>
   );
 }
@@ -169,32 +152,61 @@ function CariOtonan() {
   const t = useTema();
   const eja = useEja();
   const [lahir, setLahir] = useState<Tanggal | null>(null);
+  const [dariWewaran, setDariWewaran] = useState(false);
   const h = lahir ? hitungHari(lahir) : null;
   const nama = h ? eja(`${h.wewaran[6]} ${h.wewaran[4]} ${h.wuku}`) : '';
   return (
     <>
-      <JudulBagian>Tanggal lahir</JudulBagian>
-      <Kelompok>
-        <IsianTanggal label="Tanggal lahir" nilai={lahir} ubah={setLahir} akhir />
-      </Kelompok>
-      {h ? (
-        <>
-          <Text style={{ color: t.w.abu, fontSize: t.fs(13), marginTop: 10, marginLeft: 4 }}>
-            {tr('Otonan:')} <Text style={{ color: t.w.fg, fontWeight: '700' }}>{nama}</Text>
-          </Text>
-          <JudulBagian>Otonan berikutnya</JudulBagian>
-          <Kelompok>
-            {tanggalBerikutnya(hariIni, h.pawukon.indeks, 3).map((tg, i) => (
-              <BarisTanggal key={i} tanggal={tg} judul="Otonan" sub={nama} akhir={i === 2} />
-            ))}
-          </Kelompok>
-        </>
+      <JudulBagian>Saya tahu</JudulBagian>
+      <PilihDasarOtonan wewaran={dariWewaran} ubah={setDariWewaran} />
+      {dariWewaran ? (
+        <OtonanDariWewaran />
       ) : (
-        <Text style={{ color: t.w.abu, fontSize: t.fs(13), marginTop: 10, marginLeft: 4 }}>
-          {tr('Isi tanggal lahir untuk melihat otonan.')}
-        </Text>
+        <>
+          <JudulBagian>Tanggal lahir</JudulBagian>
+          <Kelompok>
+            <IsianTanggal label="Tanggal lahir" nilai={lahir} ubah={setLahir} akhir />
+          </Kelompok>
+          {h ? (
+            <>
+              <Text
+                style={{
+                  color: t.w.abu,
+                  fontSize: t.fs(13),
+                  marginTop: 10,
+                  marginLeft: 4,
+                }}
+              >
+                {tr('Otonan:')} <Text style={{ color: t.w.fg, fontWeight: '700' }}>{nama}</Text>
+              </Text>
+              <JudulBagian>Otonan berikutnya</JudulBagian>
+              <Kelompok>
+                {tanggalBerikutnya(hariIni, h.pawukon.indeks, 3).map((tg, i) => (
+                  <BarisTanggal key={i} tanggal={tg} judul="Otonan" sub={nama} akhir={i === 2} />
+                ))}
+              </Kelompok>
+            </>
+          ) : (
+            <Text
+              style={{
+                color: t.w.abu,
+                fontSize: t.fs(13),
+                marginTop: 10,
+                marginLeft: 4,
+              }}
+            >
+              {tr('Isi tanggal lahir untuk melihat otonan.')}
+            </Text>
+          )}
+        </>
       )}
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+        }}
+      >
         <JudulBagian>Otonan dan odalan saya</JudulBagian>
         <Pressable onPress={() => bukaFitur('/fitur/saya', 'cari')} hitSlop={8} style={{ marginTop: 12 }}>
           <Text style={{ color: t.w.amber, fontSize: t.fs(14) }}>{tr('+ Tambah')}</Text>

@@ -50,3 +50,25 @@ export function cariRahinan(kata: string, dari: Tanggal, jumlah = 6, batasHari =
 export function selisihHari(a: Tanggal, b: Tanggal): number {
   return nomorHari(b) - nomorHari(a);
 }
+
+/** Pilihan wewaran kelahiran; null = tidak ingat. 0-based seperti SAPTAWARA, PANCAWARA, WUKU. */
+export interface PilihanWewaran {
+  sapta: number | null;
+  panca: number | null;
+  wuku: number | null;
+}
+
+/**
+ * Semua indeks pawukon (0–209) yang cocok dengan wewaran yang diingat.
+ * Mis. hanya Saptawara + Pancawara (Anggara Kasih) = 6 kemungkinan, satu tiap 35 hari.
+ */
+export function indeksCocok(p: PilihanWewaran): number[] {
+  const hasil: number[] = [];
+  for (let i = 0; i < 210; i++) {
+    if (p.sapta !== null && i % 7 !== p.sapta) continue;
+    if (p.panca !== null && (i + 1) % 5 !== p.panca) continue;
+    if (p.wuku !== null && Math.floor(i / 7) !== p.wuku) continue;
+    hasil.push(i);
+  }
+  return hasil;
+}

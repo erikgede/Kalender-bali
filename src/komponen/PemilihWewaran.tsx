@@ -1,0 +1,281 @@
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Keyboard, Text, View } from 'react-native';
+import {
+  PANCAWARA,
+  SAPTAWARA,
+  WUKU,
+  hitungHari,
+  indeksCocok,
+  nomorHari,
+  tanggalBerikutnya,
+  type PilihanWewaran,
+} from '@/mesin';
+import { useKalender } from '@/state/kalender';
+import { useMilik } from '@/state/milik';
+import { useEja } from '@/state/pengaturan';
+import { useTema } from '@/tema';
+import { BarisTanggal } from './BarisTanggal';
+import { BarisChip, Chip, IsianTeks, JudulBagian, Kelompok, Tombol } from './ui';
+import { tr } from '@/bahasa';
+
+export const PILIHAN_KOSONG: PilihanWewaran = {
+  sapta: null,
+  panca: null,
+  wuku: null,
+};
+type Kolom = keyof PilihanWewaran;
+
+/**
+ * Pilih wewaran kelahiran (Saptawara, Pancawara, Wuku) untuk orang yang tidak tahu tanggal lahirnya.
+ * Boleh hanya sebagian; pilihan yang tidak cocok dengan yang sudah dipilih tampil samar.
+ * Mengetuk pilihan samar tetap boleh: pilihan lain yang bertentangan dikosongkan.
+ */
+export function PemilihWewaran({ nilai, ubah }: { nilai: PilihanWewaran; ubah: (p: PilihanWewaran) => void }) {
+  const t = useTema();
+  const eja = useEja();
+  const cocok = (k: Kolom, v: number) => indeksCocok({ ...nilai, [k]: v }).length > 0;
+  // Bila hanya satu hari pawukon yang cocok, tampilkan ketiganya menyala (mis. Pancawara terisi otomatis).
+  const calon = indeksCocok(nilai);
+  const tunggal = calon.length === 1 ? calon[0] : null;
+  const efektif: PilihanWewaran =
+    tunggal === null
+      ? nilai
+      : {
+          sapta: tunggal % 7,
+          panca: (tunggal + 1) % 5,
+          wuku: Math.floor(tunggal / 7),
+        };
+
+  const pilih = (k: Kolom, v: number) => {
+    if (nilai[k] === v) return ubah({ ...nilai, [k]: null }); // ketuk lagi = batal pilih
+    let baru = { ...nilai, [k]: v };
+    if (!indeksCocok(baru).length) {
+      // Utamakan wuku yang dikosongkan, lalu pancawara (biasanya ikut otomatis), lalu saptawara.
+      for (const lain of ['wuku', 'panca', 'sapta'] as Kolom[]) {
+        if (lain === k) continue;
+        baru = { ...baru, [lain]: null };
+        if (indeksCocok(baru).length) break;
+      }
+    }
+    ubah(baru);
+  };
+
+  const baris = (k: Kolom, nama: readonly string[], nomor?: boolean) => (
+    <BarisChip>
+      {nama.map((x, i) => (
+        <Chip
+          key={x}
+          teks={eja(nomor ? `${i + 1}. ${x}` : x)}
+          aktif={efektif[k] === i}
+          redup={!cocok(k, i)}
+          onPress={() => pilih(k, i)}
+        />
+      ))}
+    </BarisChip>
+  );
+
+  return (
+    <>
+      <JudulBagian>Saptawara</JudulBagian>
+      {baris('sapta', SAPTAWARA)}
+      <JudulBagian>Pancawara</JudulBagian>
+      {baris('panca', PANCAWARA)}
+      <JudulBagian>Wuku</JudulBagian>
+      {baris('wuku', WUKU, true)}
+      <Text
+        style={{
+          color: t.w.abu,
+          fontSize: t.fs(12.5),
+          marginTop: 8,
+          marginLeft: 4,
+        }}
+      >
+        {tr('Pilih yang diingat saja. Ketuk lagi untuk membatalkan.')}
+      </Text>
+    </>
+  );
+}
+
+const namaIndeks = (i: number) => `${SAPTAWARA[i % 7]} ${PANCAWARA[(i + 1) % 5]} ${WUKU[Math.floor(i / 7)]}`;
+
+/**
+ * Hasil dari pilihan wewaran:
+ * - satu hari pawukon cocok: 3 tanggal berikutnya (+ `bawah`, mis. tombol Simpan);
+ * - wuku belum dipilih (2–6 kemungkinan): tiap kemungkinan dengan tanggal terdekat, ketuk untuk memilih wukunya;
+ * - lainnya: petunjuk apa yang perlu dipilih.
+ */
+export function HasilWewaran({
+  nilai,
+  ubah,
+  judul,
+  bawah,
+}: {
+  nilai: PilihanWewaran;
+  ubah: (p: PilihanWewaran) => void;
+  /** Judul baris tanggal; bawaan = nama wewaran. */
+  judul?: string;
+  bawah?: (indeks: number) => ReactNode;
+}) {
+  const { hariIni } = useKalender();
+  const t = useTema();
+  const eja = useEja();
+  const calon = useMemo(() => indeksCocok(nilai), [nilai]);
+  const petunjuk = (s: string) => (
+    <Text
+      style={{
+        color: t.w.abu,
+        fontSize: t.fs(14),
+        textAlign: 'center',
+        marginVertical: 18,
+      }}
+    >
+      {tr(s)}
+    </Text>
+  );
+  if (calon.length === 1) {
+    const nama = eja(namaIndeks(calon[0]));
+    return (
+      <View
+        style={{
+          borderWidth: 1,
+          borderColor: t.w.amber,
+          borderRadius: 14,
+          padding: 12,
+          marginTop: 14,
+          gap: 8,
+        }}
+      >
+        <Text style={{ color: t.w.abu, fontSize: t.fs(12.5) }}>{tr('Tanggal berikutnya (tiap 210 hari)')}</Text>
+        <Text style={{ color: t.w.fg, fontSize: t.fs(18), fontWeight: '700' }}>{nama}</Text>
+        <Kelompok>
+          {tanggalBerikutnya(hariIni, calon[0], 3).map((tg, i) => (
+            <BarisTanggal
+              key={i}
+              tanggal={tg}
+              judul={judul ?? nama}
+              sub={`Urip ${hitungHari(tg).pawukon.urip}`}
+              akhir={i === 2}
+            />
+          ))}
+        </Kelompok>
+        {bawah?.(calon[0])}
+      </View>
+    );
+  }
+  if (!calon.length) return petunjuk('Kombinasi ini tidak ada. Ubah salah satu pilihan.');
+  if (nilai.wuku === null && calon.length <= 6) {
+    // Tahu Saptawara + Pancawara saja: 6 kemungkinan dalam satu pawukon, diurutkan dari yang terdekat.
+    const n0 = nomorHari(hariIni);
+    const daftar = calon
+      .map((i) => ({ i, tg: tanggalBerikutnya(hariIni, i, 1)[0] }))
+      .sort((a, b) => nomorHari(a.tg) - nomorHari(b.tg) || a.i - b.i);
+    return (
+      <>
+        <JudulBagian>Wuku belum dipilih</JudulBagian>
+        <Text
+          style={{
+            color: t.w.abu,
+            fontSize: t.fs(13),
+            marginBottom: 8,
+            marginLeft: 4,
+          }}
+        >
+          {tr('Ada {n} kemungkinan tiap 210 hari. Ketuk wuku yang benar:', {
+            n: daftar.length,
+          })}
+        </Text>
+        <Kelompok>
+          {daftar.map(({ i, tg }, k) => (
+            <BarisTanggal
+              key={i}
+              tanggal={tg}
+              judul={eja(namaIndeks(i))}
+              sub={`${tr('Wuku')} ${Math.floor(i / 7) + 1}`}
+              akhir={k === daftar.length - 1}
+              onPress={() =>
+                ubah({
+                  sapta: i % 7,
+                  panca: (i + 1) % 5,
+                  wuku: Math.floor(i / 7),
+                })
+              }
+              kanan={nomorHari(tg) === n0 ? tr('hari ini') : undefined}
+            />
+          ))}
+        </Kelompok>
+      </>
+    );
+  }
+  if (nilai.sapta === null && nilai.panca === null && nilai.wuku === null) return petunjuk('Pilih wewaran kelahiran.');
+  return petunjuk('Pilih juga Saptawara dan Pancawara, atau Wuku.');
+}
+
+/** Otonan untuk yang tidak tahu tanggal lahir: nama + wewaran kelahiran, lalu simpan ke Otonan saya. */
+export function OtonanDariWewaran({ selesai }: { selesai?: () => void }) {
+  const { tambah } = useMilik();
+  const [nama, setNama] = useState('');
+  const [pilihan, setPilihan] = useState<PilihanWewaran>(PILIHAN_KOSONG);
+  const [tersimpan, setTersimpan] = useState(false);
+  useEffect(() => {
+    if (!tersimpan || !selesai) return;
+    const w = setTimeout(selesai, 900);
+    return () => clearTimeout(w);
+  }, [tersimpan, selesai]);
+  const ubah = (p: PilihanWewaran) => {
+    setPilihan(p);
+    setTersimpan(false);
+  };
+  return (
+    <>
+      <View style={{ height: 14 }} />
+      <Kelompok>
+        <IsianTeks
+          label="Nama"
+          nilai={nama}
+          ubah={(s) => {
+            setNama(s);
+            setTersimpan(false);
+          }}
+          contoh="mis. Putu"
+          akhir
+        />
+      </Kelompok>
+      <PemilihWewaran nilai={pilihan} ubah={ubah} />
+      <HasilWewaran
+        nilai={pilihan}
+        ubah={ubah}
+        judul={nama.trim() ? `Otonan ${nama.trim()}` : 'Otonan'}
+        bawah={(indeks) => (
+          <Tombol
+            utama
+            teks={tersimpan ? 'Tersimpan ✓' : 'Simpan ke Otonan saya'}
+            onPress={() => {
+              if (tersimpan) return;
+              Keyboard.dismiss();
+              tambah({
+                jenis: 'otonan',
+                nama: nama.trim() || 'tanpa nama',
+                indeks,
+              });
+              setTersimpan(true);
+            }}
+          />
+        )}
+      />
+    </>
+  );
+}
+
+/** Pilihan "Saya tahu: Tanggal lahir / Wewaran lahir". */
+export function PilihDasarOtonan({ wewaran, ubah }: { wewaran: boolean; ubah: (w: boolean) => void }) {
+  return (
+    <View style={{ flexDirection: 'row', gap: 8, marginTop: 4 }}>
+      <View style={{ flex: 1 }}>
+        <Chip penuh teks="Tanggal lahir" aktif={!wewaran} onPress={() => ubah(false)} />
+      </View>
+      <View style={{ flex: 1 }}>
+        <Chip penuh teks="Wewaran lahir" aktif={wewaran} onPress={() => ubah(true)} />
+      </View>
+    </View>
+  );
+}

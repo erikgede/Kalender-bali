@@ -1,10 +1,13 @@
-import { Image, Text, View } from 'react-native';
+import { Image, Linking, Text, View } from 'react-native';
 import { LayarFitur } from '@/komponen/LayarFitur';
 import { RuangSponsor } from '@/komponen/RuangSponsor';
 import { Baris, JudulBagian, Kelompok } from '@/komponen/ui';
 import { useKalender } from '@/state/kalender';
 import { useTema } from '@/tema';
 import { tr } from '@/bahasa';
+import { SOSIAL } from '@/sosial';
+
+const tanpaSkema = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
 
 export default function Tentang() {
   const t = useTema();
@@ -43,6 +46,27 @@ export default function Tentang() {
           akhir
           onPress={() => bukaFitur('/fitur/privasi', null)}
         />
+      </Kelompok>
+      <JudulBagian>Ikuti Bli Bali</JudulBagian>
+      <Kelompok>
+        {SOSIAL.instagram ? (
+          <Baris
+            judul="Instagram"
+            sub={tanpaSkema(SOSIAL.instagram)}
+            chevron
+            akhir={!SOSIAL.facebook}
+            onPress={() => Linking.openURL(SOSIAL.instagram).catch(() => {})}
+          />
+        ) : null}
+        {SOSIAL.facebook ? (
+          <Baris
+            judul="Facebook"
+            sub={tanpaSkema(SOSIAL.facebook)}
+            chevron
+            akhir
+            onPress={() => Linking.openURL(SOSIAL.facebook).catch(() => {})}
+          />
+        ) : null}
       </Kelompok>
       <JudulBagian>Didukung oleh</JudulBagian>
       <RuangSponsor radius={14} />
