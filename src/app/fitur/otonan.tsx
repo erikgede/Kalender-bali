@@ -7,6 +7,7 @@ import { Baris, IsianTanggal, IsianTeks, JudulBagian, Kelompok, Tombol } from '@
 import { hitungHari, keKunci, tanggalBerikutnya, type Tanggal } from '@/mesin';
 import { useKalender } from '@/state/kalender';
 import { useMilik } from '@/state/milik';
+import { KartuLihat, useSlotOrang } from '@/state/premium';
 import { useEja } from '@/state/pengaturan';
 import { useTema } from '@/tema';
 import { tr } from '@/bahasa';
@@ -19,6 +20,7 @@ export default function Otonan() {
   const [nama, setNama] = useState('');
   const [lahir, setLahir] = useState<Tanggal | null>(null);
   const [tersimpan, setTersimpan] = useState(false);
+  const { terbuka, lihat } = useSlotOrang(lahir ? keKunci(lahir) : null);
   // Banyak orang tua tidak tahu tanggal lahirnya, tapi ingat wewarannya.
   const [dariWewaran, setDariWewaran] = useState(false);
   // Sesudah disimpan: tanda selesai sebentar, lalu kembali ke layar asal (panel + atau daftar Otonan dan odalan saya).
@@ -58,7 +60,9 @@ export default function Otonan() {
               akhir
             />
           </Kelompok>
-          {h ? (
+          {h && !terbuka ? (
+            <KartuLihat lihat={lihat} />
+          ) : h ? (
             <View
               style={{
                 borderWidth: 1,

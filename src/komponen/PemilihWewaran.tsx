@@ -17,6 +17,7 @@ import {
 } from '@/mesin';
 import { useKalender } from '@/state/kalender';
 import { useMilik } from '@/state/milik';
+import { kunciItem, usePremium } from '@/state/premium';
 import { useEja } from '@/state/pengaturan';
 import { useTema } from '@/tema';
 import { BarisTanggal } from './BarisTanggal';
@@ -221,6 +222,7 @@ export function HasilWewaran({
  */
 export function OtonanDariWewaran({ selesai }: { selesai?: () => void }) {
   const { tambah } = useMilik();
+  const { pakai } = usePremium();
   const t = useTema();
   const eja = useEja();
   const [nama, setNama] = useState('');
@@ -318,15 +320,18 @@ export function OtonanDariWewaran({ selesai }: { selesai?: () => void }) {
             <Tombol
               utama
               teks={tersimpan ? 'Tersimpan ✓' : 'Simpan ke Otonan saya'}
-              onPress={() => {
+              onPress={async () => {
                 if (tersimpan) return;
                 Keyboard.dismiss();
-                tambah({
-                  jenis: 'otonan',
+                const item = {
+                  jenis: 'otonan' as const,
                   nama: nama.trim() || 'tanpa nama',
                   indeks,
                   ...(lahirSah ? { lahir: keKunci(lahirSah) } : {}),
-                });
+                };
+                // Monetisasi aktif: 1 orang = 1 slot keluarga (tanpa batas di rilis 1 Jan).
+                if (!(await pakai(kunciItem({ ...item, id: '' }), 'orang'))) return;
+                tambah(item);
                 setTersimpan(true);
               }}
             />

@@ -6,6 +6,7 @@ import { useKalender } from '@/state/kalender';
 import { useGaya, useTema, type Tema } from '@/tema';
 import { IkonGaris, PATH } from './Ikon';
 import { tr } from '@/bahasa';
+import { MONETISASI_AKTIF } from '@/monetisasi/atur';
 
 type Item = { judul: string; sub: string; ikon: string; warna?: 'merah' | 'kuning' | 'biru' | 'amber'; ke: Href };
 const KELOMPOK: { judul: string; item: Item[] }[] = [
@@ -59,6 +60,9 @@ const KELOMPOK: { judul: string; item: Item[] }[] = [
         warna: 'biru',
         ke: '/fitur/saran',
       },
+      ...(MONETISASI_AKTIF
+        ? [{ judul: 'Bebas iklan', sub: 'Beli sekali atau langganan', ikon: PATH.hati, warna: 'amber' as const, ke: '/fitur/premium' as Href }]
+        : []),
       { judul: 'Dukung Bli Bali', sub: 'Bantu pengembangan, sukarela', ikon: PATH.hati, warna: 'amber', ke: '/fitur/dukung' },
       { judul: 'Tentang aplikasi', sub: 'Kontak dan beri nilai', ikon: PATH.info, warna: 'biru', ke: '/fitur/tentang' },
     ],

@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
-import { cariRahinan, hitungHari, tanggalBerikutnya, type PilihanWewaran, type Tanggal } from '@/mesin';
+import { cariRahinan, hitungHari, keKunci, tanggalBerikutnya, type PilihanWewaran, type Tanggal } from '@/mesin';
 import { useKalender } from '@/state/kalender';
 import { useMilik } from '@/state/milik';
+import { KartuLihat, useSlotOrang } from '@/state/premium';
 import { useEja } from '@/state/pengaturan';
 import { useTema } from '@/tema';
 import { BarisTanggal } from './BarisTanggal';
@@ -154,6 +155,7 @@ function CariOtonan() {
   const [lahir, setLahir] = useState<Tanggal | null>(null);
   const [dariWewaran, setDariWewaran] = useState(false);
   const h = lahir ? hitungHari(lahir) : null;
+  const { terbuka, lihat } = useSlotOrang(lahir ? keKunci(lahir) : null);
   const nama = h ? eja(`${h.wewaran[6]} ${h.wewaran[4]} ${h.wuku}`) : '';
   return (
     <>
@@ -167,7 +169,9 @@ function CariOtonan() {
           <Kelompok>
             <IsianTanggal label="Tanggal lahir" nilai={lahir} ubah={setLahir} akhir />
           </Kelompok>
-          {h ? (
+          {h && !terbuka ? (
+            <KartuLihat lihat={lihat} />
+          ) : h ? (
             <>
               <Text
                 style={{
