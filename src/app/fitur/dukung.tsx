@@ -1,16 +1,12 @@
 import * as Clipboard from "expo-clipboard";
 import { useState } from "react";
-import { Linking, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { LayarFitur } from "@/komponen/LayarFitur";
 import { Baris, Catatan, JudulBagian, Kelompok } from "@/komponen/ui";
 import { useTema } from "@/tema";
 import { tr } from "@/bahasa";
 
-/** Kontak & rekening Dukung. Rekening kosong = belum diumumkan (baris tidak tampil). */
-const KONTAK = {
-  wa: "6281339703131",
-  waTampil: "0813 3970 3131",
-};
+/** Rekening Dukung. null = belum diumumkan (bagian transfer tidak tampil). */
 const REKENING: {
   bank: string;
   nomor: string;
@@ -72,25 +68,6 @@ export default function Dukung() {
           </Kelompok>
         </>
       )}
-      <JudulBagian>Kontak</JudulBagian>
-      <Kelompok>
-        <Baris
-          judul="WhatsApp"
-          sub={KONTAK.waTampil}
-          chevron
-          onPress={() =>
-            Linking.openURL(`https://wa.me/${KONTAK.wa}`).catch(() =>
-              salin(KONTAK.waTampil),
-            )
-          }
-        />
-        <Baris
-          judul="Salin nomor WhatsApp"
-          chevron
-          akhir
-          onPress={() => salin(KONTAK.waTampil)}
-        />
-      </Kelompok>
       {status ? <Catatan>{status}</Catatan> : null}
       {!REKENING && (
         <Catatan>
