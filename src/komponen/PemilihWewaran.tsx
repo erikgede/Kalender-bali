@@ -258,12 +258,7 @@ export function OtonanDariWewaran({ selesai }: { selesai?: () => void }) {
             setTersimpan(false);
           }}
           contoh="mis. Putu"
-          akhir
         />
-      </Kelompok>
-      <PemilihWewaran nilai={pilihan} ubah={ubah} />
-      <JudulBagian>Tahun lahir (opsional)</JudulBagian>
-      <Kelompok>
         <IsianTeks
           label="Tahun lahir"
           nilai={tahunTeks}
@@ -271,7 +266,7 @@ export function OtonanDariWewaran({ selesai }: { selesai?: () => void }) {
             setTahunTeks(s.replace(/\D/g, ''));
             setTersimpan(false);
           }}
-          contoh="mis. 1958"
+          contoh="opsional, mis. 1958"
           angka
           akhir
         />
@@ -281,6 +276,7 @@ export function OtonanDariWewaran({ selesai }: { selesai?: () => void }) {
           {tr('Isi tahun antara 1900 dan 2100.')}
         </Text>
       ) : null}
+      <PemilihWewaran nilai={pilihan} ubah={ubah} />
       {kemungkinan.length ? (
         <>
           <JudulBagian>Kemungkinan tanggal lahir</JudulBagian>
