@@ -14,7 +14,7 @@ import { tr } from '@/bahasa';
  * Kuota gratis + iklan berhadiah + status bebas iklan.
  * Bila MONETISASI_AKTIF mati (default, web, iOS): semua tanpa batas dan modul iklan/pembelian tidak dimuat.
  */
-type Alasan = 'cari' | 'otonan' | 'odalan';
+type Alasan = 'cari' | 'simpan';
 
 interface Nilai {
   aktif: boolean;
@@ -137,15 +137,14 @@ export function useGerbangCari(lahir: Tanggal | null) {
   return { terkunci, buka };
 }
 
-/** Sebelum menyimpan otonan/odalan ke-7 dst.: tawarkan iklan. true = boleh simpan. */
+/** Sebelum menyimpan otonan/odalan ke-7 dst. (digabung): 1 iklan berhadiah = 1 slot tambahan. true = boleh simpan. */
 export function useGerbangSimpan() {
   const { minta } = usePremium();
   const bebas = useTanpaBatas();
   return useCallback(
-    async (jenis: 'otonan' | 'odalan', jumlahTersimpan: number) => {
-      const batas = jenis === 'otonan' ? BATAS.simpanOtonan : BATAS.simpanOdalan;
-      if (bebas || jumlahTersimpan < batas) return true;
-      return minta(jenis);
+    async (jumlahTersimpan: number) => {
+      if (bebas || jumlahTersimpan < BATAS.simpan) return true;
+      return minta('simpan');
     },
     [bebas, minta],
   );
@@ -153,8 +152,7 @@ export function useGerbangSimpan() {
 
 const PESAN: Record<Alasan, string> = {
   cari: 'Pencarian gratis hari ini ({n} kali) sudah habis. Tonton iklan singkat untuk melihat hasil ini.',
-  otonan: 'Simpanan gratis {n} otonan sudah terpakai. Tonton iklan singkat untuk menyimpan satu lagi.',
-  odalan: 'Simpanan gratis {n} odalan pura sudah terpakai. Tonton iklan singkat untuk menyimpan satu lagi.',
+  simpan: '{n} slot gratis untuk otonan dan odalan pura sudah terpakai. Tonton iklan singkat untuk menambah 1 slot.',
 };
 
 function GerbangIklan({ alasan, tutup }: { alasan: Alasan; tutup: (boleh: boolean) => void }) {
@@ -162,7 +160,7 @@ function GerbangIklan({ alasan, tutup }: { alasan: Alasan; tutup: (boleh: boolea
   const { bukaFitur } = useKalender();
   const [muat, setMuat] = useState(false);
   const [info, setInfo] = useState('');
-  const n = alasan === 'cari' ? BATAS.cariPerHari : alasan === 'otonan' ? BATAS.simpanOtonan : BATAS.simpanOdalan;
+  const n = alasan === 'cari' ? BATAS.cariPerHari : BATAS.simpan;
   const tombol = (teks: string, onPress: () => void, utama?: boolean) => (
     <Pressable
       onPress={onPress}

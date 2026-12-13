@@ -69,7 +69,7 @@ export default function Otonan() {
             onPress={async () => {
               if (tersimpan) return;
               Keyboard.dismiss();
-              if (!(await bolehSimpan('otonan', daftar.filter((x) => x.jenis === 'otonan').length))) return;
+              if (!(await bolehSimpan(daftar.length))) return;
               tambah({ jenis: 'otonan', nama: nama.trim() || 'tanpa nama', indeks: h.pawukon.indeks, lahir: keKunci(lahir!) });
               setTersimpan(true);
             }}

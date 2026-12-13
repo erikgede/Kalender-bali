@@ -103,7 +103,7 @@ export default function Piodalan() {
           onPress={async () => {
             if (tersimpan) return;
             Keyboard.dismiss();
-            if (!(await bolehSimpan('odalan', daftar.filter((x) => x.jenis === 'odalan').length))) return;
+            if (!(await bolehSimpan(daftar.length))) return;
             tambah({ jenis: 'odalan', nama: nama.trim() || 'Pura', indeks });
             setTersimpan(true);
           }}

@@ -31,8 +31,8 @@ export default function Premium() {
           {premium
             ? tr('Terima kasih! Aplikasi Anda sudah bebas iklan. Simpan otonan dan pencarian tanpa batas.')
             : tr(
-                'Semua fitur gratis. Gratis tanpa iklan: simpan {s} otonan dan {o} odalan pura, serta {c} pencarian otonan per hari. Lewat dari itu cukup tonton iklan singkat, atau bebas iklan selamanya di bawah ini.',
-                { s: BATAS.simpanOtonan, o: BATAS.simpanOdalan, c: BATAS.cariPerHari },
+                'Semua fitur gratis. Gratis tanpa iklan: {s} slot simpan untuk otonan dan odalan pura, serta {c} pencarian otonan per hari. Lewat dari itu cukup tonton iklan singkat, atau bebas iklan selamanya di bawah ini.',
+                { s: BATAS.simpan, c: BATAS.cariPerHari },
               )}
         </Text>
       </View>

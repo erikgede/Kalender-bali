@@ -6,8 +6,7 @@ Rilis 1 Januari tetap **tanpa iklan**. PR ini baru digabung ke `main` setelah ve
 
 | Fitur | Gratis tanpa iklan | Lewat batas |
 |---|---|---|
-| Simpan otonan | 6 | tonton iklan singkat untuk menyimpan 1 lagi |
-| Simpan odalan pura | 6 (terpisah dari otonan) | tonton iklan singkat untuk menyimpan 1 lagi |
+| Simpan otonan + odalan pura | 6, **digabung** (2 orang tua + 4 anak) | tonton 1 iklan berhadiah = 1 slot tambahan (tetap tersimpan) |
 | Cari otonan dari tanggal lahir (Cari > Otonan dan layar Otonan) | 6 tanggal berbeda **per hari** | hasil dikunci, tombol "Lihat hasil" = iklan singkat. Besok gratis lagi |
 | Semua fitur lain | tanpa batas | - |
 

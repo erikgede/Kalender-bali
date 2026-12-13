@@ -10,9 +10,8 @@ export const MONETISASI_AKTIF = process.env.EXPO_PUBLIC_MONETISASI === '1' && Pl
 
 /** Batas gratis tanpa iklan. Ubah angka di sini saja. */
 export const BATAS = {
-  /** Otonan tersimpan (per jenis: 6 otonan dan 6 odalan pura). */
-  simpanOtonan: 6,
-  simpanOdalan: 6,
+  /** Otonan + odalan pura tersimpan, DIGABUNG (keputusan pemilik 13 Des: 2 orang tua + 4 anak). */
+  simpan: 6,
   /** Pencarian otonan dari tanggal lahir, dihitung PER HARI (keputusan pemilik 13 Des). */
   cariPerHari: 6,
 };
