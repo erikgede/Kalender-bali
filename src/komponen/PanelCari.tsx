@@ -3,6 +3,7 @@ import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { PANCAWARA, SAPTAWARA, WUKU, cariRahinan, hitungHari, indeksDari, tanggalBerikutnya, type Tanggal } from '@/mesin';
 import { useKalender } from '@/state/kalender';
 import { useMilik } from '@/state/milik';
+import { HasilTerkunci, useGerbangCari } from '@/state/premium';
 import { useEja } from '@/state/pengaturan';
 import { useTema } from '@/tema';
 import { BarisTanggal } from './BarisTanggal';
@@ -170,6 +171,7 @@ function CariOtonan() {
   const eja = useEja();
   const [lahir, setLahir] = useState<Tanggal | null>(null);
   const h = lahir ? hitungHari(lahir) : null;
+  const { terkunci, buka } = useGerbangCari(lahir);
   const nama = h ? eja(`${h.wewaran[6]} ${h.wewaran[4]} ${h.wuku}`) : '';
   return (
     <>
@@ -177,7 +179,9 @@ function CariOtonan() {
       <Kelompok>
         <IsianTanggal label="Tanggal lahir" nilai={lahir} ubah={setLahir} akhir />
       </Kelompok>
-      {h ? (
+      {h && terkunci ? (
+        <HasilTerkunci buka={buka} />
+      ) : h ? (
         <>
           <Text style={{ color: t.w.abu, fontSize: t.fs(13), marginTop: 10, marginLeft: 4 }}>
             {tr('Otonan:')} <Text style={{ color: t.w.fg, fontWeight: '700' }}>{nama}</Text>

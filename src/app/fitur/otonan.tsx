@@ -6,6 +6,7 @@ import { Baris, IsianTanggal, IsianTeks, JudulBagian, Kelompok, Tombol } from '@
 import { hitungHari, keKunci, tanggalBerikutnya, type Tanggal } from '@/mesin';
 import { useKalender } from '@/state/kalender';
 import { useMilik } from '@/state/milik';
+import { HasilTerkunci, useGerbangCari, useGerbangSimpan } from '@/state/premium';
 import { useEja } from '@/state/pengaturan';
 import { useTema } from '@/tema';
 import { tr } from '@/bahasa';
@@ -18,6 +19,8 @@ export default function Otonan() {
   const [nama, setNama] = useState('');
   const [lahir, setLahir] = useState<Tanggal | null>(null);
   const [tersimpan, setTersimpan] = useState(false);
+  const { terkunci, buka } = useGerbangCari(lahir);
+  const bolehSimpan = useGerbangSimpan();
   // Sesudah disimpan: tanda selesai sebentar, lalu kembali ke layar asal (panel + atau daftar Otonan dan odalan saya).
   useEffect(() => {
     if (!tersimpan) return;
@@ -49,7 +52,9 @@ export default function Otonan() {
           akhir
         />
       </Kelompok>
-      {h ? (
+      {h && terkunci ? (
+        <HasilTerkunci buka={buka} />
+      ) : h ? (
         <View style={{ borderWidth: 1, borderColor: t.w.amber, borderRadius: 14, padding: 12, marginTop: 14, gap: 8 }}>
           <Text style={{ color: t.w.abu, fontSize: t.fs(12.5) }}>{tr('Otonan')}</Text>
           <Text style={{ color: t.w.fg, fontSize: t.fs(18), fontWeight: '700' }}>{wewaran}</Text>
@@ -61,9 +66,10 @@ export default function Otonan() {
           <Tombol
             utama
             teks={tersimpan ? 'Tersimpan ✓' : 'Simpan ke Otonan saya'}
-            onPress={() => {
+            onPress={async () => {
               if (tersimpan) return;
               Keyboard.dismiss();
+              if (!(await bolehSimpan('otonan', daftar.filter((x) => x.jenis === 'otonan').length))) return;
               tambah({ jenis: 'otonan', nama: nama.trim() || 'tanpa nama', indeks: h.pawukon.indeks, lahir: keKunci(lahir!) });
               setTersimpan(true);
             }}

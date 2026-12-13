@@ -6,6 +6,7 @@ import { Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { PenyediaKalender } from '@/state/kalender';
 import { PenyediaMilik } from '@/state/milik';
+import { PenyediaPremium } from '@/state/premium';
 import { PenyediaPengaturan, usePengaturan } from '@/state/pengaturan';
 import { useTema } from '@/tema';
 import { usePapanKetikWeb } from '@/papan-ketik-web';
@@ -55,7 +56,9 @@ export default function TataLetakAkar() {
       <PenyediaPengaturan>
         <PenyediaMilik>
           <PenyediaKalender>
-            <Isi />
+            <PenyediaPremium>
+              <Isi />
+            </PenyediaPremium>
           </PenyediaKalender>
         </PenyediaMilik>
       </PenyediaPengaturan>
