@@ -38,6 +38,11 @@ jobs:
           node-version: 22
           cache: npm
 
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
       - uses: expo/expo-github-action@v8
         with:
           eas-version: latest
@@ -48,19 +53,18 @@ jobs:
       - name: Sambungkan proyek EAS (owner bli-bali)
         run: eas init --non-interactive --force
 
-      - name: Build APK di server Expo
-        run: eas build --platform android --profile preview --non-interactive --wait --json > build.json
+      # Build di runner GitHub (--local), bukan di server Expo: kuota build gratis Expo habis
+      # tiap bulan (13 Des: habis sampai 1 Jan). Kunci tanda tangan tetap diambil dari akun Expo.
+      - name: Build APK di runner GitHub
+        run: eas build --platform android --profile preview --local --non-interactive --output kalender-bali.apk
 
       - name: Terbitkan APK sebagai GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          URL=$(jq -r '.[0].artifacts.buildUrl' build.json)
-          ID=$(jq -r '.[0].id' build.json)
-          VER=$(jq -r '.[0].appVersion' build.json)
-          CODE=$(jq -r '.[0].appBuildVersion' build.json)
-          echo "APK: $URL"
-          curl -fsSL "$URL" -o kalender-bali.apk
+          VER=$(jq -r '.expo.version' app.json)
+          AAPT=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)aapt
+          CODE=$("$AAPT" dump badging kalender-bali.apk | sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p")
           TAG="android-uji-${{ github.run_number }}"
           gh release create "$TAG" kalender-bali.apk \
             --prerelease \
@@ -68,10 +72,8 @@ jobs:
             --notes "Build uji Kalender Bali untuk dipasang langsung di HP Android (bukan dari Play Store).
 
           Unduh: kalender-bali.apk di bawah.
-          Halaman build Expo: https://expo.dev/accounts/bli-bali/projects/kalender-bali/builds/${ID}
           Commit: ${{ github.sha }}"
           {
             echo "### APK siap"
             echo "- Unduh: https://github.com/${{ github.repository }}/releases/download/${TAG}/kalender-bali.apk"
-            echo "- Expo: $URL"
           } >> "$GITHUB_STEP_SUMMARY"
