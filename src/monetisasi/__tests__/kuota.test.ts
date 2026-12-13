@@ -1,34 +1,36 @@
 import { describe, expect, it } from 'vitest';
-import { CATATAN_KOSONG, bolehSimpanGratis, catatCari, catatanHariIni, cekCari } from '../kuota';
+import { SLOT_KOSONG, kunciLahir, kunciPura, pakaiSlot, sisaSlot, slotAwal, sudahDipakai, tambahSlot, totalSlot } from '../kuota';
 
-describe('kuota pencarian per hari', () => {
-  it('6 tanggal berbeda gratis, ke-7 perlu iklan', () => {
-    let c = catatanHariIni(CATATAN_KOSONG, '2027-01-15');
-    for (let i = 1; i <= 6; i++) {
-      const lahir = `1990-01-0${i}`;
-      expect(cekCari(c, lahir, 6)).toBe('gratis');
-      c = catatCari(c, lahir);
-    }
-    expect(cekCari(c, '1990-02-01', 6)).toBe('perluIklan');
+describe('slot seperti level game', () => {
+  it('6 slot gratis sejak pasang, lalu habis', () => {
+    let s = SLOT_KOSONG;
+    for (let i = 1; i <= 6; i++) s = pakaiSlot(s, kunciLahir(`1990-01-0${i}`));
+    expect(sisaSlot(s, 6)).toBe(0);
   });
 
-  it('tanggal yang sama tidak dihitung dua kali', () => {
-    let c = catatanHariIni(null, '2027-01-15');
-    c = catatCari(c, '1990-01-01');
-    c = catatCari(c, '1990-01-01');
-    expect(c.lahir).toHaveLength(1);
-    expect(cekCari(c, '1990-01-01', 1)).toBe('sudah');
+  it('orang yang sama tidak memakai slot lagi', () => {
+    let s = pakaiSlot(SLOT_KOSONG, kunciLahir('1990-01-01'));
+    s = pakaiSlot(s, kunciLahir('1990-01-01'));
+    expect(s.dipakai).toHaveLength(1);
+    expect(sudahDipakai(s, kunciLahir('1990-01-01'))).toBe(true);
+    expect(kunciPura(3, ' Pura Desa ')).toBe(kunciPura(3, 'pura desa'));
   });
 
-  it('kuota mulai lagi di hari berikutnya', () => {
-    const kemarin = { hari: '2027-01-14', lahir: ['a', 'b', 'c', 'd', 'e', 'f'] };
-    const c = catatanHariIni(kemarin, '2027-01-15');
-    expect(c.lahir).toHaveLength(0);
-    expect(cekCari(c, 'g', 6)).toBe('gratis');
+  it('1 iklan = +1 slot permanen', () => {
+    let s = SLOT_KOSONG;
+    for (let i = 0; i < 6; i++) s = pakaiSlot(s, `k${i}`);
+    s = tambahSlot(s);
+    expect(totalSlot(s, 6)).toBe(7);
+    expect(sisaSlot(s, 6)).toBe(1);
+    s = pakaiSlot(s, 'k6');
+    expect(sisaSlot(s, 6)).toBe(0);
   });
 
-  it('batas simpan', () => {
-    expect(bolehSimpanGratis(5, 6)).toBe(true);
-    expect(bolehSimpanGratis(6, 6)).toBe(false);
+  it('pengguna lama dengan 8 data tersimpan tidak kehilangan apa pun', () => {
+    const s = slotAwal(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'h'], 6);
+    expect(s.dipakai).toHaveLength(8);
+    expect(totalSlot(s, 6)).toBe(8);
+    expect(sisaSlot(s, 6)).toBe(0);
+    expect(slotAwal(['a'], 6)).toEqual({ bonus: 0, dipakai: ['a'] });
   });
 });

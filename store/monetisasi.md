@@ -4,20 +4,22 @@ Rilis 1 Januari tetap **tanpa iklan**. PR ini baru digabung ke `main` setelah ve
 
 ## Cara kerjanya di app
 
-| Fitur | Gratis tanpa iklan | Lewat batas |
-|---|---|---|
-| Simpan otonan + odalan pura | 6, **digabung** (2 orang tua + 4 anak) | tonton 1 iklan berhadiah = 1 slot tambahan (tetap tersimpan) |
-| Cari otonan dari tanggal lahir (Cari > Otonan dan layar Otonan) | 6 tanggal berbeda **per hari** | hasil dikunci, tombol "Lihat hasil" = iklan singkat. Besok gratis lagi |
-| Semua fitur lain | tanpa batas | - |
+**Slot keluarga, seperti level game** (keputusan pemilik 13 Des):
 
-- Jenis iklan: **iklan berhadiah** (pengguna memilih menonton). Tidak ada iklan yang muncul tiba-tiba, tidak ada banner.
-- Iklan gagal dimuat (tanpa internet, tidak ada iklan): fitur tetap dibuka, pengguna tidak dihukum.
-- Iklan ditutup sebelum selesai: fitur tidak dibuka, bisa coba lagi.
-- Tanggal yang sama dicari ulang di hari yang sama tidak dihitung dua kali.
-- Data lama: pengguna yang sudah menyimpan lebih dari 6 tetap menyimpan semuanya; batas hanya berlaku untuk simpanan baru.
+- **6 slot gratis sejak aplikasi dipasang** (tidak diulang harian). 1 slot = 1 orang atau 1 pura.
+- Slot terpakai saat menekan **"Lihat otonan"** untuk tanggal lahir baru (Cari > Otonan dan layar Otonan), atau saat menyimpan pura. Mengetik tanggal saja belum memakai slot, jadi salah ketik aman.
+- Orang yang sudah dibuka lalu disimpan tidak memakai slot lagi. Membuka tanggal lahir yang sama lagi gratis selamanya.
+- Slot penuh: **1 iklan berhadiah = +1 slot permanen**, langsung dipakai. Bisa juga dari tombol "Buka slot ke-7" di Otonan dan odalan saya.
+- Menghapus data **tidak** mengembalikan slot (menutup celah hapus-cari).
+- Pengguna lama (update dari versi tanpa iklan): data tersimpan dihitung sebagai slot terpakai; bila lebih dari 6, jatahnya ikut dinaikkan.
+- Celah yang diterima: kalender tetap menampilkan wewaran tiap tanggal; pasang ulang app mengulang hitungan (data ikut hilang).
+- Iklan gagal dimuat (tanpa internet, tidak ada iklan): slot tetap diberikan. Iklan ditutup sebelum selesai: tidak ada slot.
+- Tampilan: meter "Slot keluarga" (lingkaran berinisial, emas = slot dari iklan), lembar "Slot keluarga sudah penuh", perayaan "+1 Slot baru terbuka!", layar Bebas iklan dengan label "Pilihan terbaik". Mockup: /mnt/project-files/screenshot/monetisasi/slot-iklan-mockup.png
+- Belum dibatasi: simpan otonan dari wewaran (PR 49), dipasang setelah PR 49 digabung.
+
 - Menu ☰ > Info > **Bebas iklan**: beli sekali, langganan bulanan, Pulihkan pembelian, Kelola langganan, Pilihan privasi iklan (muncul untuk pengguna Eropa).
 - Web dan iOS: tanpa batas, tanpa iklan (belum dipasang).
-- Angka batas dan id produk diatur di `src/monetisasi/atur.ts`. Ubah angkanya di sana saja.
+- Jumlah slot gratis (`SLOT_GRATIS`) dan id produk diatur di `src/monetisasi/atur.ts`.
 - Sakelar: `EXPO_PUBLIC_MONETISASI` di `eas.json` (`"1"` = aktif). `"0"` mematikan batas, iklan, dan menu Bebas iklan (SDK tetap ikut terpasang di APK).
 
 ## Saran harga (keputusan pemilik)

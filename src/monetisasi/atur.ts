@@ -8,13 +8,12 @@ import { Platform } from 'react-native';
  */
 export const MONETISASI_AKTIF = process.env.EXPO_PUBLIC_MONETISASI === '1' && Platform.OS === 'android';
 
-/** Batas gratis tanpa iklan. Ubah angka di sini saja. */
-export const BATAS = {
-  /** Otonan + odalan pura tersimpan, DIGABUNG (keputusan pemilik 13 Des: 2 orang tua + 4 anak). */
-  simpan: 6,
-  /** Pencarian otonan dari tanggal lahir, dihitung PER HARI (keputusan pemilik 13 Des). */
-  cariPerHari: 6,
-};
+/**
+ * Slot gratis sejak aplikasi dipasang (keputusan pemilik 13 Des, "seperti level game").
+ * 1 slot = 1 orang (otonan dari tanggal lahir/wewaran, dilihat atau disimpan) atau 1 pura yang disimpan.
+ * Lewat dari itu: 1 iklan berhadiah = +1 slot permanen. Ubah angkanya di sini saja.
+ */
+export const SLOT_GRATIS = 6;
 
 /** Id produk di Play Console (Monetize > Products). Harus sama persis. */
 export const PRODUK = {
