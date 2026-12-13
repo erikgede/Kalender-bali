@@ -6,6 +6,7 @@ import { Baris, JudulBagian, Kelompok } from '@/komponen/ui';
 import { hitungHari, tanggalBerikutnya } from '@/mesin';
 import { useKalender } from '@/state/kalender';
 import { useMilik } from '@/state/milik';
+import { MeterSlot } from '@/state/premium';
 import { useEja } from '@/state/pengaturan';
 import { useTema } from '@/tema';
 import { tr } from '@/bahasa';
@@ -24,6 +25,7 @@ export default function MilikSaya() {
   };
   return (
     <LayarFitur judul="Otonan dan odalan saya" sub="Yang disimpan lewat tombol +">
+      <MeterSlot />
       <View style={{ height: 10 }} />
       {daftar.length === 0 ? (
         <Text style={{ color: t.w.abu, fontSize: t.fs(14), textAlign: 'center', marginVertical: 18 }}>

@@ -6,6 +6,8 @@ import { Baris, BarisChip, Catatan, Chip, IsianTeks, JudulBagian, Kelompok, Tomb
 import { PANCAWARA, SAPTAWARA, WUKU, indeksDari, tanggalBerikutnya } from '@/mesin';
 import { useKalender } from '@/state/kalender';
 import { useMilik } from '@/state/milik';
+import { usePremium } from '@/state/premium';
+import { kunciPura } from '@/monetisasi/kuota';
 import { useEja } from '@/state/pengaturan';
 import { useTema } from '@/tema';
 import { tr } from '@/bahasa';
@@ -19,6 +21,7 @@ export default function Piodalan() {
   const [sapta, setSapta] = useState(6);
   const [wuku, setWuku] = useState(0);
   const [tersimpan, setTersimpan] = useState(false);
+  const { pakai } = usePremium();
   // Sesudah disimpan: tanda selesai sebentar, lalu kembali ke layar asal (panel + atau daftar Otonan dan odalan saya).
   useEffect(() => {
     if (!tersimpan) return;
@@ -98,10 +101,13 @@ export default function Piodalan() {
         <Tombol
           utama
           teks={tersimpan ? 'Tersimpan ✓' : 'Simpan ke Odalan saya'}
-          onPress={() => {
+          onPress={async () => {
             if (tersimpan) return;
             Keyboard.dismiss();
-            tambah({ jenis: 'odalan', nama: nama.trim() || 'Pura', indeks });
+            const n = nama.trim() || 'Pura';
+            // 1 pura = 1 slot keluarga (penuh: tawaran iklan berhadiah).
+            if (!(await pakai(kunciPura(indeks, n), 'pura'))) return;
+            tambah({ jenis: 'odalan', nama: n, indeks });
             setTersimpan(true);
           }}
         />
