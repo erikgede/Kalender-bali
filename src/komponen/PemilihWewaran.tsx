@@ -4,11 +4,16 @@ import {
   PANCAWARA,
   SAPTAWARA,
   WUKU,
+  hariDalamMinggu,
   hitungHari,
   indeksCocok,
+  keKunci,
   nomorHari,
+  samaTanggal,
   tanggalBerikutnya,
+  tanggalDalamTahun,
   type PilihanWewaran,
+  type Tanggal,
 } from '@/mesin';
 import { useKalender } from '@/state/kalender';
 import { useMilik } from '@/state/milik';
@@ -16,7 +21,7 @@ import { useEja } from '@/state/pengaturan';
 import { useTema } from '@/tema';
 import { BarisTanggal } from './BarisTanggal';
 import { BarisChip, Chip, IsianTeks, JudulBagian, Kelompok, Tombol } from './ui';
-import { tr } from '@/bahasa';
+import { namaBulan, namaHari, tr } from '@/bahasa';
 
 export const PILIHAN_KOSONG: PilihanWewaran = {
   sapta: null,
@@ -210,11 +215,18 @@ export function HasilWewaran({
   return petunjuk('Pilih juga Saptawara dan Pancawara, atau Wuku.');
 }
 
-/** Otonan untuk yang tidak tahu tanggal lahir: nama + wewaran kelahiran, lalu simpan ke Otonan saya. */
+/**
+ * Otonan untuk yang tidak tahu tanggal lahir: nama + wewaran kelahiran, lalu simpan ke Otonan saya.
+ * Bila tahun lahir diisi, tampil tanggal lahir Masehi yang cocok (1–2 per tahun bila wuku diketahui).
+ */
 export function OtonanDariWewaran({ selesai }: { selesai?: () => void }) {
   const { tambah } = useMilik();
+  const t = useTema();
+  const eja = useEja();
   const [nama, setNama] = useState('');
   const [pilihan, setPilihan] = useState<PilihanWewaran>(PILIHAN_KOSONG);
+  const [tahunTeks, setTahunTeks] = useState('');
+  const [lahir, setLahir] = useState<Tanggal | null>(null);
   const [tersimpan, setTersimpan] = useState(false);
   useEffect(() => {
     if (!tersimpan || !selesai) return;
@@ -225,6 +237,15 @@ export function OtonanDariWewaran({ selesai }: { selesai?: () => void }) {
     setPilihan(p);
     setTersimpan(false);
   };
+  const calon = useMemo(() => indeksCocok(pilihan), [pilihan]);
+  const tahun = /^\d{4}$/.test(tahunTeks) ? Number(tahunTeks) : null;
+  const tahunSah = tahun !== null && tahun >= 1900 && tahun <= 2100;
+  const kemungkinan = useMemo(
+    () => (tahunSah && calon.length >= 1 && calon.length <= 6 ? tanggalDalamTahun(tahun!, calon) : []),
+    [tahunSah, tahun, calon],
+  );
+  // Tanggal lahir terpilih hanya berlaku selama masih termasuk kemungkinan.
+  const lahirSah = lahir && kemungkinan.some((x) => samaTanggal(x, lahir)) ? lahir : null;
   return (
     <>
       <View style={{ height: 14 }} />
@@ -241,27 +262,81 @@ export function OtonanDariWewaran({ selesai }: { selesai?: () => void }) {
         />
       </Kelompok>
       <PemilihWewaran nilai={pilihan} ubah={ubah} />
-      <HasilWewaran
-        nilai={pilihan}
-        ubah={ubah}
-        judul={nama.trim() ? `Otonan ${nama.trim()}` : 'Otonan'}
-        bawah={(indeks) => (
-          <Tombol
-            utama
-            teks={tersimpan ? 'Tersimpan ✓' : 'Simpan ke Otonan saya'}
-            onPress={() => {
-              if (tersimpan) return;
-              Keyboard.dismiss();
-              tambah({
-                jenis: 'otonan',
-                nama: nama.trim() || 'tanpa nama',
-                indeks,
-              });
-              setTersimpan(true);
-            }}
-          />
-        )}
-      />
+      <JudulBagian>Tahun lahir (opsional)</JudulBagian>
+      <Kelompok>
+        <IsianTeks
+          label="Tahun lahir"
+          nilai={tahunTeks}
+          ubah={(s) => {
+            setTahunTeks(s.replace(/\D/g, ''));
+            setTersimpan(false);
+          }}
+          contoh="mis. 1958"
+          angka
+          akhir
+        />
+      </Kelompok>
+      {tahunTeks.length === 4 && !tahunSah ? (
+        <Text style={{ color: t.w.abu, fontSize: t.fs(13), marginTop: 8, marginLeft: 4 }}>
+          {tr('Isi tahun antara 1900 dan 2100.')}
+        </Text>
+      ) : null}
+      {kemungkinan.length ? (
+        <>
+          <JudulBagian>Kemungkinan tanggal lahir</JudulBagian>
+          <Text style={{ color: t.w.abu, fontSize: t.fs(13), marginBottom: 8, marginLeft: 4 }}>
+            {kemungkinan.length === 1
+              ? tr('Ketuk untuk memakai tanggal ini.')
+              : tr('Ada {n} tanggal di tahun {th}. Ketuk yang benar:', { n: kemungkinan.length, th: tahun! })}
+          </Text>
+          <Kelompok>
+            {kemungkinan.map((tg, k) => {
+              const h = hitungHari(tg);
+              const dipilih = !!lahirSah && samaTanggal(tg, lahirSah);
+              return (
+                <BarisTanggal
+                  key={keKunci(tg)}
+                  tanggal={tg}
+                  judul={eja(`${h.wewaran[6]} ${h.wewaran[4]} ${h.wuku}`)}
+                  sub={`${namaHari(hariDalamMinggu(tg))}, ${tg.hari} ${namaBulan(tg.bulan - 1)} ${tg.tahun}`}
+                  kanan={dipilih ? '✓' : ''}
+                  sorot={dipilih}
+                  akhir={k === kemungkinan.length - 1}
+                  onPress={() => {
+                    setLahir(tg);
+                    setTersimpan(false);
+                    setPilihan({ sapta: h.pawukon.saptawara, panca: h.pawukon.pancawara, wuku: h.pawukon.wuku });
+                  }}
+                />
+              );
+            })}
+          </Kelompok>
+        </>
+      ) : null}
+      {kemungkinan.length > 1 && calon.length > 1 ? null : (
+        <HasilWewaran
+          nilai={pilihan}
+          ubah={ubah}
+          judul={nama.trim() ? `Otonan ${nama.trim()}` : 'Otonan'}
+          bawah={(indeks) => (
+            <Tombol
+              utama
+              teks={tersimpan ? 'Tersimpan ✓' : 'Simpan ke Otonan saya'}
+              onPress={() => {
+                if (tersimpan) return;
+                Keyboard.dismiss();
+                tambah({
+                  jenis: 'otonan',
+                  nama: nama.trim() || 'tanpa nama',
+                  indeks,
+                  ...(lahirSah ? { lahir: keKunci(lahirSah) } : {}),
+                });
+                setTersimpan(true);
+              }}
+            />
+          )}
+        />
+      )}
     </>
   );
 }

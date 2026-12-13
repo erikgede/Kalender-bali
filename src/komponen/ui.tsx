@@ -322,12 +322,15 @@ export function IsianTeks({
   ubah,
   contoh,
   akhir,
+  angka,
 }: {
   label: string;
   nilai: string;
   ubah: (s: string) => void;
   contoh?: string;
   akhir?: boolean;
+  /** Papan ketik angka, maks. 4 digit (mis. tahun). */
+  angka?: boolean;
 }) {
   const g = useGaya(gayaUi);
   const t = useTema();
@@ -341,6 +344,8 @@ export function IsianTeks({
         placeholderTextColor={t.w.abuGelap}
         accessibilityLabel={tr(label)}
         style={g.isian}
+        keyboardType={angka ? 'number-pad' : undefined}
+        maxLength={angka ? 4 : undefined}
       />
     </View>
   );

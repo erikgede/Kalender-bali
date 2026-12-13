@@ -30,7 +30,12 @@ export function hariRahinan(awal: Tanggal, jumlahHari: number): HariBali[] {
  * Bila ada rahinan yang namanya persis `kata` (mis. "Galungan"), hanya itu yang diambil, supaya
  * rangkaiannya (Penampahan Galungan, Umanis Galungan) tidak menutupi hari rayanya.
  */
-export function cariRahinan(kata: string, dari: Tanggal, jumlah = 6, batasHari = 1100): { hari: HariBali; nama: string }[] {
+export function cariRahinan(
+  kata: string,
+  dari: Tanggal,
+  jumlah = 6,
+  batasHari = 1100,
+): { hari: HariBali; nama: string }[] {
   const q = kata.trim().toLowerCase();
   if (!q) return [];
   const cari = (cocok: (nama: string) => boolean) => {
@@ -70,5 +75,15 @@ export function indeksCocok(p: PilihanWewaran): number[] {
     if (p.wuku !== null && Math.floor(i / 7) !== p.wuku) continue;
     hasil.push(i);
   }
+  return hasil;
+}
+
+/** Tanggal-tanggal dalam satu tahun Masehi yang indeks pawukonnya termasuk `indeks` (1–2 per indeks per tahun). */
+export function tanggalDalamTahun(tahun: number, indeks: number[]): Tanggal[] {
+  const awal = nomorHari({ tahun, bulan: 1, hari: 1 });
+  const akhir = nomorHari({ tahun: tahun + 1, bulan: 1, hari: 1 });
+  const cocok = new Set(indeks);
+  const hasil: Tanggal[] = [];
+  for (let n = awal; n < akhir; n++) if (cocok.has(indeksPawukon(n))) hasil.push(dariNomorHari(n));
   return hasil;
 }
