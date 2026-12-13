@@ -14,15 +14,16 @@ const MANFAAT = ['Slot otonan dan pura tanpa batas', 'Tanpa iklan sama sekali', 
 /** Bebas iklan: beli sekali (utama, "Pilihan terbaik") atau langganan bulanan, pulihkan pembelian, pilihan privasi iklan. */
 export default function Premium() {
   const t = useTema();
-  const { aktif, premium, setPremium } = usePremium();
+  const { aktif, premium, setPremium, sambungPlay } = usePremium();
   const [harga, setHarga] = useState<Harga>({});
   const [pilih, setPilih] = useState<'sekali' | 'bulanan'>('sekali');
   const [status, setStatus] = useState('');
   const [privasi, setPrivasi] = useState(false);
   useEffect(() => {
-    ambilHarga().then(setHarga);
-    perluPilihanPrivasi().then(setPrivasi);
-  }, []);
+    sambungPlay();
+    ambilHarga().then(setHarga).catch(() => {});
+    perluPilihanPrivasi().then(setPrivasi).catch(() => {});
+  }, [sambungPlay]);
   const paket = (j: 'sekali' | 'bulanan', judul: string, nilai: string | undefined, ket: string) => {
     const aktifP = pilih === j;
     return (

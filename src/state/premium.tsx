@@ -3,7 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { ActivityIndicator, Animated, Easing, Modal, Pressable, Text, View } from 'react-native';
 import { MONETISASI_AKTIF, SLOT_GRATIS } from '@/monetisasi/atur';
 import { cekPremium, pantauPembelian } from '@/monetisasi/beli';
-import { siapkanIklan, tontonIklan } from '@/monetisasi/iklan';
+import { tontonIklan } from '@/monetisasi/iklan';
 import {
   SLOT_KOSONG,
   kunciLahir,
@@ -36,6 +36,8 @@ interface Nilai {
   pakai: (kunci: string, alasan: Exclude<Alasan, 'slot'>) => Promise<boolean>;
   /** Buka 1 slot baru lewat iklan (tombol di meter slot). */
   bukaSlotBaru: () => Promise<void>;
+  /** Sambungkan Google Play (status bebas iklan, pembelian). Dipanggil layar Bebas iklan. */
+  sambungPlay: () => void;
 }
 
 const Ctx = createContext<Nilai | null>(null);
@@ -83,21 +85,22 @@ export function PenyediaPremium({ children }: { children: ReactNode }) {
         else setSlot(slotAwal((m ? (JSON.parse(m) as ItemMilik[]) : []).map(kunciItem), SLOT_GRATIS));
       })
       .catch(() => {});
-    // Status asli dari Play (menimpa yang tersimpan bila bisa dicek).
-    cekPremium().then((p) => p !== null && setPremium(p));
-    return pantauPembelian(
+    // Sengaja TIDAK menyentuh modul native iklan/pembayaran saat app dibuka (APK 0.1.7 sempat langsung
+    // berhenti). Google Play baru disambung saat layar Bebas iklan dibuka (sambungPlay), iklan saat diminta.
+  }, [setSlot]);
+
+  const lepasPlay = useRef<(() => void) | null>(null);
+  useEffect(() => () => lepasPlay.current?.(), []);
+  const sambungPlay = useCallback(() => {
+    if (!MONETISASI_AKTIF || lepasPlay.current) return;
+    lepasPlay.current = pantauPembelian(
       (p) => setPremium(p),
       () => {},
     );
-  }, [setPremium, setSlot]);
-
-  // Persetujuan iklan (UMP) diminta sekali di awal, hanya untuk yang belum bebas iklan.
-  useEffect(() => {
-    if (MONETISASI_AKTIF && !premium) {
-      const w = setTimeout(() => siapkanIklan(), 3000);
-      return () => clearTimeout(w);
-    }
-  }, [premium]);
+    cekPremium()
+      .then((p) => p !== null && setPremium(p))
+      .catch(() => {});
+  }, [setPremium]);
 
   const minta = useCallback(
     (alasan: Alasan) => new Promise<boolean>((selesai) => setGerbang({ alasan, selesai })),
@@ -131,8 +134,8 @@ export function PenyediaPremium({ children }: { children: ReactNode }) {
   }, [minta, setSlot]);
 
   const nilai = useMemo<Nilai>(
-    () => ({ aktif: MONETISASI_AKTIF, premium, setPremium, slot, pakai, bukaSlotBaru }),
-    [premium, setPremium, slot, pakai, bukaSlotBaru],
+    () => ({ aktif: MONETISASI_AKTIF, premium, setPremium, slot, pakai, bukaSlotBaru, sambungPlay }),
+    [premium, setPremium, slot, pakai, bukaSlotBaru, sambungPlay],
   );
   return (
     <Ctx.Provider value={nilai}>
@@ -386,7 +389,7 @@ function GerbangIklan({ alasan, tutup }: { alasan: Alasan; tutup: (boleh: boolea
             async () => {
               setMuat(true);
               setInfo('');
-              const h = await tontonIklan();
+              const h = await tontonIklan().catch(() => 'gagal' as const);
               setMuat(false);
               // Iklan gagal dimuat (tanpa internet / tidak ada iklan): slot tetap diberikan.
               if (h === 'dilewati') setInfo(tr('Iklan ditutup sebelum selesai. Coba lagi.'));

@@ -3,7 +3,7 @@
     "name": "Kalender Bali",
     "slug": "kalender-bali",
     "owner": "bli-bali",
-    "version": "0.1.7",
+    "version": "0.1.8",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "scheme": "kalenderbali",
@@ -96,5 +96,9 @@
     "experiments": {
       "baseUrl": "/Kalender-bali/app"
     }
+  },
+  "react-native-google-mobile-ads": {
+    "android_app_id": "ca-app-pub-3940256099942544~3347511713",
+    "delay_app_measurement_init": true
   }
 }
