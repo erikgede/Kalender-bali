@@ -245,10 +245,6 @@ export const EN: Record<string, string> = {
   'Selalu kembali ke layar sebelumnya': 'Always returns to the previous screen',
   'Laporkan tanggal': 'Report a date',
   'Usulkan fitur': 'Suggest a feature',
-  'Pilih tanggal, tandai bagian yang keliru, tulis yang benar, lalu kirim lewat WhatsApp atau aplikasi lain.':
-    'Choose the date, mark what is wrong, write the correct value, then send it via WhatsApp or another app.',
-  'Tulis fitur yang Anda inginkan, lalu kirim lewat WhatsApp atau aplikasi lain.':
-    'Describe the feature you want, then send it via WhatsApp or another app.',
   'Tanggal yang dicek': 'Date checked',
   'Di aplikasi:': 'In the app:',
   'Bagian yang keliru': 'What is wrong',
@@ -256,8 +252,7 @@ export const EN: Record<string, string> = {
   Seharusnya: 'Correct value',
   Usulan: 'Suggestion',
   'mis. Tanggal ini seharusnya Purnama Kadasa': 'e.g. This date should be Purnama Kadasa',
-  'mis. Pengingat odalan lewat WhatsApp': 'e.g. Odalan reminders via WhatsApp',
-  'Kirim lewat WhatsApp / aplikasi lain': 'Send via WhatsApp / another app',
+  'mis. Pengingat odalan di HP': 'e.g. Odalan reminders on my phone',
   'Salin teks laporan': 'Copy report text',
   'Salin teks usulan': 'Copy suggestion text',
   'Tanggal keliru': 'Wrong date',
@@ -274,13 +269,11 @@ export const EN: Record<string, string> = {
   'Tulis fitur yang Anda inginkan.': 'Describe the feature you want.',
   'Setelah menekan Kirim laporan, form terbuka sudah terisi; tinggal tekan Kirim di form.':
     'After tapping Send report, a pre-filled form opens; just tap Submit in the form.',
-  'Lalu kirim lewat WhatsApp atau aplikasi lain.': 'Then send it via WhatsApp or another app.',
   'mis. Saya geser ke kiri, tapi tanggal tidak berganti': 'e.g. I swiped left, but the date did not change',
   'Form terbuka. Tekan Kirim di bagian bawah form. Terima kasih!': 'The form is open. Tap Submit at the bottom. Thank you!',
   'Form tidak bisa dibuka. Coba salin teksnya.': 'Could not open the form. Try copying the text.',
-  'Terima kasih! Laporan siap dikirim.': 'Thank you! Your report is ready to send.',
   'Tidak bisa membuka lembar Bagikan di perangkat ini.': 'Cannot open the Share sheet on this device.',
-  'Teks tersalin. Tempel di WhatsApp atau email.': 'Text copied. Paste it into WhatsApp or email.',
+  'Teks tersalin.': 'Text copied.',
   'Gagal menyalin teks di perangkat ini.': 'Could not copy the text on this device.',
   'Sukarela, semua fitur tetap gratis': 'Voluntary, all features stay free',
   'Kalender Bali ini gratis untuk semua. Kalau aplikasi ini bermanfaat untuk Anda dan keluarga, Anda bisa ikut mendukung pengembangannya. Setiap dukungan membantu kami menjaga data tetap akurat dan menambah fitur baru. Suksma!':
@@ -596,8 +589,6 @@ export const EN: Record<string, string> = {
     'Offerings are made at the family shrine (merajan or sanggah kemulan), following local custom.',
   // Dukung
   Kontak: 'Contact',
-  WhatsApp: 'WhatsApp',
-  'Salin nomor WhatsApp': 'Copy WhatsApp number',
   'Salin nomor rekening': 'Copy account number',
   'Dukung lewat transfer': 'Support by bank transfer',
   'Nomor tersalin.': 'Number copied.',
