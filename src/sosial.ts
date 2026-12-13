@@ -1,8 +1,8 @@
 /**
  * Akun media sosial Bli Bali, tampil di layar Tentang.
- * Kosongkan ('') untuk menyembunyikan baris itu (Instagram menunggu nama akun dari pemilik).
+ * Kosongkan ('') untuk menyembunyikan baris itu .
  */
 export const SOSIAL = {
   facebook: 'https://facebook.com/blibalimedia',
-  instagram: '',
+  instagram: 'https://www.instagram.com/bli.bali',
 };
