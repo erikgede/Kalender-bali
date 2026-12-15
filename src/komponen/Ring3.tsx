@@ -4,6 +4,11 @@ import Svg, { Circle, G, Line, Text as SvgText } from 'react-native-svg';
 import { BIDANG, useTema } from '@/tema';
 
 const { cx, cy } = BIDANG;
+/** [jari-jari, tebal, ukuran huruf]: kuning (luar), putih, merah (dalam). Ring tipis (usul pemilik 15 Des): tepi luar
+ *  tetap r167, tepi dalam r98 (dulu r69) supaya isi tengah lega; sama dengan tepi dalam 10 ring. */
+const KUNING = [156, 22, 16] as const;
+const PUTIH = [131, 20, 14] as const;
+const MERAH = [107.5, 19, 12.5] as const;
 
 /** Huruf-huruf melengkung di bagian bawah lingkaran berjari-jari r (sama seperti arc() di demo). */
 function TeksMelengkung({ teks, r, ukuran, isi }: { teks: string; r: number; ukuran: number; isi: string }) {
@@ -81,16 +86,16 @@ export const Ring3 = memo(function Ring3({ lebar, saptawara, pancawara, triwara,
       <Animated.View style={[StyleSheet.absoluteFill, { opacity: masuk, transform: [{ rotate: putar }] }]}>
         <Svg width={lebar} height={tinggi} viewBox={`0 0 ${BIDANG.lebar} ${BIDANG.tinggi}`}>
           <Skala besarW={t.terang ? '#8E8E93' : '#9A9A9A'} kecilW={t.terang ? '#C7C7CC' : '#3C3C3C'} />
-          <Circle cx={cx} cy={cy} r={150} stroke={w.kuning} strokeWidth={34} fill="none" />
-          <Circle cx={cx} cy={cy} r={114} stroke={w.ringPutih} strokeWidth={30} fill="none" />
-          <Circle cx={cx} cy={cy} r={82} stroke={w.merah} strokeWidth={26} fill="none" />
+          <Circle cx={cx} cy={cy} r={KUNING[0]} stroke={w.kuning} strokeWidth={KUNING[1]} fill="none" />
+          <Circle cx={cx} cy={cy} r={PUTIH[0]} stroke={w.ringPutih} strokeWidth={PUTIH[1]} fill="none" />
+          <Circle cx={cx} cy={cy} r={MERAH[0]} stroke={w.merah} strokeWidth={MERAH[1]} fill="none" />
         </Svg>
         {children}
       </Animated.View>
       <Svg style={StyleSheet.absoluteFill} width={lebar} height={tinggi} viewBox={`0 0 ${BIDANG.lebar} ${BIDANG.tinggi}`}>
-        <TeksMelengkung teks={saptawara} r={150} ukuran={18} isi={w.gelapTeks} />
-        <TeksMelengkung teks={pancawara} r={114} ukuran={15} isi={w.gelapTeks} />
-        <TeksMelengkung teks={triwara} r={82} ukuran={13.5} isi="#FFFFFF" />
+        <TeksMelengkung teks={saptawara} r={KUNING[0]} ukuran={KUNING[2]} isi={w.gelapTeks} />
+        <TeksMelengkung teks={pancawara} r={PUTIH[0]} ukuran={PUTIH[2]} isi={w.gelapTeks} />
+        <TeksMelengkung teks={triwara} r={MERAH[0]} ukuran={MERAH[2]} isi="#FFFFFF" />
         <TeksMelengkung teks={`Wuku ${wuku}`} r={195} ukuran={12} isi={w.fg2} />
       </Svg>
     </View>

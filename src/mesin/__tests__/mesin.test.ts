@@ -204,12 +204,14 @@ describe('rahinan tambahan & penanggal (dicocokkan dengan m.kalenderbali.org dan
     expect(nama(2027, 6, 1)).toContain('Sabuh Mas');
     expect(nama(2027, 6, 2)).toContain('Pagerwesi');
   });
-  it('penanggal/pangelong seperti m.kalenderbali.org', () => {
+  it('penanggal/pangelong; ngunaratri menulis kedua angka', () => {
     const t = (y: number, m: number, d: number) => teksPenanggal(hitungHari({ tahun: y, bulan: m, hari: d }).sasih);
     expect(t(2026, 12, 11)).toBe('Penanggal 2');
-    expect(t(2026, 12, 15)).toBe('Penanggal 7');
+    expect(t(2026, 12, 15)).toBe('Penanggal 6/7');
     expect(t(2026, 12, 16)).toBe('Penanggal 8');
-    expect(t(2027, 8, 24)).toBe('Pangelong 8');
+    expect(t(2027, 8, 24)).toBe('Pangelong 7/8');
+    expect(t(2027, 8, 23)).toBe('Pangelong 6');
+    expect(t(2027, 8, 25)).toBe('Pangelong 9');
     expect(t(2027, 12, 28)).toBe('Tilem');
     expect(t(2026, 12, 23)).toBe('Purnama');
   });

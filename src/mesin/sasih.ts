@@ -127,8 +127,9 @@ export function tanggalNyepi(tahun: number): Tanggal {
 
 /**
  * Teks penanggal/pangelong untuk satu hari, mis. "Penanggal 2" atau "Pangelong 14"; hari Purnama/Tilem
- * cukup "Purnama"/"Tilem". Hari ngunaratri (dua tithi) memakai tithi terakhir, sama dengan m.kalenderbali.org
- * (15 Des 2026 = Penanggal 7, 24 Agu 2027 = Pangelong 8, 28 Des 2027 = Tilem).
+ * cukup "Purnama"/"Tilem". Hari ngunaratri (dua tithi) menulis kedua angka seperti kalender cetak, supaya hitungan
+ * tidak tampak melompat (keputusan pemilik 15 Des; m.kalenderbali.org hanya angka terakhir):
+ * 15 Des 2026 = Penanggal 6/7, 24 Agu 2027 = Pangelong 7/8, 28 Des 2027 = Tilem.
  */
 export function teksPenanggal(s: InfoSasih): string {
   if (s.purnama) return 'Purnama';
@@ -137,7 +138,7 @@ export function teksPenanggal(s: InfoSasih): string {
   const pen = s.penanggal ?? [];
   const pang = s.pangelong ?? [];
   const penanggalTerakhir = pen.length > 0 && (!pang.length || pang.includes(15));
-  if (penanggalTerakhir) return `Penanggal ${pen[pen.length - 1]}`;
-  if (pang.length) return `Pangelong ${pang[pang.length - 1]}`;
+  if (penanggalTerakhir) return `Penanggal ${pen.join('/')}`;
+  if (pang.length) return `Pangelong ${pang.join('/')}`;
   return '';
 }

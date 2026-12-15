@@ -417,10 +417,11 @@ class Component extends DCLogic {
   if (TILEM[key]) r.unshift('Tilem ' + TILEM[key]);
   const besok = new Date(Date.UTC(y, mo, d + 1)).toISOString().slice(0, 10);
   if (TILEM[besok] === 'Kapitu') r.unshift('Siwaratri');
-  // Penanggal/pangelong (pola pengalantaka, sama dengan mesin app): hari ngunaratri memakai tithi terakhir.
+  // Penanggal/pangelong (pola pengalantaka, sama dengan mesin app): hari ngunaratri menulis kedua angka, mis. Penanggal 6/7.
   const tithi = (k) => k + Math.floor((k + 51) / 63) + 24;
   const ti = (((tithi(n) - 1) % 30) + 30) % 30 + 1;
-  const penanggal = PURNAMA[key] ? 'Purnama' : TILEM[key] ? 'Tilem' : ti <= 15 ? 'Penanggal ' + ti : 'Pangelong ' + (ti - 15);
+  const ng = tithi(n) - tithi(n - 1) > 1 && ti !== 1 && ti !== 16 ? ((ti - 1 - 1) % 15) + 1 + '/' : '';
+  const penanggal = PURNAMA[key] ? 'Purnama' : TILEM[key] ? 'Tilem' : ti <= 15 ? 'Penanggal ' + ng + ti : 'Pangelong ' + ng + (ti - 15);
   if (key === '2026-03-19' || key === '2027-03-08') r.unshift('Nyepi');
   if (key === '2026-03-18' || key === '2027-03-07') r.unshift('Pengerupukan');
   if (key === '2026-03-20' || key === '2027-03-09') r.unshift('Ngembak Geni');
