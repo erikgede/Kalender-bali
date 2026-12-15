@@ -8,6 +8,7 @@ import { PemilihBulan, RollerTahun } from '@/komponen/PemilihBulan';
 import { hariDalamMinggu, hitungHari, jumlahHariBulan, teksPenanggal, tingkatHariRaya, nomorHari, samaTanggal, tambahHari, type Tanggal } from '@/mesin';
 import { BilahAtas } from '@/komponen/BilahAtas';
 import { BarisTitik } from '@/komponen/BarisTitik';
+import { KartuRahinan } from '@/komponen/KartuRahinan';
 import { useKalender } from '@/state/kalender';
 import { GerakPutar } from '@/komponen/GerakPutar';
 import { TINGGI_DOCK_MENDATAR, useTataLetak } from '@/tata-letak';
@@ -132,6 +133,7 @@ export default function Bulan() {
       <View style={gaya.kolomLabel}>
         <View style={[gaya.selKepala, { height: tKepala }]}>
           <Text style={gaya.labelKecil}>Wuku</Text>
+          <View style={gaya.pemisah} />
           <Text style={gaya.labelKecil}>Bhatara</Text>
         </View>
         {[0, 1, 2, 3, 4, 5, 6].map(namaHariPendek).map((d, i) => (
@@ -149,6 +151,7 @@ export default function Bulan() {
             <Text style={gaya.wuku} numberOfLines={1} adjustsFontSizeToFit>
               {minggu[0].wuku}
             </Text>
+            <View style={gaya.pemisah} />
             <Text style={gaya.bhatara} numberOfLines={1} adjustsFontSizeToFit>
               {minggu[0].bhatara}
             </Text>
@@ -260,7 +263,13 @@ export default function Bulan() {
         {hp.wewaran[6]} {eja(hp.wewaran[4])} {hp.wuku} · Urip {hp.pawukon.urip} · Sasih {hp.sasih.sasih}
         {hp.sasih.nampih ? ' (nampih)' : ''} · {teksPenanggal(hp.sasih)}
       </Text>
-      {hp.rahinan.length ? (
+      {/* Mendatar (web lebar, HP dimiringkan): tumpukan kartu seperti beranda ring (rahinan hari itu atau yang
+          berikutnya, sponsor di urutan ke-2). Tegak tetap daftar teks yang bisa diketuk. */}
+      {mendatar ? (
+        <View style={gaya.kartuMendatar}>
+          <KartuRahinan hari={hp} geser={nomorHari(pilih) - nomorHari(hariIni)} lihatRing />
+        </View>
+      ) : hp.rahinan.length ? (
         hp.rahinan.map((r) => (
           <Pressable
             key={r.nama}
@@ -284,7 +293,7 @@ export default function Bulan() {
       ) : (
         <Text style={gaya.kosong}>{tr('Tidak ada rahinan')}</Text>
       )}
-      {(indikatorLibur ? hp.libur : []).map((l) => (
+      {(indikatorLibur && !mendatar ? hp.libur : []).map((l) => (
         <Pressable
           key={l.nama}
           onPress={() =>
@@ -489,6 +498,8 @@ const buatGaya = (t: Tema) => {
       borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: w.garis2,
     },
+    // Garis pembatas mendatar antara nama wuku dan bhatara di kepala kolom.
+    pemisah: { alignSelf: 'stretch', height: StyleSheet.hairlineWidth, backgroundColor: w.garis2, marginVertical: 2, marginHorizontal: 2 },
     selKaki: { height: 26, justifyContent: 'center', alignItems: 'center' },
     sel: {
       height: 50,
@@ -523,6 +534,7 @@ const buatGaya = (t: Tema) => {
     titik: { width: 5, height: 5, borderRadius: 2.5 },
     titikRahinan: { backgroundColor: w.amber },
     titikLibur: { backgroundColor: w.tilem },
+    kartuMendatar: { marginHorizontal: -16, marginTop: 8, marginBottom: 4 },
     panel: { flex: 1, paddingHorizontal: 16, paddingTop: 12 },
     panelJudul: {
       color: w.fg,
