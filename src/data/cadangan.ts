@@ -66,6 +66,7 @@ export function rapikanPengaturan(v: unknown): Pengaturan {
     tema: salahSatu(o.tema, ['Gelap', 'Terang'] as const, b.tema),
     huruf: salahSatu(o.huruf, ['A', 'A+', 'A++'] as const, b.huruf),
     animasi: bool('animasi'),
+    efekSuara: bool('efekSuara'),
     indikatorRahinan: bool('indikatorRahinan'),
     indikatorLibur: bool('indikatorLibur'),
     ejaan: salahSatu(o.ejaan, ['Kliwon', 'Keliwon'] as const, b.ejaan),
