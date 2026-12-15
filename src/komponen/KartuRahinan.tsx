@@ -74,10 +74,12 @@ export function acaraHari(
 interface Props {
   hari: HariBali;
   geser: number;
+  /** Di mode bulan: tombol lembar = "Lihat ring" (bukan "Lihat di kalender"). */
+  lihatRing?: boolean;
 }
 
 /** Kartu rahinan di bawah ring: rahinan hari itu, atau rahinan berikutnya dalam 60 hari. */
-export function KartuRahinan({ hari, geser }: Props) {
+export function KartuRahinan({ hari, geser, lihatRing }: Props) {
   const [buka, setBuka] = useState(false);
   const t = useTema();
   const w = t.w;
@@ -157,6 +159,7 @@ export function KartuRahinan({ hari, geser }: Props) {
       kunci: x.jenis === "libur" ? kunciPenjelasan(x.nama, true) : undefined,
       tanggal: tambahHari(hari.tanggal as Tanggal, j),
       libur: x.libur,
+      lihatRing,
     });
   };
   const lain = isi.length - 1 + (lanjut?.isi.length ?? 0);
