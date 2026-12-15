@@ -155,6 +155,7 @@ export const EN: Record<string, string> = {
   'Wewaran piodalan': 'Piodalan wewaran',
   'Pilih Saptawara dan Wuku piodalan.': 'Choose the Saptawara and Wuku of the piodalan.',
   'Efek suara': 'Sound effects',
+  'Ketuk untuk ganti Ring ↔ Bulan': 'Tap to switch Ring ↔ Month',
   'Klik roller dan bunyi tersimpan': 'Roller clicks and saved chime',
   'Tidak tahu': 'Not known',
   'Kombinasi ini tidak ada. Ubah salah satu pilihan.': 'This combination does not exist. Change one of the choices.',

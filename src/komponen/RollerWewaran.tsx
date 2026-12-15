@@ -61,6 +61,8 @@ export function KolomRoller({
     if (tengah === target && tujuan.current === null) return;
     tuju(target);
     setTengah(target);
+    // Roller ikut berputar sendiri (mis. pancawara menyesuaikan wuku): bunyi klik juga, sekali.
+    bunyi('klik');
     gulir.current?.scrollTo({ y: target * TINGGI_BARIS, animated: true });
   }, [target]);
 

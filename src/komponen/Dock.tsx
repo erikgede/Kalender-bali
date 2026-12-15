@@ -1,5 +1,6 @@
 import { router, usePathname } from 'expo-router';
-import { useRef } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useKalender } from '@/state/kalender';
@@ -7,6 +8,10 @@ import { useMendatar } from '@/tata-letak';
 import { useGaya, useTema, type Tema } from '@/tema';
 import { IkonBulan, IkonCari, IkonHariIni, IkonPengaturan } from './Ikon';
 import { tr } from '@/bahasa';
+import { usePengaturan } from '@/state/pengaturan';
+import { DenyutTab, GelembungKalender } from './PetunjukKalender';
+
+const KUNCI_PETUNJUK = 'kb-hint-kalender';
 
 type Kunci = 'kal' | 'cari' | 'atur';
 const TAB: { k: Kunci; label: string }[] = [
@@ -37,6 +42,25 @@ export function Dock() {
   else if (path === '/bulan') modeKal.current = 'bulan';
   const ikonBulan = modeKal.current === 'bulan';
 
+  // Petunjuk tab Kalender: denyut + gelembung sampai pengguna mencoba ganti Ring <-> Bulan sekali
+  // (muncul lagi lewat Pengaturan > Tampilkan ulang petunjuk gerakan).
+  const { petunjukUlang } = usePengaturan();
+  const [perluPetunjuk, setPerluPetunjuk] = useState(false);
+  useEffect(() => {
+    let batal = false;
+    AsyncStorage.getItem(KUNCI_PETUNJUK)
+      .then((v) => !batal && setPerluPetunjuk(!v || +v < petunjukUlang))
+      .catch(() => {});
+    return () => {
+      batal = true;
+    };
+  }, [petunjukUlang]);
+  const sudahDicoba = () => {
+    if (!perluPetunjuk) return;
+    setPerluPetunjuk(false);
+    AsyncStorage.setItem(KUNCI_PETUNJUK, String(Date.now())).catch(() => {});
+  };
+
   const aktifKunci: Kunci = panel === 'cari' ? 'cari' : panel === 'atur' ? 'atur' : 'kal';
 
   const tekan = (k: Kunci) => {
@@ -59,6 +83,7 @@ export function Dock() {
       return;
     }
     if (adaPanel) return; // panel Cari/Pengaturan cukup ditutup
+    sudahDicoba();
     if (path === '/') {
       if (geser !== 0) setGeser(0);
       else router.navigate('/bulan');
@@ -68,8 +93,11 @@ export function Dock() {
     router.navigate('/');
   };
 
+  const tampilPetunjuk = perluPetunjuk && panel === null && (path === '/' || path === '/bulan');
+
   return (
     <View style={[gaya.luar, { paddingBottom: Math.max(bawah, mendatar ? 4 : 10) }]}>
+      {tampilPetunjuk && <GelembungKalender />}
       <View style={[gaya.dock, mendatar && gaya.dockMendatar]} accessibilityRole="tablist">
         {TAB.map((tab) => {
           const aktif = aktifKunci === tab.k;
@@ -90,6 +118,7 @@ export function Dock() {
               style={({ pressed }) => [gaya.tab, mendatar && gaya.tabMendatar, pressed && { opacity: 0.6 }]}
               hitSlop={4}
             >
+              {tab.k === 'kal' && tampilPetunjuk && <DenyutTab />}
               {tab.k === 'kal' && (ikonBulan ? <IkonBulan warna={c} /> : <IkonHariIni warna={c} sepuluh={ring === '10'} />)}
               {tab.k === 'cari' && <IkonCari warna={c} />}
               {tab.k === 'atur' && <IkonPengaturan warna={c} />}
