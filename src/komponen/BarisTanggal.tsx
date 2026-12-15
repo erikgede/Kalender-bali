@@ -1,6 +1,7 @@
-import { router } from 'expo-router';
+import { createContext, useContext, useState, type ReactNode } from 'react';
+import { router, usePathname } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { hariDalamMinggu, nomorHari, type Tanggal } from '@/mesin';
+import { hariDalamMinggu, keKunci, nomorHari, type Tanggal } from '@/mesin';
 import { useKalender } from '@/state/kalender';
 import { useGaya, type Tema } from '@/tema';
 import { namaBulanPendek, namaHariPendek, tr } from '@/bahasa';
@@ -24,6 +25,24 @@ export function useBukaTanggal() {
   };
 }
 
+/**
+ * Di dalam panel Cari: ketuk tanggal = panel TETAP terbuka, baris yang diketuk menyala,
+ * dan kalender di belakang ikut pindah ke tanggal itu (terlihat saat panel ditutup).
+ */
+const KonteksDiTempat = createContext<{ kunci: string | null; pilih: (t: Tanggal) => void } | null>(null);
+
+export function PilihDiTempat({ children }: { children: ReactNode }) {
+  const { hariIni, setGeser } = useKalender();
+  const path = usePathname();
+  const [kunci, setKunci] = useState<string | null>(null);
+  const pilih = (t: Tanggal) => {
+    setKunci(keKunci(t));
+    setGeser(nomorHari(t) - nomorHari(hariIni));
+    if (path !== '/') router.navigate('/');
+  };
+  return <KonteksDiTempat.Provider value={{ kunci, pilih }}>{children}</KonteksDiTempat.Provider>;
+}
+
 interface Props {
   tanggal: Tanggal;
   judul: string;
@@ -44,13 +63,16 @@ export function BarisTanggal({ tanggal, judul, sub, kanan, bawahAngka, lencana, 
   const gaya = useGaya(buatGaya);
   const { hariIni } = useKalender();
   const buka = useBukaTanggal();
+  const diTempat = useContext(KonteksDiTempat);
+  const menyala = sorot || (!onPress && !!diTempat && diTempat.kunci === keKunci(tanggal));
   const sisa = nomorHari(tanggal) - nomorHari(hariIni);
   return (
     <Pressable
-      onPress={onPress ?? (() => buka(tanggal))}
+      onPress={onPress ?? (() => (diTempat ? diTempat.pilih(tanggal) : buka(tanggal)))}
       accessibilityRole="button"
+      accessibilityState={{ selected: menyala }}
       accessibilityLabel={`${tanggal.hari} ${namaBulanPendek(tanggal.bulan - 1)} ${tanggal.tahun}, ${tr(judul)}. ${kapan(sisa)}`}
-      style={({ pressed }) => [gaya.baris, !akhir && gaya.garis, sorot && gaya.sorot, pressed && { opacity: 0.6 }]}
+      style={({ pressed }) => [gaya.baris, !akhir && gaya.garis, menyala && gaya.sorot, pressed && { opacity: 0.6 }]}
     >
       <View style={gaya.kolomAngka}>
         <Text style={gaya.angka}>{tanggal.hari}</Text>
