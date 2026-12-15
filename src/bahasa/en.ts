@@ -149,7 +149,10 @@ export const EN: Record<string, string> = {
   'Dari tanggal lahir atau wewaran, tiap 210 hari': 'From a date of birth or wewaran, every 210 days',
   'Saya tahu': 'What I know',
   'Wewaran lahir': 'Birth wewaran',
-  'Pilih yang diingat saja. Ketuk lagi untuk membatalkan.': 'Pick only what you remember. Tap again to clear.',
+  'Putar tiap roller. Baris “—” = tidak tahu. Pilihan yang samar tidak cocok dengan yang lain.':
+    'Spin each roller. The “—” row = not known. Dimmed options do not fit the others.',
+  'Wewaran yang diketahui': 'Wewaran you know',
+  'Tidak tahu': 'Not known',
   'Kombinasi ini tidak ada. Ubah salah satu pilihan.': 'This combination does not exist. Change one of the choices.',
   'Wuku belum dipilih': 'Wuku not chosen yet',
   'Ada {n} kemungkinan tiap 210 hari. Ketuk wuku yang benar:': '{n} possibilities every 210 days. Tap the right wuku:',

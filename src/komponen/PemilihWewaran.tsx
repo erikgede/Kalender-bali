@@ -21,7 +21,8 @@ import { kunciItem, usePremium } from '@/state/premium';
 import { useEja } from '@/state/pengaturan';
 import { useTema } from '@/tema';
 import { BarisTanggal } from './BarisTanggal';
-import { BarisChip, Chip, IsianTeks, JudulBagian, Kelompok, Tombol } from './ui';
+import { Chip, IsianTeks, JudulBagian, Kelompok, Tombol } from './ui';
+import { KolomRoller, WadahRoller } from './RollerWewaran';
 import { namaBulan, namaHari, tr } from '@/bahasa';
 import { LAMA_SELESAI, TandaSelesai } from '@/komponen/TandaSelesai';
 
@@ -34,8 +35,8 @@ type Kolom = keyof PilihanWewaran;
 
 /**
  * Pilih wewaran kelahiran (Saptawara, Pancawara, Wuku) untuk orang yang tidak tahu tanggal lahirnya.
- * Boleh hanya sebagian; pilihan yang tidak cocok dengan yang sudah dipilih tampil samar.
- * Mengetuk pilihan samar tetap boleh: pilihan lain yang bertentangan dikosongkan.
+ * Tiga roller berjajar; baris "—" = tidak tahu. Boleh hanya sebagian; pilihan yang tidak cocok tampil samar.
+ * Memilih yang samar tetap boleh: pilihan lain yang bertentangan dikosongkan.
  */
 export function PemilihWewaran({ nilai, ubah }: { nilai: PilihanWewaran; ubah: (p: PilihanWewaran) => void }) {
   const t = useTema();
@@ -53,10 +54,10 @@ export function PemilihWewaran({ nilai, ubah }: { nilai: PilihanWewaran; ubah: (
           wuku: Math.floor(tunggal / 7),
         };
 
-  const pilih = (k: Kolom, v: number) => {
-    if (nilai[k] === v) return ubah({ ...nilai, [k]: null }); // ketuk lagi = batal pilih
+  // Roller berhenti di v (null = "—"). Bila bertentangan dengan pilihan lain, pilihan lain dikosongkan.
+  const atur = (k: Kolom, v: number | null) => {
     let baru = { ...nilai, [k]: v };
-    if (!indeksCocok(baru).length) {
+    if (v !== null && !indeksCocok(baru).length) {
       // Utamakan wuku yang dikosongkan, lalu pancawara (biasanya ikut otomatis), lalu saptawara.
       for (const lain of ['wuku', 'panca', 'sapta'] as Kolom[]) {
         if (lain === k) continue;
@@ -64,31 +65,35 @@ export function PemilihWewaran({ nilai, ubah }: { nilai: PilihanWewaran; ubah: (
         if (indeksCocok(baru).length) break;
       }
     }
+    if (baru.sapta === nilai.sapta && baru.panca === nilai.panca && baru.wuku === nilai.wuku) return;
     ubah(baru);
   };
 
-  const baris = (k: Kolom, nama: readonly string[], nomor?: boolean) => (
-    <BarisChip>
-      {nama.map((x, i) => (
-        <Chip
-          key={x}
-          teks={eja(nomor ? `${i + 1}. ${x}` : x)}
-          aktif={efektif[k] === i}
-          redup={!cocok(k, i)}
-          onPress={() => pilih(k, i)}
-        />
-      ))}
-    </BarisChip>
+  const kolom = (k: Kolom, judul: string, nama: readonly string[], lebar: number, nomor?: boolean) => (
+    <KolomRoller
+      judul={judul}
+      lebar={lebar}
+      pilihan={nama.map((x, i) => eja(nomor ? `${i + 1}. ${x}` : x))}
+      nilai={efektif[k]}
+      ubah={(v) => atur(k, v)}
+      redup={(i) => !cocok(k, i)}
+    />
   );
 
   return (
     <>
-      <JudulBagian>Saptawara</JudulBagian>
-      {baris('sapta', SAPTAWARA)}
-      <JudulBagian>Pancawara</JudulBagian>
-      {baris('panca', PANCAWARA)}
-      <JudulBagian>Wuku</JudulBagian>
-      {baris('wuku', WUKU, true)}
+      <JudulBagian>Wewaran yang diketahui</JudulBagian>
+      <WadahRoller
+        judul={[
+          ['Saptawara', 1],
+          ['Pancawara', 1],
+          ['Wuku', 1.35],
+        ]}
+      >
+        {kolom('sapta', 'Saptawara', SAPTAWARA, 1)}
+        {kolom('panca', 'Pancawara', PANCAWARA, 1)}
+        {kolom('wuku', 'Wuku', WUKU, 1.35, true)}
+      </WadahRoller>
       <Text
         style={{
           color: t.w.abu,
@@ -97,7 +102,7 @@ export function PemilihWewaran({ nilai, ubah }: { nilai: PilihanWewaran; ubah: (
           marginLeft: 4,
         }}
       >
-        {tr('Pilih yang diingat saja. Ketuk lagi untuk membatalkan.')}
+        {tr('Putar tiap roller. Baris “—” = tidak tahu. Pilihan yang samar tidak cocok dengan yang lain.')}
       </Text>
     </>
   );

@@ -1,0 +1,184 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  type ScrollViewInstance,
+} from 'react-native';
+import { useGaya, useTema, type Tema } from '@/tema';
+import { tr } from '@/bahasa';
+
+export const TINGGI_BARIS = 36;
+const TERLIHAT = 5; // baris terlihat; baris tengah = pilihan
+const JEDA_DIAM = 140; // ms tanpa gulir = roller berhenti
+
+/**
+ * Satu kolom roller. Baris 0 = "—" (tidak tahu), baris i+1 = pilihan i.
+ * `nilai` null = "—". Pilihan yang tidak mungkin (redup) tetap bisa dipilih.
+ */
+export function KolomRoller({
+  judul,
+  lebar = 1,
+  pilihan,
+  nilai,
+  ubah,
+  redup,
+}: {
+  judul: string;
+  lebar?: number;
+  pilihan: string[];
+  nilai: number | null;
+  ubah: (v: number | null) => void;
+  redup: (i: number) => boolean;
+}) {
+  const t = useTema();
+  const g = useGaya(buatGaya);
+  const baris = ['—', ...pilihan];
+  const target = nilai === null ? 0 : nilai + 1;
+  const [tengah, setTengah] = useState(target);
+  const gulir = useRef<ScrollViewInstance>(null);
+  const tujuan = useRef<number | null>(null); // baris yang sedang dituju oleh gulir dari kode
+  const diam = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const siap = useRef(false);
+
+  // Nilai berubah dari luar (mis. ketuk kemungkinan, atau pilihan lain dikosongkan): putar ke sana.
+  useEffect(() => {
+    if (!siap.current) {
+      const id = setTimeout(() => {
+        gulir.current?.scrollTo({ y: target * TINGGI_BARIS, animated: false });
+        siap.current = true;
+      }, 30);
+      setTengah(target);
+      return () => clearTimeout(id);
+    }
+    if (tengah === target && tujuan.current === null) return;
+    tujuan.current = target;
+    setTengah(target);
+    gulir.current?.scrollTo({ y: target * TINGGI_BARIS, animated: true });
+  }, [target]);
+
+  useEffect(() => {
+    // Web: gulir roller jangan ikut menggulir panel saat sampai ujung.
+    if (Platform.OS === 'web') {
+      const el = (gulir.current as unknown as { getScrollableNode?: () => HTMLElement })?.getScrollableNode?.();
+      if (el) el.style.overscrollBehavior = 'contain';
+    }
+    return () => {
+      if (diam.current) clearTimeout(diam.current);
+    };
+  }, []);
+
+  const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const i = Math.min(baris.length - 1, Math.max(0, Math.round(e.nativeEvent.contentOffset.y / TINGGI_BARIS)));
+    if (i !== tengah) setTengah(i);
+    if (diam.current) clearTimeout(diam.current);
+    diam.current = setTimeout(() => {
+      if (tujuan.current !== null) {
+        // Gulir dari kode sudah sampai: jangan dianggap pilihan pengguna.
+        if (i === tujuan.current) tujuan.current = null;
+        return;
+      }
+      if (i !== target) ubah(i === 0 ? null : i - 1);
+    }, JEDA_DIAM);
+  };
+
+  const pilihBaris = (i: number) => {
+    tujuan.current = null;
+    setTengah(i);
+    gulir.current?.scrollTo({ y: i * TINGGI_BARIS, animated: true });
+    if (i !== target) ubah(i === 0 ? null : i - 1);
+  };
+
+  return (
+    <View style={[g.kolom, { flex: lebar }]}>
+      <ScrollView
+        ref={gulir}
+        style={{ height: TINGGI_BARIS * TERLIHAT }}
+        showsVerticalScrollIndicator={false}
+        snapToInterval={TINGGI_BARIS}
+        decelerationRate="fast"
+        nestedScrollEnabled
+        onScroll={onScroll}
+        scrollEventThrottle={32}
+        contentContainerStyle={{ paddingVertical: TINGGI_BARIS * 2 }}
+        accessibilityLabel={tr(judul)}
+      >
+        {baris.map((teks, i) => {
+          const jarak = Math.abs(i - tengah);
+          const aktif = i === tengah;
+          const mati = i > 0 && redup(i - 1);
+          return (
+            <Pressable
+              key={i}
+              style={g.baris}
+              onPress={() => pilihBaris(i)}
+              accessibilityRole="button"
+              accessibilityLabel={i === 0 ? tr('Tidak tahu') : teks}
+              accessibilityState={{ selected: aktif }}
+            >
+              <Text
+                numberOfLines={1}
+                style={[
+                  aktif ? g.aktif : g.teks,
+                  mati && !aktif && { color: t.w.abuGelap },
+                  !aktif && { opacity: jarak === 1 ? 0.85 : 0.45 },
+                ]}
+              >
+                {teks}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+    </View>
+  );
+}
+
+const buatGaya = (t: Tema) => {
+  const w = t.w;
+  return StyleSheet.create({
+    kolom: { flex: 1, minWidth: 0 },
+    baris: { height: TINGGI_BARIS, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 2 },
+    teks: { color: w.fg, fontSize: t.fs(15) },
+    aktif: { color: w.amber, fontSize: t.fs(16.5), fontWeight: '700' },
+  });
+};
+
+/** Wadah kolom roller: judul kolom di atas, pita sorot di baris tengah. */
+export function WadahRoller({ judul, children }: { judul: [string, number][]; children: ReactNode }) {
+  const t = useTema();
+  const w = t.w;
+  return (
+    <View style={{ backgroundColor: w.kartu, borderRadius: 14, paddingHorizontal: 6, paddingTop: 8, paddingBottom: 6, marginTop: 6 }}>
+      <View style={{ flexDirection: 'row', gap: 4, marginBottom: 2 }}>
+        {judul.map(([j, f]) => (
+          <Text key={j} numberOfLines={1} style={{ flex: f, color: w.abu, fontSize: t.fs(11), textAlign: 'center' }}>
+            {tr(j)}
+          </Text>
+        ))}
+      </View>
+      <View>
+        <View
+          pointerEvents="none"
+          style={{
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            top: TINGGI_BARIS * 2,
+            height: TINGGI_BARIS,
+            borderRadius: 9,
+            backgroundColor: w.garis2,
+            borderWidth: 1,
+            borderColor: w.garis3,
+          }}
+        />
+        <View style={{ flexDirection: 'row', gap: 4 }}>{children}</View>
+      </View>
+    </View>
+  );
+}

@@ -6,7 +6,7 @@ import { useMilik } from '@/state/milik';
 import { KartuLihat, useSlotOrang } from '@/state/premium';
 import { useEja } from '@/state/pengaturan';
 import { useTema } from '@/tema';
-import { BarisTanggal } from './BarisTanggal';
+import { BarisTanggal, PilihDiTempat } from './BarisTanggal';
 import { HasilWewaran, OtonanDariWewaran, PemilihWewaran, PilihDasarOtonan } from './PemilihWewaran';
 import { BarisChip, Catatan, Chip, IsianTanggal, JudulBagian, Kelompok, Lembar } from './ui';
 import { tr } from '@/bahasa';
@@ -36,6 +36,7 @@ export function PanelCari({ tutup }: { tutup: () => void }) {
           </View>
         ))}
       </View>
+      <PilihDiTempat>
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingBottom: 24 }}
@@ -46,6 +47,7 @@ export function PanelCari({ tutup }: { tutup: () => void }) {
         {tab === 'Wewaran' && <CariWewaran />}
         {tab === 'Otonan' && <CariOtonan />}
       </ScrollView>
+      </PilihDiTempat>
     </Lembar>
   );
 }
