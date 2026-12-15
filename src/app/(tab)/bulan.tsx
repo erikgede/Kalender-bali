@@ -59,6 +59,11 @@ export default function Bulan() {
     });
   }, [bulan, hariIni]);
 
+  // Tanggal terpilih ikut jadi tanggal ring, supaya tab Kalender ke mode ring membuka tanggal yang sama.
+  useEffect(() => {
+    setGeser(nomorHari(pilih) - nomorHari(hariIni));
+  }, [pilih, hariIni, setGeser]);
+
   const pindah = (d: number) =>
     setBulan((b) => {
       const m = b.bulan - 1 + d;
