@@ -68,6 +68,11 @@ export function PanelPengaturan({ tutup }: { tutup: () => void }) {
             kanan={<Saklar label="Animasi ring dan jam" nyala={p.animasi} ubah={(animasi) => p.ubah({ animasi })} />}
           />
           <Baris
+            judul="Efek suara"
+            sub="Klik roller dan bunyi tersimpan"
+            kanan={<Saklar label="Efek suara" nyala={p.efekSuara} ubah={(efekSuara) => p.ubah({ efekSuara })} />}
+          />
+          <Baris
             judul="Tampilkan ulang petunjuk gerakan"
             akhir
             kanan={

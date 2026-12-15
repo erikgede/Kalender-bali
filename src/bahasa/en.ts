@@ -152,6 +152,10 @@ export const EN: Record<string, string> = {
   'Putar tiap roller. Baris “—” = tidak tahu. Pilihan yang samar tidak cocok dengan yang lain.':
     'Spin each roller. The “—” row = not known. Dimmed options do not fit the others.',
   'Wewaran yang diketahui': 'Wewaran you know',
+  'Wewaran piodalan': 'Piodalan wewaran',
+  'Pilih Saptawara dan Wuku piodalan.': 'Choose the Saptawara and Wuku of the piodalan.',
+  'Efek suara': 'Sound effects',
+  'Klik roller dan bunyi tersimpan': 'Roller clicks and saved chime',
   'Tidak tahu': 'Not known',
   'Kombinasi ini tidak ada. Ubah salah satu pilihan.': 'This combination does not exist. Change one of the choices.',
   'Wuku belum dipilih': 'Wuku not chosen yet',

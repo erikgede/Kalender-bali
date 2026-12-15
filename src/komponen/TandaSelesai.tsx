@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Modal, StyleSheet, View } from 'react-native';
 import { useTema } from '@/tema';
 import { tr } from '@/bahasa';
+import { useBunyi } from '@/suara';
 
 /** Lama tanda selesai tampil sebelum layar kembali (ms). */
 export const LAMA_SELESAI = 1300;
@@ -19,9 +20,11 @@ export function TandaSelesai({ tampil, teks }: { tampil: boolean; teks: string }
   const t = useTema();
   // Hilang sendiri setelah LAMA_SELESAI, walau layar pemanggil tidak berpindah.
   const [ada, setAda] = useState(false);
+  const bunyi = useBunyi();
   useEffect(() => {
     if (!tampil) return setAda(false);
     setAda(true);
+    bunyi('selesai');
     const w = setTimeout(() => setAda(false), LAMA_SELESAI);
     return () => clearTimeout(w);
   }, [tampil]);

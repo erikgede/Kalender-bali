@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { useGaya, useTema, type Tema } from '@/tema';
 import { tr } from '@/bahasa';
+import { useBunyi } from '@/suara';
 
 export const TINGGI_BARIS = 36;
 const TERLIHAT = 5; // baris terlihat; baris tengah = pilihan
@@ -38,6 +39,7 @@ export function KolomRoller({
 }) {
   const t = useTema();
   const g = useGaya(buatGaya);
+  const bunyi = useBunyi();
   const baris = ['—', ...pilihan];
   const target = nilai === null ? 0 : nilai + 1;
   const [tengah, setTengah] = useState(target);
@@ -57,7 +59,7 @@ export function KolomRoller({
       return () => clearTimeout(id);
     }
     if (tengah === target && tujuan.current === null) return;
-    tujuan.current = target;
+    tuju(target);
     setTengah(target);
     gulir.current?.scrollTo({ y: target * TINGGI_BARIS, animated: true });
   }, [target]);
@@ -70,12 +72,25 @@ export function KolomRoller({
     }
     return () => {
       if (diam.current) clearTimeout(diam.current);
+      if (lepas.current) clearTimeout(lepas.current);
     };
   }, []);
 
+  // Tandai gulir dari app; dilepas sendiri bila tidak ada kejadian gulir (posisi sudah sama).
+  const lepas = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const tuju = (i: number) => {
+    tujuan.current = i;
+    if (lepas.current) clearTimeout(lepas.current);
+    lepas.current = setTimeout(() => (tujuan.current = null), 700);
+  };
+
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const i = Math.min(baris.length - 1, Math.max(0, Math.round(e.nativeEvent.contentOffset.y / TINGGI_BARIS)));
-    if (i !== tengah) setTengah(i);
+    if (i !== tengah) {
+      setTengah(i);
+      // Klik halus tiap pindah baris saat digulir pengguna (bukan saat diputar oleh app).
+      if (tujuan.current === null) bunyi('klik');
+    }
     if (diam.current) clearTimeout(diam.current);
     diam.current = setTimeout(() => {
       if (tujuan.current !== null) {
@@ -88,7 +103,9 @@ export function KolomRoller({
   };
 
   const pilihBaris = (i: number) => {
-    tujuan.current = null;
+    if (i === tengah) return;
+    tuju(i);
+    bunyi('klik');
     setTengah(i);
     gulir.current?.scrollTo({ y: i * TINGGI_BARIS, animated: true });
     if (i !== target) ubah(i === 0 ? null : i - 1);

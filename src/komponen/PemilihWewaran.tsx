@@ -23,6 +23,7 @@ import { useTema } from '@/tema';
 import { BarisTanggal } from './BarisTanggal';
 import { Chip, IsianTeks, JudulBagian, Kelompok, Tombol } from './ui';
 import { KolomRoller, WadahRoller } from './RollerWewaran';
+import { Muncul } from './Muncul';
 import { namaBulan, namaHari, tr } from '@/bahasa';
 import { LAMA_SELESAI, TandaSelesai } from '@/komponen/TandaSelesai';
 
@@ -38,7 +39,15 @@ type Kolom = keyof PilihanWewaran;
  * Tiga roller berjajar; baris "—" = tidak tahu. Boleh hanya sebagian; pilihan yang tidak cocok tampil samar.
  * Memilih yang samar tetap boleh: pilihan lain yang bertentangan dikosongkan.
  */
-export function PemilihWewaran({ nilai, ubah }: { nilai: PilihanWewaran; ubah: (p: PilihanWewaran) => void }) {
+export function PemilihWewaran({
+  nilai,
+  ubah,
+  judul = 'Wewaran yang diketahui',
+}: {
+  nilai: PilihanWewaran;
+  ubah: (p: PilihanWewaran) => void;
+  judul?: string;
+}) {
   const t = useTema();
   const eja = useEja();
   const cocok = (k: Kolom, v: number) => indeksCocok({ ...nilai, [k]: v }).length > 0;
@@ -82,7 +91,7 @@ export function PemilihWewaran({ nilai, ubah }: { nilai: PilihanWewaran; ubah: (
 
   return (
     <>
-      <JudulBagian>Wewaran yang diketahui</JudulBagian>
+      <JudulBagian>{judul}</JudulBagian>
       <WadahRoller
         judul={[
           ['Saptawara', 1],
@@ -116,18 +125,29 @@ const namaIndeks = (i: number) => `${SAPTAWARA[i % 7]} ${PANCAWARA[(i + 1) % 5]}
  * - wuku belum dipilih (2–6 kemungkinan): tiap kemungkinan dengan tanggal terdekat, ketuk untuk memilih wukunya;
  * - lainnya: petunjuk apa yang perlu dipilih.
  */
-export function HasilWewaran({
-  nilai,
-  ubah,
-  judul,
-  bawah,
-}: {
+export function HasilWewaran(props: PropsHasil) {
+  // Hasil baru masuk dengan gerak ease-out setiap kali kemungkinan berubah.
+  return (
+    <Muncul key={indeksCocok(props.nilai).join(',')}>
+      <IsiHasilWewaran {...props} />
+    </Muncul>
+  );
+}
+
+interface PropsHasil {
   nilai: PilihanWewaran;
   ubah: (p: PilihanWewaran) => void;
   /** Judul baris tanggal; bawaan = nama wewaran. */
   judul?: string;
   bawah?: (indeks: number) => ReactNode;
-}) {
+}
+
+function IsiHasilWewaran({
+  nilai,
+  ubah,
+  judul,
+  bawah,
+}: PropsHasil) {
   const { hariIni } = useKalender();
   const t = useTema();
   const eja = useEja();
