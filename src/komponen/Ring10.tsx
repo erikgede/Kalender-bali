@@ -71,12 +71,8 @@ const kurva = Easing.bezier(0.2, 0.8, 0.2, 1);
  * menghadap labelnya). Label 2 baris tersebar merata di sekeliling ring (nomor + nama wara, nilai) dengan garis penunjuk.
  * Animasi masuk ~0,9 dtk: ring berputar dari -25°, lalu label muncul berurutan 10,8,6,4,2,1,3,5,7,9.
  */
-/** Animasi masuk penuh hanya sekali per sesi; ganti 3↔10 ring berikutnya langsung tampil (rencana gerak 15 Des). */
-let sudahMasuk10 = false;
-
-export function Ring10({ lebar, wewaran, gerak: gerakMinta }: { lebar: number; wewaran: string[]; gerak: boolean }) {
-  const gerak = useRef(gerakMinta && !sudahMasuk10).current;
-  if (gerak) sudahMasuk10 = true;
+// Animasi masuk tampil SETIAP kali (keputusan pemilik 15 Des: ciri khas app, jangan dibuat sekali per sesi).
+export function Ring10({ lebar, wewaran, gerak }: { lebar: number; wewaran: string[]; gerak: boolean }) {
   const t = useTema();
   const w = t.w;
   const gaya = useGaya(buatGaya);
