@@ -308,7 +308,7 @@ export default function Beranda() {
               )}
             </View>
             <Text style={[gaya.kecil, { fontSize: 15 * F * s }]}>
-              {namaBulanPendek(tanggal.bulan - 1)}-{String(tanggal.tahun % 100).padStart(2, '0')}
+              {namaBulanPendek(tanggal.bulan - 1)} {tanggal.tahun}
             </Text>
             {/* Titik rahinan/libur tampil di 3 DAN 10 ring (dulu disembunyikan di 10 ring saat kotak Ekawara/Dasawara
                 masih di tengah; kotak itu sudah pindah ke sekeliling ring). */}
