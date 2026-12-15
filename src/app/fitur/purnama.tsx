@@ -37,7 +37,12 @@ export default function PurnamaTilem() {
               judul={x.r.nama + (x.h.sasih.nampih ? ' (nampih)' : '')}
               sub={isBerikut ? `${tr('Berikutnya')} · ${kapan(sisa)}` : undefined}
               onPress={() => setLembar({ nama: x.r.nama, tanggal: x.h.tanggal })}
-              lencana={tilem ? { teks: 'Tilem', warna: t.w.merah, isi: true } : { teks: 'Purnama', warna: t.w.fg }}
+              lencana={
+                tilem
+                  ? { teks: 'Tilem', warna: t.w.merah, isi: true }
+                  : // Purnama: latar putih, teks hitam (bulan penuh); tema terang diberi garis tipis.
+                    { teks: 'Purnama', warna: '#FFFFFF', isi: true, teksWarna: '#141414', garis: t.terang ? t.w.abu : '#FFFFFF' }
+              }
               sorot={isBerikut}
               akhir={akhir}
             />
