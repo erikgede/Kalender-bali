@@ -11,6 +11,7 @@ import { kunciPura } from '@/monetisasi/kuota';
 import { useEja } from '@/state/pengaturan';
 import { useTema } from '@/tema';
 import { tr } from '@/bahasa';
+import { LAMA_SELESAI, TandaSelesai } from '@/komponen/TandaSelesai';
 
 export default function Piodalan() {
   const { hariIni, bukaFitur, kembali } = useKalender();
@@ -25,7 +26,7 @@ export default function Piodalan() {
   // Sesudah disimpan: tanda selesai sebentar, lalu kembali ke layar asal (panel + atau daftar Otonan dan odalan saya).
   useEffect(() => {
     if (!tersimpan) return;
-    const w = setTimeout(kembali, 900);
+    const w = setTimeout(kembali, LAMA_SELESAI);
     return () => clearTimeout(w);
   }, [tersimpan, kembali]);
   const [cari, setCari] = useState('');
@@ -122,6 +123,7 @@ export default function Piodalan() {
           onPress={() => bukaFitur('/fitur/saya', null)}
         />
       </Kelompok>
+      <TandaSelesai tampil={tersimpan} teks="Odalan tersimpan" />
     </LayarFitur>
   );
 }

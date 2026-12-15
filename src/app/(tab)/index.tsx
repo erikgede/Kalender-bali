@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   Animated,
+  Easing,
   PanResponder,
   Platform,
   Pressable,
@@ -50,6 +51,15 @@ function bacaKetuk(v: string | null, ulang: number): { n: number; last: number }
 function perluPetunjuk(v: string | null, ulang: number) {
   const d = bacaKetuk(v, ulang);
   return d.n < 3 || Date.now() - d.last > EMPAT_BELAS_HARI;
+}
+
+/** Muncul pudar 0,2 dtk ease-out (tombol "Kembali ke hari ini"). */
+function Pudar({ gerak, children }: { gerak: boolean; children: ReactNode }) {
+  const v = useRef(new Animated.Value(gerak ? 0 : 1)).current;
+  useEffect(() => {
+    if (gerak) Animated.timing(v, { toValue: 1, duration: 200, easing: Easing.out(Easing.quad), useNativeDriver: true }).start();
+  }, [gerak, v]);
+  return <Animated.View style={{ opacity: v, flexShrink: 0 }}>{children}</Animated.View>;
 }
 
 /** Tangan yang mengetuk-ngetuk, untuk petunjuk "Ketuk untuk detail wewaran" di gelembung petunjuk. */
@@ -320,11 +330,13 @@ export default function Beranda() {
           </Text>
         </View>
         {geser !== 0 && (
-          <Pressable onPress={() => setGeser(0)} style={gaya.keHariIni} accessibilityRole="button">
-            <Text style={gaya.teksHariIni} numberOfLines={1}>
-              {tr('Kembali ke hari ini')}
-            </Text>
-          </Pressable>
+          <Pudar gerak={gerak}>
+            <Pressable onPress={() => setGeser(0)} style={gaya.keHariIni} accessibilityRole="button">
+              <Text style={gaya.teksHariIni} numberOfLines={1}>
+                {tr('Kembali ke hari ini')}
+              </Text>
+            </Pressable>
+          </Pudar>
         )}
       </View>
 

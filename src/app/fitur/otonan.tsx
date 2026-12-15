@@ -11,6 +11,7 @@ import { KartuLihat, useSlotOrang } from '@/state/premium';
 import { useEja } from '@/state/pengaturan';
 import { useTema } from '@/tema';
 import { tr } from '@/bahasa';
+import { LAMA_SELESAI, TandaSelesai } from '@/komponen/TandaSelesai';
 
 export default function Otonan() {
   const { hariIni, bukaFitur, kembali } = useKalender();
@@ -26,7 +27,7 @@ export default function Otonan() {
   // Sesudah disimpan: tanda selesai sebentar, lalu kembali ke layar asal (panel + atau daftar Otonan dan odalan saya).
   useEffect(() => {
     if (!tersimpan) return;
-    const w = setTimeout(kembali, 900);
+    const w = setTimeout(kembali, LAMA_SELESAI);
     return () => clearTimeout(w);
   }, [tersimpan, kembali]);
   const h = lahir ? hitungHari(lahir) : null;
@@ -120,6 +121,7 @@ export default function Otonan() {
           onPress={() => bukaFitur('/fitur/saya', null)}
         />
       </Kelompok>
+      <TandaSelesai tampil={tersimpan} teks="Otonan tersimpan" />
     </LayarFitur>
   );
 }

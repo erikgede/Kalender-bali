@@ -86,7 +86,7 @@ export function MenuSamping() {
   // Geser ke kiri menutup menu; laci mengikuti jari. Di web klik bisa ikut terpicu sesudah geser: abaikan sesaat.
   const terakhirGeser = useRef(0);
   const tutupGeser = useCallback(() => {
-    Animated.timing(x, { toValue: 0, duration: 180, easing: Easing.out(Easing.quad), useNativeDriver: true }).start(() =>
+    Animated.timing(x, { toValue: 0, duration: 180, easing: Easing.in(Easing.quad), useNativeDriver: true }).start(() =>
       setMenu(false),
     );
   }, [x, setMenu]);
