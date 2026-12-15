@@ -41,7 +41,7 @@ export function bunyikan(e: Efek) {
       setAudioModeAsync({ interruptionMode: 'mixWithOthers' }).catch(() => {});
     }
     const p = ambil(e);
-    p.seekTo(0).catch?.(() => {});
+    Promise.resolve(p.seekTo(0)).catch(() => {});
     p.play();
   } catch {
     // Suara hanya hiasan: gagal = diam.
