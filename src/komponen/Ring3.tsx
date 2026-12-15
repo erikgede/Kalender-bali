@@ -59,6 +59,8 @@ interface Props {
   children?: ReactNode;
 }
 
+let sudahMasuk3 = false;
+
 /** Beranda 3 ring: Saptawara (luar, kuning), Pancawara (tengah, putih), Triwara (dalam, merah). */
 export const Ring3 = memo(function Ring3({ lebar, saptawara, pancawara, triwara, wuku, gerak = true, children }: Props) {
   const s = lebar / BIDANG.lebar;
@@ -66,11 +68,14 @@ export const Ring3 = memo(function Ring3({ lebar, saptawara, pancawara, triwara,
   const w = t.w;
   const tinggi = BIDANG.tinggi * s;
   // Saat muncul (buka app, kembali dari 10 ring atau dari layar lain): ring, skala dan jam berputar masuk dari -120°, 0,9 dtk, seperti demo.
-  const masuk = useRef(new Animated.Value(gerak ? 0 : 1)).current;
+  // Sekali per sesi (rencana gerak 15 Des): kembali dari 10 ring / layar lain langsung tampil.
+  const putarMasuk = useRef(gerak && !sudahMasuk3).current;
+  if (putarMasuk) sudahMasuk3 = true;
+  const masuk = useRef(new Animated.Value(putarMasuk ? 0 : 1)).current;
   useEffect(() => {
-    if (!gerak) return;
+    if (!putarMasuk) return;
     Animated.timing(masuk, { toValue: 1, duration: 900, easing: Easing.bezier(0.2, 0.8, 0.2, 1), useNativeDriver: true }).start();
-  }, [masuk, gerak]);
+  }, [masuk, putarMasuk]);
   const putar = masuk.interpolate({ inputRange: [0, 1], outputRange: ['-120deg', '0deg'] });
   return (
     <View

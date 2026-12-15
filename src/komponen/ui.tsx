@@ -303,15 +303,24 @@ export function Tombol({
   nonaktif?: boolean;
 }) {
   const g = useGaya(gayaUi);
+  const t = useTema();
+  // Ditekan: mengecil 4% dalam 0,1 dtk (ease-out), dilepas kembali dengan kurva yang sama.
+  const tekan = useRef(new Animated.Value(0)).current;
+  const ke = (v: number) =>
+    t.gerak && Animated.timing(tekan, { toValue: v, duration: 100, easing: Easing.out(Easing.quad), useNativeDriver: true }).start();
   return (
-    <Pressable
-      onPress={onPress}
-      disabled={nonaktif}
-      accessibilityRole="button"
-      style={({ pressed }) => [utama ? g.tombolUtama : g.tombolGaris, (pressed || nonaktif) && { opacity: 0.5 }]}
-    >
-      <Text style={utama ? g.tombolUtamaTeks : g.tombolGarisTeks}>{tr(teks)}</Text>
-    </Pressable>
+    <Animated.View style={{ transform: [{ scale: tekan.interpolate({ inputRange: [0, 1], outputRange: [1, 0.96] }) }] }}>
+      <Pressable
+        onPress={onPress}
+        onPressIn={() => ke(1)}
+        onPressOut={() => ke(0)}
+        disabled={nonaktif}
+        accessibilityRole="button"
+        style={({ pressed }) => [utama ? g.tombolUtama : g.tombolGaris, nonaktif ? { opacity: 0.5 } : pressed && { opacity: 0.85 }]}
+      >
+        <Text style={utama ? g.tombolUtamaTeks : g.tombolGarisTeks}>{tr(teks)}</Text>
+      </Pressable>
+    </Animated.View>
   );
 }
 
@@ -454,6 +463,11 @@ export function Lembar({
     if (!t.gerak) return;
     Animated.timing(naik, { toValue: 1, duration: 260, easing: Easing.bezier(0.2, 0.8, 0.2, 1), useNativeDriver: true }).start();
   }, [naik, t.gerak]);
+  // Tutup lewat tombol: turun & pudar 0,18 dtk ease-in (keluar lebih cepat dari masuk), lalu dilepas.
+  const tutupHalus = () =>
+    t.gerak
+      ? Animated.timing(naik, { toValue: 0, duration: 180, easing: Easing.in(Easing.quad), useNativeDriver: true }).start(() => tutup())
+      : tutup();
   // Geser ke bawah dari bagian atas lembar (pegangan / judul) untuk menutup; lembar mengikuti jari.
   const tarik = useRef(new Animated.Value(0)).current;
   const pan = useMemo(
@@ -463,7 +477,7 @@ export function Lembar({
         onPanResponderMove: (_, g) => tarik.setValue(Math.max(0, g.dy)),
         onPanResponderRelease: (_, g) => {
           if (g.dy > 70 || g.vy > 0.5)
-            Animated.timing(tarik, { toValue: 600, duration: 200, easing: Easing.in(Easing.quad), useNativeDriver: true }).start(
+            Animated.timing(tarik, { toValue: 600, duration: 180, easing: Easing.in(Easing.quad), useNativeDriver: true }).start(
               tutup,
             );
           else Animated.spring(tarik, { toValue: 0, useNativeDriver: true, bounciness: 0 }).start();
@@ -493,7 +507,7 @@ export function Lembar({
             {tr(judul)}
           </Text>
           <Pressable
-            onPress={tutup}
+            onPress={tutupHalus}
             hitSlop={10}
             accessibilityRole="button"
             style={mengambang && !mendatar && !ringkas && { position: 'absolute', right: 0, top: -6 }}

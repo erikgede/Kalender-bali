@@ -180,6 +180,8 @@ export const EN: Record<string, string> = {
   'Berulang tiap 210 hari dari hari lahir': 'Repeats every 210 days from the day of birth',
   'mis. Putu': 'e.g. Putu',
   'Tersimpan ✓': 'Saved ✓',
+  'Otonan tersimpan': 'Otonan saved',
+  'Odalan tersimpan': 'Odalan saved',
   'Simpan ke Otonan saya': 'Save to my otonan',
   'Lihat Otonan dan odalan saya': 'View my otonan and odalan',
   Piodalan: 'Piodalan',

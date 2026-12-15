@@ -81,11 +81,16 @@ export function LembarRahinan() {
           ? tr('HARI RAYA')
           : 'PURNAMA & TILEM';
   const tutup = () => setLembar(null);
+  // Tutup lewat tombol/latar: pudar & turun 0,18 dtk ease-in, lalu dilepas.
+  const tutupHalus = () =>
+    t.gerak
+      ? Animated.timing(muncul, { toValue: 0, duration: 180, easing: Easing.in(Easing.quad), useNativeDriver: true }).start(tutup)
+      : tutup();
 
   return (
     <View style={StyleSheet.absoluteFill}>
       <Animated.View style={[StyleSheet.absoluteFill, gaya.redup, { opacity: muncul }]}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={tutup} accessibilityLabel={tr('Tutup penjelasan')} />
+        <Pressable style={StyleSheet.absoluteFill} onPress={tutupHalus} accessibilityLabel={tr('Tutup penjelasan')} />
       </Animated.View>
       <Animated.View
         accessibilityViewIsModal
@@ -106,7 +111,7 @@ export function LembarRahinan() {
                 <Text style={gaya.tagLiburTeks}>{tr(lembar.libur)}</Text>
               </View>
             )}
-            <Pressable onPress={tutup} hitSlop={10} style={gaya.tutup} accessibilityRole="button" accessibilityLabel={tr('Tutup')}>
+            <Pressable onPress={tutupHalus} hitSlop={10} style={gaya.tutup} accessibilityRole="button" accessibilityLabel={tr('Tutup')}>
               <IkonGaris d={PATH.silang} warna={w.abu} ukuran={18} />
             </Pressable>
           </View>

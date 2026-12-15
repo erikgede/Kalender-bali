@@ -23,6 +23,7 @@ import { useTema } from '@/tema';
 import { BarisTanggal } from './BarisTanggal';
 import { BarisChip, Chip, IsianTeks, JudulBagian, Kelompok, Tombol } from './ui';
 import { namaBulan, namaHari, tr } from '@/bahasa';
+import { LAMA_SELESAI, TandaSelesai } from '@/komponen/TandaSelesai';
 
 export const PILIHAN_KOSONG: PilihanWewaran = {
   sapta: null,
@@ -232,7 +233,7 @@ export function OtonanDariWewaran({ selesai }: { selesai?: () => void }) {
   const [tersimpan, setTersimpan] = useState(false);
   useEffect(() => {
     if (!tersimpan || !selesai) return;
-    const w = setTimeout(selesai, 900);
+    const w = setTimeout(selesai, LAMA_SELESAI);
     return () => clearTimeout(w);
   }, [tersimpan, selesai]);
   const ubah = (p: PilihanWewaran) => {
@@ -250,6 +251,7 @@ export function OtonanDariWewaran({ selesai }: { selesai?: () => void }) {
   const lahirSah = lahir && kemungkinan.some((x) => samaTanggal(x, lahir)) ? lahir : null;
   return (
     <>
+      <TandaSelesai tampil={tersimpan} teks="Otonan tersimpan" />
       <View style={{ height: 14 }} />
       <Kelompok>
         <IsianTeks
