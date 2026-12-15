@@ -17,9 +17,10 @@ const KOTAK = SUDUT.map((d) => {
 });
 /** Urutan munculnya label: 10, 8, 6, 4, 2, 1, 3, 5, 7, 9. */
 const URUTAN_LABEL = [5, 4, 6, 3, 7, 2, 8, 1, 9, 0];
-const R0 = 69;
-const RW = 9.8;
-const TEBAL = 8.4;
+/** Ring tipis (usul pemilik 15 Des): tepi luar tetap r167, tiap ring 6,9 (tebal 5,4), jadi tepi dalam r98 = sama dengan 3 ring. */
+const RW = 6.9;
+const TEBAL = 5.4;
+const R0 = 167 - 10 * RW;
 
 function titik(deg: number, r: number) {
   const a = ((deg - 90) * Math.PI) / 180;

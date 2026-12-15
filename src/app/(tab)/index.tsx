@@ -36,7 +36,10 @@ const RUANG_PENANGGAL = 34;
 /** Lama tiap petunjuk di gelembung: 2 petunjuk bergantian 1,5 dtk (total 3 dtk); kalau hanya 1, tampil 3 dtk. */
 const LAMA_PETUNJUK = 1500;
 /** Panah ‹ › di dalam lingkaran tengah, tepat di samping angka tanggal (usulan pemilik 8 Des). */
-const JARAK_PANAH = 52;
+/** Isi tengah ring (hari, tanggal, bulan-tahun, titik, panah) diperbesar sebanding ring yang ditipiskan (15 Des):
+ *  tepi dalam ring r69 -> r98, isi tengah x1,36 (sisakan ruang napas). */
+const F = 1.36;
+const JARAK_PANAH = 52 * F;
 /** Kunci lama dipertahankan: hitungan ketukan ring untuk menyembunyikan petunjuk (sama dengan demo). */
 const KUNCI_KETUK = 'kb-hint-tahan';
 const EMPAT_BELAS_HARI = 14 * 864e5;
@@ -271,19 +274,19 @@ export default function Beranda() {
             style={[
               gaya.tengah,
               {
-                left: (BIDANG.cx - 60) * s,
-                top: (BIDANG.cy - 55) * s,
-                width: 120 * s,
-                height: 110 * s,
+                left: (BIDANG.cx - 60 * F) * s,
+                top: (BIDANG.cy - 55 * F) * s,
+                width: 120 * F * s,
+                height: 110 * F * s,
               },
             ]}
           >
-            <Text style={[gaya.kecil, { fontSize: 15 * s }]}>{namaHari(hariDalamMinggu(tanggal))}</Text>
+            <Text style={[gaya.kecil, { fontSize: 15 * F * s }]}>{namaHari(hariDalamMinggu(tanggal))}</Text>
             <View>
               <Text
                 style={[
                   gaya.tgl,
-                  { fontSize: 58 * s, lineHeight: 62 * s },
+                  { fontSize: 58 * F * s, lineHeight: 62 * F * s },
                   warnaTgl && { color: warnaTgl },
                 ]}
               >
@@ -294,24 +297,24 @@ export default function Beranda() {
                   style={[
                     gaya.bulatBulan,
                     {
-                      right: -13 * s,
-                      top: 4 * s,
-                      width: 12 * s,
-                      height: 12 * s,
+                      right: -13 * F * s,
+                      top: 4 * F * s,
+                      width: 12 * F * s,
+                      height: 12 * F * s,
                     },
                     purnama ? gaya.purnama : gaya.tilem,
                   ]}
                 />
               )}
             </View>
-            <Text style={[gaya.kecil, { fontSize: 15 * s }]}>
-              {namaBulanPendek(tanggal.bulan - 1)}-{String(tanggal.tahun % 100).padStart(2, '0')}
+            <Text style={[gaya.kecil, { fontSize: 15 * F * s }]}>
+              {namaBulanPendek(tanggal.bulan - 1)} {tanggal.tahun}
             </Text>
-            {!sepuluh && (
-              <View style={[gaya.titikBaris, { gap: 7 * s, marginTop: 3 * s }]}>
-                <BarisTitik hari={h} ukuran={8 * s} jarak={7 * s} />
-              </View>
-            )}
+            {/* Titik rahinan/libur tampil di 3 DAN 10 ring (dulu disembunyikan di 10 ring saat kotak Ekawara/Dasawara
+                masih di tengah; kotak itu sudah pindah ke sekeliling ring). */}
+            <View style={[gaya.titikBaris, { gap: 7 * F * s, bottom: -5 * s }]}>
+              <BarisTitik hari={h} ukuran={8 * F * s} jarak={7 * F * s} />
+            </View>
           </View>
         </Pressable>
       </View>
@@ -348,7 +351,7 @@ export default function Beranda() {
             style={[gaya.panah, { left: lebarPanggung / 2 - JARAK_PANAH * s - 15, top: BIDANG.cy * s - 20 }]}
             hitSlop={8}
           >
-            <IkonPanah warna={w.fg} arah="kiri" tinggi={Math.max(16, 22 * s)} />
+            <IkonPanah warna={w.fg} arah="kiri" tinggi={Math.max(16, 22 * F * s)} />
           </Pressable>
           <Pressable
             accessibilityLabel={tr('Hari berikutnya')}
@@ -356,7 +359,7 @@ export default function Beranda() {
             style={[gaya.panah, { left: lebarPanggung / 2 + JARAK_PANAH * s - 15, top: BIDANG.cy * s - 20 }]}
             hitSlop={8}
           >
-            <IkonPanah warna={w.fg} arah="kanan" tinggi={Math.max(16, 22 * s)} />
+            <IkonPanah warna={w.fg} arah="kanan" tinggi={Math.max(16, 22 * F * s)} />
           </Pressable>
       </>
       {petunjukTampil && (
