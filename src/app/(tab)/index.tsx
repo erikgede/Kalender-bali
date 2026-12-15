@@ -328,9 +328,8 @@ export default function Beranda() {
         )}
       </View>
 
-      {/* Di 10 ring, panah tengah disembunyikan: kotak Ekawara & Dasawara ada di atas/bawah tanggal (geser tetap ganti hari). */}
-      {!sepuluh && (
-        <>
+      {/* Panah ‹ › tampil di 3 ring dan 10 ring (keputusan pemilik 15 Des): tengah kedua mode identik. */}
+      <>
           <Pressable
             accessibilityLabel={tr('Hari sebelumnya')}
             onPress={() => gantiHari(-1)}
@@ -347,8 +346,7 @@ export default function Beranda() {
           >
             <IkonPanah warna={w.fg} arah="kanan" tinggi={Math.max(16, 22 * s)} />
           </Pressable>
-        </>
-      )}
+      </>
       {petunjukTampil && (
         <View pointerEvents="none" style={[gaya.infoGeser, { top: 70 * s }]}>
           {petunjukTampil === 'geser' && (
