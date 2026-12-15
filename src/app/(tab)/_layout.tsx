@@ -29,10 +29,10 @@ export default function TataLetakTab() {
             <Animated.View style={[gaya.akar, masuk]}>
               <TabSlot style={gaya.akar} />
             </Animated.View>
-            {/* Panel Cari / Pengaturan mengambang di atas dock; layar di belakang tidak bergeser. */}
+            {/* Panel Cari / Pengaturan: HP tegak = layar penuh di atas dock (isinya panjang); mendatar = kolom kanan. */}
             {panel && (
               <View
-                style={[StyleSheet.absoluteFill, mendatar ? [gaya.panelMendatar, kolomKanan] : { top: atas + 150 }, { alignItems: 'center' }]}
+                style={[StyleSheet.absoluteFill, mendatar ? [gaya.panelMendatar, kolomKanan] : { top: 0, paddingTop: atas + 6, backgroundColor: w.bg }, { alignItems: 'center' }]}
                 pointerEvents="box-none"
               >
                 <View style={gaya.panelLebar} pointerEvents="box-none">

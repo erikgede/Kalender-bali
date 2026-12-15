@@ -51,7 +51,7 @@ interface Props {
   kanan?: string;
   /** Label kecil di bawah angka; bawaan "Bln YY". */
   bawahAngka?: string;
-  lencana?: { teks: string; warna: string; isi?: boolean };
+  lencana?: { teks: string; warna: string; isi?: boolean; teksWarna?: string; garis?: string };
   akhir?: boolean;
   sorot?: boolean;
   /** Ganti aksi ketuk (bawaan: buka tanggal di beranda). */
@@ -83,8 +83,10 @@ export function BarisTanggal({ tanggal, judul, sub, kanan, bawahAngka, lencana, 
         {sub ? <Text style={gaya.sub}>{tr(sub)}</Text> : null}
       </View>
       {lencana ? (
-        <View style={[gaya.lencana, { borderColor: lencana.warna }, lencana.isi && { backgroundColor: lencana.warna }]}>
-          <Text style={[gaya.lencanaTeks, { color: lencana.isi ? '#FFFFFF' : lencana.warna }]}>{tr(lencana.teks)}</Text>
+        <View
+          style={[gaya.lencana, { borderColor: lencana.garis ?? lencana.warna }, lencana.isi && { backgroundColor: lencana.warna }]}
+        >
+          <Text style={[gaya.lencanaTeks, { color: lencana.teksWarna ?? (lencana.isi ? '#FFFFFF' : lencana.warna) }]}>{tr(lencana.teks)}</Text>
         </View>
       ) : (
         <Text style={gaya.kanan}>{kanan ?? kapan(sisa)}</Text>

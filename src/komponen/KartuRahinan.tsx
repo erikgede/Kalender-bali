@@ -89,6 +89,7 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
   const bawah = useSafeAreaInsets().bottom;
   const { mendatar, kiri, tepiKanan } = useTataLetak();
   const tinggiLayar = useWindowDimensions().height;
+  const terbukaLangsung = mendatar && tinggiLayar >= 600;
   const { indikatorLibur } = usePengaturan();
   const { setLembar } = useKalender();
   const { judul, kapan, isi, k } = useMemo(() => {
@@ -198,6 +199,47 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
     </View>
   );
 
+  const daftar = (
+    <>
+            {isi.map((x, i) => (
+              <View key={x.nama} style={{ gap: 8 }}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityHint={tr("Buka penjelasan singkat")}
+                  onPress={() => bukaLembar(x, k)}
+                >
+                  {kartu(x)}
+                </Pressable>
+                {i === 0 && <RuangSponsor />}
+              </View>
+            ))}
+            {lanjut?.isi.map((x) => (
+              <Pressable
+                key={`l-${x.nama}`}
+                accessibilityRole="button"
+                accessibilityHint={tr("Buka penjelasan singkat")}
+                onPress={() => bukaLembar(x, lanjut.j)}
+              >
+                {kartu(x, false, lanjut.kapan)}
+              </Pressable>
+            ))}
+    </>
+  );
+
+  // Layar lebar & tinggi (web desktop, tablet mendatar): daftar langsung terbuka di kolom kanan.
+  // HP mendatar (pendek) tetap tumpukan tertutup, ketuk untuk membuka.
+  if (terbukaLangsung)
+    return (
+      <View style={[gaya.dialog, gaya.terbuka]}>
+        <View style={gaya.dialogKepala}>
+          <Text style={gaya.dialogJudul}>{judul}</Text>
+        </View>
+        <ScrollView style={{ maxHeight: Math.max(160, tinggiLayar * 0.62) }} contentContainerStyle={{ gap: 8 }}>
+          {daftar}
+        </ScrollView>
+      </View>
+    );
+
   return (
     <>
       <Pressable
@@ -272,28 +314,7 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
             }}
             contentContainerStyle={{ gap: 8 }}
           >
-            {isi.map((x, i) => (
-              <View key={x.nama} style={{ gap: 8 }}>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityHint={tr("Buka penjelasan singkat")}
-                  onPress={() => bukaLembar(x, k)}
-                >
-                  {kartu(x)}
-                </Pressable>
-                {i === 0 && <RuangSponsor />}
-              </View>
-            ))}
-            {lanjut?.isi.map((x) => (
-              <Pressable
-                key={`l-${x.nama}`}
-                accessibilityRole="button"
-                accessibilityHint={tr("Buka penjelasan singkat")}
-                onPress={() => bukaLembar(x, lanjut.j)}
-              >
-                {kartu(x, false, lanjut.kapan)}
-              </Pressable>
-            ))}
+            {daftar}
           </ScrollView>
         </View>
       </Modal>
@@ -389,6 +410,7 @@ const buatGaya = (t: Tema) => {
       borderWidth: 1,
       borderColor: w.garis3,
     },
+    terbuka: { position: "relative", left: undefined, right: undefined, width: "100%", marginHorizontal: 0 },
     dialogKepala: {
       flexDirection: "row",
       alignItems: "center",
