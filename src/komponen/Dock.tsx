@@ -89,7 +89,7 @@ export function Dock() {
       else router.navigate('/bulan');
       return;
     }
-    setGeser(0);
+    // Dari mode bulan: ring membuka tanggal yang sedang dipilih di bulan (bukan kembali ke hari ini).
     router.navigate('/');
   };
 
