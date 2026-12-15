@@ -1,4 +1,5 @@
 import { router, usePathname } from 'expo-router';
+import { useRef } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useKalender } from '@/state/kalender';
@@ -7,29 +8,36 @@ import { useGaya, useTema, type Tema } from '@/tema';
 import { IkonBulan, IkonCari, IkonHariIni, IkonPengaturan } from './Ikon';
 import { tr } from '@/bahasa';
 
-type Kunci = 'hari' | 'bulan' | 'cari' | 'atur';
+type Kunci = 'kal' | 'cari' | 'atur';
 const TAB: { k: Kunci; label: string }[] = [
-  { k: 'hari', label: 'Hari ini' },
-  { k: 'bulan', label: 'Bulan' },
   { k: 'cari', label: 'Cari' },
+  { k: 'kal', label: 'Kalender' },
   { k: 'atur', label: 'Pengaturan' },
 ];
 
 /**
- * Dock 4 tab tetap. Tab aktif menyala kuning tanpa garis bawah.
- * Hari ini: dari layar/panel/tanggal lain = pulang ke beranda hari ini; sudah di beranda hari ini = ganti 3 <-> 10 ring.
+ * Dock 3 tab tetap: Cari (kiri), Kalender (tengah), Pengaturan (kanan). Tab aktif menyala kuning tanpa garis bawah.
+ * Kalender: dari layar/panel lain = pulang ke mode kalender terakhir (ring atau bulan);
+ * sudah di kalender = ganti ring <-> bulan (di ring yang bergeser dari hari ini: kembali ke hari ini dulu).
+ * Ikonnya ikut mode: titik = 3 ring, tiga lingkaran = 10 ring, kotak kalender = bulan. 3 <-> 10 ring lewat ketuk ring.
  * Cari & Pengaturan membuka panel mengambang di atas dock (ketuk lagi untuk menutup).
  */
 export function Dock() {
   const path = usePathname();
-  const { geser, setGeser, ring, setRing, panel, setPanel, setMenu, setTambah } = useKalender();
+  const { geser, setGeser, ring, panel, setPanel, setMenu, setTambah } = useKalender();
   const bawah = useSafeAreaInsets().bottom;
   const t = useTema();
   const w = t.w;
   const gaya = useGaya(buatGaya);
   const mendatar = useMendatar();
 
-  const aktifKunci: Kunci = panel === 'cari' ? 'cari' : panel === 'atur' ? 'atur' : path === '/bulan' ? 'bulan' : 'hari';
+  // Mode kalender terakhir yang dibuka, supaya tab Kalender pulang ke sana.
+  const modeKal = useRef<'ring' | 'bulan'>('ring');
+  if (path === '/') modeKal.current = 'ring';
+  else if (path === '/bulan') modeKal.current = 'bulan';
+  const ikonBulan = modeKal.current === 'bulan';
+
+  const aktifKunci: Kunci = panel === 'cari' ? 'cari' : panel === 'atur' ? 'atur' : 'kal';
 
   const tekan = (k: Kunci) => {
     setMenu(false);
@@ -40,15 +48,24 @@ export function Dock() {
     }
     const adaPanel = panel !== null;
     setPanel(null);
-    if (k === 'hari') {
-      if (path === '/' && geser === 0 && !adaPanel) setRing(ring === '3' ? '10' : '3');
+    const diKalender = path === '/' || path === '/bulan';
+    if (!diKalender) {
+      // Dari layar lain: pulang ke mode terakhir.
+      if (modeKal.current === 'bulan') router.navigate('/bulan');
       else {
         setGeser(0);
-        if (path !== '/') router.navigate('/');
+        router.navigate('/');
       }
       return;
     }
-    if (path !== '/bulan') router.navigate('/bulan');
+    if (adaPanel) return; // panel Cari/Pengaturan cukup ditutup
+    if (path === '/') {
+      if (geser !== 0) setGeser(0);
+      else router.navigate('/bulan');
+      return;
+    }
+    setGeser(0);
+    router.navigate('/');
   };
 
   return (
@@ -63,12 +80,17 @@ export function Dock() {
               onPress={() => tekan(tab.k)}
               accessibilityRole="tab"
               accessibilityState={{ selected: aktif }}
-              accessibilityLabel={tab.k === 'hari' && aktif ? tr('Hari ini, mode {n} ring', { n: ring }) : tr(tab.label)}
+              accessibilityLabel={
+                tab.k === 'kal'
+                  ? ikonBulan
+                    ? tr('Kalender, mode bulan')
+                    : tr('Kalender, mode {n} ring', { n: ring })
+                  : tr(tab.label)
+              }
               style={({ pressed }) => [gaya.tab, mendatar && gaya.tabMendatar, pressed && { opacity: 0.6 }]}
               hitSlop={4}
             >
-              {tab.k === 'hari' && <IkonHariIni warna={c} sepuluh={ring === '10'} />}
-              {tab.k === 'bulan' && <IkonBulan warna={c} />}
+              {tab.k === 'kal' && (ikonBulan ? <IkonBulan warna={c} /> : <IkonHariIni warna={c} sepuluh={ring === '10'} />)}
               {tab.k === 'cari' && <IkonCari warna={c} />}
               {tab.k === 'atur' && <IkonPengaturan warna={c} />}
               <Text
