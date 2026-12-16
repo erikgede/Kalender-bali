@@ -6,6 +6,7 @@ import { useKalender } from '@/state/kalender';
 import { useTema } from '@/tema';
 import { tr } from '@/bahasa';
 import { SOSIAL } from '@/sosial';
+import { VERSI } from '@/versi';
 
 const tanpaSkema = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
 
@@ -22,7 +23,7 @@ export default function Tentang() {
         />
         <View>
           <Text style={{ color: t.w.fg, fontSize: t.fs(18), fontWeight: '700' }}>Bli Bali</Text>
-          <Text style={{ color: t.w.abu, fontSize: t.fs(13) }}>Kalender Bali · {tr('versi')} 0.1</Text>
+          <Text style={{ color: t.w.abu, fontSize: t.fs(13) }}>Kalender Bali · {tr('versi')} {VERSI}</Text>
         </View>
       </View>
       <Kelompok>

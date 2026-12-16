@@ -5,6 +5,7 @@ import { useTema } from '@/tema';
 import { tr } from '@/bahasa';
 import { SEMUA_SESI, type PengaturanSandya } from '@/sandya/rencana';
 import { Baris, JudulBagian, Kelompok, Lembar, Saklar, Segmen } from './ui';
+import { VERSI } from '@/versi';
 
 function ringkasSandya(s: PengaturanSandya) {
   const on = SEMUA_SESI.filter((k) => s[k].nyala).map((k) => s[k].jam);
@@ -149,7 +150,7 @@ export function PanelPengaturan({ tutup }: { tutup: () => void }) {
           />
         </Kelompok>
         <Text style={{ marginTop: 14, marginHorizontal: 28, color: t.w.abu, fontSize: t.fs(12) }}>
-          Bli Bali · Kalender Bali {tr('Versi')} 0.1{process.env.EXPO_PUBLIC_BUILD ? ` · build ${process.env.EXPO_PUBLIC_BUILD}` : ''}
+          Bli Bali · Kalender Bali {tr('Versi')} {VERSI}{process.env.EXPO_PUBLIC_BUILD ? ` · build ${process.env.EXPO_PUBLIC_BUILD}` : ''}
         </Text>
       </ScrollView>
     </Lembar>

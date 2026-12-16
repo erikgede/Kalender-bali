@@ -7,6 +7,7 @@ import { useGaya, useTema, type Tema } from '@/tema';
 import { IkonGaris, PATH } from './Ikon';
 import { tr } from '@/bahasa';
 import { MONETISASI_AKTIF } from '@/monetisasi/atur';
+import { VERSI } from '@/versi';
 
 type Item = { judul: string; sub: string; ikon: string; warna?: 'merah' | 'kuning' | 'biru' | 'amber'; ke: Href };
 const KELOMPOK: { judul: string; item: Item[] }[] = [
@@ -158,7 +159,7 @@ export function MenuSamping() {
             </View>
           ))}
           <Text style={gaya.versi}>
-            {tr('Versi')} 0.1{process.env.EXPO_PUBLIC_BUILD ? ` · build ${process.env.EXPO_PUBLIC_BUILD}` : ''}
+            {tr('Versi')} {VERSI}{process.env.EXPO_PUBLIC_BUILD ? ` · build ${process.env.EXPO_PUBLIC_BUILD}` : ''}
           </Text>
         </ScrollView>
       </Animated.View>

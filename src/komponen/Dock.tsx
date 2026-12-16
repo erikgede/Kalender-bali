@@ -29,7 +29,7 @@ const TAB: { k: Kunci; label: string }[] = [
  */
 export function Dock() {
   const path = usePathname();
-  const { geser, setGeser, ring, panel, setPanel, setMenu, setTambah } = useKalender();
+  const { geser, setGeser, ring, panel, setPanel, menu, setMenu, tambah, setTambah } = useKalender();
   const bawah = useSafeAreaInsets().bottom;
   const t = useTema();
   const w = t.w;
@@ -93,7 +93,8 @@ export function Dock() {
     router.navigate('/');
   };
 
-  const tampilPetunjuk = perluPetunjuk && panel === null && (path === '/' || path === '/bulan');
+  // Disembunyikan selama panel +, menu ☰, Cari atau Pengaturan terbuka (dulu menutupi baris terakhir panel +).
+  const tampilPetunjuk = perluPetunjuk && panel === null && !menu && !tambah && (path === '/' || path === '/bulan');
 
   return (
     <View style={[gaya.luar, { paddingBottom: Math.max(bawah, mendatar ? 4 : 10) }]}>
