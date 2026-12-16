@@ -11,6 +11,10 @@ on:
         description: Kirim IPA ke TestFlight setelah build
         type: boolean
         default: true
+      buat_sertifikat:
+        description: Buat sertifikat & profil iOS di akun Expo dulu (centang sekali saja, untuk build pertama)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -37,10 +41,12 @@ jobs:
         run: |
           kurang=""
           [ -z "$EXPO_TOKEN" ] && kurang="$kurang EXPO_TOKEN"
-          if [ "${{ inputs.kirim_testflight }}" = "true" ]; then
+          if [ "${{ inputs.kirim_testflight }}" = "true" ] || [ "${{ inputs.buat_sertifikat }}" = "true" ]; then
             [ -z "$ASC_API_KEY_P8" ] && kurang="$kurang ASC_API_KEY_P8"
             [ -z "$ASC_KEY_ID" ] && kurang="$kurang ASC_KEY_ID"
             [ -z "$ASC_ISSUER_ID" ] && kurang="$kurang ASC_ISSUER_ID"
+          fi
+          if [ "${{ inputs.kirim_testflight }}" = "true" ]; then
             [ -z "$ASC_APP_ID" ] && kurang="$kurang ASC_APP_ID(variable)"
           fi
           if [ -n "$kurang" ]; then
@@ -84,7 +90,33 @@ jobs:
       - name: Sambungkan proyek EAS (owner bli-bali)
         run: eas init --non-interactive --force
 
-      # Sertifikat distribusi & provisioning profile diambil dari akun Expo (dibuat sekali, panduan langkah 5).
+      # Sertifikat distribusi hanya bisa dibuat EAS dalam mode interaktif. Dengan kunci App Store Connect
+      # (EXPO_ASC_*) EAS login ke Apple tanpa Apple ID/2FA, jadi semua pertanyaan cukup dijawab Enter
+      # (jawaban bawaan = buat baru / pakai ulang). `expect` menyediakan terminal palsu untuk itu.
+      - name: Buat sertifikat & profil iOS (sekali saja)
+        if: inputs.buat_sertifikat
+        run: |
+          cat > "$RUNNER_TEMP/sertifikat.exp" <<'EXP'
+          set timeout 600
+          set n 0
+          spawn eas credentials:configure-build --platform ios --profile production
+          expect {
+            -re {\?[^\r\n]*} {
+              incr n
+              if {$n > 60} { puts "\nTerlalu banyak pertanyaan, berhenti."; exit 2 }
+              sleep 1
+              send "\r"
+              exp_continue
+            }
+            timeout { puts "\nWaktu habis menunggu EAS."; exit 3 }
+            eof
+          }
+          catch wait hasil
+          exit [lindex $hasil 3]
+          EXP
+          expect "$RUNNER_TEMP/sertifikat.exp"
+
+      # Sertifikat distribusi & provisioning profile diambil dari akun Expo.
       # buildNumber naik otomatis di EAS (eas.json: appVersionSource remote + autoIncrement).
       - name: Build IPA di runner macOS
         run: eas build --platform ios --profile production --local --non-interactive --output kalender-bali.ipa
@@ -113,7 +145,7 @@ jobs:
           {
             echo "### iOS ${VER}"
             echo "- IPA: lihat bagian Artifacts di bawah (kalender-bali-ios)."
-            if [ "${{ inputs.kirim_testflight }}" = "true" ]; then
+            if [ "${{ inputs.kirim_testflight }}" = "true" ] || [ "${{ inputs.buat_sertifikat }}" = "true" ]; then
               echo "- TestFlight: build muncul di App Store Connect > TestFlight setelah Apple selesai memproses (biasanya 5-30 menit)."
             fi
           } >> "$GITHUB_STEP_SUMMARY"
