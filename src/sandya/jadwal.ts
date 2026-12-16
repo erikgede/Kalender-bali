@@ -7,13 +7,29 @@ import { FILE_SUARA, NAMA_SESI, rencanaNotifikasi, type KanalSandya, type Pengat
 export const JENIS = 'tri-sandya';
 const GETAR = [0, 400, 250, 400];
 
+/** Dipanggil bila alarm Tri Sandya berbunyi saat aplikasi sedang terbuka (dipasang oleh SinkronSandya). */
+let saatBerbunyiDiDepan: (() => void) | null = null;
+export function pantauBerbunyiDiDepan(f: () => void): () => void {
+  saatBerbunyiDiDepan = f;
+  return () => {
+    if (saatBerbunyiDiDepan === f) saatBerbunyiDiDepan = null;
+  };
+}
+
 Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowBanner: true,
-    shouldShowList: true,
-    shouldPlaySound: true,
-    shouldSetBadge: false,
-  }),
+  handleNotification: async (n) => {
+    const d = n.request.content.data;
+    // Aplikasi sedang terbuka saat alarm Tri Sandya: pemutar di aplikasi langsung memutar (Gayatri utuh / Lengkap
+    // sampai habis), jadi suara notifikasi yang terpotong tidak ikut berbunyi bersamaan.
+    const putarSendiri = d?.jenis === JENIS && !!saatBerbunyiDiDepan && d?.bunyi !== false;
+    if (putarSendiri) saatBerbunyiDiDepan?.();
+    return {
+      shouldShowBanner: true,
+      shouldShowList: true,
+      shouldPlaySound: !putarSendiri,
+      shouldSetBadge: false,
+    };
+  },
 });
 
 async function siapkanKanal() {
@@ -62,7 +78,7 @@ export async function aturJadwalSandya(s: PengaturanSandya): Promise<void> {
         body: r.putar ? tr('Ketuk untuk memutar Puja Tri Sandya lengkap') : tr('Saatnya Puja Tri Sandya'),
         sound: r.suara ?? false,
         vibrate: GETAR,
-        data: { jenis: JENIS, putar: r.putar },
+        data: { jenis: JENIS, putar: r.putar, bunyi: !!r.suara },
       },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour: r.jam, minute: r.menit, channelId: r.kanal },
     });

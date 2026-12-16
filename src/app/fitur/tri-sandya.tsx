@@ -160,8 +160,8 @@ export default function TriSandya() {
       <Text style={g.ket}>
         {tr(
           s.panjang === 'Lengkap'
-            ? 'Notifikasi berbunyi singkat; ketuk notifikasi untuk membuka pemutar yang memutar sampai habis.'
-            : 'Notifikasi memutar bait Gayatri (di iPhone 30 detik pertama). Ketuk notifikasi untuk memutarnya utuh.',
+            ? 'Suara notifikasi hanya singkat (di iPhone paling lama 30 detik, dan berhenti bila HP disentuh). Bila aplikasi sedang terbuka, Puja Tri Sandya lengkap langsung diputar sampai habis; bila tidak, ketuk notifikasi untuk memutarnya.'
+            : 'Notifikasi memutar bait Gayatri (di iPhone 30 detik pertama). Bila aplikasi sedang terbuka, bait Gayatri diputar utuh; bila tidak, ketuk notifikasi untuk memutarnya utuh.',
         )}
       </Text>
 

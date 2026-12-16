@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { usePengaturan } from '@/state/pengaturan';
 import { useKalender } from '@/state/kalender';
-import { aturJadwalSandya, pantauKetukan } from './jadwal';
+import { aturJadwalSandya, pantauBerbunyiDiDepan, pantauKetukan } from './jadwal';
 
 /** Menjadwalkan ulang alarm Tri Sandya saat pengaturan/bahasa berubah, dan membuka pemutar saat notifikasi diketuk. */
 export function SinkronSandya() {
@@ -15,12 +15,15 @@ export function SinkronSandya() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [kunci, bahasa]);
 
-  useEffect(
-    () =>
-      pantauKetukan(() =>
-        setTimeout(() => bukaFitur('/fitur/tri-sandya?putar=1', null), 0),
-      ),
-    [bukaFitur],
-  );
+  useEffect(() => {
+    const buka = () => setTimeout(() => bukaFitur('/fitur/tri-sandya?putar=1', null), 0);
+    const a = pantauKetukan(buka);
+    // Alarm berbunyi saat aplikasi terbuka: langsung buka pemutar dan putar sampai habis.
+    const b = pantauBerbunyiDiDepan(buka);
+    return () => {
+      a();
+      b();
+    };
+  }, [bukaFitur]);
   return null;
 }

@@ -1,7 +1,7 @@
 import { useMemo, useRef, type ReactNode } from 'react';
 import { Animated, Easing, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useMasukLayar } from '@/gerak-layar';
-import { usePapanKetikWeb } from '@/papan-ketik-web';
+import { usePapanKetik } from '@/papan-ketik';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useKalender } from '@/state/kalender';
 import { useMendatar } from '@/tata-letak';
@@ -20,8 +20,9 @@ export function LayarFitur({ judul, sub, children }: { judul: string; sub?: stri
   const { kembali, keBeranda } = useKalender();
   const mendatar = useMendatar();
   const masuk = useMasukLayar('maju');
-  // Web: halaman tidak ikut terangkat saat papan ketik muncul; isi bisa digulir melewati papan ketik.
-  const papan = usePapanKetikWeb();
+  // Papan ketik terbuka: isi diberi ruang setinggi papan ketik, jadi isian & tombol Simpan bisa digulir ke atasnya
+  // (dulu di HP gulir mentok di balik papan ketik). Bilah Beranda di bawah ikut tertutup papan ketik.
+  const papan = usePapanKetik();
   const geser = useGeserKembali(kembali);
   return (
     <Animated.View style={[gaya.akar, { paddingTop: top }, masuk]}>
@@ -37,8 +38,12 @@ export function LayarFitur({ judul, sub, children }: { judul: string; sub?: stri
         <Text style={gaya.kembaliTeks}>{tr('Kembali')}</Text>
       </Pressable>
       <ScrollView
-        contentContainerStyle={[gaya.isi, papan > 0 && { paddingBottom: 32 + papan }]}
+        contentContainerStyle={[gaya.isi, papan > 0 && Platform.OS !== 'ios' && { paddingBottom: 32 + papan }]}
         keyboardShouldPersistTaps="handled"
+        // Ketuk di luar isian atau tarik isi ke bawah = papan ketik tertutup.
+        keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
+        // iOS: isian yang disentuh otomatis digulir ke atas papan ketik.
+        automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}
       >
         <Text style={gaya.judul} accessibilityRole="header">
           {tr(judul)}
