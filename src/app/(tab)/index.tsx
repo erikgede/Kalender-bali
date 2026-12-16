@@ -352,14 +352,22 @@ export default function Beranda() {
           style={gaya.wuku10}
           accessibilityLabel={sepuluh ? `Wuku ${h.wuku}, ${teksPenanggal(h.sasih)}` : teksPenanggal(h.sasih)}
         >
-          <Text style={gaya.wuku10Teks} numberOfLines={1}>
+          {/* 16 Des: di iPhone dengan huruf sistem besar, teks ini terpotong ("Penang...") saat tombol "Kembali ke hari ini"
+              tampil. Pertumbuhan huruf dibatasi x1,3 dan di HP dikecilkan otomatis sampai muat. */}
+          <Text
+            style={gaya.wuku10Teks}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.7}
+            maxFontSizeMultiplier={1.3}
+          >
             {sepuluh ? `Wuku ${h.wuku} · ${teksPenanggal(h.sasih)}` : teksPenanggal(h.sasih)}
           </Text>
         </View>
         {geser !== 0 && (
           <Pudar gerak={gerak}>
             <Pressable onPress={() => setGeser(0)} style={gaya.keHariIni} accessibilityRole="button">
-              <Text style={gaya.teksHariIni} numberOfLines={1}>
+              <Text style={gaya.teksHariIni} numberOfLines={1} maxFontSizeMultiplier={1.3}>
                 {tr('Kembali ke hari ini')}
               </Text>
             </Pressable>
