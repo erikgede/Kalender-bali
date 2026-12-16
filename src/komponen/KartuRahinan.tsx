@@ -1,4 +1,5 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   useWindowDimensions,
   Animated,
@@ -21,7 +22,7 @@ import { RuangSponsor } from "./RuangSponsor";
 import { TINGGI_ATAS } from "./BilahAtas";
 import { useGetar } from "@/getar";
 import { kunciPenjelasan } from "@/penjelasan/isi";
-import { TINGGI_DOCK_MENDATAR, useTataLetak } from "@/tata-letak";
+import { SEMUA_ORIENTASI, TINGGI_DOCK_MENDATAR, useTataLetak } from "@/tata-letak";
 import { bahasaAktif, namaBulanPendek, namaHari, tr } from "@/bahasa";
 
 export function labelTanggal(h: HariBali) {
@@ -89,6 +90,8 @@ const MAKS_ACARA = MAKS_KARTU - 2;
 /** Kira-kira tinggi kartu + jarak, untuk animasi lapisan yang mengembang. */
 const TINGGI_LAPIS = 86;
 const EASE_OUT = Easing.bezier(0.2, 0.8, 0.2, 1);
+/** Petunjuk "geser ke atas" di daftar kartu: tampil tiap dibuka sampai pengguna menggulir daftar sekali. */
+const KUNCI_AJAK = "kb-hint-gulir-kartu";
 
 type Butir =
   | { jenis: "acara"; x: Acara; j: number; kapan: string }
@@ -145,7 +148,7 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
   const bawah = sisi.bottom;
   const { mendatar, kiri } = useTataLetak();
   const { width: lebarLayar, height: tinggiLayar } = useWindowDimensions();
-  const { indikatorLibur } = usePengaturan();
+  const { indikatorLibur, petunjukUlang } = usePengaturan();
   const { setLembar, bukaFitur } = useKalender();
   const acuan = useRef<HostInstance>(null);
   const kembang = useRef(new Animated.Value(0)).current;
@@ -156,6 +159,25 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
   const menutup = useRef(false);
   const [pulih, setPulih] = useState(false); // kartu tertutup tampil lagi selama daftar memudar
   const getar = useGetar();
+  // Ajakan geser ke atas: daftar terangkat sedikit lalu turun lagi + titik jari bergerak naik (2 kali).
+  const ajak = useRef(new Animated.Value(0)).current;
+  const [perluAjak, setPerluAjak] = useState(false);
+  useEffect(() => {
+    let batal = false;
+    AsyncStorage.getItem(KUNCI_AJAK)
+      .then((v) => !batal && setPerluAjak(!v || +v < petunjukUlang))
+      .catch(() => {});
+    return () => {
+      batal = true;
+    };
+  }, [petunjukUlang]);
+  const sudahGulir = () => {
+    if (!perluAjak) return;
+    setPerluAjak(false);
+    ajak.stopAnimation();
+    ajak.setValue(0);
+    AsyncStorage.setItem(KUNCI_AJAK, String(Date.now())).catch(() => {});
+  };
 
   const { judul, kapan, isi, k } = useMemo(() => {
     const ini = acaraHari(
@@ -229,13 +251,19 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
       menutup.current = false;
       setBuka(true);
       getar("ketuk");
-      if (t.gerak)
-        Animated.timing(kembang, {
-          toValue: 1,
-          duration: 320,
-          easing: EASE_OUT,
-          useNativeDriver: Platform.OS !== "web",
-        }).start();
+      ajak.setValue(0);
+      if (t.gerak) {
+        const asli = Platform.OS !== "web";
+        const satuAjak = Animated.sequence([
+          Animated.timing(ajak, { toValue: 1, duration: 520, easing: EASE_OUT, useNativeDriver: asli }),
+          Animated.timing(ajak, { toValue: 0, duration: 420, easing: Easing.inOut(Easing.quad), useNativeDriver: asli }),
+          Animated.delay(350),
+        ]);
+        Animated.sequence([
+          Animated.timing(kembang, { toValue: 1, duration: 320, easing: EASE_OUT, useNativeDriver: asli }),
+          ...(perluAjak ? [Animated.delay(450), satuAjak, satuAjak] : []),
+        ]).start();
+      }
     };
     if (acuan.current?.measureInWindow)
       acuan.current.measureInWindow((x, y, lebar) => {
@@ -363,6 +391,7 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
       </Pressable>
       {/* Daftar melayang tanpa layar gelap: kartu tetap di tempatnya, lalu bisa digulir naik melewati ring. */}
       <Modal
+        supportedOrientations={[...SEMUA_ORIENTASI]}
         visible={buka}
         transparent
         statusBarTranslucent
@@ -409,7 +438,14 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
             scrollEventThrottle={16}
             onScroll={Animated.event(
               [{ nativeEvent: { contentOffset: { y: gulir } } }],
-              { useNativeDriver: false },
+              {
+                useNativeDriver: false,
+                listener: perluAjak
+                  ? (e: { nativeEvent: { contentOffset: { y: number } } }) => {
+                      if (e.nativeEvent.contentOffset.y > 40) sudahGulir();
+                    }
+                  : undefined,
+              },
             )}
           >
             {/* Ruang kosong di atas kartu pertama (di depan ring): ketuk = tutup. */}
@@ -418,7 +454,14 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
               onPress={tutup}
               accessible={false}
             />
-            <View style={{ marginLeft: kiriKolom, width: lebarKolom, gap: 8 }}>
+            <Animated.View
+              style={{
+                marginLeft: kiriKolom,
+                width: lebarKolom,
+                gap: 8,
+                transform: [{ translateY: ajak.interpolate({ inputRange: [0, 1], outputRange: [0, -34] }) }],
+              }}
+            >
               {/* Tempat tombol ✕ (tombolnya sendiri melayang di atas, lihat di bawah). */}
               <View style={gaya.barisX} />
               {daftar.map((b, i) => (
@@ -451,8 +494,26 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
                   <Text style={gaya.tombolSetahunTeks}>{tr("Lihat Rahinan setahun")} ›</Text>
                 </Pressable>
               </Animated.View>
-            </View>
+            </Animated.View>
           </Animated.ScrollView>
+          {/* Titik jari kuning bergerak naik di atas kartu: mengajak menggulir daftar ke atas (sampai pernah digulir). */}
+          {perluAjak && t.gerak && (
+            <Animated.View
+              pointerEvents="none"
+              style={[
+                gaya.jari,
+                {
+                  left: kiriKolom + lebarKolom / 2 - 14,
+                  top: Math.min(tinggiBidang - 40, ruangAtas + 32 + 150),
+                  opacity: ajak.interpolate({ inputRange: [0, 0.15, 0.8, 1], outputRange: [0, 0.9, 0.7, 0] }),
+                  transform: [
+                    { translateY: ajak.interpolate({ inputRange: [0, 1], outputRange: [0, -90] }) },
+                    { scale: ajak.interpolate({ inputRange: [0, 0.15, 1], outputRange: [0.7, 1, 0.9] }) },
+                  ],
+                },
+              ]}
+            />
+          )}
           {/* Pita atas pekat setelah tombol menempel: kartu menghilang di bawahnya, tidak bertumpuk dengan "Ciutkan". */}
           <Animated.View
             pointerEvents="none"
@@ -477,7 +538,14 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
               di iPhone/Android tombol tidak melebar jadi "Ciutkan" (di web tidak terlihat karena tanpa native driver). */}
           <Animated.View
             pointerEvents="box-none"
-            style={{ position: "absolute", right: kananKolom, top: 0, opacity: kembang }}
+            style={{
+              position: "absolute",
+              right: kananKolom,
+              top: 0,
+              opacity: kembang,
+              // Ikut terangkat bersama daftar saat ajakan geser ke atas (keduanya native).
+              transform: [{ translateY: ajak.interpolate({ inputRange: [0, 1], outputRange: [0, -34] }) }],
+            }}
           >
           <Animated.View
             style={{
@@ -617,6 +685,19 @@ const buatGaya = (t: Tema) => {
       right: 28,
       fontSize: t.fs(11),
       color: w.amber,
+    },
+    jari: {
+      position: "absolute",
+      width: 28,
+      height: 28,
+      borderRadius: 14,
+      backgroundColor: w.amber,
+      borderWidth: 2,
+      borderColor: "#FFFFFF",
+      shadowColor: "#000",
+      shadowOpacity: 0.3,
+      shadowRadius: 6,
+      shadowOffset: { width: 0, height: 3 },
     },
     barisX: { flexDirection: "row", justifyContent: "flex-end", height: 32 },
     tombolX: {

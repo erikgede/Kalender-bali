@@ -19,6 +19,7 @@ import {
 import { useKalender } from '@/state/kalender';
 import { useMilik, type ItemMilik } from '@/state/milik';
 import { useTema } from '@/tema';
+import { SEMUA_ORIENTASI } from '@/tata-letak';
 import { tr } from '@/bahasa';
 
 /**
@@ -356,6 +357,7 @@ function GerbangIklan({ alasan, tutup }: { alasan: Alasan; tutup: (boleh: boolea
   );
   return (
     <Modal
+      supportedOrientations={[...SEMUA_ORIENTASI]}
       transparent
       animationType="slide"
       onRequestClose={() => {
@@ -428,7 +430,7 @@ function Hadiah({ selesai }: { selesai: () => void }) {
     return () => clearTimeout(w);
   }, [t.gerak, skala, pudar, selesai]);
   return (
-    <Modal transparent animationType="none" onRequestClose={selesai}>
+    <Modal transparent animationType="none" onRequestClose={selesai} supportedOrientations={[...SEMUA_ORIENTASI]}>
       <Pressable onPress={selesai} style={{ flex: 1 }}>
         <Animated.View
           style={{ flex: 1, backgroundColor: '#000d', alignItems: 'center', justifyContent: 'center', padding: 28, opacity: pudar }}

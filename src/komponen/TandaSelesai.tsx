@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Modal, StyleSheet, View } from 'react-native';
 import { useTema } from '@/tema';
 import { tr } from '@/bahasa';
+import { SEMUA_ORIENTASI } from '@/tata-letak';
 import { useBunyi } from '@/suara';
 
 /** Lama tanda selesai tampil sebelum layar kembali (ms). */
@@ -63,7 +64,7 @@ export function TandaSelesai({ tampil, teks }: { tampil: boolean; teks: string }
   const percikOpa = v.percik.interpolate({ inputRange: [0, 0.4, 1], outputRange: [0, 1, 0] });
   const percikJauh = v.percik.interpolate({ inputRange: [0, 1], outputRange: [46, 60] });
   return (
-    <Modal transparent visible animationType="none" statusBarTranslucent>
+    <Modal transparent visible animationType="none" statusBarTranslucent supportedOrientations={[...SEMUA_ORIENTASI]}>
       <Animated.View style={[gaya.latar, { opacity: v.latar }]} accessibilityLiveRegion="polite" accessible accessibilityLabel={tr(teks)}>
         <View style={gaya.kotak}>
           {Array.from({ length: 8 }, (_, i) => (

@@ -9,7 +9,7 @@ import { useGaya, useTema, type Tema } from '@/tema';
 import { IkonBulan, IkonCari, IkonHariIni, IkonPengaturan } from './Ikon';
 import { tr } from '@/bahasa';
 import { usePengaturan } from '@/state/pengaturan';
-import { DenyutTab, GelembungKalender } from './PetunjukKalender';
+import { DenyutTab } from './PetunjukKalender';
 
 const KUNCI_PETUNJUK = 'kb-hint-kalender';
 
@@ -131,8 +131,6 @@ export function Dock() {
           );
         })}
       </View>
-      {/* Dirender SETELAH dock (+ zIndex) supaya gelembung di atas dock, bukan tertutup dock (temuan iPhone 16 Des). */}
-      {tampilPetunjuk && <GelembungKalender />}
     </View>
   );
 }
