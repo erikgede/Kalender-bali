@@ -16,14 +16,12 @@ on:
         type: boolean
         default: false
       runner:
-        description: Server Mac GitHub (ganti kalau build lama menunggu / "not acquired")
+        description: Server Mac GitHub (Expo SDK 58 butuh Xcode 26.4+, hanya ada di macOS 26 arm64)
         type: choice
-        default: macos-15-intel
+        default: macos-26
         options:
-          - macos-15-intel
-          - macos-latest
           - macos-26
-          - macos-15
+          - macos-latest
 
 permissions:
   contents: read
@@ -34,7 +32,7 @@ concurrency:
 
 jobs:
   ios:
-    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
+    runs-on: ${{ inputs.runner || 'macos-26' }}
     timeout-minutes: 120
     env:
       EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
@@ -94,6 +92,11 @@ jobs:
           # Pilih Xcode stabil tertinggi yang terpasang di runner.
           XC=$(ls -d /Applications/Xcode_[0-9]*.app | grep -viE 'beta|rc' | sed -E 's#.*/Xcode_([0-9.]+)\.app#\1#' | sort -t. -k1,1n -k2,2n -k3,3n | tail -1)
           sudo xcode-select -s "/Applications/Xcode_${XC}.app"
+          # Expo SDK 58 butuh Xcode 26.4+ (docs.expo.dev/versions/v58.0.0). Gagal cepat kalau runner tak punya.
+          if [ "$(printf '%s\n' 26.4 "$XC" | sort -t. -k1,1n -k2,2n -k3,3n | head -1)" != "26.4" ]; then
+            echo "::error::Xcode tertinggi di server ini ${XC}; Expo SDK 58 butuh 26.4+. Pilih server macos-26."
+            exit 1
+          fi
           xcodebuild -version 2>&1 | tee -a "$RUNNER_TEMP/log.txt"
 
       - uses: expo/expo-github-action@v8
