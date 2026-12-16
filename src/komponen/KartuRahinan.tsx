@@ -171,6 +171,23 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
       batal = true;
     };
   }, [petunjukUlang]);
+  // HP diputar saat daftar terbuka (temuan 16 Des, iOS & Android): posisi kartu yang diukur sebelum diputar sudah
+  // basi, jadi kartu jatuh di luar layar dan ✕ naik ke atas. Ukur ulang setelah tata letak baru selesai.
+  const ukurUlang = () => {
+    acuan.current?.measureInWindow?.((x, y, lebar) => {
+      if (Number.isFinite(y) && lebar > 0) setPosisi({ x, y, w: lebar });
+    });
+  };
+  useEffect(() => {
+    if (!buka) return;
+    const a = setTimeout(ukurUlang, 60);
+    const b = setTimeout(ukurUlang, 400); // sesudah pudar putar (~0,24 dtk) & animasi rotasi OS
+    return () => {
+      clearTimeout(a);
+      clearTimeout(b);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lebarLayar, tinggiLayar]);
   const sudahGulir = () => {
     if (!perluAjak) return;
     setPerluAjak(false);
@@ -364,6 +381,7 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
       <Pressable
         ref={acuan}
         onPress={bukaDaftar}
+        onLayout={buka ? ukurUlang : undefined}
         accessibilityRole="button"
         accessibilityLabel={`${judul}: ${isi[0].nama}${isi[0].libur ? ` (${tr(isi[0].libur)})` : ""}. ${tr("Ketuk untuk membuka daftar rahinan")}`}
         style={({ pressed }) => [
