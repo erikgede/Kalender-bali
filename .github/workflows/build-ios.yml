@@ -172,7 +172,7 @@ jobs:
           perl -pe 's/\e\[[0-9;?]*[A-Za-z]//g; s/\r//g' "$f" > "$RUNNER_TEMP/bersih.txt"
           {
             echo '--- baris berisi error/gagal ---'
-            grep -inE 'error|fail|✖|not found|denied|invalid|missing|exception' "$RUNNER_TEMP/bersih.txt" | grep -v 'Failed to (save|restore)' | tail -n 40 || true
+            grep -inE 'error|fail|✖|not found|denied|invalid|missing|exception' "$RUNNER_TEMP/bersih.txt" | grep -vE 'Failed to (save|restore)' | tail -n 40 || true
             echo '--- 30 baris terakhir ---'
             tail -n 30 "$RUNNER_TEMP/bersih.txt"
           } > "$RUNNER_TEMP/ekor.txt"
