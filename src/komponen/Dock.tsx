@@ -97,7 +97,6 @@ export function Dock() {
 
   return (
     <View style={[gaya.luar, { paddingBottom: Math.max(bawah, mendatar ? 4 : 10) }]}>
-      {tampilPetunjuk && <GelembungKalender />}
       <View style={[gaya.dock, mendatar && gaya.dockMendatar]} accessibilityRole="tablist">
         {TAB.map((tab) => {
           const aktif = aktifKunci === tab.k;
@@ -134,6 +133,8 @@ export function Dock() {
           );
         })}
       </View>
+      {/* Dirender SETELAH dock (+ zIndex) supaya gelembung di atas dock, bukan tertutup dock (temuan iPhone 16 Des). */}
+      {tampilPetunjuk && <GelembungKalender />}
     </View>
   );
 }

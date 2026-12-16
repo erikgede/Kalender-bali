@@ -37,9 +37,12 @@ const RUANG_PENANGGAL = 34;
 const LAMA_PETUNJUK = 1500;
 /** Panah ‹ › di dalam lingkaran tengah, tepat di samping angka tanggal (usulan pemilik 8 Des). */
 /** Isi tengah ring (hari, tanggal, bulan-tahun, titik, panah) diperbesar sebanding ring yang ditipiskan (15 Des):
- *  tepi dalam ring r69 -> r98, isi tengah x1,36 (sisakan ruang napas). */
-const F = 1.36;
-const JARAK_PANAH = 52 * F;
+ *  tepi dalam ring r69 -> r98, isi tengah x1,36. 16 Des: diturunkan ke x1,18 karena di iPhone (SF Pro) hari,
+ *  tanggal dan "Des 2026" kebesaran dan menyentuh ring merah (temuan pemilik di TestFlight). */
+const F = 1.18;
+/** Pusat panah dari pusat ring (satuan bidang). 16 Des: digeser dari 70,7 ke 86 karena di iPhone angka tanggal
+ *  (SF Pro) lebih lebar dan panah nyaris menempel; panah kini di antara angka dan tepi dalam ring (r98). */
+const JARAK_PANAH = 86;
 /** Kunci lama dipertahankan: hitungan ketukan ring untuk menyembunyikan petunjuk (sama dengan demo). */
 const KUNCI_KETUK = 'kb-hint-tahan';
 const EMPAT_BELAS_HARI = 14 * 864e5;
@@ -275,13 +278,17 @@ export default function Beranda() {
               gaya.tengah,
               {
                 left: (BIDANG.cx - 60 * F) * s,
-                top: (BIDANG.cy - 55 * F) * s,
+                top: (BIDANG.cy - 62 * F) * s,
                 width: 120 * F * s,
-                height: 110 * F * s,
+                height: 124 * F * s,
               },
             ]}
           >
-            <Text style={[gaya.kecil, { fontSize: 15 * F * s }]}>{namaHari(hariDalamMinggu(tanggal))}</Text>
+            {/* Penyeimbang setinggi baris titik di bawah, supaya angka tanggal tetap tepat di pusat ring. */}
+            <View style={{ height: 13 * F * s }} />
+            <Text style={[gaya.kecil, { fontSize: 15 * F * s, lineHeight: 18 * F * s }]}>
+              {namaHari(hariDalamMinggu(tanggal))}
+            </Text>
             <View>
               <Text
                 style={[
@@ -307,12 +314,14 @@ export default function Beranda() {
                 />
               )}
             </View>
-            <Text style={[gaya.kecil, { fontSize: 15 * F * s }]}>
+            <Text style={[gaya.kecil, { fontSize: 15 * F * s, lineHeight: 18 * F * s }]}>
               {namaBulanPendek(tanggal.bulan - 1)} {tanggal.tahun}
             </Text>
             {/* Titik rahinan/libur tampil di 3 DAN 10 ring (dulu disembunyikan di 10 ring saat kotak Ekawara/Dasawara
                 masih di tengah; kotak itu sudah pindah ke sekeliling ring). */}
-            <View style={[gaya.titikBaris, { gap: 7 * F * s, bottom: -5 * s }]}>
+            {/* 16 Des: baris titik ikut alur (bukan absolute di dasar kotak) dan tinggi baris teks dipatok, karena di
+                iPhone teks lebih tinggi daripada di web sehingga titik dulu menimpa "2026". Tinggi tetap 13 walau tanpa titik. */}
+            <View style={[gaya.titikBaris, { gap: 7 * F * s, height: 13 * F * s, paddingTop: 5 * F * s }]}>
               <BarisTitik hari={h} ukuran={8 * F * s} jarak={7 * F * s} />
             </View>
           </View>
@@ -466,8 +475,7 @@ const buatGaya = (t: Tema) => {
     titikBaris: {
       flexDirection: 'row',
       justifyContent: 'center',
-      position: 'absolute',
-      bottom: -6,
+      alignItems: 'flex-start',
     },
     panah: {
       position: 'absolute',
