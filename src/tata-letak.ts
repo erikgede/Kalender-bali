@@ -37,3 +37,9 @@ export function useMendatar() {
   return useTataLetak().mendatar;
 }
 
+
+/**
+ * Untuk <Modal supportedOrientations>: di iOS Modal bawaannya HANYA tegak, jadi membuka kartu rahinan / modal lain
+ * saat HP mendatar memutar layar kembali ke tegak (temuan uji 16 Des). Semua orientasi diizinkan.
+ */
+export const SEMUA_ORIENTASI = ['portrait', 'portrait-upside-down', 'landscape', 'landscape-left', 'landscape-right'] as const;

@@ -157,13 +157,25 @@ export default function TriSandya() {
 
       <JudulBagian>Panjang</JudulBagian>
       <Segmen pilihan={['Gayatri saja', 'Lengkap'] as const} nilai={s.panjang} ubah={(panjang) => ubah({ panjang })} />
-      <Text style={g.ket}>
-        {tr(
-          s.panjang === 'Lengkap'
-            ? 'Suara notifikasi hanya singkat (di iPhone paling lama 30 detik, dan berhenti bila HP disentuh). Bila aplikasi sedang terbuka, Puja Tri Sandya lengkap langsung diputar sampai habis; bila tidak, ketuk notifikasi untuk memutarnya.'
-            : 'Notifikasi memutar bait Gayatri (di iPhone 30 detik pertama). Bila aplikasi sedang terbuka, bait Gayatri diputar utuh; bila tidak, ketuk notifikasi untuk memutarnya utuh.',
-        )}
-      </Text>
+      {/* Keterangan dibagi dua keadaan: pemilik mengira layar terkunci & terbuka sama-sama memutar sesuai pilihan (16 Des). */}
+      <View style={g.keadaan}>
+        <Text style={g.ket}>
+          <Text style={g.ketJudul}>{tr('HP terkunci / aplikasi tertutup:')}</Text>{' '}
+          {tr(
+            s.panjang === 'Lengkap'
+              ? 'notifikasi hanya berbunyi beberapa detik. Ketuk notifikasi untuk membuka Kalender Bali, lalu Puja Tri Sandya lengkap diputar sampai habis.'
+              : 'notifikasi hanya berbunyi beberapa detik. Ketuk notifikasi untuk membuka Kalender Bali, lalu bait Gayatri diputar sampai habis.',
+          )}
+        </Text>
+        <Text style={g.ket}>
+          <Text style={g.ketJudul}>{tr('Kalender Bali sedang terbuka:')}</Text>{' '}
+          {tr(
+            s.panjang === 'Lengkap'
+              ? 'Puja Tri Sandya lengkap langsung diputar sampai habis.'
+              : 'bait Gayatri langsung diputar sampai habis.',
+          )}
+        </Text>
+      </View>
 
       <JudulBagian>Suara notifikasi</JudulBagian>
       <Kelompok>
@@ -186,7 +198,7 @@ export default function TriSandya() {
       </Kelompok>
       <Catatan>
         {jadwalTersedia
-          ? 'Volume notifikasi mengikuti volume HP. Di iPhone, suara notifikasi paling lama 30 detik; pilih Lengkap untuk memutar sampai habis di aplikasi.'
+          ? 'Volume notifikasi mengikuti volume HP. Batas bunyi notifikasi diatur Android dan iPhone, bukan oleh Kalender Bali.'
           : 'Pilihan ini sudah disimpan. Alarm akan berbunyi setelah aplikasi dipasang dari Play Store/App Store (versi web ini hanya bisa memutar di halaman).'}
       </Catatan>
     </LayarFitur>
@@ -245,6 +257,8 @@ const buatGaya = (t: Tema) => {
     },
     tombolKecilTeks: { color: w.amber, fontSize: 20, fontWeight: '600', lineHeight: 22 },
     ket: { color: w.abu, fontSize: t.fs(12.5), marginTop: 6, marginLeft: 4 },
+    ketJudul: { color: w.fg, fontWeight: '600' },
+    keadaan: { gap: 2 },
     redup: { color: w.abu, fontSize: t.fs(14) },
   });
 };
