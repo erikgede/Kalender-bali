@@ -12,4 +12,7 @@ export async function aturJadwalSandya(_s: PengaturanSandya): Promise<void> {}
 export function pantauKetukan(_buka: (putar: boolean) => void): () => void {
   return () => {};
 }
+export function pantauBerbunyiDiDepan(_f: () => void): () => void {
+  return () => {};
+}
 export const jadwalTersedia = false;

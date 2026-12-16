@@ -1,8 +1,11 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   Animated,
   Easing,
+  InputAccessoryView,
+  Keyboard,
   PanResponder,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -324,6 +327,32 @@ export function Tombol({
   );
 }
 
+/**
+ * iPhone: papan ketik angka tidak punya tombol Selesai/Return. Bilah kecil di atasnya memberi tombol "Selesai".
+ * Android & web: papan ketik sudah punya tombol sendiri, bilah ini tidak tampil.
+ */
+function BilahSelesai({ id }: { id: string }) {
+  const t = useTema();
+  if (Platform.OS !== 'ios') return null;
+  return (
+    <InputAccessoryView nativeID={id}>
+      <View
+        style={{
+          flexDirection: 'row',
+          justifyContent: 'flex-end',
+          backgroundColor: t.w.kartu,
+          borderTopWidth: StyleSheet.hairlineWidth,
+          borderTopColor: t.w.garis2,
+        }}
+      >
+        <Pressable onPress={() => Keyboard.dismiss()} accessibilityRole="button" hitSlop={8} style={{ paddingHorizontal: 18, paddingVertical: 10 }}>
+          <Text style={{ color: t.w.amber, fontSize: 16, fontWeight: '600' }}>{tr('Selesai')}</Text>
+        </Pressable>
+      </View>
+    </InputAccessoryView>
+  );
+}
+
 /** Kolom isian bergaya baris (label kiri, isi kanan). */
 export function IsianTeks({
   label,
@@ -343,19 +372,29 @@ export function IsianTeks({
 }) {
   const g = useGaya(gayaUi);
   const t = useTema();
+  const id = useId();
   return (
     <View style={[g.baris, !akhir && g.barisGaris]}>
       <Text style={[g.barisJudul, { flexShrink: 0 }]}>{tr(label)}</Text>
       <TextInput
         value={nilai}
-        onChangeText={ubah}
+        onChangeText={(s) => {
+          ubah(s);
+          // Tahun lengkap 4 digit: papan ketik tertutup sendiri.
+          if (angka && s.replace(/\D/g, '').length === 4) Keyboard.dismiss();
+        }}
         placeholder={contoh ? tr(contoh) : undefined}
         placeholderTextColor={t.w.abuGelap}
         accessibilityLabel={tr(label)}
         style={g.isian}
         keyboardType={angka ? 'number-pad' : undefined}
         maxLength={angka ? 4 : undefined}
+        // Tombol Selesai di papan ketik menutup papan ketik.
+        returnKeyType="done"
+        submitBehavior="blurAndSubmit"
+        inputAccessoryViewID={angka ? id : undefined}
       />
+      {angka && <BilahSelesai id={id} />}
     </View>
   );
 }
@@ -374,6 +413,7 @@ export function IsianTanggal({
 }) {
   const g = useGaya(gayaUi);
   const t = useTema();
+  const id = useId();
   const keTeks = (x: Tanggal | null) =>
     x ? `${String(x.hari).padStart(2, '0')}/${String(x.bulan).padStart(2, '0')}/${x.tahun}` : '';
   const [teks, setTeks] = useState(keTeks(nilai));
@@ -400,7 +440,10 @@ export function IsianTanggal({
                 : d;
           setTeks(f);
           const tgl = d.length === 8 ? dariKunci(`${d.slice(4)}-${d.slice(2, 4)}-${d.slice(0, 2)}`) : null;
-          ubah(tgl && tgl.tahun >= 1900 && tgl.tahun <= 2100 ? tgl : null);
+          const sah = tgl && tgl.tahun >= 1900 && tgl.tahun <= 2100 ? tgl : null;
+          ubah(sah);
+          // Tanggal lengkap & sah: papan ketik tertutup sendiri, hasil dan tombol Simpan langsung terlihat.
+          if (sah) Keyboard.dismiss();
         }}
         placeholder={tr('hh/bb/tttt')}
         placeholderTextColor={t.w.abuGelap}
@@ -408,7 +451,10 @@ export function IsianTanggal({
         maxLength={10}
         accessibilityLabel={tr('{label}, format hari bulan tahun', { label: tr(label) })}
         style={[g.isian, salah && { color: t.w.tilem }]}
+        returnKeyType="done"
+        inputAccessoryViewID={id}
       />
+      <BilahSelesai id={id} />
     </View>
   );
 }

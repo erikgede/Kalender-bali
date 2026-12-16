@@ -47,6 +47,9 @@ export function KolomRoller({
   const tujuan = useRef<number | null>(null); // baris yang sedang dituju oleh gulir dari kode
   const diam = useRef<ReturnType<typeof setTimeout> | null>(null);
   const siap = useRef(false);
+  // Baris terakhir yang sudah berbunyi klik. Klik berbunyi tiap kali baris tengah berganti,
+  // baik digulir jari maupun diputar sendiri oleh app (mis. pancawara menyesuaikan wuku).
+  const barisBunyi = useRef(target);
 
   // Nilai berubah dari luar (mis. ketuk kemungkinan, atau pilihan lain dikosongkan): putar ke sana.
   useEffect(() => {
@@ -61,9 +64,16 @@ export function KolomRoller({
     if (tengah === target && tujuan.current === null) return;
     tuju(target);
     setTengah(target);
-    // Roller ikut berputar sendiri (mis. pancawara menyesuaikan wuku): bunyi klik juga, sekali.
-    bunyi('klik');
+    // Roller ikut berputar sendiri (mis. pancawara menyesuaikan wuku): klik tiap baris yang dilewati (onScroll),
+    // seperti roller yang diputar jari. Cadangan: bila tak ada kejadian gulir, klik sekali.
+    const cadangan = setTimeout(() => {
+      if (barisBunyi.current !== target) {
+        barisBunyi.current = target;
+        bunyi('klik');
+      }
+    }, 260);
     gulir.current?.scrollTo({ y: target * TINGGI_BARIS, animated: true });
+    return () => clearTimeout(cadangan);
   }, [target]);
 
   useEffect(() => {
@@ -88,10 +98,10 @@ export function KolomRoller({
 
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const i = Math.min(baris.length - 1, Math.max(0, Math.round(e.nativeEvent.contentOffset.y / TINGGI_BARIS)));
-    if (i !== tengah) {
-      setTengah(i);
-      // Klik halus tiap pindah baris saat digulir pengguna (bukan saat diputar oleh app).
-      if (tujuan.current === null) bunyi('klik');
+    if (i !== tengah) setTengah(i);
+    if (i !== barisBunyi.current) {
+      barisBunyi.current = i;
+      if (siap.current) bunyi('klik');
     }
     if (diam.current) clearTimeout(diam.current);
     diam.current = setTimeout(() => {
@@ -107,6 +117,8 @@ export function KolomRoller({
   const pilihBaris = (i: number) => {
     if (i === tengah) return;
     tuju(i);
+    // Klik langsung saat diketuk; baris yang dilewati menuju ke sana ikut berbunyi lewat onScroll.
+    barisBunyi.current = i;
     bunyi('klik');
     setTengah(i);
     gulir.current?.scrollTo({ y: i * TINGGI_BARIS, animated: true });
