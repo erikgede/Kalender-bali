@@ -30,6 +30,8 @@ export interface Pengaturan {
   animasi: boolean;
   /** Efek suara pendek (klik roller, centang tersimpan). */
   efekSuara: boolean;
+  /** Getar halus (roller wewaran, tumpukan kartu mengembang). */
+  getarHalus: boolean;
   /** Titik kuning rahinan di bawah tanggal pada mode bulan. */
   indikatorRahinan: boolean;
   /** Titik merah (dan angka merah) libur nasional & cuti bersama pada mode bulan. */
@@ -50,6 +52,7 @@ export const BAWAAN: Pengaturan = {
   huruf: 'A',
   animasi: true,
   efekSuara: true,
+  getarHalus: true,
   indikatorRahinan: true,
   indikatorLibur: true,
   ejaan: 'Kliwon',

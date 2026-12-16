@@ -1,9 +1,12 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   useWindowDimensions,
+  Animated,
+  type HostInstance,
+  Easing,
   Modal,
+  Platform,
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   View,
@@ -15,6 +18,8 @@ import { useEja, usePengaturan } from "@/state/pengaturan";
 import { useKalender } from "@/state/kalender";
 import { IkonLonceng } from "./Ikon";
 import { RuangSponsor } from "./RuangSponsor";
+import { TINGGI_ATAS } from "./BilahAtas";
+import { useGetar } from "@/getar";
 import { kunciPenjelasan } from "@/penjelasan/isi";
 import { TINGGI_DOCK_MENDATAR, useTataLetak } from "@/tata-letak";
 import { bahasaAktif, namaBulanPendek, namaHari, tr } from "@/bahasa";
@@ -78,20 +83,78 @@ interface Props {
   lihatRing?: boolean;
 }
 
-/** Kartu rahinan di bawah ring: rahinan hari itu, atau rahinan berikutnya dalam 60 hari. */
+/** Jumlah kartu di daftar yang dibuka: 25 rahinan/libur + sponsor di urutan 2 dan urutan terakhir. */
+export const MAKS_KARTU = 27;
+const MAKS_ACARA = MAKS_KARTU - 2;
+/** Kira-kira tinggi kartu + jarak, untuk animasi lapisan yang mengembang. */
+const TINGGI_LAPIS = 86;
+const EASE_OUT = Easing.bezier(0.2, 0.8, 0.2, 1);
+
+type Butir =
+  | { jenis: "acara"; x: Acara; j: number; kapan: string }
+  | { jenis: "sponsor"; kunci: string };
+
+/**
+ * Daftar kartu (maks 27): rahinan/libur mulai hari itu (atau yang berikutnya), sponsor di urutan 2 dan terakhir.
+ * Ruang sponsor tetap ada walau kosong, supaya jumlah kartu & tata letak tidak berubah.
+ */
+export function daftarKartu(
+  hari: HariBali,
+  awal: { isi: Acara[]; k: number; kapan: string },
+  indikatorLibur: boolean,
+): Butir[] {
+  if (!awal.isi.length) return [];
+  const acara: Butir[] = awal.isi
+    .slice(0, MAKS_ACARA)
+    .map((x) => ({ jenis: "acara", x, j: awal.k, kapan: awal.kapan }));
+  for (let j = awal.k + 1; acara.length < MAKS_ACARA && j <= awal.k + 400; j++) {
+    const h = hitungHari(tambahHari(hari.tanggal as Tanggal, j));
+    const a = acaraHari(h, indikatorLibur, `${labelTanggal(h)} · ${h.wewaran[6]} ${h.wewaran[4]}`);
+    const kapan = j === 1 ? tr("Besok") : tr("{n} hari lagi", { n: j });
+    for (const x of a) {
+      if (acara.length >= MAKS_ACARA) break;
+      acara.push({ jenis: "acara", x, j, kapan });
+    }
+  }
+  return [acara[0], { jenis: "sponsor", kunci: "s1" }, ...acara.slice(1), { jenis: "sponsor", kunci: "s2" }];
+}
+
+/**
+ * Kartu rahinan di bawah ring, melayang seperti notifikasi iOS.
+ * Tertutup: satu kartu + 2 lapis tipis. Ketuk: tumpukan mengembang di tempat (rahinan, sponsor, rahinan berikutnya),
+ * lalu bisa digulir ke atas melewati ring (ring memudar) sampai 27 kartu. Tombol ✕ kuning / ketuk ring = tutup.
+ * Aturannya sama di HP tegak, HP mendatar, dan web lebar.
+ */
 export function KartuRahinan({ hari, geser, lihatRing }: Props) {
   const [buka, setBuka] = useState(false);
+  const [posisi, setPosisi] = useState<{ x: number; y: number; w: number } | null>(null);
   const t = useTema();
   const w = t.w;
   const gaya = useGaya(buatGaya);
   const eja = useEja();
   const bhs = bahasaAktif();
-  const bawah = useSafeAreaInsets().bottom;
-  const { mendatar, kiri, tepiKanan } = useTataLetak();
-  const tinggiLayar = useWindowDimensions().height;
-  const terbukaLangsung = mendatar && tinggiLayar >= 600;
+  const sisi = useSafeAreaInsets();
+  const bawah = sisi.bottom;
+  const { mendatar, kiri } = useTataLetak();
+  const { width: lebarLayar, height: tinggiLayar } = useWindowDimensions();
   const { indikatorLibur } = usePengaturan();
-  const { setLembar } = useKalender();
+  const { setLembar, bukaFitur } = useKalender();
+  const acuan = useRef<HostInstance>(null);
+  const kembang = useRef(new Animated.Value(0)).current;
+  const gulir = useRef(new Animated.Value(0)).current;
+  const getar = useGetar();
+  // Tombol ✕ dua langkah: ketuk sekali = berubah jadi "Ciutkan", ketuk lagi = daftar ciut.
+  // Kembali jadi ✕ sendiri setelah 3 detik.
+  const [yakin, setYakin] = useState(false);
+  useEffect(() => {
+    if (!yakin) return;
+    const id = setTimeout(() => setYakin(false), 3000);
+    return () => clearTimeout(id);
+  }, [yakin]);
+  useEffect(() => {
+    if (!buka) setYakin(false);
+  }, [buka]);
+
   const { judul, kapan, isi, k } = useMemo(() => {
     const ini = acaraHari(
       hari,
@@ -132,27 +195,36 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
     return { judul: "", kapan: "", isi: [] as Acara[], k: 0 };
   }, [hari, geser, bhs, indikatorLibur]);
 
-  // Rahinan/libur berikutnya sesudah hari di atas (untuk daftar yang dibuka).
-  const lanjut = useMemo(() => {
-    if (!isi.length) return null;
-    for (let j = k + 1; j <= k + 60; j++) {
-      const x = hitungHari(tambahHari(hari.tanggal as Tanggal, j));
-      const a = acaraHari(
-        x,
-        indikatorLibur,
-        `${labelTanggal(x)} · ${x.wewaran[6]} ${x.wewaran[4]}`,
-      );
-      if (a.length)
-        return {
-          j,
-          kapan: j === 1 ? tr("Besok") : tr("{n} hari lagi", { n: j }),
-          isi: a,
-        };
-    }
-    return null;
-  }, [hari, isi, k, bhs, indikatorLibur]);
+  // Daftar lengkap hanya dihitung saat dibuka (hemat saat ganti hari).
+  const daftar = useMemo(
+    () => (buka ? daftarKartu(hari, { isi, k, kapan }, indikatorLibur) : []),
+    [buka, hari, isi, k, kapan, indikatorLibur],
+  );
 
   if (!isi.length) return null;
+
+  const tutup = () => setBuka(false);
+  const bukaDaftar = () => {
+    const mulai = () => {
+      kembang.setValue(t.gerak ? 0 : 1);
+      gulir.setValue(0);
+      setBuka(true);
+      getar("ketuk");
+      if (t.gerak)
+        Animated.timing(kembang, {
+          toValue: 1,
+          duration: 320,
+          easing: EASE_OUT,
+          useNativeDriver: Platform.OS !== "web",
+        }).start();
+    };
+    if (acuan.current?.measureInWindow)
+      acuan.current.measureInWindow((x, y, lebar) => {
+        setPosisi(Number.isFinite(y) && lebar > 0 ? { x, y, w: lebar } : null);
+        mulai();
+      });
+    else mulai();
+  };
   const bukaLembar = (x: Acara, j: number) => {
     setBuka(false);
     setLembar({
@@ -163,13 +235,8 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
       lihatRing,
     });
   };
-  const lain = isi.length - 1 + (lanjut?.isi.length ?? 0);
 
-  const kartu = (
-    x: (typeof isi)[number],
-    bayang?: boolean,
-    kapanLain?: string,
-  ) => (
+  const kartu = (x: Acara, kapanIni: string, bayang?: boolean) => (
     <View style={[gaya.kartu, bayang && gaya.bayang]}>
       <View style={gaya.kepala}>
         <View
@@ -190,7 +257,7 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
             <Text style={gaya.tagLiburTeks}>{tr(x.libur)}</Text>
           </View>
         )}
-        <Text style={gaya.kapan}>{kapanLain ?? kapan}</Text>
+        <Text style={gaya.kapan}>{kapanIni}</Text>
       </View>
       <Text style={gaya.judul}>
         {x.jenis === "libur" ? tr(x.nama) : eja(x.nama)}
@@ -199,57 +266,60 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
     </View>
   );
 
-  const daftar = (
-    <>
-            {isi.map((x, i) => (
-              <View key={x.nama} style={{ gap: 8 }}>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityHint={tr("Buka penjelasan singkat")}
-                  onPress={() => bukaLembar(x, k)}
-                >
-                  {kartu(x)}
-                </Pressable>
-                {i === 0 && <RuangSponsor />}
-              </View>
-            ))}
-            {lanjut?.isi.map((x) => (
-              <Pressable
-                key={`l-${x.nama}`}
-                accessibilityRole="button"
-                accessibilityHint={tr("Buka penjelasan singkat")}
-                onPress={() => bukaLembar(x, lanjut.j)}
-              >
-                {kartu(x, false, lanjut.kapan)}
-              </Pressable>
-            ))}
-    </>
-  );
+  // Bidang daftar: di bawah bilah atas, di atas dock. Mendatar: kolom kanan saja (ring kiri tidak tertutup).
+  const atasBidang = sisi.top + TINGGI_ATAS;
+  const bawahBidang = mendatar ? bawah + TINGGI_DOCK_MENDATAR + 6 : bawah + 96;
+  const kiriBidang = mendatar ? kiri : 0;
+  const tinggiBidang = Math.max(200, tinggiLayar - atasBidang - bawahBidang);
+  // Kolom kartu = tepat di posisi kartu tertutup (tanpa padding 16 di kiri-kanan tumpukan).
+  const lebarKolom = posisi ? posisi.w - 32 : Math.min(528, lebarLayar - kiriBidang - 32);
+  const kiriKolom = posisi ? posisi.x + 16 - kiriBidang : Math.max(16, (lebarLayar - kiriBidang - lebarKolom) / 2);
+  const RUANG_X = 40;
+  const yKartu = posisi ? posisi.y : tinggiLayar - bawahBidang - 100;
+  const ruangAtas = Math.max(0, Math.min(tinggiBidang - 120, yKartu - atasBidang - RUANG_X));
+  const nd = Platform.OS !== "web";
 
-  // Layar lebar & tinggi (web desktop, tablet mendatar): daftar langsung terbuka di kolom kanan.
-  // HP mendatar (pendek) tetap tumpukan tertutup, ketuk untuk membuka.
-  if (terbukaLangsung)
-    return (
-      <View style={[gaya.dialog, gaya.terbuka]}>
-        <View style={gaya.dialogKepala}>
-          <Text style={gaya.dialogJudul}>{judul}</Text>
-        </View>
-        <ScrollView style={{ maxHeight: Math.max(160, tinggiLayar * 0.62) }} contentContainerStyle={{ gap: 8 }}>
-          {daftar}
-        </ScrollView>
-      </View>
-    );
+  // Lapisan 1-3 mengembang dari tumpukan; sisanya muncul memudar sedikit setelahnya.
+  const gerakButir = (i: number) =>
+    i < 3
+      ? {
+          zIndex: 10 - i,
+          transform: [
+            {
+              translateY: kembang.interpolate({
+                inputRange: [0, 1],
+                outputRange: [-(i * TINGGI_LAPIS) + i * 9, 0],
+              }),
+            },
+            {
+              scale: kembang.interpolate({
+                inputRange: [0, 1],
+                outputRange: [1 - i * 0.05, 1],
+              }),
+            },
+          ],
+        }
+      : {
+          opacity: kembang.interpolate({ inputRange: [0, 0.6, 1], outputRange: [0, 0, 1] }),
+          transform: [
+            {
+              translateY: kembang.interpolate({ inputRange: [0, 1], outputRange: [-24, 0] }),
+            },
+          ],
+        };
 
   return (
     <>
       <Pressable
-        onPress={() => setBuka(true)}
+        ref={acuan}
+        onPress={bukaDaftar}
         accessibilityRole="button"
         accessibilityLabel={`${judul}: ${isi[0].nama}${isi[0].libur ? ` (${tr(isi[0].libur)})` : ""}. ${tr("Ketuk untuk membuka daftar rahinan")}`}
         style={({ pressed }) => [
           gaya.tumpuk,
           { paddingBottom: 18 },
           pressed && { opacity: 0.85 },
+          buka && { opacity: 0 },
         ]}
       >
         {/* Selalu 3 lapis: rahinan ini, ruang sponsor, rahinan berikutnya (tampak saat daftar dibuka). */}
@@ -262,60 +332,114 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
             { left: 11, right: 11, bottom: 9, opacity: 0.85 },
           ]}
         />
-        {kartu(isi[0], true)}
-        {lain > 0 && (
-          <Text style={[gaya.lainnya, { bottom: 30 }]}>
-            {tr("+{n} lainnya", { n: lain })}
-          </Text>
-        )}
+        {kartu(isi[0], kapan, true)}
+        {/* Daftar selalu berisi 25 rahinan/libur (dalam ~400 hari selalu tercapai), jadi "+24 lainnya". */}
+        <Text style={[gaya.lainnya, { bottom: 30 }]}>
+          {tr("+{n} lainnya", { n: MAKS_ACARA - 1 })}
+        </Text>
       </Pressable>
-      {/* Daftar rahinan = lapisan melayang di atas dock; tata letak di belakangnya tidak bergeser. */}
+      {/* Daftar melayang tanpa layar gelap: kartu tetap di tempatnya, lalu bisa digulir naik melewati ring. */}
       <Modal
         visible={buka}
         transparent
-        animationType={t.gerak ? "fade" : "none"}
-        onRequestClose={() => setBuka(false)}
+        statusBarTranslucent
+        navigationBarTranslucent
+        animationType="none"
+        onRequestClose={tutup}
       >
-        {/* Mendatar: daftar terbuka di kolom kanan saja; ring di kiri tetap terlihat (tidak diredupkan). */}
         <Pressable
-          style={[gaya.redup, mendatar && { left: kiri }]}
-          onPress={() => setBuka(false)}
+          style={StyleSheet.absoluteFill}
+          onPress={tutup}
           accessibilityLabel={tr("Tutup daftar rahinan")}
         />
-        {mendatar && (
-          <Pressable
-            style={[gaya.redup, { right: undefined, width: kiri, backgroundColor: "transparent" }]}
-            onPress={() => setBuka(false)}
-            accessible={false}
-          />
-        )}
         <View
-          style={[
-            gaya.dialog,
-            mendatar
-              ? { left: kiri + 12, right: tepiKanan, bottom: bawah + TINGGI_DOCK_MENDATAR + 6 }
-              : { bottom: bawah + 104 },
-          ]}
+          style={{
+            position: "absolute",
+            top: atasBidang,
+            left: kiriBidang,
+            right: 0,
+            height: tinggiBidang,
+            overflow: "hidden",
+          }}
           accessibilityViewIsModal
         >
-          <View style={gaya.dialogKepala}>
-            <Text style={gaya.dialogJudul}>{judul}</Text>
-            <Pressable
-              onPress={() => setBuka(false)}
-              style={gaya.ciutkan}
-              accessibilityRole="button"
-            >
-              <Text style={gaya.ciutkanTeks}>{tr("Ciutkan")}</Text>
-            </Pressable>
-          </View>
-          <ScrollView
-            style={{
-              maxHeight: mendatar ? Math.max(120, tinggiLayar - bawah - TINGGI_DOCK_MENDATAR - 80) : 420,
-            }}
-            contentContainerStyle={{ gap: 8 }}
+          {/* Ring di belakang memudar saat daftar digulir naik. */}
+          <Animated.View
+            pointerEvents="none"
+            style={[
+              StyleSheet.absoluteFill,
+              {
+                backgroundColor: w.bg,
+                opacity: gulir.interpolate({
+                  inputRange: [0, Math.max(60, ruangAtas * 0.8)],
+                  outputRange: [0, 0.88],
+                  extrapolate: "clamp",
+                }),
+              },
+            ]}
+          />
+          <Animated.ScrollView
+            style={{ flex: 1 }}
+            contentContainerStyle={{ paddingBottom: 24 }}
+            showsVerticalScrollIndicator={false}
+            scrollEventThrottle={16}
+            onScroll={Animated.event(
+              [{ nativeEvent: { contentOffset: { y: gulir } } }],
+              { useNativeDriver: nd },
+            )}
           >
-            {daftar}
-          </ScrollView>
+            {/* Ruang kosong di atas kartu pertama (di depan ring): ketuk = tutup. */}
+            <Pressable
+              style={{ height: ruangAtas }}
+              onPress={tutup}
+              accessible={false}
+            />
+            <View style={{ marginLeft: kiriKolom, width: lebarKolom, gap: 8 }}>
+              <Animated.View
+                style={[gaya.barisX, { opacity: kembang }]}
+              >
+                <Pressable
+                  onPress={() => (yakin ? tutup() : setYakin(true))}
+                  style={[gaya.tombolX, yakin && gaya.tombolCiutkan]}
+                  hitSlop={10}
+                  accessibilityRole="button"
+                  accessibilityLabel={yakin ? tr("Ciutkan") : tr("Tutup daftar rahinan")}
+                >
+                  <Text style={gaya.tombolXTeks}>{yakin ? tr("Ciutkan") : "✕"}</Text>
+                </Pressable>
+              </Animated.View>
+              {daftar.map((b, i) => (
+                <Animated.View key={b.jenis === "sponsor" ? b.kunci : `${b.j}-${b.x.nama}-${i}`} style={gerakButir(i)}>
+                  {b.jenis === "sponsor" ? (
+                    // Latar pekat: ring di belakang tidak tembus lewat ruang sponsor yang masih kosong.
+                    <View style={{ backgroundColor: w.bg, borderRadius: 18 }}>
+                      <RuangSponsor />
+                    </View>
+                  ) : (
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityHint={tr("Buka penjelasan singkat")}
+                      onPress={() => bukaLembar(b.x, b.j)}
+                    >
+                      {kartu(b.x, b.kapan, true)}
+                    </Pressable>
+                  )}
+                </Animated.View>
+              ))}
+              <Animated.View style={{ opacity: kembang, alignItems: "center", paddingTop: 6 }}>
+                <Pressable
+                  onPress={() => {
+                    setBuka(false);
+                    bukaFitur("/fitur/rahinan", null);
+                  }}
+                  style={gaya.tombolSetahun}
+                  accessibilityRole="button"
+                >
+                  <Text style={gaya.tombolSetahunTeks}>{tr("Lihat Rahinan setahun")} ›</Text>
+                </Pressable>
+              </Animated.View>
+            </View>
+          </Animated.ScrollView>
         </View>
       </Modal>
     </>
@@ -388,44 +512,29 @@ const buatGaya = (t: Tema) => {
       fontSize: t.fs(11),
       color: w.amber,
     },
-    redup: {
-      position: "absolute",
-      top: 0,
-      left: 0,
-      right: 0,
-      bottom: 0,
-      backgroundColor: "rgba(0,0,0,0.5)",
-    },
-    dialog: {
-      position: "absolute",
-      left: 12,
-      right: 12,
-      maxWidth: 560,
-      alignSelf: "center",
-      marginHorizontal: "auto",
-      padding: 10,
-      paddingTop: 12,
-      borderRadius: 24,
-      backgroundColor: w.bg,
-      borderWidth: 1,
-      borderColor: w.garis3,
-    },
-    terbuka: { position: "relative", left: undefined, right: undefined, width: "100%", marginHorizontal: 0 },
-    dialogKepala: {
-      flexDirection: "row",
+    barisX: { flexDirection: "row", justifyContent: "flex-end", height: 32 },
+    tombolX: {
+      minWidth: 30,
+      height: 30,
+      borderRadius: 15,
+      backgroundColor: w.amber,
       alignItems: "center",
-      justifyContent: "space-between",
-      paddingHorizontal: 6,
-      paddingBottom: 6,
-    },
-    dialogJudul: { color: w.fg2, fontSize: t.fs(13), fontWeight: "600" },
-    ciutkan: {
-      height: 28,
-      paddingHorizontal: 12,
-      borderRadius: 99,
-      backgroundColor: w.garis2,
       justifyContent: "center",
+      shadowColor: "#000",
+      shadowOpacity: 0.35,
+      shadowRadius: 6,
+      shadowOffset: { width: 0, height: 3 },
     },
-    ciutkanTeks: { color: w.fg, fontSize: t.fs(12.5) },
+    tombolCiutkan: { paddingHorizontal: 14 },
+    tombolXTeks: { color: w.gelapTeks, fontSize: 15, fontWeight: "800", lineHeight: 18 },
+    tombolSetahun: {
+      paddingHorizontal: 18,
+      paddingVertical: 10,
+      borderRadius: 16,
+      borderWidth: 1,
+      borderColor: w.amber,
+      backgroundColor: w.bg,
+    },
+    tombolSetahunTeks: { color: w.amber, fontSize: t.fs(14), fontWeight: "600" },
   });
 };

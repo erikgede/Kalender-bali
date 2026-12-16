@@ -73,6 +73,11 @@ export function PanelPengaturan({ tutup }: { tutup: () => void }) {
             kanan={<Saklar label="Efek suara" nyala={p.efekSuara} ubah={(efekSuara) => p.ubah({ efekSuara })} />}
           />
           <Baris
+            judul="Getar halus"
+            sub="Roller wewaran dan kartu rahinan"
+            kanan={<Saklar label="Getar halus" nyala={p.getarHalus} ubah={(getarHalus) => p.ubah({ getarHalus })} />}
+          />
+          <Baris
             judul="Tampilkan ulang petunjuk gerakan"
             akhir
             kanan={
