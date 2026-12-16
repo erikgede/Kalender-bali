@@ -162,14 +162,20 @@ jobs:
             fi
           } >> "$GITHUB_STEP_SUMMARY"
 
-      # Saat gagal: 60 baris terakhir log jadi anotasi error, supaya penyebabnya terbaca di ringkasan run
+      # Saat gagal: baris error + 30 baris terakhir log jadi anotasi error, supaya penyebabnya terbaca di ringkasan run
       # (dan lewat API check-runs) tanpa membuka log lengkap.
       - name: Tampilkan penyebab gagal
         if: failure()
         run: |
           f="$RUNNER_TEMP/log.txt"
           [ -f "$f" ] || exit 0
-          tail -n 60 "$f" | perl -pe 's/\e\[[0-9;?]*[A-Za-z]//g; s/\r//g' > "$RUNNER_TEMP/ekor.txt"
+          perl -pe 's/\e\[[0-9;?]*[A-Za-z]//g; s/\r//g' "$f" > "$RUNNER_TEMP/bersih.txt"
+          {
+            echo '--- baris berisi error/gagal ---'
+            grep -inE 'error|fail|✖|not found|denied|invalid|missing|exception' "$RUNNER_TEMP/bersih.txt" | grep -v 'Failed to (save|restore)' | tail -n 40 || true
+            echo '--- 30 baris terakhir ---'
+            tail -n 30 "$RUNNER_TEMP/bersih.txt"
+          } > "$RUNNER_TEMP/ekor.txt"
           pesan=$(sed -e 's/%/%25/g' "$RUNNER_TEMP/ekor.txt" | awk '{printf "%s%%0A", $0}')
           echo "::error title=Log terakhir::${pesan}"
           { echo '### Log terakhir'; echo '```'; cat "$RUNNER_TEMP/ekor.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
