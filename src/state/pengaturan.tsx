@@ -2,10 +2,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { AccessibilityInfo } from 'react-native';
 import { aturBahasa } from '@/bahasa';
-import { BAWAAN, type Pengaturan } from './pengaturan-dasar';
+import { BAWAAN, pindahkanPengaturanLama, type Pengaturan } from './pengaturan-dasar';
 import { rapikanSandya } from '@/sandya/rencana';
 
-export { SEMUA_PENGINGAT, BAWAAN } from './pengaturan-dasar';
+export { SEMUA_PENGINGAT, PENGINGAT_RAHINAN, BAWAAN } from './pengaturan-dasar';
 export type { JenisPengingat, Pengaturan } from './pengaturan-dasar';
 
 interface Nilai extends Pengaturan {
@@ -40,7 +40,7 @@ export function PenyediaPengaturan({ children }: { children: ReactNode }) {
           v &&
           setP((lama) => {
             const simpan = JSON.parse(v);
-            return { ...lama, ...simpan, triSandya: rapikanSandya(simpan.triSandya) };
+            return { ...lama, ...simpan, ...pindahkanPengaturanLama(simpan), triSandya: rapikanSandya(simpan.triSandya) };
           }),
       )
       .catch(() => {})

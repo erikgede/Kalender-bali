@@ -8,8 +8,8 @@ import { tr } from '@/bahasa';
 
 const ITEM: { judul: string; sub: string; ikon: string; warna: 'fg' | 'merah' | 'kuning'; ke: Href }[] = [
   {
-    judul: 'Pengingat rahinan',
-    sub: 'Kajeng Kliwon, Purnama, Galungan, dll.',
+    judul: 'Pengingat',
+    sub: 'Rahinan, otonan, dan libur nasional',
     ikon: PATH.lonceng,
     warna: 'fg',
     ke: '/fitur/pengingat',

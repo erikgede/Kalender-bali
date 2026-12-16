@@ -23,6 +23,9 @@ export const SEMUA_PENGINGAT: JenisPengingat[] = [
   'Otonan dan odalan saya',
 ];
 
+/** Rahinan yang bisa dipilih satu per satu (otonan/odalan punya sakelar kategori sendiri: notifOtonan). */
+export const PENGINGAT_RAHINAN = SEMUA_PENGINGAT.filter((j) => j !== 'Otonan dan odalan saya');
+
 export interface Pengaturan {
   bahasa: Bahasa;
   tema: 'Gelap' | 'Terang';
@@ -37,7 +40,12 @@ export interface Pengaturan {
   /** Titik merah (dan angka merah) libur nasional & cuti bersama pada mode bulan. */
   indikatorLibur: boolean;
   ejaan: 'Kliwon' | 'Keliwon';
+  /** Notifikasi kategori rahinan (jenisnya dipilih di `pengingat`). */
   notifikasi: boolean;
+  /** Notifikasi kategori otonan & piodalan yang disimpan. */
+  notifOtonan: boolean;
+  /** Notifikasi kategori libur nasional & cuti bersama. */
+  notifLibur: boolean;
   pengingat: JenisPengingat[];
   waktuPengingat: 'H-1 18.00' | 'Hari H 06.00' | 'Keduanya';
   /** Penanda kapan petunjuk gestur terakhir diatur ulang. */
@@ -57,9 +65,23 @@ export const BAWAAN: Pengaturan = {
   indikatorLibur: true,
   ejaan: 'Kliwon',
   notifikasi: true,
+  notifOtonan: true,
+  notifLibur: true,
   pengingat: ['Kajeng Kliwon', 'Purnama', 'Tilem', 'Hari raya besar', 'Otonan dan odalan saya'],
   waktuPengingat: 'H-1 18.00',
   petunjukUlang: 0,
   triSandya: SANDYA_BAWAAN,
 };
 
+
+/**
+ * Pengaturan tersimpan dari versi lama: dulu otonan/odalan ikut daftar `pengingat`
+ * dan belum ada sakelar kategori otonan & libur.
+ */
+export function pindahkanPengaturanLama(simpan: Record<string, unknown>): Partial<Pengaturan> {
+  const o: Partial<Pengaturan> = {};
+  if (typeof simpan.notifOtonan !== 'boolean')
+    o.notifOtonan = Array.isArray(simpan.pengingat) ? simpan.pengingat.includes('Otonan dan odalan saya') : BAWAAN.notifOtonan;
+  if (typeof simpan.notifLibur !== 'boolean') o.notifLibur = BAWAAN.notifLibur;
+  return o;
+}

@@ -11,6 +11,7 @@ import { PenyediaPengaturan, usePengaturan } from '@/state/pengaturan';
 import { useTema } from '@/tema';
 import { usePapanKetikWeb } from '@/papan-ketik-web';
 import { SinkronSandya } from '@/sandya/Sinkron';
+import { SinkronPengingat } from '@/pengingat/Sinkron';
 import { LembarRahinan } from '@/komponen/LembarRahinan';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -46,6 +47,7 @@ function Isi() {
       />
       <LembarRahinan />
       <SinkronSandya />
+      <SinkronPengingat />
     </>
   );
 }

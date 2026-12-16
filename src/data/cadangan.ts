@@ -4,7 +4,7 @@
  * nilai yang tidak dikenal diganti nilai bawaan.
  */
 import type { ItemMilik } from '../state/milik';
-import { BAWAAN, SEMUA_PENGINGAT, type Pengaturan } from '../state/pengaturan-dasar';
+import { BAWAAN, SEMUA_PENGINGAT, pindahkanPengaturanLama, type Pengaturan } from '../state/pengaturan-dasar';
 import { rapikanSandya } from '../sandya/rencana';
 
 export const FORMAT_CADANGAN = 'kalender-bali-cadangan';
@@ -72,12 +72,15 @@ export function rapikanPengaturan(v: unknown): Pengaturan {
     indikatorLibur: bool('indikatorLibur'),
     ejaan: salahSatu(o.ejaan, ['Kliwon', 'Keliwon'] as const, b.ejaan),
     notifikasi: bool('notifikasi'),
+    notifOtonan: bool('notifOtonan'),
+    notifLibur: bool('notifLibur'),
     pengingat: Array.isArray(o.pengingat)
       ? SEMUA_PENGINGAT.filter((j) => (o.pengingat as unknown[]).includes(j))
       : [...b.pengingat],
     waktuPengingat: salahSatu(o.waktuPengingat, ['H-1 18.00', 'Hari H 06.00', 'Keduanya'] as const, b.waktuPengingat),
     petunjukUlang: 0,
     triSandya: rapikanSandya(o.triSandya),
+    ...pindahkanPengaturanLama(o),
   };
 }
 

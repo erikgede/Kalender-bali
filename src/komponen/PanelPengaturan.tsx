@@ -8,6 +8,7 @@ import { tr } from '@/bahasa';
 import { SEMUA_SESI, type PengaturanSandya } from '@/sandya/rencana';
 import { Baris, JudulBagian, Kelompok, Lembar, Saklar, Segmen } from './ui';
 import { VERSI } from '@/versi';
+import { SakelarKategori } from '@/pengingat/Kategori';
 
 function ringkasSandya(s: PengaturanSandya) {
   const on = SEMUA_SESI.filter((k) => s[k].nyala).map((k) => s[k].jam);
@@ -85,62 +86,13 @@ export function PanelPengaturan({ tutup }: { tutup: () => void }) {
             chevron
             onPress={() => bukaFitur('/fitur/tri-sandya', 'atur')}
           />
+          <SakelarKategori />
           <Baris
-            judul="Notifikasi rahinan"
-            kanan={<Saklar label="Notifikasi rahinan" nyala={p.notifikasi} ubah={(notifikasi) => p.ubah({ notifikasi })} />}
-          />
-          <Baris
-            judul="Pengingat per rahinan"
+            judul="Pilih rahinan & waktu"
             akhir
             chevron
             kanan={<Text style={{ color: t.w.abu, fontSize: t.fs(14) }}>{tr(p.waktuPengingat)}</Text>}
             onPress={() => bukaFitur('/fitur/pengingat', 'atur')}
-          />
-        </Kelompok>
-
-        <JudulBagian>Tampilan</JudulBagian>
-        <Kelompok>
-          <Baris
-            judul="Bahasa"
-            kanan={
-              <Segmen
-                ringkas
-                pilihan={['id', 'en'] as const}
-                label={(b) => (b === 'id' ? 'Indonesia' : 'English')}
-                nilai={p.bahasa}
-                ubah={(bahasa) => p.ubah({ bahasa })}
-              />
-            }
-          />
-          <Baris
-            judul="Tema"
-            kanan={<Segmen ringkas pilihan={['Gelap', 'Terang'] as const} nilai={p.tema} ubah={(tema) => p.ubah({ tema })} />}
-          />
-          <Baris
-            judul="Ukuran huruf"
-            kanan={<Segmen ringkas pilihan={['A', 'A+', 'A++'] as const} nilai={p.huruf} ubah={(huruf) => p.ubah({ huruf })} />}
-          />
-          <Baris
-            judul="Animasi ring dan jam"
-            sub={p.kurangiGerak ? 'Dimatikan oleh pengaturan "Kurangi gerakan" di HP' : undefined}
-            kanan={<Saklar label="Animasi ring dan jam" nyala={p.animasi} ubah={(animasi) => p.ubah({ animasi })} />}
-          />
-          <Baris
-            judul="Efek suara"
-            sub="Klik roller dan bunyi tersimpan"
-            kanan={<Saklar label="Efek suara" nyala={p.efekSuara} ubah={(efekSuara) => p.ubah({ efekSuara })} />}
-          />
-          <Baris
-            judul="Getar halus"
-            sub="Roller wewaran dan kartu rahinan"
-            kanan={<Saklar label="Getar halus" nyala={p.getarHalus} ubah={(getarHalus) => p.ubah({ getarHalus })} />}
-          />
-          <Baris
-            judul="Tampilkan ulang petunjuk gerakan"
-            akhir
-            kanan={
-              <TombolUlang ulang={() => p.ubah({ petunjukUlang: Date.now() })} />
-            }
           />
         </Kelompok>
 
@@ -173,6 +125,57 @@ export function PanelPengaturan({ tutup }: { tutup: () => void }) {
             akhir
             kanan={
               <Segmen ringkas pilihan={['Kliwon', 'Keliwon'] as const} nilai={p.ejaan} ubah={(ejaan) => p.ubah({ ejaan })} />
+            }
+          />
+        </Kelompok>
+
+        <JudulBagian>Tampilan</JudulBagian>
+        <Kelompok>
+          <Baris
+            judul="Bahasa"
+            kanan={
+              <Segmen
+                ringkas
+                pilihan={['id', 'en'] as const}
+                label={(b) => (b === 'id' ? 'Indonesia' : 'English')}
+                nilai={p.bahasa}
+                ubah={(bahasa) => p.ubah({ bahasa })}
+              />
+            }
+          />
+          <Baris
+            judul="Tema"
+            kanan={<Segmen ringkas pilihan={['Gelap', 'Terang'] as const} nilai={p.tema} ubah={(tema) => p.ubah({ tema })} />}
+          />
+          <Baris
+            judul="Ukuran huruf"
+            akhir
+            kanan={<Segmen ringkas pilihan={['A', 'A+', 'A++'] as const} nilai={p.huruf} ubah={(huruf) => p.ubah({ huruf })} />}
+          />
+        </Kelompok>
+
+        <JudulBagian>Gerak, suara & getar</JudulBagian>
+        <Kelompok>
+          <Baris
+            judul="Animasi ring dan jam"
+            sub={p.kurangiGerak ? 'Dimatikan oleh pengaturan "Kurangi gerakan" di HP' : undefined}
+            kanan={<Saklar label="Animasi ring dan jam" nyala={p.animasi} ubah={(animasi) => p.ubah({ animasi })} />}
+          />
+          <Baris
+            judul="Efek suara"
+            sub="Klik roller dan bunyi tersimpan"
+            kanan={<Saklar label="Efek suara" nyala={p.efekSuara} ubah={(efekSuara) => p.ubah({ efekSuara })} />}
+          />
+          <Baris
+            judul="Getar halus"
+            sub="Roller wewaran dan kartu rahinan"
+            kanan={<Saklar label="Getar halus" nyala={p.getarHalus} ubah={(getarHalus) => p.ubah({ getarHalus })} />}
+          />
+          <Baris
+            judul="Tampilkan ulang petunjuk gerakan"
+            akhir
+            kanan={
+              <TombolUlang ulang={() => p.ubah({ petunjukUlang: Date.now() })} />
             }
           />
         </Kelompok>
