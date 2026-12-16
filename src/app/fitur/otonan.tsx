@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Keyboard, Text, View } from 'react-native';
+import { useLocalSearchParams } from 'expo-router';
 import { BarisTanggal } from '@/komponen/BarisTanggal';
 import { LayarFitur } from '@/komponen/LayarFitur';
-import { OtonanDariWewaran, PilihDasarOtonan } from '@/komponen/PemilihWewaran';
+import { OtonanDariWewaran, PilihDasarOtonan, pilihanDariQuery } from '@/komponen/PemilihWewaran';
 import { Baris, IsianTanggal, IsianTeks, JudulBagian, Kelompok, Tombol } from '@/komponen/ui';
-import { hitungHari, keKunci, tanggalBerikutnya, type Tanggal } from '@/mesin';
+import { dariKunci, hitungHari, keKunci, tanggalBerikutnya, type Tanggal } from '@/mesin';
 import { useKalender } from '@/state/kalender';
 import { useMilik } from '@/state/milik';
 import { KartuLihat, useSlotOrang } from '@/state/premium';
@@ -18,12 +19,15 @@ export default function Otonan() {
   const { daftar, tambah } = useMilik();
   const t = useTema();
   const eja = useEja();
+  // Dari panel Cari: ?lahir=YYYY-MM-DD (tanggal lahir) atau ?s=&p=&w= (wewaran) sudah terisi.
+  const q = useLocalSearchParams<{ lahir?: string; s?: string; p?: string; w?: string }>();
+  const [awalWewaran] = useState(() => pilihanDariQuery(q));
   const [nama, setNama] = useState('');
-  const [lahir, setLahir] = useState<Tanggal | null>(null);
+  const [lahir, setLahir] = useState<Tanggal | null>(() => (q.lahir ? dariKunci(q.lahir) : null));
   const [tersimpan, setTersimpan] = useState(false);
   const { terbuka, lihat } = useSlotOrang(lahir ? keKunci(lahir) : null);
   // Banyak orang tua tidak tahu tanggal lahirnya, tapi ingat wewarannya.
-  const [dariWewaran, setDariWewaran] = useState(false);
+  const [dariWewaran, setDariWewaran] = useState(!!awalWewaran);
   // Sesudah disimpan: tanda selesai sebentar, lalu kembali ke layar asal (panel + atau daftar Otonan dan odalan saya).
   useEffect(() => {
     if (!tersimpan) return;
@@ -37,7 +41,7 @@ export default function Otonan() {
       <JudulBagian>Saya tahu</JudulBagian>
       <PilihDasarOtonan wewaran={dariWewaran} ubah={setDariWewaran} />
       {dariWewaran ? (
-        <OtonanDariWewaran selesai={kembali} />
+        <OtonanDariWewaran selesai={kembali} awal={awalWewaran ?? undefined} />
       ) : (
         <>
           <JudulBagian>Data</JudulBagian>

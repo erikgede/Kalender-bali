@@ -7,8 +7,8 @@ import { KartuLihat, useSlotOrang } from '@/state/premium';
 import { useEja } from '@/state/pengaturan';
 import { useTema } from '@/tema';
 import { BarisTanggal, PilihDiTempat } from './BarisTanggal';
-import { HasilWewaran, OtonanDariWewaran, PemilihWewaran, PilihDasarOtonan } from './PemilihWewaran';
-import { BarisChip, Catatan, Chip, IsianTanggal, JudulBagian, Kelompok, Lembar } from './ui';
+import { HasilWewaran, OtonanDariWewaran, PemilihWewaran, PilihDasarOtonan, queryWewaran } from './PemilihWewaran';
+import { BarisChip, Catatan, Chip, IsianTanggal, JudulBagian, Kelompok, Lembar, Tombol } from './ui';
 import { tr } from '@/bahasa';
 
 type Tab = 'Tanggal' | 'Rahinan' | 'Wewaran' | 'Otonan';
@@ -134,6 +134,30 @@ function CariRahinan() {
   );
 }
 
+/**
+ * Tombol simpan di bawah hasil Cari: buka form Otonan/Piodalan dengan wewaran atau tanggal lahir sudah terisi.
+ * Panel Cari tetap terbuka di bawah; sesudah disimpan pengguna kembali ke sini.
+ */
+function TombolSimpan({ otonan, piodalan }: { otonan: string; piodalan?: string }) {
+  const { bukaFitur } = useKalender();
+  const t = useTema();
+  return (
+    <View style={{ gap: 6, marginTop: 2 }}>
+      <Text style={{ color: t.w.abu, fontSize: t.fs(12.5) }}>{tr('Simpan sebagai')}</Text>
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        <View style={{ flex: 1 }}>
+          <Tombol utama teks="+ Otonan" onPress={() => bukaFitur(`/fitur/otonan?${otonan}` as never, 'cari')} />
+        </View>
+        {piodalan ? (
+          <View style={{ flex: 1 }}>
+            <Tombol teks="+ Piodalan pura" onPress={() => bukaFitur(`/fitur/piodalan?${piodalan}` as never, 'cari')} />
+          </View>
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
 function CariWewaran() {
   // Bawaan: Buda Kliwon Ugu (Pagerwesi). Pancawara kini bisa dipilih juga; yang tidak cocok tampil samar.
   const [pilihan, setPilihan] = useState<PilihanWewaran>({
@@ -144,7 +168,11 @@ function CariWewaran() {
   return (
     <>
       <PemilihWewaran nilai={pilihan} ubah={setPilihan} />
-      <HasilWewaran nilai={pilihan} ubah={setPilihan} />
+      <HasilWewaran
+        nilai={pilihan}
+        ubah={setPilihan}
+        bawah={(i) => <TombolSimpan otonan={queryWewaran(i)} piodalan={queryWewaran(i)} />}
+      />
     </>
   );
 }
@@ -191,6 +219,8 @@ function CariOtonan() {
                   <BarisTanggal key={i} tanggal={tg} judul="Otonan" sub={nama} akhir={i === 2} />
                 ))}
               </Kelompok>
+              <View style={{ height: 10 }} />
+              <TombolSimpan otonan={`lahir=${keKunci(lahir!)}`} />
             </>
           ) : (
             <Text

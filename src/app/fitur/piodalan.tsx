@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Keyboard, Text, View } from 'react-native';
+import { useLocalSearchParams } from 'expo-router';
 import { BarisTanggal } from '@/komponen/BarisTanggal';
 import { LayarFitur } from '@/komponen/LayarFitur';
 import { Baris, Catatan, IsianTeks, JudulBagian, Kelompok, Tombol } from '@/komponen/ui';
 import { Muncul } from '@/komponen/Muncul';
-import { PemilihWewaran } from '@/komponen/PemilihWewaran';
+import { PemilihWewaran, pilihanDariQuery } from '@/komponen/PemilihWewaran';
 import { PANCAWARA, SAPTAWARA, WUKU, indeksCocok, tanggalBerikutnya, type PilihanWewaran } from '@/mesin';
 import { useKalender } from '@/state/kalender';
 import { useMilik } from '@/state/milik';
@@ -21,8 +22,9 @@ export default function Piodalan() {
   const t = useTema();
   const eja = useEja();
   const [nama, setNama] = useState('');
-  // Bawaan Saniscara wuku Sinta (pancawara ikut otomatis).
-  const [pilihan, setPilihan] = useState<PilihanWewaran>({ sapta: 6, panca: null, wuku: 0 });
+  // Dari panel Cari: ?s=&p=&w= sudah terisi. Bawaan Saniscara wuku Sinta (pancawara ikut otomatis).
+  const q = useLocalSearchParams<{ s?: string; p?: string; w?: string }>();
+  const [pilihan, setPilihan] = useState<PilihanWewaran>(() => pilihanDariQuery(q) ?? { sapta: 6, panca: null, wuku: 0 });
   const [tersimpan, setTersimpan] = useState(false);
   const { pakai } = usePremium();
   // Sesudah disimpan: tanda selesai sebentar, lalu kembali ke layar asal (panel + atau daftar Otonan dan odalan saya).
