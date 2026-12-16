@@ -1,8 +1,9 @@
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useKalender } from '@/state/kalender';
 import { useTema } from '@/tema';
 import { IkonMenu, IkonTambah } from './Ikon';
 import { tr } from '@/bahasa';
+import { LogoBliBali } from './Logo';
 
 export const TINGGI_ATAS = 64;
 
@@ -28,12 +29,7 @@ export function BilahAtas() {
         accessibilityRole="link"
         onPress={() => bukaFitur('/fitur/tentang', null)}
       >
-        <Image
-          source={require('@/assets/logo.png')}
-          style={[gaya.logo, w.logoTerbalik && { tintColor: '#1C1C1E' }]}
-          resizeMode="contain"
-          accessibilityIgnoresInvertColors
-        />
+        <LogoBliBali style={gaya.logo} />
       </Pressable>
       <Pressable
         accessibilityLabel={tr('Tambah')}

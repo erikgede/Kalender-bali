@@ -1,4 +1,4 @@
-import { Image, Linking, Text, View } from 'react-native';
+import { Linking, Text, View } from 'react-native';
 import { LayarFitur } from '@/komponen/LayarFitur';
 import { RuangSponsor } from '@/komponen/RuangSponsor';
 import { Baris, JudulBagian, Kelompok } from '@/komponen/ui';
@@ -7,6 +7,7 @@ import { useTema } from '@/tema';
 import { tr } from '@/bahasa';
 import { SOSIAL } from '@/sosial';
 import { VERSI } from '@/versi';
+import { LogoBliBali } from '@/komponen/Logo';
 
 const tanpaSkema = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
 
@@ -16,11 +17,7 @@ export default function Tentang() {
   return (
     <LayarFitur judul="Tentang aplikasi">
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginVertical: 14 }}>
-        <Image
-          source={require('@/assets/logo.png')}
-          style={{ width: 53, height: 48, tintColor: t.w.logoTerbalik ? '#1C1C1E' : undefined }}
-          resizeMode="contain"
-        />
+        <LogoBliBali style={{ width: 53, height: 48 }} />
         <View>
           <Text style={{ color: t.w.fg, fontSize: t.fs(18), fontWeight: '700' }}>Bli Bali</Text>
           <Text style={{ color: t.w.abu, fontSize: t.fs(13) }}>Kalender Bali · {tr('versi')} {VERSI}</Text>

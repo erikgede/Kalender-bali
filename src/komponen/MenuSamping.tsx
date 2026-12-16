@@ -1,6 +1,6 @@
 import type { Href } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
-import { Animated, Easing, Image, PanResponder, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, PanResponder, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useKalender } from '@/state/kalender';
 import { useGaya, useTema, type Tema } from '@/tema';
@@ -8,6 +8,7 @@ import { IkonGaris, PATH } from './Ikon';
 import { tr } from '@/bahasa';
 import { MONETISASI_AKTIF } from '@/monetisasi/atur';
 import { VERSI } from '@/versi';
+import { LogoBliBali } from './Logo';
 
 type Item = { judul: string; sub: string; ikon: string; warna?: 'merah' | 'kuning' | 'biru' | 'amber'; ke: Href };
 const KELOMPOK: { judul: string; item: Item[] }[] = [
@@ -123,11 +124,7 @@ export function MenuSamping() {
         ]}
       >
         <View style={gaya.kepala}>
-          <Image
-            source={require('@/assets/logo.png')}
-            style={[gaya.logo, w.logoTerbalik && { tintColor: '#1C1C1E' }]}
-            resizeMode="contain"
-          />
+          <LogoBliBali style={gaya.logo} />
           <View style={{ flex: 1 }}>
             <Text style={gaya.nama}>Bli Bali</Text>
             <Text style={gaya.sub}>Kalender Bali</Text>
