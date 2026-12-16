@@ -27,7 +27,7 @@ import { GerakPutar } from '@/komponen/GerakPutar';
 import { RUANG_WUKU, TINGGI_DOCK_MENDATAR, useTataLetak } from '@/tata-letak';
 import { useEja, usePengaturan } from '@/state/pengaturan';
 import { BIDANG, useGaya, useTema, type Tema } from '@/tema';
-import { namaBulanPendek, namaHari, tr } from '@/bahasa';
+import { namaBulan, namaHari, tr } from '@/bahasa';
 
 /** Tinggi kartu rahinan (petunjuk penggunaan kini ada di gelembung di atas ring, bukan di bawah kartu). */
 const RUANG_KARTU = 120;
@@ -37,12 +37,12 @@ const RUANG_PENANGGAL = 34;
 const LAMA_PETUNJUK = 1500;
 /** Panah ‹ › di dalam lingkaran tengah, tepat di samping angka tanggal (usulan pemilik 8 Des). */
 /** Isi tengah ring (hari, tanggal, bulan-tahun, titik, panah) diperbesar sebanding ring yang ditipiskan (15 Des):
- *  tepi dalam ring r69 -> r98, isi tengah x1,36. 16 Des: diturunkan ke x1,18 karena di iPhone (SF Pro) hari,
- *  tanggal dan "Des 2026" kebesaran dan menyentuh ring merah (temuan pemilik di TestFlight). */
-const F = 1.18;
-/** Pusat panah dari pusat ring (satuan bidang). 16 Des: digeser dari 70,7 ke 86 karena di iPhone angka tanggal
- *  (SF Pro) lebih lebar dan panah nyaris menempel; panah kini di antara angka dan tepi dalam ring (r98). */
-const JARAK_PANAH = 86;
+ *  tepi dalam ring r69 -> r98, isi tengah x1,36. 16 Des: sempat x1,18 karena di iPhone teks ikut ukuran huruf sistem;
+ *  setelah allowFontScaling={false} kembali x1,36 (pilihan "Sedang" pemilik) dengan nama bulan lengkap. */
+const F = 1.36;
+/** Pusat panah dari pusat ring (satuan bidang). 16 Des: 70,7 -> 86 (iPhone: mepet angka), lalu 80 dan panah
+ *  lebih besar (tinggi 30 x F) atas permintaan pemilik setelah teks tengah memakai ukuran "Sedang" (F 1,36). */
+const JARAK_PANAH = 80;
 /** Kunci lama dipertahankan: hitungan ketukan ring untuk menyembunyikan petunjuk (sama dengan demo). */
 const KUNCI_KETUK = 'kb-hint-tahan';
 const EMPAT_BELAS_HARI = 14 * 864e5;
@@ -183,6 +183,9 @@ export default function Beranda() {
   }, [masukN, petunjukUlang]);
 
   const h = useMemo(() => hitungHari(tanggal), [tanggal]);
+  // Bulan ditulis lengkap ("September 2027"): ukuran huruf dikecilkan menurut panjang teks supaya muat lebar 150
+  // (sama di web, Android, iOS; adjustsFontSizeToFit tidak jalan di web).
+  const ukuranBulan = Math.min(15 * F, 150 / ((namaBulan(tanggal.bulan - 1).length + 5) * 0.66));
   const eja = useEja();
   const wewaranEja = useMemo(() => h.wewaran.map(eja), [h, eja]);
   const sepuluh = ring === '10';
@@ -285,7 +288,7 @@ export default function Beranda() {
             ]}
           >
             {/* Penyeimbang setinggi baris titik di bawah, supaya angka tanggal tetap tepat di pusat ring. */}
-            <View style={{ height: 13 * F * s }} />
+            <View style={{ height: 11 * F * s }} />
             <Text allowFontScaling={false} style={[gaya.kecil, { fontSize: 15 * F * s, lineHeight: 18 * F * s }]}>
               {namaHari(hariDalamMinggu(tanggal))}
             </Text>
@@ -315,14 +318,25 @@ export default function Beranda() {
                 />
               )}
             </View>
-            <Text allowFontScaling={false} style={[gaya.kecil, { fontSize: 15 * F * s, lineHeight: 18 * F * s }]}>
-              {namaBulanPendek(tanggal.bulan - 1)} {tanggal.tahun}
+            {/* Nama bulan lengkap (16 Des, permintaan pemilik). Baris ini boleh lebih lebar dari kotak tengah karena ring
+                di ketinggian ini masih lega; di HP huruf dikecilkan otomatis bila tetap tidak muat. */}
+            <Text
+              allowFontScaling={false}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.85}
+              style={[
+                gaya.kecil,
+                { fontSize: ukuranBulan * s, lineHeight: 18 * F * s, width: 150 * s, textAlign: 'center' },
+              ]}
+            >
+              {namaBulan(tanggal.bulan - 1)} {tanggal.tahun}
             </Text>
             {/* Titik rahinan/libur tampil di 3 DAN 10 ring (dulu disembunyikan di 10 ring saat kotak Ekawara/Dasawara
                 masih di tengah; kotak itu sudah pindah ke sekeliling ring). */}
             {/* 16 Des: baris titik ikut alur (bukan absolute di dasar kotak) dan tinggi baris teks dipatok, karena di
                 iPhone teks lebih tinggi daripada di web sehingga titik dulu menimpa "2026". Tinggi tetap 13 walau tanpa titik. */}
-            <View style={[gaya.titikBaris, { gap: 7 * F * s, height: 13 * F * s, paddingTop: 5 * F * s }]}>
+            <View style={[gaya.titikBaris, { gap: 7 * F * s, height: 11 * F * s, paddingTop: 3 * F * s }]}>
               <BarisTitik hari={h} ukuran={8 * F * s} jarak={7 * F * s} />
             </View>
           </View>
@@ -358,18 +372,18 @@ export default function Beranda() {
           <Pressable
             accessibilityLabel={tr('Hari sebelumnya')}
             onPress={() => gantiHari(-1)}
-            style={[gaya.panah, { left: lebarPanggung / 2 - JARAK_PANAH * s - 15, top: BIDANG.cy * s - 20 }]}
+            style={[gaya.panah, { left: lebarPanggung / 2 - JARAK_PANAH * s - 18, top: BIDANG.cy * s - 28 }]}
             hitSlop={8}
           >
-            <IkonPanah warna={w.fg} arah="kiri" tinggi={Math.max(16, 22 * F * s)} />
+            <IkonPanah warna={w.fg} arah="kiri" tinggi={Math.max(20, 30 * F * s)} />
           </Pressable>
           <Pressable
             accessibilityLabel={tr('Hari berikutnya')}
             onPress={() => gantiHari(1)}
-            style={[gaya.panah, { left: lebarPanggung / 2 + JARAK_PANAH * s - 15, top: BIDANG.cy * s - 20 }]}
+            style={[gaya.panah, { left: lebarPanggung / 2 + JARAK_PANAH * s - 18, top: BIDANG.cy * s - 28 }]}
             hitSlop={8}
           >
-            <IkonPanah warna={w.fg} arah="kanan" tinggi={Math.max(16, 22 * F * s)} />
+            <IkonPanah warna={w.fg} arah="kanan" tinggi={Math.max(20, 30 * F * s)} />
           </Pressable>
       </>
       {petunjukTampil && (
@@ -480,8 +494,8 @@ const buatGaya = (t: Tema) => {
     },
     panah: {
       position: 'absolute',
-      width: 30,
-      height: 40,
+      width: 36,
+      height: 56,
       alignItems: 'center',
       justifyContent: 'center',
       opacity: 0.55,
