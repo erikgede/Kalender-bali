@@ -78,6 +78,6 @@ Set up all required credentials (login Apple + kode 2FA).
   (`tri_sandya_*.wav`). Notifikasi lokal tidak butuh izin khusus selain izin notifikasi biasa.
 - Pemutaran latar (expo-audio `enableBackgroundPlayback`) menambah mode latar "audio";
   saat review App Store, jelaskan bahwa ini untuk pemutar doa Puja Tri Sandya.
-- iPad: `supportsTablet` masih aktif, jadi App Store meminta screenshot iPad
-  (sudah ada di `store/screenshot`). Tampilan iPad masih seperti HP diperlebar.
+- Khusus iPhone sejak 0.2.0 (`supportsTablet: false`, keputusan pemilik 16 Des): App Store tidak meminta
+  screenshot iPad. Di iPad app tetap bisa dipasang dalam mode kompatibilitas iPhone.
 - Nomor build iOS naik otomatis di Expo (sama seperti versionCode Android).
