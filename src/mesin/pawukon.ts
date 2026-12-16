@@ -58,7 +58,7 @@ export interface Pawukon {
   sangawara: number;
   /** Urip saptawara + pancawara. */
   urip: number;
-  /** true = Luang (urip ganjil); ekawara kosong bila urip genap. */
+  /** true = Luwang (urip ganjil); ekawara kosong bila urip genap. */
   ekawaraLuang: boolean;
   /** 0 = Menga (urip genap), 1 = Pepet (urip ganjil). */
   dwiwara: number;
@@ -98,7 +98,7 @@ export function hitungPawukon(t: Tanggal | number): Pawukon {
 /** Nama kesepuluh wewaran berurutan Ekawara..Dasawara. Ekawara kosong ditulis '—'. */
 export function namaWewaran(p: Pawukon): string[] {
   return [
-    p.ekawaraLuang ? 'Luang' : '—',
+    p.ekawaraLuang ? 'Luwang' : '—',
     p.dwiwara ? 'Pepet' : 'Menga',
     TRIWARA[p.triwara],
     CATURWARA[p.caturwara],

@@ -12,7 +12,7 @@ const BACA = [
   ['Wuku di bawah ring', 'Wuku yang berjalan (30 wuku x 7 hari = 210 hari)'],
 ];
 const WARA = [
-  ['Ekawara', 'Luang'],
+  ['Ekawara', 'Luwang'],
   ['Dwiwara', 'Menga · Pepet'],
   ['Triwara', 'Pasah · Beteng · Kajeng'],
   ['Caturwara', 'Sri · Laba · Jaya · Mandala'],
@@ -29,7 +29,7 @@ export default function Panduan() {
   return (
     <LayarFitur judul="Panduan wewaran" sub="Arti wara, wuku, dan cara membaca ring">
       <Catatan>
-        Urip hari = urip saptawara + urip pancawara. Ekawara Luang dan Dwiwara Pepet jatuh pada urip ganjil.
+        Urip hari = urip saptawara + urip pancawara. Ekawara Luwang dan Dwiwara Pepet jatuh pada urip ganjil.
       </Catatan>
       <JudulBagian>Membaca beranda</JudulBagian>
       <Kelompok>
