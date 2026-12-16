@@ -90,7 +90,11 @@ jobs:
         run: |
           { command -v fastlane >/dev/null || brew install fastlane; } 2>&1 | tee -a "$RUNNER_TEMP/log.txt"
           { command -v pod >/dev/null || brew install cocoapods; } 2>&1 | tee -a "$RUNNER_TEMP/log.txt"
-          xcodebuild -version
+          # Bawaan runner bisa Xcode 16.x; Expo SDK 58 & App Store (sejak Apr 2026) butuh Xcode 26.
+          # Pilih Xcode stabil tertinggi yang terpasang di runner.
+          XC=$(ls -d /Applications/Xcode_[0-9]*.app | grep -viE 'beta|rc' | sed -E 's#.*/Xcode_([0-9.]+)\.app#\1#' | sort -t. -k1,1n -k2,2n -k3,3n | tail -1)
+          sudo xcode-select -s "/Applications/Xcode_${XC}.app"
+          xcodebuild -version 2>&1 | tee -a "$RUNNER_TEMP/log.txt"
 
       - uses: expo/expo-github-action@v8
         with:
