@@ -21,6 +21,7 @@ import { useMilik, type ItemMilik } from '@/state/milik';
 import { useTema } from '@/tema';
 import { SEMUA_ORIENTASI } from '@/tata-letak';
 import { tr } from '@/bahasa';
+import { KUNCI_SIMPAN } from './simpanan';
 
 /**
  * Slot keluarga (6 gratis sejak pasang, +1 per iklan berhadiah) dan status bebas iklan.
@@ -44,8 +45,8 @@ interface Nilai {
 const Ctx = createContext<Nilai | null>(null);
 /** Warna slot hadiah iklan. */
 const EMAS = '#FFD66B';
-const K_PREMIUM = 'kb-premium';
-const K_SLOT = 'kb-slot';
+const K_PREMIUM = KUNCI_SIMPAN.premium;
+const K_SLOT = KUNCI_SIMPAN.slot;
 
 /** Kunci slot otonan tanpa tanggal lahir (dari wewaran): satu orang = indeks pawukon + nama. */
 export function kunciWewaran(indeks: number, nama: string): string {
@@ -78,7 +79,7 @@ export function PenyediaPremium({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!MONETISASI_AKTIF) return;
-    AsyncStorage.multiGet([K_PREMIUM, K_SLOT, 'kb-milik'])
+    AsyncStorage.multiGet([K_PREMIUM, K_SLOT, KUNCI_SIMPAN.milik])
       .then(([[, p], [, s], [, m]]) => {
         if (p === '1') setPremiumState(true);
         if (s) setSlotState((ref.current = JSON.parse(s)));

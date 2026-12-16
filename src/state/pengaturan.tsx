@@ -1,9 +1,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AccessibilityInfo } from 'react-native';
 import { aturBahasa } from '@/bahasa';
-import { BAWAAN, pindahkanPengaturanLama, type Pengaturan } from './pengaturan-dasar';
-import { rapikanSandya } from '@/sandya/rencana';
+import { BAWAAN, type Pengaturan } from './pengaturan-dasar';
+import { KUNCI_SIMPAN, gabungPengaturan } from './simpanan';
 
 export { SEMUA_PENGINGAT, PENGINGAT_RAHINAN, BAWAAN } from './pengaturan-dasar';
 export type { JenisPengingat, Pengaturan } from './pengaturan-dasar';
@@ -15,7 +15,7 @@ interface Nilai extends Pengaturan {
 }
 
 const Ctx = createContext<Nilai | null>(null);
-const KUNCI = 'kb-pengaturan';
+const KUNCI = KUNCI_SIMPAN.pengaturan;
 
 /** Bahasa awal mengikuti perangkat: Indonesia bila HP berbahasa Indonesia, selain itu Inggris
  *  (pengguna di luar negeri). Setelah pengguna memilih di Pengaturan, pilihannya yang dipakai. */
@@ -33,17 +33,23 @@ export function PenyediaPengaturan({ children }: { children: ReactNode }) {
   const [siap, setSiap] = useState(false);
   const [kurangiGerak, setKurangiGerak] = useState(false);
 
+  // Perubahan sebelum pengaturan tersimpan selesai dibaca: diingat lalu ditumpuk di atas data lama,
+  // supaya penulisan awal tidak menimpa pengaturan lama dengan nilai bawaan.
+  const dimuat = useRef(false);
+  const ubahanAwal = useRef<Partial<Pengaturan>>({});
   useEffect(() => {
     AsyncStorage.getItem(KUNCI)
-      .then(
-        (v) =>
-          v &&
-          setP((lama) => {
-            const simpan = JSON.parse(v);
-            return { ...lama, ...simpan, ...pindahkanPengaturanLama(simpan), triSandya: rapikanSandya(simpan.triSandya) };
-          }),
-      )
-      .catch(() => {})
+      .then((v) => {
+        dimuat.current = true;
+        setP(() => {
+          const g = gabungPengaturan({ ...BAWAAN, bahasa: bahasaPerangkat() }, v, ubahanAwal.current);
+          if (Object.keys(ubahanAwal.current).length) AsyncStorage.setItem(KUNCI, JSON.stringify(g)).catch(() => {});
+          return g;
+        });
+      })
+      .catch(() => {
+        dimuat.current = true;
+      })
       .finally(() => setSiap(true));
     AccessibilityInfo.isReduceMotionEnabled()
       .then(setKurangiGerak)
@@ -53,9 +59,10 @@ export function PenyediaPengaturan({ children }: { children: ReactNode }) {
   }, []);
 
   const ubah = useCallback((d: Partial<Pengaturan>) => {
+    if (!dimuat.current) ubahanAwal.current = { ...ubahanAwal.current, ...d };
     setP((lama) => {
       const baru = { ...lama, ...d };
-      AsyncStorage.setItem(KUNCI, JSON.stringify(baru)).catch(() => {});
+      if (dimuat.current) AsyncStorage.setItem(KUNCI, JSON.stringify(baru)).catch(() => {});
       return baru;
     });
   }, []);

@@ -9,6 +9,7 @@ import { LayarFitur } from '@/komponen/LayarFitur';
 import { Baris, Catatan, JudulBagian, Kelompok, Penggeser, Saklar, Segmen } from '@/komponen/ui';
 import { jadwalTersedia, mintaIzin } from '@/sandya/jadwal';
 import { GAYATRI_AKHIR, GAYATRI_MULAI, NAMA_SESI, SEMUA_SESI, geserJam, type PengaturanSandya, type SesiSandya } from '@/sandya/rencana';
+import { useKalender } from '@/state/kalender';
 import { usePengaturan } from '@/state/pengaturan';
 import { useGaya, useTema, type Tema } from '@/tema';
 
@@ -26,6 +27,7 @@ const mmss = (d: number) => {
 /** Pemutar Puja Tri Sandya dan pengaturan alarm pagi/siang/sore. */
 export default function TriSandya() {
   const p = usePengaturan();
+  const { bukaFitur } = useKalender();
   const s = p.triSandya;
   const t = useTema();
   const g = useGaya(buatGaya);
@@ -46,9 +48,37 @@ export default function TriSandya() {
   const kini = Math.max(0, Math.min(st.currentTime, durasi || st.currentTime));
   const posisi = geser != null ? geser * durasi : kini;
 
+  // Lengkap = 5 menit 15 detik. Android menghentikan suara latar setelah ~3 menit kecuali pemutar tampil
+  // di layar kunci (layanan latar depan "pemutaran media"), jadi selama diputar kontrolnya dipasang di layar kunci.
+  const siapkanSuara = () =>
+    Platform.OS === 'web'
+      ? Promise.resolve()
+      : setAudioModeAsync({ playsInSilentMode: true, shouldPlayInBackground: true, interruptionMode: 'doNotMix' }).catch(() => {});
+  const mainkan = () => (Platform.OS === 'web' ? pemutar.play() : void siapkanSuara().then(() => pemutar.play()));
   useEffect(() => {
-    if (Platform.OS !== 'web') setAudioModeAsync({ playsInSilentMode: true, shouldPlayInBackground: true }).catch(() => {});
+    siapkanSuara();
+    return () => {
+      // Efek suara app lain (klik roller) kembali boleh bercampur dengan musik pengguna.
+      if (Platform.OS !== 'web') setAudioModeAsync({ shouldPlayInBackground: false, interruptionMode: 'mixWithOthers' }).catch(() => {});
+    };
   }, []);
+
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    try {
+      pemutar.setActiveForLockScreen(st.playing, { title: tr('Puja Tri Sandya'), artist: 'Kalender Bali' });
+    } catch {
+      // Build tanpa layanan pemutaran latar: tetap putar seperti biasa.
+    }
+  }, [pemutar, st.playing]);
+  useEffect(
+    () => () => {
+      try {
+        if (Platform.OS !== 'web') pemutar.setActiveForLockScreen(false);
+      } catch {}
+    },
+    [pemutar],
+  );
 
   useEffect(() => {
     pemutar.volume = volume;
@@ -65,14 +95,14 @@ export default function TriSandya() {
     if (putarParam === '1' && st.isLoaded && !sudahOtomatis.current) {
       sudahOtomatis.current = true;
       pemutar.seekTo(0);
-      pemutar.play();
+      mainkan();
     }
   }, [putarParam, st.isLoaded, pemutar]);
 
   const tekanPutar = () => {
     if (st.playing) return pemutar.pause();
     if (durasi && st.currentTime >= durasi - 0.5) pemutar.seekTo(0);
-    pemutar.play();
+    mainkan();
   };
 
   const ubahSesi = async (k: SesiSandya, nyala: boolean) => {
@@ -154,6 +184,11 @@ export default function TriSandya() {
         ))}
       </Kelompok>
       {ditolak && <Catatan>Izin notifikasi ditolak. Nyalakan notifikasi untuk Kalender Bali di pengaturan HP agar alarm berbunyi.</Catatan>}
+      {jadwalTersedia && (
+        <Kelompok style={{ marginTop: 10 }}>
+          <Baris judul="Agar alarm tidak telat" sub="Izin notifikasi dan baterai HP" chevron akhir onPress={() => bukaFitur('/fitur/tepat-waktu', null)} />
+        </Kelompok>
+      )}
 
       <JudulBagian>Panjang</JudulBagian>
       <Segmen pilihan={['Gayatri saja', 'Lengkap'] as const} nilai={s.panjang} ubah={(panjang) => ubah({ panjang })} />

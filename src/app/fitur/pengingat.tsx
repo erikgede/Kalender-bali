@@ -18,7 +18,7 @@ function kapanBunyi(d: Date) {
 
 export default function Pengingat() {
   const p = usePengaturan();
-  const { hariIni } = useKalender();
+  const { hariIni, bukaFitur } = useKalender();
   const { daftar } = useMilik();
   const eja = useEja();
 
@@ -38,6 +38,11 @@ export default function Pengingat() {
       <Kelompok>
         <SakelarKategori akhir />
       </Kelompok>
+      {pengingatTersedia && (
+        <Kelompok style={{ marginTop: 10 }}>
+          <Baris judul="Agar pengingat tidak telat" sub="Izin notifikasi dan baterai HP" chevron akhir onPress={() => bukaFitur('/fitur/tepat-waktu', null)} />
+        </Kelompok>
+      )}
 
       <JudulBagian>Rahinan yang diingatkan</JudulBagian>
       <View style={{ opacity: p.notifikasi ? 1 : 0.4 }} pointerEvents={p.notifikasi ? 'auto' : 'none'}>

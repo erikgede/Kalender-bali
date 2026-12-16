@@ -80,7 +80,9 @@ export async function aturJadwalSandya(s: PengaturanSandya): Promise<void> {
         vibrate: GETAR,
         data: { jenis: JENIS, putar: r.putar, bunyi: !!r.suara },
       },
-      trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour: r.jam, minute: r.menit, channelId: r.kanal },
+      // alarmClock: Android tidak menggeser jam alarm ini walau mode hemat baterai (butuh izin alarm tepat waktu;
+      // tanpa izin itu otomatis kembali ke jadwal biasa). iOS mengabaikannya.
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour: r.jam, minute: r.menit, channelId: r.kanal, delivery: 'alarmClock' },
     });
 }
 

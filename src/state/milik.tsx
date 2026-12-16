@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { KUNCI_SIMPAN, bacaMilik, gabungMilikAwal } from './simpanan';
 
 /** Otonan (dari tanggal lahir) atau odalan pura (saptawara + wuku). Keduanya berulang tiap 210 hari. */
 export interface ItemMilik {
@@ -21,19 +22,35 @@ interface Nilai {
 }
 
 const Ctx = createContext<Nilai | null>(null);
-const KUNCI = 'kb-milik';
+const KUNCI = KUNCI_SIMPAN.milik;
 
 export function PenyediaMilik({ children }: { children: ReactNode }) {
   const [daftar, setDaftar] = useState<ItemMilik[]>([]);
+  // Sebelum data tersimpan selesai dibaca, jangan menulis: daftar masih kosong dan akan menimpa otonan lama.
+  // Yang ditambah di saat itu digabung setelah data lama terbaca. Data yang tak terbaca tidak pernah ditimpa.
+  const dimuat = useRef(false);
+  const rusak = useRef(false);
   useEffect(() => {
     AsyncStorage.getItem(KUNCI)
-      .then((v) => v && setDaftar(JSON.parse(v)))
+      .then((v) => {
+        const lama = bacaMilik(v);
+        if (lama === null) {
+          rusak.current = true;
+          return;
+        }
+        dimuat.current = true;
+        setDaftar((d) => {
+          const g = gabungMilikAwal(lama, d);
+          if (d.length) AsyncStorage.setItem(KUNCI, JSON.stringify(g)).catch(() => {});
+          return g;
+        });
+      })
       .catch(() => {});
   }, []);
   const simpan = useCallback((f: (d: ItemMilik[]) => ItemMilik[]) => {
     setDaftar((d) => {
       const baru = f(d);
-      AsyncStorage.setItem(KUNCI, JSON.stringify(baru)).catch(() => {});
+      if (dimuat.current && !rusak.current) AsyncStorage.setItem(KUNCI, JSON.stringify(baru)).catch(() => {});
       return baru;
     });
   }, []);
