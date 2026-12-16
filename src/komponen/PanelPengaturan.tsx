@@ -1,6 +1,6 @@
 import { useKalender } from '@/state/kalender';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Pressable, ScrollView, Text, View } from 'react-native';
+import { Animated, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { useGetar } from '@/getar';
 import { usePengaturan } from '@/state/pengaturan';
 import { useTema } from '@/tema';
@@ -95,6 +95,11 @@ export function PanelPengaturan({ tutup }: { tutup: () => void }) {
             onPress={() => bukaFitur('/fitur/pengingat', 'atur')}
           />
         </Kelompok>
+        {Platform.OS !== 'web' && (
+          <Kelompok style={{ marginTop: 10 }}>
+            <Baris judul="Agar pengingat tidak telat" chevron akhir onPress={() => bukaFitur('/fitur/tepat-waktu', 'atur')} />
+          </Kelompok>
+        )}
 
         <JudulBagian>Kalender</JudulBagian>
         <Kelompok>

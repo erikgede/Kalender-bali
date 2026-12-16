@@ -3,6 +3,7 @@ import { router, type Href } from 'expo-router';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Keyboard } from 'react-native';
 import { hariIni, tambahHari, type Tanggal } from '@/mesin';
+import { KUNCI_SIMPAN } from './simpanan';
 
 export type ModeRing = '3' | '10';
 export type Panel = 'cari' | 'atur' | null;
@@ -50,7 +51,7 @@ interface NilaiKalender {
 }
 
 const Ctx = createContext<NilaiKalender | null>(null);
-const KUNCI_RING = 'kb-ring';
+const KUNCI_RING = KUNCI_SIMPAN.ring;
 
 export function PenyediaKalender({ children }: { children: ReactNode }) {
   const [geser, setGeser] = useState(0);
