@@ -47,23 +47,15 @@ Lalu isi tiga **Secret** di GitHub:
 
 `EXPO_TOKEN` sudah ada (dipakai build Android), tidak perlu dibuat lagi.
 
-### 5. Buat sertifikat & provisioning profile (sekali, perlu komputer apa saja)
-Expo menyimpan sertifikat iOS di akun bli-bali; pembuatan pertama harus interaktif
-(login Apple + kode 2FA). Bisa dari Windows, Mac, atau Linux yang ada Node.js:
+### 5. Sertifikat & provisioning profile (sekali, lewat GitHub, cukup dari iPad)
+Pada build PERTAMA, saat menekan **Run workflow**, centang juga
+**"Buat sertifikat & profil iOS di akun Expo dulu"**. Workflow memakai API key di langkah 4
+untuk membuat Distribution Certificate dan Provisioning Profile, lalu menyimpannya di akun
+Expo bli-bali. Build berikutnya tidak perlu dicentang lagi (sertifikat berlaku 1 tahun).
 
-```
-npx eas-cli login            # akun Expo erikgede
-git clone https://github.com/erikgede/Kalender-bali && cd Kalender-bali
-npx eas-cli credentials -p ios
-```
-Pilih profil **production** > **Build Credentials** > **Set up all required credentials**,
-login dengan Apple ID, ketik kode 2FA, jawab **Yes** untuk membuat Distribution Certificate
-dan Provisioning Profile baru. Selesai; langkah ini tidak perlu diulang
-(sertifikat berlaku 1 tahun, profil diperbarui Expo).
-
-Tidak punya komputer? Coba langsung langkah 6 dulu: dengan API key di langkah 4, build
-kadang bisa membuat sertifikat sendiri. Kalau gagal dengan pesan "Credentials are not set up",
-lakukan langkah 5.
+Alternatif kalau langkah otomatis itu gagal dan ada komputer (Windows/Mac/Linux + Node.js):
+`npx eas-cli credentials -p ios` > profil production > Build Credentials >
+Set up all required credentials (login Apple + kode 2FA).
 
 ## Membuat build iOS
 
