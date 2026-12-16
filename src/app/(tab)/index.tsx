@@ -278,13 +278,17 @@ export default function Beranda() {
               gaya.tengah,
               {
                 left: (BIDANG.cx - 60 * F) * s,
-                top: (BIDANG.cy - 55 * F) * s,
+                top: (BIDANG.cy - 62 * F) * s,
                 width: 120 * F * s,
-                height: 110 * F * s,
+                height: 124 * F * s,
               },
             ]}
           >
-            <Text style={[gaya.kecil, { fontSize: 15 * F * s }]}>{namaHari(hariDalamMinggu(tanggal))}</Text>
+            {/* Penyeimbang setinggi baris titik di bawah, supaya angka tanggal tetap tepat di pusat ring. */}
+            <View style={{ height: 13 * F * s }} />
+            <Text style={[gaya.kecil, { fontSize: 15 * F * s, lineHeight: 18 * F * s }]}>
+              {namaHari(hariDalamMinggu(tanggal))}
+            </Text>
             <View>
               <Text
                 style={[
@@ -310,12 +314,14 @@ export default function Beranda() {
                 />
               )}
             </View>
-            <Text style={[gaya.kecil, { fontSize: 15 * F * s }]}>
+            <Text style={[gaya.kecil, { fontSize: 15 * F * s, lineHeight: 18 * F * s }]}>
               {namaBulanPendek(tanggal.bulan - 1)} {tanggal.tahun}
             </Text>
             {/* Titik rahinan/libur tampil di 3 DAN 10 ring (dulu disembunyikan di 10 ring saat kotak Ekawara/Dasawara
                 masih di tengah; kotak itu sudah pindah ke sekeliling ring). */}
-            <View style={[gaya.titikBaris, { gap: 7 * F * s, bottom: -5 * s }]}>
+            {/* 16 Des: baris titik ikut alur (bukan absolute di dasar kotak) dan tinggi baris teks dipatok, karena di
+                iPhone teks lebih tinggi daripada di web sehingga titik dulu menimpa "2026". Tinggi tetap 13 walau tanpa titik. */}
+            <View style={[gaya.titikBaris, { gap: 7 * F * s, height: 13 * F * s, paddingTop: 5 * F * s }]}>
               <BarisTitik hari={h} ukuran={8 * F * s} jarak={7 * F * s} />
             </View>
           </View>
@@ -469,8 +475,7 @@ const buatGaya = (t: Tema) => {
     titikBaris: {
       flexDirection: 'row',
       justifyContent: 'center',
-      position: 'absolute',
-      bottom: -6,
+      alignItems: 'flex-start',
     },
     panah: {
       position: 'absolute',
