@@ -95,7 +95,8 @@ type Butir =
   | { jenis: "sponsor"; kunci: string };
 
 /**
- * Daftar kartu (maks 13): rahinan/libur mulai hari itu (atau yang berikutnya), sponsor di urutan 2 dan terakhir.
+ * Daftar kartu (maks 13): rahinan/libur mulai hari itu (atau yang berikutnya). Sponsor pertama setelah semua kartu
+ * hari itu (bila hari itu ada rahinan/libur) atau di urutan 2 (bila tidak); sponsor kedua di urutan terakhir.
  * Ruang sponsor tetap ada walau kosong, supaya jumlah kartu & tata letak tidak berubah.
  */
 export function daftarKartu(
@@ -116,7 +117,14 @@ export function daftarKartu(
       acara.push({ jenis: "acara", x, j, kapan });
     }
   }
-  return [acara[0], { jenis: "sponsor", kunci: "s1" }, ...acara.slice(1), { jenis: "sponsor", kunci: "s2" }];
+  // Ada rahinan/libur pada hari itu: semua kartu hari itu dulu (1-4), baru sponsor. Tidak ada: sponsor di urutan 2.
+  const depan = awal.k === 0 ? Math.min(awal.isi.length, MAKS_ACARA) : 1;
+  return [
+    ...acara.slice(0, depan),
+    { jenis: "sponsor", kunci: "s1" },
+    ...acara.slice(depan),
+    { jenis: "sponsor", kunci: "s2" },
+  ];
 }
 
 /**
@@ -142,6 +150,11 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
   const acuan = useRef<HostInstance>(null);
   const kembang = useRef(new Animated.Value(0)).current;
   const gulir = useRef(new Animated.Value(0)).current;
+  // Daftar memudar dulu saat ditutup: tanpa ini, isi daftar (sampai "Lihat Rahinan setahun") sempat terlihat
+  // sepersekian detik sebelum Modal hilang.
+  const pudar = useRef(new Animated.Value(1)).current;
+  const menutup = useRef(false);
+  const [pulih, setPulih] = useState(false); // kartu tertutup tampil lagi selama daftar memudar
   const getar = useGetar();
 
   const { judul, kapan, isi, k } = useMemo(() => {
@@ -192,11 +205,28 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
 
   if (!isi.length) return null;
 
-  const tutup = () => setBuka(false);
+  const tutup = () => {
+    if (menutup.current) return;
+    if (!t.gerak) return setBuka(false);
+    menutup.current = true;
+    setPulih(true);
+    Animated.timing(pudar, {
+      toValue: 0,
+      duration: 140,
+      easing: Easing.in(Easing.quad),
+      useNativeDriver: Platform.OS !== "web",
+    }).start(() => {
+      menutup.current = false;
+      setBuka(false);
+      setPulih(false);
+    });
+  };
   const bukaDaftar = () => {
     const mulai = () => {
       kembang.setValue(t.gerak ? 0 : 1);
       gulir.setValue(0);
+      pudar.setValue(1);
+      menutup.current = false;
       setBuka(true);
       getar("ketuk");
       if (t.gerak)
@@ -312,7 +342,7 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
           gaya.tumpuk,
           { paddingBottom: 18 },
           pressed && { opacity: 0.85 },
-          buka && { opacity: 0 },
+          buka && !pulih && { opacity: 0 },
         ]}
       >
         {/* Selalu 3 lapis: rahinan ini, ruang sponsor, rahinan berikutnya (tampak saat daftar dibuka). */}
@@ -345,8 +375,9 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
           onPress={tutup}
           accessibilityLabel={tr("Tutup daftar rahinan")}
         />
-        <View
+        <Animated.View
           style={{
+            opacity: pudar,
             position: "absolute",
             top: atasBidang,
             left: kiriBidang,
@@ -515,7 +546,7 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
             </Pressable>
           </Animated.View>
           </Animated.View>
-        </View>
+        </Animated.View>
       </Modal>
     </>
   );
