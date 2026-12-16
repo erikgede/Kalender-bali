@@ -68,7 +68,7 @@ export function Jam({ skala, gerak }: { skala: number; gerak: boolean }) {
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
       {/* Kotak jam: lapisan paling bawah, lalu segitiga menit, lalu titik detik paling atas. */}
       <View style={[gaya.kotakJam, posisi(jamDeg, 178, 22), { transform: [{ rotate: `${jamDeg}deg` }] }]}>
-        <Text style={[gaya.teksJam, { fontSize: px(11), transform: [{ rotate: `${-jamDeg}deg` }] }]}>
+        <Text allowFontScaling={false} style={[gaya.teksJam, { fontSize: px(11), transform: [{ rotate: `${-jamDeg}deg` }] }]}>
           {String(H).padStart(2, '0')}
         </Text>
       </View>
@@ -90,6 +90,7 @@ export function Jam({ skala, gerak }: { skala: number; gerak: boolean }) {
           ]}
         />
         <Text
+          allowFontScaling={false}
           style={[
             gaya.menit,
             { left: px(192 - 9), top: px(10.5), width: px(18), fontSize: px(9), transform: [{ rotate: `${-menitDeg}deg` }] },
