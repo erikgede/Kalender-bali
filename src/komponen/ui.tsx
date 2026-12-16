@@ -1,8 +1,7 @@
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   Animated,
   Easing,
-  InputAccessoryView,
   Keyboard,
   PanResponder,
   Platform,
@@ -328,29 +327,29 @@ export function Tombol({
 }
 
 /**
- * iPhone: papan ketik angka tidak punya tombol Selesai/Return. Bilah kecil di atasnya memberi tombol "Selesai".
- * Android & web: papan ketik sudah punya tombol sendiri, bilah ini tidak tampil.
+ * Papan ketik angka. iPhone: number-pad tidak punya tombol Selesai, dan bilah InputAccessoryView yang dulu
+ * ditempel membuat papan ketik isian Tahun lahir tidak mau muncul. Jadi di iPhone dipakai papan angka+tanda baca
+ * yang punya tombol Selesai sendiri; huruf/tanda selain angka dibuang oleh isian.
  */
-function BilahSelesai({ id }: { id: string }) {
-  const t = useTema();
-  if (Platform.OS !== 'ios') return null;
-  return (
-    <InputAccessoryView nativeID={id}>
-      <View
-        style={{
-          flexDirection: 'row',
-          justifyContent: 'flex-end',
-          backgroundColor: t.w.kartu,
-          borderTopWidth: StyleSheet.hairlineWidth,
-          borderTopColor: t.w.garis2,
-        }}
-      >
-        <Pressable onPress={() => Keyboard.dismiss()} accessibilityRole="button" hitSlop={8} style={{ paddingHorizontal: 18, paddingVertical: 10 }}>
-          <Text style={{ color: t.w.amber, fontSize: 16, fontWeight: '600' }}>{tr('Selesai')}</Text>
-        </Pressable>
-      </View>
-    </InputAccessoryView>
-  );
+const PAPAN_ANGKA = Platform.OS === 'ios' ? 'numbers-and-punctuation' : 'number-pad';
+
+/**
+ * Menutup papan ketik setelah isian lengkap. Jangan panggil Keyboard.dismiss() langsung di onChangeText:
+ * di iPhone isian kehilangan fokus sebelum nilai baru terpasang, sehingga angka terakhir (tahun) hilang.
+ * Di sini papan ketik baru ditutup setelah nilai yang sudah lengkap tampil di layar.
+ */
+function useTutupPapanKetik(teks: string, lengkap: (s: string) => boolean) {
+  const diketik = useRef(false);
+  useEffect(() => {
+    if (!diketik.current || !lengkap(teks)) return;
+    diketik.current = false;
+    const w = setTimeout(() => Keyboard.dismiss(), 150);
+    return () => clearTimeout(w);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [teks]);
+  return () => {
+    diketik.current = true;
+  };
 }
 
 /** Kolom isian bergaya baris (label kiri, isi kanan). */
@@ -372,29 +371,27 @@ export function IsianTeks({
 }) {
   const g = useGaya(gayaUi);
   const t = useTema();
-  const id = useId();
+  // Tahun lengkap 4 digit: papan ketik tertutup sendiri, SETELAH angka terakhir tampil.
+  const tutupNanti = useTutupPapanKetik(angka ? nilai : '', (s) => s.replace(/\D/g, '').length === 4);
   return (
     <View style={[g.baris, !akhir && g.barisGaris]}>
       <Text style={[g.barisJudul, { flexShrink: 0 }]}>{tr(label)}</Text>
       <TextInput
         value={nilai}
         onChangeText={(s) => {
+          tutupNanti();
           ubah(s);
-          // Tahun lengkap 4 digit: papan ketik tertutup sendiri.
-          if (angka && s.replace(/\D/g, '').length === 4) Keyboard.dismiss();
         }}
         placeholder={contoh ? tr(contoh) : undefined}
         placeholderTextColor={t.w.abuGelap}
         accessibilityLabel={tr(label)}
         style={g.isian}
-        keyboardType={angka ? 'number-pad' : undefined}
+        keyboardType={angka ? PAPAN_ANGKA : undefined}
         maxLength={angka ? 4 : undefined}
         // Tombol Selesai di papan ketik menutup papan ketik.
         returnKeyType="done"
         submitBehavior="blurAndSubmit"
-        inputAccessoryViewID={angka ? id : undefined}
       />
-      {angka && <BilahSelesai id={id} />}
     </View>
   );
 }
@@ -413,7 +410,6 @@ export function IsianTanggal({
 }) {
   const g = useGaya(gayaUi);
   const t = useTema();
-  const id = useId();
   const keTeks = (x: Tanggal | null) =>
     x ? `${String(x.hari).padStart(2, '0')}/${String(x.bulan).padStart(2, '0')}/${x.tahun}` : '';
   const [teks, setTeks] = useState(keTeks(nilai));
@@ -425,6 +421,8 @@ export function IsianTanggal({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nilai]);
   const salah = teks.replace(/\D/g, '').length === 8 && !nilai;
+  // Tanggal lengkap & sah: papan ketik tertutup sendiri (hasil dan tombol Simpan langsung terlihat).
+  const tutupNanti = useTutupPapanKetik(teks, () => !!nilai);
   return (
     <View style={[g.baris, !akhir && g.barisGaris]}>
       <Text style={[g.barisJudul, { flexShrink: 0 }]}>{tr(label)}</Text>
@@ -441,20 +439,18 @@ export function IsianTanggal({
           setTeks(f);
           const tgl = d.length === 8 ? dariKunci(`${d.slice(4)}-${d.slice(2, 4)}-${d.slice(0, 2)}`) : null;
           const sah = tgl && tgl.tahun >= 1900 && tgl.tahun <= 2100 ? tgl : null;
+          tutupNanti();
           ubah(sah);
-          // Tanggal lengkap & sah: papan ketik tertutup sendiri, hasil dan tombol Simpan langsung terlihat.
-          if (sah) Keyboard.dismiss();
         }}
         placeholder={tr('hh/bb/tttt')}
         placeholderTextColor={t.w.abuGelap}
-        keyboardType="number-pad"
+        keyboardType={PAPAN_ANGKA}
         maxLength={10}
         accessibilityLabel={tr('{label}, format hari bulan tahun', { label: tr(label) })}
         style={[g.isian, salah && { color: t.w.tilem }]}
         returnKeyType="done"
-        inputAccessoryViewID={id}
+        submitBehavior="blurAndSubmit"
       />
-      <BilahSelesai id={id} />
     </View>
   );
 }

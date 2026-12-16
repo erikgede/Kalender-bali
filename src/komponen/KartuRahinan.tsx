@@ -441,12 +441,15 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
           />
           {/* Tombol ✕ kuning: mula-mula di atas kartu pertama; saat daftar digulir naik ia menempel di atas
               dan melebar jadi "Ciutkan". Satu ketuk = ciut. */}
+          {/* Dua lapis terpisah: `kembang` berjalan di native driver, `gulir` di JS. Bila keduanya ada di satu
+              View, `gulir` ikut pindah ke native dan lebar (width) tidak bisa dianimasikan native, sehingga
+              di iPhone/Android tombol tidak melebar jadi "Ciutkan" (di web tidak terlihat karena tanpa native driver). */}
+          <Animated.View
+            pointerEvents="box-none"
+            style={{ position: "absolute", right: kananKolom, top: 0, opacity: kembang }}
+          >
           <Animated.View
             style={{
-              position: "absolute",
-              right: kananKolom,
-              top: 0,
-              opacity: kembang,
               transform: [
                 {
                   translateY: gulir.interpolate({
@@ -510,6 +513,7 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
                 </Animated.Text>
               </Animated.View>
             </Pressable>
+          </Animated.View>
           </Animated.View>
         </View>
       </Modal>
