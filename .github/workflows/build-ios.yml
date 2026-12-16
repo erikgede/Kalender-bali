@@ -15,6 +15,15 @@ on:
         description: Buat sertifikat & profil iOS di akun Expo dulu (centang sekali saja, untuk build pertama)
         type: boolean
         default: false
+      runner:
+        description: Server Mac GitHub (ganti kalau build lama menunggu / "not acquired")
+        type: choice
+        default: macos-15-intel
+        options:
+          - macos-15-intel
+          - macos-latest
+          - macos-26
+          - macos-15
 
 permissions:
   contents: read
@@ -25,8 +34,8 @@ concurrency:
 
 jobs:
   ios:
-    runs-on: macos-latest
-    timeout-minutes: 90
+    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
+    timeout-minutes: 120
     env:
       EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
       ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
