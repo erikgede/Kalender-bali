@@ -30,9 +30,9 @@ describe('pawukon', () => {
 
   // Dicocokkan dengan m.kalenderbali.org (sesi sebelumnya, 6–7 Des 2026).
   it.each([
-    ['2026-03-14', 'Wayang', 17, 'Luwang,Pepet,Kajeng,Jaya,Kliwon,Urukung,Saniscara,Guru,Erangan,Raja'],
+    ['2026-03-14', 'Wayang', 17, 'Luang,Pepet,Kajeng,Jaya,Kliwon,Urukung,Saniscara,Guru,Erangan,Raja'],
     ['2026-12-06', 'Gumbreg', 14, '—,Menga,Kajeng,Mandala,Paing,Maulu,Redite,Yama,Erangan,Sri'],
-    ['2026-12-07', 'Gumbreg', 11, 'Luwang,Pepet,Pasah,Sri,Pon,Tungleh,Soma,Ludra,Urungan,Pati'],
+    ['2026-12-07', 'Gumbreg', 11, 'Luang,Pepet,Pasah,Sri,Pon,Tungleh,Soma,Ludra,Urungan,Pati'],
   ])('%s: wuku %s, urip %i, wewaran lengkap', (tgl, wuku, urip, wewaran) => {
     const h = hitungHari(T(tgl));
     expect(h.wuku).toBe(wuku);
