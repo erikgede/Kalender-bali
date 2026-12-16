@@ -1,0 +1,68 @@
+name: Kirim pembaruan OTA (EAS Update)
+
+# Kirim perubahan JS/tampilan kecil langsung ke HP tanpa build baru dan tanpa review toko.
+# Hanya sampai ke build yang sudah memuat expo-updates (build iOS/Android SETELAH PR ini) dan
+# yang versinya (app.json "version") sama: runtimeVersion = versi app.
+# Perubahan modul native (paket expo-*/react-native-* baru, plugin, izin, ikon) TETAP butuh build baru
+# dan versi dinaikkan, jangan dikirim lewat sini.
+# HP mengunduh pembaruan saat app dibuka, lalu memakainya pada pembukaan berikutnya.
+on:
+  workflow_dispatch:
+    inputs:
+      pesan:
+        description: Catatan singkat isi pembaruan
+        type: string
+        required: true
+      kanal:
+        description: "production = TestFlight/Play Store, preview = APK uji"
+        type: choice
+        default: production
+        options:
+          - production
+          - preview
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eas-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - run: npm ci
+
+      - name: Sambungkan proyek EAS (owner bli-bali)
+        run: eas init --non-interactive --force
+
+      - name: Sambungkan EAS Update
+        run: node scripts/sambung-update.mjs
+
+      # Variabel build dari eas.json tidak ikut ke `eas update`, jadi disetel ulang di sini (iklan tetap mati).
+      - name: Kirim pembaruan
+        env:
+          EXPO_PUBLIC_MONETISASI: '0'
+          PESAN: ${{ inputs.pesan }}
+        run: eas update --channel "${{ inputs.kanal }}" --message "$PESAN" --platform all --non-interactive
+
+      - name: Ringkasan
+        run: |
+          {
+            echo "### Pembaruan OTA terkirim ke kanal ${{ inputs.kanal }}"
+            echo "- Versi app: $(jq -r '.expo.version' app.json)"
+            echo "- Tutup lalu buka app dua kali di HP untuk melihatnya."
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -286,11 +286,12 @@ export default function Beranda() {
           >
             {/* Penyeimbang setinggi baris titik di bawah, supaya angka tanggal tetap tepat di pusat ring. */}
             <View style={{ height: 13 * F * s }} />
-            <Text style={[gaya.kecil, { fontSize: 15 * F * s, lineHeight: 18 * F * s }]}>
+            <Text allowFontScaling={false} style={[gaya.kecil, { fontSize: 15 * F * s, lineHeight: 18 * F * s }]}>
               {namaHari(hariDalamMinggu(tanggal))}
             </Text>
             <View>
               <Text
+                allowFontScaling={false}
                 style={[
                   gaya.tgl,
                   { fontSize: 58 * F * s, lineHeight: 62 * F * s },
@@ -314,7 +315,7 @@ export default function Beranda() {
                 />
               )}
             </View>
-            <Text style={[gaya.kecil, { fontSize: 15 * F * s, lineHeight: 18 * F * s }]}>
+            <Text allowFontScaling={false} style={[gaya.kecil, { fontSize: 15 * F * s, lineHeight: 18 * F * s }]}>
               {namaBulanPendek(tanggal.bulan - 1)} {tanggal.tahun}
             </Text>
             {/* Titik rahinan/libur tampil di 3 DAN 10 ring (dulu disembunyikan di 10 ring saat kotak Ekawara/Dasawara

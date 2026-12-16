@@ -4,6 +4,9 @@
     "slug": "kalender-bali",
     "owner": "bli-bali",
     "version": "0.1.9",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
     "orientation": "default",
     "icon": "./assets/icon.png",
     "scheme": "kalenderbali",

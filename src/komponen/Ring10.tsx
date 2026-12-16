@@ -163,8 +163,8 @@ export function Ring10({ lebar, wewaran, gerak }: { lebar: number; wewaran: stri
               gaya.kotak,
               {
                 left: px(bx - 46),
-                top: px(by) - 18 * kl,
-                height: 36 * kl,
+                top: px(by) - 20 * kl,
+                height: 40 * kl,
                 width: px(92),
                 borderColor: c,
                 opacity: v,
@@ -174,13 +174,13 @@ export function Ring10({ lebar, wewaran, gerak }: { lebar: number; wewaran: stri
           >
             <View style={gaya.baris}>
               <View style={[gaya.nomor, { borderColor: c, width: 16 * kl, height: 16 * kl, borderRadius: 8 * kl }]}>
-                <Text style={[gaya.teksNomor, { color: c, fontSize: 11 * kl, lineHeight: 13 * kl }]}>{k + 1}</Text>
+                <Text allowFontScaling={false} style={[gaya.teksNomor, { color: c, fontSize: 11 * kl, lineHeight: 13 * kl }]}>{k + 1}</Text>
               </View>
-              <Text style={[gaya.wara, { fontSize: 11 * kl, lineHeight: 15 * kl }]} numberOfLines={1}>
+              <Text allowFontScaling={false} style={[gaya.wara, { fontSize: 11 * kl, lineHeight: 15 * kl }]} numberOfLines={1}>
                 {NAMA_WEWARAN[k]}
               </Text>
             </View>
-            <Text style={[gaya.nilai, { color: c, fontSize: 13 * kl, lineHeight: 15 * kl }]} numberOfLines={1}>
+            <Text allowFontScaling={false} style={[gaya.nilai, { color: c, fontSize: 13 * kl, lineHeight: 15 * kl }]} numberOfLines={1}>
               {wewaran[k] || '–'}
             </Text>
           </Animated.View>
@@ -195,7 +195,7 @@ const buatGaya = (t: Tema) => {
   return StyleSheet.create({
   kotak: {
     position: 'absolute',
-    height: 36,
+    height: 40,
     paddingHorizontal: 4,
     backgroundColor: w.bg,
     borderRadius: 10,
