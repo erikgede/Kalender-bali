@@ -27,12 +27,13 @@ const svgWarna = (w) => svg.replace(/fill="#FFFFFF"/g, `fill="${w}"`);
  */
 const aset = [
   // Ikon utama (iOS + bawaan Expo). App Store menolak ikon transparan, jadi latar hitam penuh.
-  { warna: IKON, file: 'assets/icon.png', w: 1024, h: 1024, logo: 540, bg: '#000000' },
+  { warna: IKON, file: 'assets/icon.png', w: 1024, h: 1024, logo: 650, bg: '#000000' },
   // Android adaptive icon: logo di dalam zona aman (lingkaran 66/108 kanvas), latar terpisah.
-  { warna: IKON, file: 'assets/android-icon-foreground.png', w: 1024, h: 1024, logo: 400, bg: null },
+  // 485 px = paling besar yang masih utuh di zona aman (piksel terjauh 312 dari batas 313). Jangan lebih besar.
+  { warna: IKON, file: 'assets/android-icon-foreground.png', w: 1024, h: 1024, logo: 485, bg: null },
   { file: 'assets/android-icon-background.png', w: 1024, h: 1024, logo: 0, bg: '#000000' },
   // Ikon bertema Android 13+ (Material You): hanya bentuk (alfa) yang dipakai sistem.
-  { file: 'assets/android-icon-monochrome.png', w: 1024, h: 1024, logo: 400, bg: null },
+  { file: 'assets/android-icon-monochrome.png', w: 1024, h: 1024, logo: 485, bg: null },
   // Ikon notifikasi Android (bilah status): putih di atas transparan.
   { file: 'assets/notification-icon.png', w: 96, h: 96, logo: 76, bg: null },
   // Splash bawaan (native): logo di kanvas persegi transparan; ukurannya diatur imageWidth di app.json.
@@ -41,11 +42,11 @@ const aset = [
   { file: 'assets/logo.png', w: 330, h: Math.round(330 / RASIO), logo: 330, bg: null },
   // Web: favicon + ikon PWA (manifest) + ikon "maskable" (Android memotong jadi lingkaran).
   { warna: IKON, file: 'assets/favicon.png', w: 196, h: 196, logo: 150, bg: '#000000' },
-  { warna: IKON, file: 'assets/web/icon-192.png', w: 192, h: 192, logo: 110, bg: '#000000' },
-  { warna: IKON, file: 'assets/web/icon-512.png', w: 512, h: 512, logo: 290, bg: '#000000' },
-  { warna: IKON, file: 'assets/web/icon-maskable-512.png', w: 512, h: 512, logo: 220, bg: '#000000' },
+  { warna: IKON, file: 'assets/web/icon-192.png', w: 192, h: 192, logo: 133, bg: '#000000' },
+  { warna: IKON, file: 'assets/web/icon-512.png', w: 512, h: 512, logo: 350, bg: '#000000' },
+  { warna: IKON, file: 'assets/web/icon-maskable-512.png', w: 512, h: 512, logo: 265, bg: '#000000' },
   // Toko: ikon Play Store 512 x 512.
-  { warna: IKON, file: 'store/play-icon-512.png', w: 512, h: 512, logo: 270, bg: '#000000' },
+  { warna: IKON, file: 'store/play-icon-512.png', w: 512, h: 512, logo: 325, bg: '#000000' },
 ];
 
 const browser = await chromium.launch();
