@@ -13,6 +13,7 @@ import {
 import { useGaya, useTema, type Tema } from '@/tema';
 import { tr } from '@/bahasa';
 import { useBunyi } from '@/suara';
+import { useGetar } from '@/getar';
 
 export const TINGGI_BARIS = 36;
 const TERLIHAT = 5; // baris terlihat; baris tengah = pilihan
@@ -40,6 +41,12 @@ export function KolomRoller({
   const t = useTema();
   const g = useGaya(buatGaya);
   const bunyi = useBunyi();
+  const getar = useGetar();
+  // Tiap baris roller berganti: klik pelan + getar "tik" halus (masing-masing ikut sakelarnya).
+  const klik = () => {
+    bunyi('klik');
+    getar('tik');
+  };
   const baris = ['—', ...pilihan];
   const target = nilai === null ? 0 : nilai + 1;
   const [tengah, setTengah] = useState(target);
@@ -69,7 +76,7 @@ export function KolomRoller({
     const cadangan = setTimeout(() => {
       if (barisBunyi.current !== target) {
         barisBunyi.current = target;
-        bunyi('klik');
+        klik();
       }
     }, 260);
     gulir.current?.scrollTo({ y: target * TINGGI_BARIS, animated: true });
@@ -101,7 +108,7 @@ export function KolomRoller({
     if (i !== tengah) setTengah(i);
     if (i !== barisBunyi.current) {
       barisBunyi.current = i;
-      if (siap.current) bunyi('klik');
+      if (siap.current) klik();
     }
     if (diam.current) clearTimeout(diam.current);
     diam.current = setTimeout(() => {
@@ -119,7 +126,7 @@ export function KolomRoller({
     tuju(i);
     // Klik langsung saat diketuk; baris yang dilewati menuju ke sana ikut berbunyi lewat onScroll.
     barisBunyi.current = i;
-    bunyi('klik');
+    klik();
     setTengah(i);
     gulir.current?.scrollTo({ y: i * TINGGI_BARIS, animated: true });
     if (i !== target) ubah(i === 0 ? null : i - 1);
