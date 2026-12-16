@@ -50,6 +50,12 @@ export default function Bulan() {
   const tAngka = mendatar ? Math.min(tBaris - 4, 32 * skalaSel) : Math.min(32, tBaris - 4);
   const lebarGrid = mendatar ? Math.min(kiri - tepiKiri - 8, 52 + 6 * tBaris * 1.1) : undefined;
 
+  // Tanggal ring berubah (geser/panah di beranda): mode bulan ikut membuka tanggal itu.
+  useEffect(() => {
+    setPilih((p) => (samaTanggal(p, tanggal) ? p : tanggal));
+    setBulan((b) => (b.tahun === tanggal.tahun && b.bulan === tanggal.bulan ? b : { tahun: tanggal.tahun, bulan: tanggal.bulan }));
+  }, [tanggal]);
+
   // Ganti bulan: tanggal terpilih pindah ke hari ini (bila di bulan itu) atau tanggal 1, seperti demo.
   useEffect(() => {
     setPilih((p) => {

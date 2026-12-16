@@ -23,13 +23,13 @@ const TAB: { k: Kunci; label: string }[] = [
 /**
  * Dock 3 tab tetap: Cari (kiri), Kalender (tengah), Pengaturan (kanan). Tab aktif menyala kuning tanpa garis bawah.
  * Kalender: dari layar/panel lain = pulang ke mode kalender terakhir (ring atau bulan);
- * sudah di kalender = ganti ring <-> bulan (di ring yang bergeser dari hari ini: kembali ke hari ini dulu).
+ * sudah di kalender = ganti ring <-> bulan; tanggal pilihan tetap (ke hari ini lewat tombol di samping penanggal).
  * Ikonnya ikut mode: titik = 3 ring, tiga lingkaran = 10 ring, kotak kalender = bulan. 3 <-> 10 ring lewat ketuk ring.
  * Cari & Pengaturan membuka panel mengambang di atas dock (ketuk lagi untuk menutup).
  */
 export function Dock() {
   const path = usePathname();
-  const { geser, setGeser, ring, panel, setPanel, menu, setMenu, tambah, setTambah } = useKalender();
+  const { ring, panel, setPanel, menu, setMenu, tambah, setTambah } = useKalender();
   const bawah = useSafeAreaInsets().bottom;
   const t = useTema();
   const w = t.w;
@@ -75,18 +75,15 @@ export function Dock() {
     const diKalender = path === '/' || path === '/bulan';
     if (!diKalender) {
       // Dari layar lain: pulang ke mode terakhir.
-      if (modeKal.current === 'bulan') router.navigate('/bulan');
-      else {
-        setGeser(0);
-        router.navigate('/');
-      }
+      // Tanggal pilihan dipertahankan; kembali ke hari ini lewat tombol di samping penanggal.
+      router.navigate(modeKal.current === 'bulan' ? '/bulan' : '/');
       return;
     }
     if (adaPanel) return; // panel Cari/Pengaturan cukup ditutup
     sudahDicoba();
     if (path === '/') {
-      if (geser !== 0) setGeser(0);
-      else router.navigate('/bulan');
+      // Ring ke mode bulan membuka bulan dari tanggal yang sedang dilihat (bukan reset ke hari ini).
+      router.navigate('/bulan');
       return;
     }
     // Dari mode bulan: ring membuka tanggal yang sedang dipilih di bulan (bukan kembali ke hari ini).
