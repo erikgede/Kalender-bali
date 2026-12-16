@@ -61,7 +61,7 @@ Set up all required credentials (login Apple + kode 2FA).
 
 1. GitHub > tab **Actions** > **Build iOS (TestFlight)** > **Run workflow**.
 2. Biarkan "Kirim IPA ke TestFlight" tercentang > **Run workflow**.
-3. Build ±25-40 menit di server `macos-26` (Expo SDK 58 butuh Xcode 26.4+, server Intel hanya punya 26.3). Server ini kadang penuh; kalau run dibatalkan "not acquired", jalankan ulang di jam sepi. File IPA juga tersimpan di bagian **Artifacts** run tersebut (14 hari).
+3. Build ±25-40 menit di server `macos-26` (Expo SDK 58 butuh Xcode 26.4+, server Intel hanya punya 26.3). Server ini kadang penuh; kalau run dibatalkan "not acquired", jalankan ulang di jam sepi, atau pilih **expo-cloud** di menu server: build dikerjakan server Expo (tanpa antre GitHub), tapi memakai kuota build akun Expo bli-bali; kalau kuota gratis habis perlu paket Expo berbayar (Starter). File IPA juga tersimpan di bagian **Artifacts** run tersebut (14 hari).
 4. Setelah Apple memproses (5-30 menit), build muncul di App Store Connect > **TestFlight**.
 
 ### Menguji di iPhone lewat TestFlight
