@@ -70,10 +70,17 @@
         "expo-notifications",
         {
           "icon": "./assets/notification-icon.png",
-          "color": "#F5B83D",
-          "sounds": [
+          "color": "#F5B83D"
+        }
+      ],
+      [
+        "./plugins/suara-notifikasi.js",
+        {
+          "ios": [
             "./assets/audio/tri_sandya_normal.wav",
-            "./assets/audio/tri_sandya_pelan.wav",
+            "./assets/audio/tri_sandya_pelan.wav"
+          ],
+          "android": [
             "./assets/audio/tri_sandya_normal_android.ogg",
             "./assets/audio/tri_sandya_pelan_android.ogg"
           ]
@@ -87,7 +94,9 @@
               "armeabi-v7a",
               "arm64-v8a"
             ],
-            "useLegacyPackaging": true
+            "useLegacyPackaging": true,
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true
           }
         }
       ]
