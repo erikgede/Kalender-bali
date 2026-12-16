@@ -246,13 +246,13 @@ function IsiHasilWewaran({
  * Otonan untuk yang tidak tahu tanggal lahir: nama + wewaran kelahiran, lalu simpan ke Otonan saya.
  * Bila tahun lahir diisi, tampil tanggal lahir Masehi yang cocok (1–2 per tahun bila wuku diketahui).
  */
-export function OtonanDariWewaran({ selesai }: { selesai?: () => void }) {
+export function OtonanDariWewaran({ selesai, awal }: { selesai?: () => void; awal?: PilihanWewaran }) {
   const { tambah } = useMilik();
   const { pakai } = usePremium();
   const t = useTema();
   const eja = useEja();
   const [nama, setNama] = useState('');
-  const [pilihan, setPilihan] = useState<PilihanWewaran>(PILIHAN_KOSONG);
+  const [pilihan, setPilihan] = useState<PilihanWewaran>(awal ?? PILIHAN_KOSONG);
   const [tahunTeks, setTahunTeks] = useState('');
   const [lahir, setLahir] = useState<Tanggal | null>(null);
   const [tersimpan, setTersimpan] = useState(false);
@@ -381,4 +381,14 @@ export function PilihDasarOtonan({ wewaran, ubah }: { wewaran: boolean; ubah: (w
       </View>
     </View>
   );
+}
+
+/** Query layar Otonan/Piodalan untuk satu hari pawukon (dipakai tombol simpan di panel Cari). */
+export const queryWewaran = (indeks: number) => `s=${indeks % 7}&p=${(indeks + 1) % 5}&w=${Math.floor(indeks / 7)}`;
+
+/** Kebalikan queryWewaran; null bila parameter tidak lengkap atau di luar batas. */
+export function pilihanDariQuery(q: { s?: string; p?: string; w?: string }): PilihanWewaran | null {
+  const [s, p, w] = [q.s, q.p, q.w].map((x) => (x !== undefined && /^\d+$/.test(x) ? Number(x) : NaN));
+  if (!(s < 7 && p < 5 && w < 30)) return null;
+  return { sapta: s, panca: p, wuku: w };
 }
