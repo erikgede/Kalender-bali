@@ -233,8 +233,8 @@ export const EN: Record<string, string> = {
   'Wuku di bawah ring': 'Wuku below the rings',
   'Wuku yang berjalan (30 wuku x 7 hari = 210 hari)': 'The current wuku (30 wuku x 7 days = 210 days)',
   'Wewaran (eka sampai dasa wara, siklus 1 sampai 10 hari)': 'Wewaran (eka to dasa wara, cycles of 1 to 10 days)',
-  'Urip hari = urip saptawara + urip pancawara. Ekawara Luwang dan Dwiwara Pepet jatuh pada urip ganjil.':
-    'Day urip = saptawara urip + pancawara urip. Ekawara Luwang and Dwiwara Pepet fall on odd urip.',
+  'Urip hari = urip saptawara + urip pancawara. Ekawara Luang dan Dwiwara Pepet jatuh pada urip ganjil.':
+    'Day urip = saptawara urip + pancawara urip. Ekawara Luang and Dwiwara Pepet fall on odd urip.',
   'Umanis 5 · Paing 9 · Pon 7 · Wage 4 · Kliwon 8 (urip)': 'Umanis 5 · Paing 9 · Pon 7 · Wage 4 · Kliwon 8 (urip)',
   'Gerakan dan tombol di aplikasi': 'Gestures and buttons in the app',
   'Ganti hari': 'Change the day',
