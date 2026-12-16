@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   useWindowDimensions,
   Animated,
@@ -83,8 +83,8 @@ interface Props {
   lihatRing?: boolean;
 }
 
-/** Jumlah kartu di daftar yang dibuka: 25 rahinan/libur + sponsor di urutan 2 dan urutan terakhir. */
-export const MAKS_KARTU = 27;
+/** Jumlah kartu di daftar yang dibuka: 11 rahinan/libur + sponsor di urutan 2 dan urutan terakhir. */
+export const MAKS_KARTU = 13;
 const MAKS_ACARA = MAKS_KARTU - 2;
 /** Kira-kira tinggi kartu + jarak, untuk animasi lapisan yang mengembang. */
 const TINGGI_LAPIS = 86;
@@ -95,7 +95,7 @@ type Butir =
   | { jenis: "sponsor"; kunci: string };
 
 /**
- * Daftar kartu (maks 27): rahinan/libur mulai hari itu (atau yang berikutnya), sponsor di urutan 2 dan terakhir.
+ * Daftar kartu (maks 13): rahinan/libur mulai hari itu (atau yang berikutnya), sponsor di urutan 2 dan terakhir.
  * Ruang sponsor tetap ada walau kosong, supaya jumlah kartu & tata letak tidak berubah.
  */
 export function daftarKartu(
@@ -122,7 +122,7 @@ export function daftarKartu(
 /**
  * Kartu rahinan di bawah ring, melayang seperti notifikasi iOS.
  * Tertutup: satu kartu + 2 lapis tipis. Ketuk: tumpukan mengembang di tempat (rahinan, sponsor, rahinan berikutnya),
- * lalu bisa digulir ke atas melewati ring (ring memudar) sampai 27 kartu. Tombol ✕ kuning / ketuk ring = tutup.
+ * lalu bisa digulir ke atas melewati ring (ring memudar) sampai 13 kartu. Tombol ✕ kuning (melebar jadi "Ciutkan" saat digulir) / ketuk ring = tutup.
  * Aturannya sama di HP tegak, HP mendatar, dan web lebar.
  */
 export function KartuRahinan({ hari, geser, lihatRing }: Props) {
@@ -143,17 +143,6 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
   const kembang = useRef(new Animated.Value(0)).current;
   const gulir = useRef(new Animated.Value(0)).current;
   const getar = useGetar();
-  // Tombol ✕ dua langkah: ketuk sekali = berubah jadi "Ciutkan", ketuk lagi = daftar ciut.
-  // Kembali jadi ✕ sendiri setelah 3 detik.
-  const [yakin, setYakin] = useState(false);
-  useEffect(() => {
-    if (!yakin) return;
-    const id = setTimeout(() => setYakin(false), 3000);
-    return () => clearTimeout(id);
-  }, [yakin]);
-  useEffect(() => {
-    if (!buka) setYakin(false);
-  }, [buka]);
 
   const { judul, kapan, isi, k } = useMemo(() => {
     const ini = acaraHari(
@@ -277,7 +266,11 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
   const RUANG_X = 40;
   const yKartu = posisi ? posisi.y : tinggiLayar - bawahBidang - 100;
   const ruangAtas = Math.max(0, Math.min(tinggiBidang - 120, yKartu - atasBidang - RUANG_X));
-  const nd = Platform.OS !== "web";
+  // Lebar tombol ✕ -> "Ciutkan" ikut posisi gulir; lebar tidak bisa lewat native driver, jadi gulir di JS.
+  const lebarArea = lebarLayar - kiriBidang;
+  const kananKolom = Math.max(12, lebarArea - kiriKolom - lebarKolom);
+  const mulaiLebar = Math.max(0, ruangAtas - 70);
+  const akhirLebar = Math.max(mulaiLebar + 1, ruangAtas);
 
   // Lapisan 1-3 mengembang dari tumpukan; sisanya muncul memudar sedikit setelahnya.
   const gerakButir = (i: number) =>
@@ -333,7 +326,7 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
           ]}
         />
         {kartu(isi[0], kapan, true)}
-        {/* Daftar selalu berisi 25 rahinan/libur (dalam ~400 hari selalu tercapai), jadi "+24 lainnya". */}
+        {/* Daftar selalu berisi 11 rahinan/libur (dalam ~400 hari selalu tercapai), jadi "+10 lainnya". */}
         <Text style={[gaya.lainnya, { bottom: 30 }]}>
           {tr("+{n} lainnya", { n: MAKS_ACARA - 1 })}
         </Text>
@@ -385,7 +378,7 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
             scrollEventThrottle={16}
             onScroll={Animated.event(
               [{ nativeEvent: { contentOffset: { y: gulir } } }],
-              { useNativeDriver: nd },
+              { useNativeDriver: false },
             )}
           >
             {/* Ruang kosong di atas kartu pertama (di depan ring): ketuk = tutup. */}
@@ -395,19 +388,8 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
               accessible={false}
             />
             <View style={{ marginLeft: kiriKolom, width: lebarKolom, gap: 8 }}>
-              <Animated.View
-                style={[gaya.barisX, { opacity: kembang }]}
-              >
-                <Pressable
-                  onPress={() => (yakin ? tutup() : setYakin(true))}
-                  style={[gaya.tombolX, yakin && gaya.tombolCiutkan]}
-                  hitSlop={10}
-                  accessibilityRole="button"
-                  accessibilityLabel={yakin ? tr("Ciutkan") : tr("Tutup daftar rahinan")}
-                >
-                  <Text style={gaya.tombolXTeks}>{yakin ? tr("Ciutkan") : "✕"}</Text>
-                </Pressable>
-              </Animated.View>
+              {/* Tempat tombol ✕ (tombolnya sendiri melayang di atas, lihat di bawah). */}
+              <View style={gaya.barisX} />
               {daftar.map((b, i) => (
                 <Animated.View key={b.jenis === "sponsor" ? b.kunci : `${b.j}-${b.x.nama}-${i}`} style={gerakButir(i)}>
                   {b.jenis === "sponsor" ? (
@@ -440,6 +422,95 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
               </Animated.View>
             </View>
           </Animated.ScrollView>
+          {/* Pita atas pekat setelah tombol menempel: kartu menghilang di bawahnya, tidak bertumpuk dengan "Ciutkan". */}
+          <Animated.View
+            pointerEvents="none"
+            style={{
+              position: "absolute",
+              top: 0,
+              left: 0,
+              right: 0,
+              height: 48,
+              backgroundColor: w.bg,
+              opacity: gulir.interpolate({
+                inputRange: [Math.max(0, ruangAtas - 8), ruangAtas + 12],
+                outputRange: [0, 1],
+                extrapolate: "clamp",
+              }),
+            }}
+          />
+          {/* Tombol ✕ kuning: mula-mula di atas kartu pertama; saat daftar digulir naik ia menempel di atas
+              dan melebar jadi "Ciutkan". Satu ketuk = ciut. */}
+          <Animated.View
+            style={{
+              position: "absolute",
+              right: kananKolom,
+              top: 0,
+              opacity: kembang,
+              transform: [
+                {
+                  translateY: gulir.interpolate({
+                    inputRange: [0, Math.max(1, ruangAtas - 8)],
+                    outputRange: [ruangAtas + 1, 9],
+                    extrapolate: "clamp",
+                  }),
+                },
+              ],
+            }}
+          >
+            <Pressable
+              onPress={tutup}
+              hitSlop={10}
+              accessibilityRole="button"
+              accessibilityLabel={tr("Ciutkan")}
+            >
+              <Animated.View
+                style={[
+                  gaya.tombolX,
+                  {
+                    width: gulir.interpolate({
+                      inputRange: [mulaiLebar, akhirLebar],
+                      outputRange: [30, 96],
+                      extrapolate: "clamp",
+                    }),
+                  },
+                ]}
+              >
+                <Animated.Text
+                  style={[
+                    gaya.tombolXTeks,
+                    gaya.lapisTeksX,
+                    {
+                      opacity: gulir.interpolate({
+                        inputRange: [mulaiLebar, (mulaiLebar + akhirLebar) / 2],
+                        outputRange: [1, 0],
+                        extrapolate: "clamp",
+                      }),
+                    },
+                  ]}
+                >
+                  ✕
+                </Animated.Text>
+                <Animated.Text
+                  numberOfLines={1}
+                  style={[
+                    gaya.tombolXTeks,
+                    gaya.lapisTeksX,
+                    {
+                      fontSize: t.fs(13.5),
+                      opacity: gulir.interpolate({
+                        inputRange: [(mulaiLebar + akhirLebar) / 2, akhirLebar],
+                        outputRange: [0, 1],
+                        extrapolate: "clamp",
+                      }),
+                    },
+                  ]}
+                >
+                  {tr("Ciutkan")}
+                </Animated.Text>
+              </Animated.View>
+            </Pressable>
+          </Animated.View>
         </View>
       </Modal>
     </>
@@ -514,7 +585,8 @@ const buatGaya = (t: Tema) => {
     },
     barisX: { flexDirection: "row", justifyContent: "flex-end", height: 32 },
     tombolX: {
-      minWidth: 30,
+      width: 30,
+      overflow: "hidden",
       height: 30,
       borderRadius: 15,
       backgroundColor: w.amber,
@@ -525,7 +597,7 @@ const buatGaya = (t: Tema) => {
       shadowRadius: 6,
       shadowOffset: { width: 0, height: 3 },
     },
-    tombolCiutkan: { paddingHorizontal: 14 },
+    lapisTeksX: { position: "absolute", left: 0, right: 0, textAlign: "center" },
     tombolXTeks: { color: w.gelapTeks, fontSize: 15, fontWeight: "800", lineHeight: 18 },
     tombolSetahun: {
       paddingHorizontal: 18,
