@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useMemo, useRef, type ReactNode } from 'react';
+import { Animated, Easing, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useMasukLayar } from '@/gerak-layar';
 import { usePapanKetikWeb } from '@/papan-ketik-web';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -22,8 +22,10 @@ export function LayarFitur({ judul, sub, children }: { judul: string; sub?: stri
   const masuk = useMasukLayar('maju');
   // Web: halaman tidak ikut terangkat saat papan ketik muncul; isi bisa digulir melewati papan ketik.
   const papan = usePapanKetikWeb();
+  const geser = useGeserKembali(kembali);
   return (
     <Animated.View style={[gaya.akar, { paddingTop: top }, masuk]}>
+      <Animated.View style={[gaya.akar, geser.gaya]} {...geser.handlers}>
       <Pressable
         onPress={kembali}
         hitSlop={10}
@@ -50,8 +52,60 @@ export function LayarFitur({ judul, sub, children }: { judul: string; sub?: stri
           <Text style={gaya.berandaTeks}>{tr('Beranda')}</Text>
         </Pressable>
       </View>
+      </Animated.View>
     </Animated.View>
   );
+}
+
+/** Lebar area tepi kiri tempat geser kembali boleh dimulai (seperti app iOS). */
+const TEPI = 28;
+
+/**
+ * Geser dari tepi kiri ke kanan = Kembali (sama dengan tombol Kembali kiri atas).
+ * Layar mengikuti jari; dilepas lewat 30% lebar (atau dilempar cepat) = kembali, kurang = memantul balik.
+ * iOS asli sudah punya gestur ini dari Stack, jadi hanya untuk Android dan web.
+ * Ketukan di tepi (mis. tombol Kembali) tidak terganggu karena gestur baru diambil saat jari bergeser.
+ */
+function useGeserKembali(kembali: () => void) {
+  const { gerak } = useTema();
+  const { width } = useWindowDimensions();
+  const x = useRef(new Animated.Value(0)).current;
+  const lebar = useRef(width);
+  lebar.current = width;
+  const aktif = Platform.OS !== 'ios';
+  const handlers = useMemo(() => {
+    if (!aktif) return {};
+    const balik = () => Animated.spring(x, { toValue: 0, useNativeDriver: true, bounciness: 0 }).start();
+    return PanResponder.create({
+      onMoveShouldSetPanResponderCapture: (_, g) =>
+        g.moveX - g.dx <= TEPI && g.dx > 10 && Math.abs(g.dx) > Math.abs(g.dy) * 1.5,
+      onPanResponderMove: (_, g) => x.setValue(Math.max(0, g.dx)),
+      onPanResponderRelease: (_, g) => {
+        if (g.dx > lebar.current * 0.3 || (g.vx > 0.5 && g.dx > 40)) {
+          if (!gerak) {
+            x.setValue(0);
+            kembali();
+            return;
+          }
+          Animated.timing(x, {
+            toValue: lebar.current,
+            duration: 180,
+            easing: Easing.in(Easing.quad),
+            useNativeDriver: true,
+          }).start(() => {
+            kembali();
+            // Bila layar ini tetap terpasang (mis. tidak bisa mundur), kembalikan posisinya.
+            setTimeout(() => x.setValue(0), 400);
+          });
+        } else balik();
+      },
+      onPanResponderTerminate: balik,
+    }).panHandlers;
+  }, [aktif, gerak, kembali, x]);
+  return {
+    handlers,
+    gaya: { opacity: x.interpolate({ inputRange: [0, width], outputRange: [1, 0.55], extrapolate: 'clamp' }), transform: [{ translateX: x }] },
+  };
 }
 
 const buatGaya = (t: Tema) => {

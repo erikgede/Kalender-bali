@@ -1,11 +1,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, type Href } from 'expo-router';
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Keyboard } from 'react-native';
 import { hariIni, tambahHari, type Tanggal } from '@/mesin';
 
 export type ModeRing = '3' | '10';
 export type Panel = 'cari' | 'atur' | null;
-/** Lapisan asal sebuah layar fitur, dibuka lagi saat menekan Kembali. */
+/** Lapisan asal sebuah layar fitur (tetap terbuka di bawah layar fitur, jadi terlihat lagi saat Kembali). */
 export type Asal = 'menu' | 'tambah' | 'cari' | 'atur' | null;
 /** Isi lembar penjelasan singkat rahinan (lihat komponen/LembarRahinan). */
 export interface InfoLembar {
@@ -39,7 +40,7 @@ interface NilaiKalender {
   setTambah: (b: boolean) => void;
   /** Buka layar fitur sambil mengingat lapisan asalnya (menu ☰, panel +, Cari, Pengaturan). */
   bukaFitur: (ke: Href, asal: Asal) => void;
-  /** Kembali satu langkah: tutup layar fitur dan buka lagi lapisan asalnya. */
+  /** Kembali satu langkah: tutup layar fitur; lapisan asalnya masih terbuka di bawah. */
   kembali: () => void;
   /** Pulang ke beranda dan lupakan semua asal. */
   keBeranda: () => void;
@@ -59,31 +60,21 @@ export function PenyediaKalender({ children }: { children: ReactNode }) {
   const [menu, setMenu] = useState(false);
   const [tambah, setTambah] = useState(false);
   const [lembar, setLembar] = useState<InfoLembar | null>(null);
-  const asal = useRef<Asal[]>([]);
-
-  const bukaUlang = useCallback((a: Asal) => {
-    if (a === 'menu') setMenu(true);
-    else if (a === 'tambah') setTambah(true);
-    else if (a === 'cari' || a === 'atur') setPanel(a);
-  }, []);
-
-  const bukaFitur = useCallback((ke: Href, a: Asal) => {
-    setMenu(false);
-    setTambah(false);
-    setPanel(null);
-    asal.current.push(a);
+  // Layar fitur dibuka DI ATAS lapisan asalnya (menu ☰, panel +, Cari, Pengaturan) tanpa menutupnya dulu.
+  // Dulu lapisan ditutup sebelum pindah layar, sehingga ring/bulan sempat terlihat sepersekian detik.
+  // Karena lapisan tetap terbuka di bawah, semua jalan kembali (tombol Kembali, geser dari tepi kiri,
+  // tombol back Android, back browser) otomatis kembali ke lapisan itu.
+  const bukaFitur = useCallback((ke: Href, _asal: Asal) => {
+    Keyboard.dismiss();
     router.push(ke);
   }, []);
 
   const kembali = useCallback(() => {
-    const a = asal.current.pop() ?? null;
     if (router.canGoBack()) router.back();
     else router.replace('/');
-    bukaUlang(a);
-  }, [bukaUlang]);
+  }, []);
 
   const keBeranda = useCallback(() => {
-    asal.current = [];
     setLembar(null);
     setGeser(0);
     setPanel(null);
