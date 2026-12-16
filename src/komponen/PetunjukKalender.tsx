@@ -50,26 +50,31 @@ export function GelembungKalender() {
     a.start();
     return () => a.stop();
   }, [v, t.gerak]);
+  // Jangkar setinggi 0 di tepi atas dock; gelembung menempel ke bawah jangkar dengan angka (bottom: 2).
+  // Dulu bottom: '100%' di dalam pembungkus dock: di iPhone gelembung jatuh terlalu rendah dan tertutup dock.
   return (
-    <Animated.View
-      pointerEvents="none"
-      style={[
-        g.wadah,
-        { opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [6, 0] }) }] },
-      ]}
-      accessibilityLiveRegion="polite"
-    >
-      <View style={g.gelembung}>
-        <Text style={g.teks}>{tr('Ketuk untuk ganti Ring ↔ Bulan')}</Text>
-      </View>
-      <View style={g.ekor} />
-    </Animated.View>
+    <View pointerEvents="none" style={g.jangkar}>
+      <Animated.View
+        pointerEvents="none"
+        style={[
+          g.wadah,
+          { opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [6, 0] }) }] },
+        ]}
+        accessibilityLiveRegion="polite"
+      >
+        <View style={g.gelembung}>
+          <Text style={g.teks}>{tr('Ketuk untuk ganti Ring ↔ Bulan')}</Text>
+        </View>
+        <View style={g.ekor} />
+      </Animated.View>
+    </View>
   );
 }
 
 const buatGaya = (t: Tema) =>
   StyleSheet.create({
-    wadah: { position: 'absolute', bottom: '100%', left: 0, right: 0, alignItems: 'center', marginBottom: 2 },
+    jangkar: { position: 'absolute', top: 0, left: 0, right: 0, height: 0, zIndex: 20, elevation: 20 },
+    wadah: { position: 'absolute', bottom: 2, left: 0, right: 0, alignItems: 'center' },
     gelembung: { backgroundColor: t.w.amber, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 8 },
     teks: { color: t.w.gelapTeks, fontSize: Math.min(t.fs(13), 15), fontWeight: '600' },
     ekor: {

@@ -37,9 +37,12 @@ const RUANG_PENANGGAL = 34;
 const LAMA_PETUNJUK = 1500;
 /** Panah ‹ › di dalam lingkaran tengah, tepat di samping angka tanggal (usulan pemilik 8 Des). */
 /** Isi tengah ring (hari, tanggal, bulan-tahun, titik, panah) diperbesar sebanding ring yang ditipiskan (15 Des):
- *  tepi dalam ring r69 -> r98, isi tengah x1,36 (sisakan ruang napas). */
-const F = 1.36;
-const JARAK_PANAH = 52 * F;
+ *  tepi dalam ring r69 -> r98, isi tengah x1,36. 16 Des: diturunkan ke x1,18 karena di iPhone (SF Pro) hari,
+ *  tanggal dan "Des 2026" kebesaran dan menyentuh ring merah (temuan pemilik di TestFlight). */
+const F = 1.18;
+/** Pusat panah dari pusat ring (satuan bidang). 16 Des: digeser dari 70,7 ke 86 karena di iPhone angka tanggal
+ *  (SF Pro) lebih lebar dan panah nyaris menempel; panah kini di antara angka dan tepi dalam ring (r98). */
+const JARAK_PANAH = 86;
 /** Kunci lama dipertahankan: hitungan ketukan ring untuk menyembunyikan petunjuk (sama dengan demo). */
 const KUNCI_KETUK = 'kb-hint-tahan';
 const EMPAT_BELAS_HARI = 14 * 864e5;
