@@ -61,7 +61,7 @@ Set up all required credentials (login Apple + kode 2FA).
 
 1. GitHub > tab **Actions** > **Build iOS (TestFlight)** > **Run workflow**.
 2. Biarkan "Kirim IPA ke TestFlight" tercentang > **Run workflow**.
-3. Build ±25-40 menit. File IPA juga tersimpan di bagian **Artifacts** run tersebut (14 hari).
+3. Build ±25-40 menit (server Intel bawaan `macos-15-intel` bisa ±60 menit; pilihan server bisa diganti di menu "Server Mac GitHub" bila lama menunggu). File IPA juga tersimpan di bagian **Artifacts** run tersebut (14 hari).
 4. Setelah Apple memproses (5-30 menit), build muncul di App Store Connect > **TestFlight**.
 
 ### Menguji di iPhone lewat TestFlight
