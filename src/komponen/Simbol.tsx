@@ -81,3 +81,12 @@ const AGAMA = /isra|idul|maulid|muharam|hijri|yesus|paskah|natal|waisak|imlek|ny
 export function simbolLibur(nama: string): JenisSimbol {
   return AGAMA.test(nama) ? 'agama' : 'libur';
 }
+
+/** Simbol untuk satu nama acara (lembar penjelasan dan tempat lain yang hanya tahu nama + jenis). */
+export function simbolNama(nama: string, jenis?: 'libur' | 'hari-raya' | 'rahinan'): JenisSimbol {
+  if (jenis === 'libur') return simbolLibur(nama);
+  if (/^Purnama/i.test(nama)) return 'purnama';
+  if (/^Tilem/i.test(nama)) return 'tilem';
+  if (jenis === 'hari-raya') return 'hari-raya';
+  return 'rahinan';
+}

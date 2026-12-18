@@ -350,14 +350,17 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
     });
   };
 
-  const kartu = (x: Acara, kapanIni: string, bayang?: boolean, pegangan?: boolean) => (
+  const kartu = (x: Acara, kapanIni: string, bayang?: boolean, pegangan?: boolean, ruangLainnya?: boolean) => (
     <View style={[gaya.kartu, bayang && gaya.bayang, pegangan && { paddingTop: 20 }]}>
       {/* Garis pegangan di dalam kartu teratas (seperti Cari/Pengaturan/Tambah): geser ke bawah untuk menutup. */}
       {pegangan && <View style={gaya.peganganKartu} />}
+      {/* Simbol besar di kiri, setinggi isi kartu (permintaan pemilik 18 Des: "full 1 slide"). */}
+      <View style={gaya.barisIsi}>
+      <View style={gaya.lencana}>
+        <Simbol jenis={x.simbol} ukuran={36} />
+      </View>
+      <View style={{ flex: 1, minWidth: 0 }}>
       <View style={gaya.kepala}>
-        <View style={gaya.lencana}>
-          <Simbol jenis={x.simbol} ukuran={18} />
-        </View>
         <Text style={gaya.label}>
           {x.jenis === "libur"
             ? tr(x.libur ?? "Libur nasional").toUpperCase()
@@ -377,10 +380,12 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
           <Text style={gaya.kapan}>{kapanIni}</Text>
         )}
       </View>
-      <Text style={gaya.judul}>
+      <Text style={gaya.judul} numberOfLines={1}>
         {x.jenis === "libur" ? tr(x.nama) : eja(x.nama)}
       </Text>
-      <Text style={gaya.sub}>{eja(x.sub)}</Text>
+      <Text style={[gaya.sub, ruangLainnya && { marginRight: 62 }]} numberOfLines={1}>{eja(x.sub)}</Text>
+      </View>
+      </View>
     </View>
   );
 
@@ -455,7 +460,7 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
             { left: 11, right: 11, bottom: 9, opacity: 0.85 },
           ]}
         />
-        {kartu(isi[0], kapan, true)}
+        {kartu(isi[0], kapan, true, false, true)}
         {/* Daftar selalu berisi 11 rahinan/libur (dalam ~400 hari selalu tercapai), jadi "+10 lainnya". */}
         <Text style={[gaya.lainnya, { bottom: 30 }]}>
           {tr("+{n} lainnya", { n: MAKS_ACARA - 1 })}
@@ -746,11 +751,13 @@ const buatGaya = (t: Tema) => {
       alignItems: "center",
       gap: 8,
       marginBottom: 2,
+      minHeight: 26,
     },
+    barisIsi: { flexDirection: "row", alignItems: "center", gap: 12 },
     lencana: {
-      width: 26,
-      height: 26,
-      borderRadius: 8,
+      width: 52,
+      height: 52,
+      borderRadius: 14,
       backgroundColor: t.terang ? w.garis : w.garis2,
       alignItems: "center",
       justifyContent: "center",

@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
+import { PanResponder } from 'react-native';
+import { Simbol, simbolNama } from './Simbol';
 import { Animated, BackHandler, Easing, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { hariRahinan, hitungHari, hariDalamMinggu, nomorHari, type Tanggal } from '@/mesin';
@@ -8,7 +10,7 @@ import { useEja } from '@/state/pengaturan';
 import { useGaya, useTema, type Tema } from '@/tema';
 import { bahasaAktif, namaBulanPendek, namaHari, tr } from '@/bahasa';
 import { useBukaTanggal, kapan } from './BarisTanggal';
-import { IkonGaris, IkonLonceng, PATH } from './Ikon';
+import { IkonGaris, PATH } from './Ikon';
 import { IkonX } from './TombolX';
 import { RuangSponsor } from './RuangSponsor';
 
@@ -32,6 +34,28 @@ export function LembarRahinan() {
   const tinggi = useWindowDimensions().height;
   const bukaTanggal = useBukaTanggal();
   const muncul = useRef(new Animated.Value(0)).current;
+  // Garis pegangan di atas lembar: geser ke bawah untuk menutup (lembar mengikuti jari), seperti panel lain.
+  const tarik = useRef(new Animated.Value(0)).current;
+  const tutupRef = useRef(() => {});
+  tutupRef.current = () => setLembar(null);
+  const pan = useMemo(
+    () =>
+      PanResponder.create({
+        onStartShouldSetPanResponder: () => true,
+        onMoveShouldSetPanResponderCapture: (_, g) => g.dy > 8 && g.dy > Math.abs(g.dx) * 1.2,
+        onPanResponderMove: (_, g) => tarik.setValue(Math.max(0, g.dy)),
+        onPanResponderRelease: (_, g) => {
+          if (g.dy > 70 || g.vy > 0.5)
+            Animated.timing(tarik, { toValue: 600, duration: 180, easing: Easing.in(Easing.quad), useNativeDriver: true }).start(() => {
+              tutupRef.current();
+              tarik.setValue(0);
+            });
+          else Animated.spring(tarik, { toValue: 0, useNativeDriver: true, bounciness: 0 }).start();
+        },
+        onPanResponderTerminate: () => Animated.spring(tarik, { toValue: 0, useNativeDriver: true, bounciness: 0 }).start(),
+      }),
+    [tarik],
+  );
 
   useEffect(() => {
     if (!lembar) return;
@@ -98,13 +122,22 @@ export function LembarRahinan() {
         style={[
           gaya.lembar,
           { bottom: bottom + 16, maxHeight: tinggi - top - bottom - 40 },
-          { opacity: muncul, transform: [{ translateY: muncul.interpolate({ inputRange: [0, 1], outputRange: [28, 0] }) }] },
+          {
+            opacity: muncul,
+            transform: [{ translateY: Animated.add(muncul.interpolate({ inputRange: [0, 1], outputRange: [28, 0] }), tarik) }],
+          },
         ]}
       >
+        <View {...pan.panHandlers} style={gaya.areaPegangan} accessibilityLabel={tr('Geser garis ke bawah untuk menutup')}>
+          <View style={gaya.pegangan} />
+        </View>
         <ScrollView contentContainerStyle={gaya.isi} bounces={false}>
           <View style={gaya.kepala}>
-            <View style={[gaya.lencana, libur && p.jenis === 'Libur' && { backgroundColor: w.tilem }]}>
-              <IkonLonceng warna={libur && p.jenis === 'Libur' ? '#FFFFFF' : w.gelapTeks} />
+            <View style={gaya.lencana}>
+              <Simbol
+                jenis={simbolNama(lembar.nama, p.jenis === 'Libur' ? 'libur' : p.jenis === 'Hari raya' ? 'hari-raya' : 'rahinan')}
+                ukuran={36}
+              />
             </View>
             <Text style={gaya.label}>{label}</Text>
             {lembar.libur && p.jenis !== 'Libur' && (
@@ -189,13 +222,15 @@ const buatGaya = (t: Tema) => {
       borderColor: w.garis3,
       overflow: 'hidden',
     },
-    isi: { padding: 16, paddingTop: 14 },
+    isi: { padding: 16, paddingTop: 2 },
+    areaPegangan: { alignItems: 'center', paddingTop: 10, paddingBottom: 8, userSelect: 'none' } as object,
+    pegangan: { width: 40, height: 5, borderRadius: 3, backgroundColor: w.garis3 },
     kepala: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     lencana: {
-      width: 20,
-      height: 20,
-      borderRadius: 6,
-      backgroundColor: w.amber,
+      width: 52,
+      height: 52,
+      borderRadius: 14,
+      backgroundColor: t.terang ? w.garis : w.garis2,
       alignItems: 'center',
       justifyContent: 'center',
     },
