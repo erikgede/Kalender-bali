@@ -357,7 +357,7 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
       {/* Simbol besar di kiri, setinggi isi kartu (permintaan pemilik 18 Des: "full 1 slide"). */}
       <View style={gaya.barisIsi}>
       <View style={gaya.lencana}>
-        <Simbol jenis={x.simbol} ukuran={36} />
+        <Simbol jenis={x.simbol} ukuran={44} />
       </View>
       <View style={{ flex: 1, minWidth: 0 }}>
       <View style={gaya.kepala}>
