@@ -13,8 +13,8 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BilahAtas, TINGGI_ATAS } from '@/komponen/BilahAtas';
-import { IkonPanah, IkonTangan } from '@/komponen/Ikon';
-import { catatCobaBola, useBolaSibuk, useSasaranBola } from '@/komponen/BolaPeraga';
+import { IkonPanah } from '@/komponen/Ikon';
+import { aksiBola, catatCobaBola, useSasaranBola } from '@/komponen/BolaPeraga';
 import { Jam } from '@/komponen/Jam';
 import { KartuRahinan } from '@/komponen/KartuRahinan';
 import { BarisTitik } from '@/komponen/BarisTitik';
@@ -34,8 +34,6 @@ import { namaBulan, namaHari, tr } from '@/bahasa';
 const RUANG_KARTU = 120;
 /** Slot tetap untuk label penanggal/wuku di bawah bidang ring (tegak), supaya tidak tertutup kartu rahinan. */
 const RUANG_PENANGGAL = 34;
-/** Lama tiap petunjuk di gelembung: 2 petunjuk bergantian 1,5 dtk (total 3 dtk); kalau hanya 1, tampil 3 dtk. */
-const LAMA_PETUNJUK = 1500;
 /** Panah ‹ › di dalam lingkaran tengah, tepat di samping angka tanggal (usulan pemilik 8 Des). */
 /** Isi tengah ring (hari, tanggal, bulan-tahun, titik, panah) diperbesar sebanding ring yang ditipiskan (15 Des):
  *  tepi dalam ring r69 -> r98, isi tengah x1,36. 16 Des: sempat x1,18 karena di iPhone teks ikut ukuran huruf sistem;
@@ -62,40 +60,15 @@ export default function Beranda() {
   const { width } = useWindowDimensions();
   const [tinggi, setTinggi] = useState(0);
   const gerak = t.gerak;
-  const { petunjukUlang, indikatorRahinan, indikatorLibur } = usePengaturan();
+  const { indikatorRahinan, indikatorLibur } = usePengaturan();
 
-  // Info gestur geser tampil sekali (atau setelah "Ulang" di Pengaturan), setelah petunjuk bola peraga selesai.
-  // Petunjuk ketuk ring, buka kartu & mode bulan kini diperagakan bola (komponen/BolaPeraga, pemilik 19 Des).
-  const bolaSibuk = useBolaSibuk();
-  const [infoGeser, setInfoGeser] = useState(false);
-  useEffect(() => {
-    let batal = false;
-    AsyncStorage.getItem('kb-hint-geser').then((v) => {
-      if (batal || (v && +v >= petunjukUlang)) return;
-      setInfoGeser(true);
-    });
-    return () => {
-      batal = true;
-    };
-  }, [petunjukUlang]);
+  // Petunjuk gerakan kini diperagakan bola tanpa teks (komponen/BolaPeraga, pemilik 19 Des);
+  // gelembung "Geser untuk ganti hari" dihapus atas permintaan pemilik.
   const sasaranRing = useSasaranBola('ring');
 
   // Kembali ke beranda dari layar lain: 3 ring diputar masuk lagi, seperti demo yang memuat ulang beranda.
   const [masukN, setMasukN] = useState(0);
   useKembaliFokus(useCallback(() => setMasukN((n) => n + 1), []));
-
-  // Gelembung "Geser untuk ganti hari" di atas ring: tampil 3 dtk setelah bola peraga selesai, lalu tidak lagi.
-  const [tahap, setTahap] = useState(2);
-  useEffect(() => {
-    if (!infoGeser || bolaSibuk) return;
-    setTahap(0);
-    AsyncStorage.setItem('kb-hint-geser', String(Date.now())).catch(() => {});
-    const j = setTimeout(() => {
-      setTahap(2);
-      setInfoGeser(false);
-    }, LAMA_PETUNJUK * 2);
-    return () => clearTimeout(j);
-  }, [infoGeser, bolaSibuk]);
 
   const h = useMemo(() => hitungHari(tanggal), [tanggal]);
   // Bulan ditulis lengkap ("September 2027"): ukuran huruf dikecilkan menurut panjang teks supaya muat lebar 150
@@ -107,6 +80,8 @@ export default function Beranda() {
   const sepuluh = false;
   void ring;
   const [popout, setPopout] = useState(false);
+  aksiBola.bukaPopout = () => setPopout(true);
+  aksiBola.tutupPopout = () => setPopout(false);
   // Kembali ke hari ini dengan halus (pemilik 18 Des): ring meredup 0,14 dtk, tanggal berganti, lalu terang lagi 0,26 dtk.
   // Kembali ke hari ini (pemilik 18 Des): tanpa kedip; tanggal dihitung mundur/maju sampai hari ini,
   // cepat di awal lalu melambat. Durasi TETAP 0,6 dtk berapa pun jaraknya (pemilik 18 Des), maks 12 langkah
@@ -154,10 +129,6 @@ export default function Beranda() {
     () =>
       PanResponder.create({
         onMoveShouldSetPanResponderCapture: (_, g) => Math.abs(g.dx) > 12 && Math.abs(g.dx) > Math.abs(g.dy) * 1.2,
-        onPanResponderGrant: () => {
-          setInfoGeser(false);
-          setTahap(2);
-        },
         onPanResponderRelease: (_, g) => {
           terakhirGeser.current = Date.now();
           if (Math.abs(g.dx) > 40 && Math.abs(g.dx) > Math.abs(g.dy) * 1.2) gantiHari(g.dx < 0 ? 1 : -1);
@@ -178,7 +149,6 @@ export default function Beranda() {
     liburNasional || raya === 'utama' ? w.minggu : indikatorRahinan && h.rahinan.length ? w.amber : undefined;
 
   const lebarPanggung = mendatar ? lebarRing : width;
-  const petunjukTampil = tahap < 2 && infoGeser ? 'geser' : undefined;
   const panggung = (
     <View
       style={{
@@ -336,19 +306,6 @@ export default function Beranda() {
             <IkonPanah warna={w.fg} arah="kanan" tinggi={Math.max(20, 30 * F * s)} />
           </Pressable>
       </>
-      {petunjukTampil && (
-        <View pointerEvents="none" style={[gaya.infoGeser, { top: 70 * s }]}>
-          {petunjukTampil === 'geser' && (
-            <View style={gaya.barisPetunjuk}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
-                <IkonPanah warna={w.amber} arah="kiri" tinggi={12} />
-                <IkonTangan warna={w.amber} />
-              </View>
-              <Text style={gaya.infoGeserTeks}>{tr('Geser untuk ganti hari')}</Text>
-            </View>
-          )}
-        </View>
-      )}
     </View>
   );
 
@@ -453,18 +410,6 @@ const buatGaya = (t: Tema) => {
       justifyContent: 'center',
       opacity: 0.55,
     },
-    infoGeser: {
-      position: 'absolute',
-      alignSelf: 'center',
-      backgroundColor: 'rgba(28,28,30,0.92)',
-      borderRadius: 99,
-      paddingHorizontal: 14,
-      paddingVertical: 8,
-      borderWidth: 1,
-      borderColor: w.garis3,
-    },
-    infoGeserTeks: { color: '#F5F1E8', fontSize: t.fs(13) },
-    barisPetunjuk: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 24 },
     barisPenanggal: {
       position: 'absolute',
       alignSelf: 'center',
