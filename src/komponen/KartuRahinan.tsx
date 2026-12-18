@@ -102,6 +102,41 @@ const EASE_OUT = Easing.bezier(0.2, 0.8, 0.2, 1);
 const KUNCI_AJAK = "kb-hint-gulir-kartu";
 /** Petunjuk "geser garis ke bawah untuk menutup" (pemilik 18 Des): tampil sampai daftar pernah ditutup dengan geser. */
 const KUNCI_TUTUP = "kb-hint-tutup-kartu";
+const KUNCI_HARI_INI = "kb-hint-hari-ini";
+
+/** Pil kuning "Hari ini"; selama `kedip`, berdenyut halus (membesar + berkilau) sampai kartunya diketuk. */
+function PilHariIni({ kedip, gaya }: { kedip: boolean; gaya: { hariIni: object; hariIniTeks: object } }) {
+  const t = useTema();
+  const denyut = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (!kedip || !t.gerak) {
+      denyut.setValue(0);
+      return;
+    }
+    const asli = Platform.OS !== "web";
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(denyut, { toValue: 1, duration: 650, easing: Easing.inOut(Easing.quad), useNativeDriver: asli }),
+        Animated.timing(denyut, { toValue: 0, duration: 650, easing: Easing.inOut(Easing.quad), useNativeDriver: asli }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [kedip, t.gerak]);
+  return (
+    <Animated.View
+      style={[
+        gaya.hariIni,
+        {
+          opacity: denyut.interpolate({ inputRange: [0, 1], outputRange: [1, 0.55] }),
+          transform: [{ scale: denyut.interpolate({ inputRange: [0, 1], outputRange: [1, 1.12] }) }],
+        },
+      ]}
+    >
+      <Text style={gaya.hariIniTeks}>{tr("Hari ini")}</Text>
+    </Animated.View>
+  );
+}
 
 type Butir =
   | { jenis: "acara"; x: Acara; j: number; kapan: string }
@@ -200,6 +235,20 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lebarLayar, tinggiLayar]);
   const [perluTutup, setPerluTutup] = useState(false);
+  // Pil "Hari ini" berkedip halus sampai pengguna mengetuk kartunya (sekali per hari; pemilik 18 Des).
+  const kunciHariIni = geser === 0 ? `${hari.tanggal.tahun}-${hari.tanggal.bulan}-${hari.tanggal.hari}` : "";
+  const [hariIniDilihat, setHariIniDilihat] = useState<string | null>(null);
+  useEffect(() => {
+    AsyncStorage.getItem(KUNCI_HARI_INI)
+      .then((v) => setHariIniDilihat(v ?? ""))
+      .catch(() => setHariIniDilihat(""));
+  }, []);
+  const kedipHariIni = !!kunciHariIni && hariIniDilihat !== null && hariIniDilihat !== kunciHariIni;
+  const tandaiHariIni = () => {
+    if (!kedipHariIni) return;
+    setHariIniDilihat(kunciHariIni);
+    AsyncStorage.setItem(KUNCI_HARI_INI, kunciHariIni).catch(() => {});
+  };
   useEffect(() => {
     let batal = false;
     AsyncStorage.getItem(KUNCI_TUTUP)
@@ -328,6 +377,7 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
   };
   tutupRef.current = tutup;
   const bukaDaftar = () => {
+    tandaiHariIni();
     const mulai = () => {
       tarik.setValue(0);
       posGulir.current = 0;
@@ -364,6 +414,7 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
   };
   bukaRef.current = bukaDaftar;
   const bukaLembar = (x: Acara, j: number) => {
+    tandaiHariIni();
     // Daftar tetap terbuka di belakang lembar; tutup lembar = kembali ke kartu yang sama (pemilik 18 Des).
     setLembar({
       dariDaftar: true,
@@ -399,9 +450,7 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
         )}
         {kapanIni === tr("Hari ini") ? (
           // Rahinan/libur yang jatuh hari ini: penanda "Hari ini" yang jelas (besok/lusa tetap teks biasa).
-          <View style={gaya.hariIni}>
-            <Text style={gaya.hariIniTeks}>{tr("Hari ini")}</Text>
-          </View>
+          <PilHariIni kedip={kedipHariIni} gaya={gaya} />
         ) : (
           <Text style={gaya.kapan}>{kapanIni}</Text>
         )}
@@ -573,14 +622,6 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
             >
               {/* Tempat tombol ✕ (tombolnya sendiri melayang di atas, lihat di bawah). */}
               <View style={gaya.barisX}>
-                {perluTutup && (
-                  <View style={gaya.petunjukTutup} accessibilityLiveRegion="polite">
-                    <View style={gaya.petunjukGaris} />
-                    <Text style={gaya.petunjukTeks} numberOfLines={1} maxFontSizeMultiplier={1.2}>
-                      {tr("Geser garis ke bawah untuk menutup")}
-                    </Text>
-                  </View>
-                )}
               </View>
               {daftar.map((b, i) => (
                 <Animated.View key={b.jenis === "sponsor" ? b.kunci : `${b.j}-${b.x.nama}-${i}`} style={gerakButir(i)}>
