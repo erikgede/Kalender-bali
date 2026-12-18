@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { PanResponder, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { IkonGaris, IkonPanah, PATH } from '@/komponen/Ikon';
@@ -66,9 +66,14 @@ export default function Bulan() {
   }, [bulan, hariIni]);
 
   // Tanggal terpilih ikut jadi tanggal ring, supaya tab Kalender ke mode ring membuka tanggal yang sama.
+  // Hanya saat PILIHAN berubah, bukan saat hari ini berganti (tengah malam). Dulu efek ini juga jalan saat hariIni
+  // berganti, padahal efek [tanggal] di atas juga memindah pilihan: keduanya saling membalik geser 0 <-> -1 tanpa
+  // henti, sehingga tanggal berkedip antara kemarin dan hari ini sampai app ditutup (laporan pemilik 18 Des).
+  const hariIniRef = useRef(hariIni);
+  hariIniRef.current = hariIni;
   useEffect(() => {
-    setGeser(nomorHari(pilih) - nomorHari(hariIni));
-  }, [pilih, hariIni, setGeser]);
+    setGeser(nomorHari(pilih) - nomorHari(hariIniRef.current));
+  }, [pilih, setGeser]);
 
   const pindah = (d: number) =>
     setBulan((b) => {

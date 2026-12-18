@@ -6,6 +6,7 @@ import {
   type HostInstance,
   Easing,
   Modal,
+  PanResponder,
   Platform,
   Pressable,
   StyleSheet,
@@ -17,6 +18,7 @@ import { hitungHari, tambahHari, type HariBali, type Tanggal } from "@/mesin";
 import { useGaya, useTema, type Tema } from "@/tema";
 import { useEja, usePengaturan } from "@/state/pengaturan";
 import { useKalender } from "@/state/kalender";
+import Svg, { Path } from "react-native-svg";
 import { IkonLonceng } from "./Ikon";
 import { RuangSponsor } from "./RuangSponsor";
 import { TINGGI_ATAS } from "./BilahAtas";
@@ -133,7 +135,7 @@ export function daftarKartu(
 /**
  * Kartu rahinan di bawah ring, melayang seperti notifikasi iOS.
  * Tertutup: satu kartu + 2 lapis tipis. Ketuk: tumpukan mengembang di tempat (rahinan, sponsor, rahinan berikutnya),
- * lalu bisa digulir ke atas melewati ring (ring memudar) sampai 13 kartu. Tombol ✕ kuning (melebar jadi "Ciutkan" saat digulir) / ketuk ring = tutup.
+ * lalu bisa digulir ke atas melewati ring (ring memudar) sampai 13 kartu. Tombol ✕ abu-abu (melebar jadi "Ciutkan" saat digulir) / ketuk ring / geser ke bawah = tutup.
  * Aturannya sama di HP tegak, HP mendatar, dan web lebar.
  */
 export function KartuRahinan({ hari, geser, lihatRing }: Props) {
@@ -195,6 +197,27 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
     ajak.setValue(0);
     AsyncStorage.setItem(KUNCI_AJAK, String(Date.now())).catch(() => {});
   };
+
+  // Geser ke bawah untuk menutup daftar yang terbuka (seperti Cari/Pengaturan): hanya saat daftar di posisi paling atas,
+  // supaya menggulir daftar tetap biasa. Daftar mengikuti jari; lewat ~70px atau dilempar = tutup.
+  const tarik = useRef(new Animated.Value(0)).current;
+  const posGulir = useRef(0);
+  const tutupRef = useRef<() => void>(() => {});
+  const pan = useMemo(
+    () =>
+      PanResponder.create({
+        onMoveShouldSetPanResponderCapture: (_, g) =>
+          posGulir.current <= 2 && g.dy > 8 && g.dy > Math.abs(g.dx) * 1.2,
+        onPanResponderMove: (_, g) => tarik.setValue(Math.max(0, g.dy)),
+        onPanResponderRelease: (_, g) => {
+          if (g.dy > 70 || g.vy > 0.5) tutupRef.current();
+          else Animated.spring(tarik, { toValue: 0, useNativeDriver: false, bounciness: 0 }).start();
+        },
+        onPanResponderTerminate: () =>
+          Animated.spring(tarik, { toValue: 0, useNativeDriver: false, bounciness: 0 }).start(),
+      }),
+    [tarik],
+  );
 
   const { judul, kapan, isi, k } = useMemo(() => {
     const ini = acaraHari(
@@ -260,8 +283,11 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
       setPulih(false);
     });
   };
+  tutupRef.current = tutup;
   const bukaDaftar = () => {
     const mulai = () => {
+      tarik.setValue(0);
+      posGulir.current = 0;
       kembang.setValue(t.gerak ? 0 : 1);
       gulir.setValue(0);
       pudar.setValue(1);
@@ -300,8 +326,10 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
     });
   };
 
-  const kartu = (x: Acara, kapanIni: string, bayang?: boolean) => (
-    <View style={[gaya.kartu, bayang && gaya.bayang]}>
+  const kartu = (x: Acara, kapanIni: string, bayang?: boolean, pegangan?: boolean) => (
+    <View style={[gaya.kartu, bayang && gaya.bayang, pegangan && { paddingTop: 20 }]}>
+      {/* Garis pegangan di dalam kartu teratas (seperti Cari/Pengaturan/Tambah): geser ke bawah untuk menutup. */}
+      {pegangan && <View style={gaya.peganganKartu} />}
       <View style={gaya.kepala}>
         <View
           style={[
@@ -321,7 +349,14 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
             <Text style={gaya.tagLiburTeks}>{tr(x.libur)}</Text>
           </View>
         )}
-        <Text style={gaya.kapan}>{kapanIni}</Text>
+        {kapanIni === tr("Hari ini") ? (
+          // Rahinan/libur yang jatuh hari ini: penanda "Hari ini" yang jelas (besok/lusa tetap teks biasa).
+          <View style={gaya.hariIni}>
+            <Text style={gaya.hariIniTeks}>{tr("Hari ini")}</Text>
+          </View>
+        ) : (
+          <Text style={gaya.kapan}>{kapanIni}</Text>
+        )}
       </View>
       <Text style={gaya.judul}>
         {x.jenis === "libur" ? tr(x.nama) : eja(x.nama)}
@@ -449,6 +484,10 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
               },
             ]}
           />
+          <Animated.View
+            {...pan.panHandlers}
+            style={[StyleSheet.absoluteFill, { transform: [{ translateY: tarik }] }]}
+          >
           <Animated.ScrollView
             style={{ flex: 1 }}
             contentContainerStyle={{ paddingBottom: 24 }}
@@ -458,11 +497,10 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
               [{ nativeEvent: { contentOffset: { y: gulir } } }],
               {
                 useNativeDriver: false,
-                listener: perluAjak
-                  ? (e: { nativeEvent: { contentOffset: { y: number } } }) => {
-                      if (e.nativeEvent.contentOffset.y > 40) sudahGulir();
-                    }
-                  : undefined,
+                listener: (e: { nativeEvent: { contentOffset: { y: number } } }) => {
+                  posGulir.current = e.nativeEvent.contentOffset.y;
+                  if (perluAjak && e.nativeEvent.contentOffset.y > 40) sudahGulir();
+                },
               },
             )}
           >
@@ -495,7 +533,7 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
                       accessibilityHint={tr("Buka penjelasan singkat")}
                       onPress={() => bukaLembar(b.x, b.j)}
                     >
-                      {kartu(b.x, b.kapan, true)}
+                      {kartu(b.x, b.kapan, true, i === 0)}
                     </Pressable>
                   )}
                 </Animated.View>
@@ -549,7 +587,7 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
               }),
             }}
           />
-          {/* Tombol ✕ kuning: mula-mula di atas kartu pertama; saat daftar digulir naik ia menempel di atas
+          {/* Tombol ✕ abu-abu (seragam dengan panel lain): mula-mula di atas kartu pertama; saat daftar digulir naik ia menempel di atas
               dan melebar jadi "Ciutkan". Satu ketuk = ciut. */}
           {/* Dua lapis terpisah: `kembang` berjalan di native driver, `gulir` di JS. Bila keduanya ada di satu
               View, `gulir` ikut pindah ke native dan lebar (width) tidak bisa dianimasikan native, sehingga
@@ -596,11 +634,11 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
                   },
                 ]}
               >
-                <Animated.Text
+                <Animated.View
                   style={[
-                    gaya.tombolXTeks,
                     gaya.lapisTeksX,
                     {
+                      alignItems: "center",
                       opacity: gulir.interpolate({
                         inputRange: [mulaiLebar, (mulaiLebar + akhirLebar) / 2],
                         outputRange: [1, 0],
@@ -609,8 +647,10 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
                     },
                   ]}
                 >
-                  ✕
-                </Animated.Text>
+                  <Svg width={13} height={13} viewBox="0 0 24 24">
+                    <Path d="M5 5l14 14M19 5L5 19" stroke={w.abu} strokeWidth={3} fill="none" strokeLinecap="round" />
+                  </Svg>
+                </Animated.View>
                 <Animated.Text
                   numberOfLines={1}
                   style={[
@@ -630,6 +670,7 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
                 </Animated.Text>
               </Animated.View>
             </Pressable>
+          </Animated.View>
           </Animated.View>
           </Animated.View>
         </Animated.View>
@@ -688,6 +729,14 @@ const buatGaya = (t: Tema) => {
     },
     label: { fontSize: t.fs(11.5), letterSpacing: 0.7, color: w.abu },
     kapan: { marginLeft: "auto", fontSize: t.fs(12), color: w.abu },
+    hariIni: {
+      marginLeft: "auto",
+      paddingHorizontal: 8,
+      paddingVertical: 2,
+      borderRadius: 99,
+      backgroundColor: w.amber,
+    },
+    hariIniTeks: { fontSize: t.fs(11.5), fontWeight: "700", color: w.gelapTeks },
     tagLibur: {
       paddingHorizontal: 6,
       paddingVertical: 1,
@@ -717,13 +766,13 @@ const buatGaya = (t: Tema) => {
       shadowRadius: 6,
       shadowOffset: { width: 0, height: 3 },
     },
-    barisX: { flexDirection: "row", justifyContent: "flex-end", height: 32 },
+    barisX: { height: 32 },
     tombolX: {
       width: 30,
       overflow: "hidden",
       height: 30,
       borderRadius: 15,
-      backgroundColor: w.amber,
+      backgroundColor: w.garis2,
       alignItems: "center",
       justifyContent: "center",
       shadowColor: "#000",
@@ -732,7 +781,16 @@ const buatGaya = (t: Tema) => {
       shadowOffset: { width: 0, height: 3 },
     },
     lapisTeksX: { position: "absolute", left: 0, right: 0, textAlign: "center" },
-    tombolXTeks: { color: w.gelapTeks, fontSize: 15, fontWeight: "800", lineHeight: 18 },
+    tombolXTeks: { color: w.abu, fontSize: 15, fontWeight: "700", lineHeight: 18 },
+    peganganKartu: {
+      position: "absolute",
+      top: 7,
+      alignSelf: "center",
+      width: 36,
+      height: 5,
+      borderRadius: 3,
+      backgroundColor: w.garis3,
+    },
     tombolSetahun: {
       paddingHorizontal: 18,
       paddingVertical: 10,

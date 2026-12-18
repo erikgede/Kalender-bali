@@ -9,6 +9,7 @@ import { useGaya, useTema, type Tema } from '@/tema';
 import { bahasaAktif, namaBulanPendek, namaHari, tr } from '@/bahasa';
 import { useBukaTanggal, kapan } from './BarisTanggal';
 import { IkonGaris, IkonLonceng, PATH } from './Ikon';
+import { IkonX } from './TombolX';
 import { RuangSponsor } from './RuangSponsor';
 
 function labelPanjang(t: Tanggal) {
@@ -112,7 +113,7 @@ export function LembarRahinan() {
               </View>
             )}
             <Pressable onPress={tutupHalus} hitSlop={10} style={gaya.tutup} accessibilityRole="button" accessibilityLabel={tr('Tutup')}>
-              <IkonGaris d={PATH.silang} warna={w.abu} ukuran={18} />
+              <IkonX />
             </Pressable>
           </View>
           {lembar.semua && lembar.semua.length > 1 && (
@@ -201,15 +202,7 @@ const buatGaya = (t: Tema) => {
     label: { fontSize: t.fs(11.5), letterSpacing: 0.7, color: w.abu },
     tagLibur: { paddingHorizontal: 6, paddingVertical: 1, borderRadius: 6, borderWidth: 1, borderColor: w.tilem },
     tagLiburTeks: { fontSize: t.fs(10.5), fontWeight: '600', color: w.tilem },
-    tutup: {
-      marginLeft: 'auto',
-      width: 32,
-      height: 32,
-      borderRadius: 16,
-      backgroundColor: w.garis2,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
+    tutup: { marginLeft: 'auto' },
     pilihan: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 12 },
     chip: { height: 32, paddingHorizontal: 12, borderRadius: 99, borderWidth: 1, borderColor: w.garis3, justifyContent: 'center' },
     chipAktif: { backgroundColor: w.amber, borderColor: w.amber },
