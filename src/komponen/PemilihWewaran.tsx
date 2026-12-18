@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Keyboard, Pressable, Text, View } from 'react-native';
 import {
   PANCAWARA,
@@ -297,6 +297,14 @@ export function OtonanDariWewaran({ selesai, awal }: { selesai?: () => void; awa
   };
   const calon = useMemo(() => indeksCocok(pilihan), [pilihan]);
   const tahun = tahunIdx === null ? null : DAFTAR_TAHUN[tahunIdx];
+  // Wewaran baru saja lengkap (satu kemungkinan) dan tahun belum dipilih: roller tahun berputar sendiri sebentar.
+  const [pamer, setPamer] = useState(0);
+  const lengkapSebelum = useRef(calon.length === 1);
+  useEffect(() => {
+    const lengkap = calon.length === 1;
+    if (lengkap && !lengkapSebelum.current && tahunIdx === null) setPamer((n) => n + 1);
+    lengkapSebelum.current = lengkap;
+  }, [calon]);
   const tahunSah = tahun !== null;
   // Tiap baris roller: tahun + tanggal yang cocok dengan wewaran (wewaran berulang tiap 210 hari, jadi tiap tahun
   // ada 1–2 tanggal bila wewaran lengkap; bila belum lengkap cukup jumlahnya).
@@ -342,6 +350,7 @@ export function OtonanDariWewaran({ selesai, awal }: { selesai?: () => void; awa
             setTersimpan(false);
           }}
           redup={() => false}
+          pamer={pamer}
         />
       </WadahRoller>
       {kemungkinan.length ? (
