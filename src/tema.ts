@@ -33,7 +33,7 @@ export interface Palet {
  * Palet final pemilik (18 Des 2026): hitam #000000, ivory #F5F1E8, merah #A92732, kuning #D1AF38, emas #C5A15B.
  * Gelap = latar hitam, ring kuning/putih/merah. Terang = latar ivory, ring kuning/hitam/merah.
  * Emas hanya untuk logo (semua mode). `amber` = aksen interaktif (tab aktif, tombol teks, chip): kuning di gelap,
- * kuning tua di terang supaya teks kecil tetap terbaca di atas ivory.
+ * juga kuning di terang (18 Des, pemilik: emas/kuning tua hanya logo). Putih = ivory; putih murni hanya Purnama.
  */
 export const GELAP: Palet = {
   bg: '#000000',
@@ -45,7 +45,7 @@ export const GELAP: Palet = {
   garis: '#1F1F1F',
   garis2: '#2A2A2A',
   garis3: '#3A3A3A',
-  ringPutih: '#FFFFFF',
+  ringPutih: '#F5F1E8',
   teksRingTengah: '#000000',
   kuning: '#D1AF38',
   merah: '#A92732',
@@ -74,8 +74,8 @@ export const TERANG: Palet = {
   ringPutih: '#000000',
   teksRingTengah: '#F5F1E8',
   minggu: '#A92732',
-  amber: '#8F7419',
-  purnama: '#CFC8B8',
+  amber: '#D1AF38',
+  purnama: '#FFFFFF',
   label10: '#000000',
   dock: '#EFE9DC',
   logoTerbalik: true,

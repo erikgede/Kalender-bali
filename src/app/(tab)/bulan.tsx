@@ -1,4 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
 import { FlatList, Pressable, StyleSheet, Text, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { IkonGaris } from '@/komponen/Ikon';
@@ -93,12 +94,32 @@ export default function HalamanBulan() {
   );
   const offsets = useMemo(() => BARIS_AWAL_BULAN.map((r) => r * tBaris), [tBaris]);
 
+  // Gulir oleh app (lompat bulan) tidak dihitung sebagai gulir pengguna: baris ke-6 tetap kosong, tanpa kedip.
+  const otomatis = useRef(true);
+  useEffect(() => {
+    // Gulir awal (initialScrollIndex) juga oleh app.
+    const j = setTimeout(() => (otomatis.current = false), 500);
+    return () => clearTimeout(j);
+  }, []);
   const lompat = useCallback(
     (b: Bulan, animasi = false) => {
       setBulan(b);
+      otomatis.current = true;
       daftar.current?.scrollToOffset({ offset: barisBulan(b) * tBaris, animated: animasi });
+      setTimeout(() => (otomatis.current = false), animasi ? 600 : 80);
     },
     [tBaris],
+  );
+  // Kembali ke tab bulan (mis. dari ring yang tanggalnya diganti): selalu buka bulan tanggal yang sedang dilihat.
+  // Saat tersembunyi, gulir di web tidak berlaku, jadi disamakan lagi tiap layar ini tampil.
+  const tanggalRef = useRef(tanggal);
+  tanggalRef.current = tanggal;
+  useFocusEffect(
+    useCallback(() => {
+      const tg = tanggalRef.current;
+      const j = setTimeout(() => lompat({ tahun: tg.tahun, bulan: tg.bulan }), 0);
+      return () => clearTimeout(j);
+    }, [lompat]),
   );
   // Tinggi baris berubah (putar HP, papan ketik): pertahankan bulan yang sedang dilihat.
   useEffect(() => {
@@ -109,7 +130,7 @@ export default function HalamanBulan() {
   useEffect(() => {
     setPilih((p) => (samaTanggal(p, tanggal) ? p : tanggal));
     const b = bulanRef.current;
-    if (b.tahun !== tanggal.tahun || b.bulan !== tanggal.bulan) lompat({ tahun: tanggal.tahun, bulan: tanggal.bulan }, true);
+    if (b.tahun !== tanggal.tahun || b.bulan !== tanggal.bulan) lompat({ tahun: tanggal.tahun, bulan: tanggal.bulan });
   }, [tanggal, lompat]);
 
   // Tanggal terpilih ikut jadi tanggal ring, supaya tab Kalender ke mode ring membuka tanggal yang sama.
@@ -128,7 +149,7 @@ export default function HalamanBulan() {
     const r = Math.round(y / tBaris);
     const b = bulanDiBaris(r);
     if (b.tahun !== bulanRef.current.tahun || b.bulan !== bulanRef.current.bulan) setBulan(b);
-    if (!gulir) setGulir(true);
+    if (!gulir && !otomatis.current) setGulir(true);
     if (jedaDiam.current) clearTimeout(jedaDiam.current);
     jedaDiam.current = setTimeout(() => {
       const tujuan = awalBulanTerdekat(y / tBaris);
@@ -205,6 +226,7 @@ export default function HalamanBulan() {
       tinggi={tBaris}
       lebarSel={lebarSel}
       hariIni={hariIni}
+      pilih={pilih}
       gulir={gulir}
       indikatorLibur={indikatorLibur}
       buka={buka}
@@ -221,7 +243,7 @@ export default function HalamanBulan() {
             data={DATA}
             keyExtractor={(i) => String(i)}
             renderItem={renderItem}
-            extraData={`${bulan.tahun}-${bulan.bulan}-${gulir}-${tBaris}-${hariIni.hari}-${indikatorLibur}-${indikatorRahinan}`}
+            extraData={`${bulan.tahun}-${bulan.bulan}-${pilih.tahun}-${pilih.bulan}-${pilih.hari}-${gulir}-${tBaris}-${hariIni.hari}-${indikatorLibur}-${indikatorRahinan}`}
             getItemLayout={(_, i) => ({ length: tBaris, offset: tBaris * i, index: i })}
             initialScrollIndex={barisBulan(bulan)}
             initialNumToRender={8}
@@ -268,7 +290,7 @@ export default function HalamanBulan() {
 
   const legenda = (
     <View style={gaya.legenda}>
-      <View style={[gaya.bulatLegenda, { backgroundColor: w.purnama }, t.terang && { borderWidth: 1, borderColor: w.garis3 }]} />
+      <View style={[gaya.bulatLegenda, { backgroundColor: w.purnama }]} />
       <Text style={gaya.legendaTeks}>Purnama</Text>
       <View style={[gaya.bulatLegenda, { backgroundColor: w.tilem }]} />
       <Text style={gaya.legendaTeks}>Tilem</Text>
@@ -375,6 +397,7 @@ const BarisMinggu = memo(function BarisMinggu({
   tinggi,
   lebarSel,
   hariIni,
+  pilih,
   gulir,
   indikatorLibur,
   buka,
@@ -384,6 +407,7 @@ const BarisMinggu = memo(function BarisMinggu({
   tinggi: number;
   lebarSel: number;
   hariIni: Tanggal;
+  pilih: Tanggal;
   gulir: boolean;
   indikatorLibur: boolean;
   buka: (t: Tanggal) => void;
@@ -396,15 +420,17 @@ const BarisMinggu = memo(function BarisMinggu({
   const semuaLuar = !hari.some(diBulan);
   const ukAngka = Math.min(36, tinggi - 14);
   return (
-    <View style={[gaya.baris, { height: tinggi }, semuaLuar && !gulir && { opacity: 0 }]}>
+    // Garis pemisah selalu 6 baris; baris yang seluruhnya di luar bulan hanya isinya yang disembunyikan saat diam.
+    <View style={[gaya.baris, { height: tinggi }]}>
       {hari.map((h, c) => {
         const luar = !diBulan(h);
         const kini = samaTanggal(h.tanggal, hariIni);
+        const dipilih = !kini && samaTanggal(h.tanggal, pilih);
         const merah = c === 0 || (indikatorLibur && h.libur.some((l) => !l.cutiBersama));
         return (
           <Pressable
             key={c}
-            style={[gaya.sel, { width: lebarSel, height: tinggi }, luar && { opacity: 0.3 }]}
+            style={[gaya.sel, { width: lebarSel, height: tinggi }, luar && { opacity: 0.3 }, semuaLuar && !gulir && { opacity: 0 }]}
             onPress={() => buka(h.tanggal)}
             accessibilityRole="button"
             accessibilityLabel={`${h.tanggal.hari} ${namaBulan(h.tanggal.bulan - 1)} ${h.tanggal.tahun}${h.rahinan.length ? ', ' + h.rahinan.map((x) => x.nama).join(', ') : ''}`}
@@ -412,7 +438,7 @@ const BarisMinggu = memo(function BarisMinggu({
             {h.tanggal.hari === 1 && (
               <Text style={gaya.labelBulan}>{namaBulan(h.tanggal.bulan - 1).slice(0, 3).toUpperCase()}</Text>
             )}
-            <View style={[gaya.angkaWadah, { width: ukAngka, height: ukAngka, borderRadius: ukAngka / 2 }, kini && { backgroundColor: w.kuning }]}>
+            <View style={[gaya.angkaWadah, { width: ukAngka, height: ukAngka, borderRadius: ukAngka / 2 }, kini && { backgroundColor: w.kuning }, dipilih && gaya.dipilih]}>
               <Text style={[gaya.angka, merah && { color: w.minggu }, kini && { color: '#000000', fontWeight: '700' }]}>
                 {h.tanggal.hari}
               </Text>
@@ -421,7 +447,7 @@ const BarisMinggu = memo(function BarisMinggu({
                   style={[
                     gaya.bulat,
                     { backgroundColor: h.sasih.purnama ? w.purnama : w.tilem },
-                    h.sasih.purnama && t.terang && { borderWidth: 1, borderColor: w.abu },
+                    
                   ]}
                 />
               )}
@@ -459,6 +485,7 @@ const buatGaya = (t: Tema) => {
     sel: { alignItems: 'center', justifyContent: 'center' },
     labelBulan: { position: 'absolute', top: 1, fontSize: 9, fontWeight: '700', letterSpacing: 0.6, color: w.kuning },
     angkaWadah: { alignItems: 'center', justifyContent: 'center' },
+    dipilih: { borderWidth: 2, borderColor: w.kuning },
     angka: { color: w.fg, fontSize: 19, fontVariant: ['tabular-nums'] },
     bulat: { position: 'absolute', right: -1, top: 0, width: 9, height: 9, borderRadius: 5 },
     titikBaris: { flexDirection: 'row', gap: 3, height: 5, marginTop: 1 },

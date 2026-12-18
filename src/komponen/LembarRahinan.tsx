@@ -24,7 +24,7 @@ function labelPanjang(t: Tanggal) {
  * Lembar penjelasan singkat rahinan: nama, tanggal, makna, persembahyangan umum, lalu ruang sponsor.
  * Dibuka dari daftar kartu rahinan di beranda, Rahinan setahun, Purnama dan Tilem, dan Kamus rahinan.
  */
-export function LembarRahinan() {
+export function LembarRahinan({ diDaftar }: { diDaftar?: boolean } = {}) {
   const { lembar, setLembar, hariIni } = useKalender();
   const t = useTema();
   const w = t.w;
@@ -95,6 +95,8 @@ export function LembarRahinan() {
   }, [lembar, hariIni]);
 
   if (!lembar || !isi) return null;
+  // Lembar dari daftar kartu digambar di dalam Modal daftar (di atasnya); salinan global diam.
+  if (!!lembar.dariDaftar !== !!diDaftar) return null;
   const { p, tanggal, ket } = isi;
   const libur = p.jenis === 'Libur' || !!lembar.libur;
   const label =
@@ -187,6 +189,7 @@ export function LembarRahinan() {
           {tanggal && (
             <Pressable
               onPress={() => {
+                lembar.tutupDaftar?.();
                 tutup();
                 bukaTanggal(tanggal);
               }}

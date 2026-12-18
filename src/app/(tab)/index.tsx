@@ -486,18 +486,9 @@ const buatGaya = (t: Tema) => {
       fontVariant: ['tabular-nums'],
     },
     bulatBulan: { position: 'absolute', borderRadius: 99 },
-    purnama: {
-      backgroundColor: w.purnama,
-      shadowColor: '#fff',
-      shadowOpacity: 0.55,
-      shadowRadius: 4,
-    },
-    tilem: {
-      backgroundColor: w.tilem,
-      shadowColor: w.tilem,
-      shadowOpacity: 0.55,
-      shadowRadius: 4,
-    },
+    // Tanpa garis & cahaya (pemilik 18 Des): Purnama putih bersih, Tilem merah polos.
+    purnama: { backgroundColor: w.purnama },
+    tilem: { backgroundColor: w.tilem },
     titikBaris: {
       flexDirection: 'row',
       justifyContent: 'center',

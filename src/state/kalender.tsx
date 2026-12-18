@@ -22,6 +22,10 @@ export interface InfoLembar {
   semua?: string[];
   /** Dibuka dari mode bulan: tombol bawah bertuliskan "Lihat ring" (membuka tanggal itu di beranda). */
   lihatRing?: boolean;
+  /** Dibuka dari daftar kartu rahinan yang terbuka: lembar tampil DI ATAS daftar, dan saat ditutup daftar tetap
+   *  terbuka di posisi gulir yang sama (pemilik 18 Des). `tutupDaftar` menutup daftar bila pengguna pindah tanggal. */
+  dariDaftar?: boolean;
+  tutupDaftar?: () => void;
 }
 
 interface NilaiKalender {
