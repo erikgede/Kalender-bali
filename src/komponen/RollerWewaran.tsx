@@ -31,10 +31,13 @@ export function KolomRoller({
   ubah,
   redup,
   pamer = 0,
+  pamerKe,
 }: {
   judul: string;
-  /** Naik nilainya = roller berputar sendiri sebentar (turun lalu kembali) untuk memamerkan isinya. */
+  /** Naik nilainya = roller berputar sendiri sebentar lalu berhenti di `pamerKe`. */
   pamer?: number;
+  /** Indeks pilihan tempat roller berhenti saat pamer. */
+  pamerKe?: number;
   lebar?: number;
   pilihan: string[];
   nilai: number | null;
@@ -99,25 +102,33 @@ export function KolomRoller({
     };
   }, []);
 
-  // Pamer (pemilik 18 Des): saat wewaran lengkap, roller tahun berputar sendiri ~1,2 dtk turun lalu kembali,
-  // supaya pengguna tahu tahun-tahun itu kini berisi tanggal yang cocok. Tidak mengubah pilihan.
+  // Pamer (pemilik 18 Des): saat wewaran lengkap, roller tahun berputar sendiri ~1,2 dtk lalu BERHENTI di satu
+  // tahun acak (dipilih); pengguna lalu mencari sendiri tahun yang tepat.
   useEffect(() => {
-    if (!pamer || !t.gerak || !siap.current) return;
+    if (!pamer || pamerKe === undefined || !siap.current) return;
+    const tujuanBaris = Math.min(baris.length - 1, pamerKe + 1);
     const awal = tengah;
-    const jauh = Math.min(6, baris.length - 1 - awal);
-    if (jauh < 1) return;
+    const selesaiPamer = () => {
+      tuju(tujuanBaris);
+      setTengah(tujuanBaris);
+      ubah(tujuanBaris - 1);
+    };
+    if (!t.gerak) {
+      gulir.current?.scrollTo({ y: tujuanBaris * TINGGI_BARIS, animated: false });
+      selesaiPamer();
+      return;
+    }
     const LAMA = 1200;
     const mulai = Date.now();
     let id = 0;
-    tujuan.current = awal;
+    tujuan.current = tujuanBaris;
     if (lepas.current) clearTimeout(lepas.current);
     const langkah = () => {
       const p = Math.min(1, (Date.now() - mulai) / LAMA);
-      // Naik-turun halus: 0 -> jauh -> 0 (setengah gelombang sinus, ujung melambat).
-      const y = (awal + jauh * Math.sin(Math.PI * p)) * TINGGI_BARIS;
-      gulir.current?.scrollTo({ y, animated: false });
+      const e = 1 - Math.pow(1 - p, 3); // cepat di awal, melambat sampai berhenti
+      gulir.current?.scrollTo({ y: (awal + (tujuanBaris - awal) * e) * TINGGI_BARIS, animated: false });
       if (p < 1) id = requestAnimationFrame(langkah);
-      else tuju(awal);
+      else selesaiPamer();
     };
     id = requestAnimationFrame(langkah);
     return () => cancelAnimationFrame(id);
