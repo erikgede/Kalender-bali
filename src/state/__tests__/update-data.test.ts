@@ -82,6 +82,15 @@ describe('update 0.1.9 -> 0.2.x: kunci penyimpanan', () => {
     expect(app.ios.bundleIdentifier).toBe('id.blibali.kalenderbali');
     expect(app.android.allowBackup).toBe(true);
   });
+  it('izin Android: alarm tepat waktu diminta, izin bawaan yang tak dipakai diblokir', () => {
+    const a = JSON.parse(readFileSync(join(__dirname, '../../../app.json'), 'utf8')).expo.android;
+    expect(a.permissions).toContain('android.permission.SCHEDULE_EXACT_ALARM');
+    // USE_EXACT_ALARM butuh formulir deklarasi Play; sengaja tidak dipakai.
+    expect(a.permissions).not.toContain('android.permission.USE_EXACT_ALARM');
+    expect(a.blockedPermissions).toEqual(
+      expect.arrayContaining(['android.permission.SYSTEM_ALERT_WINDOW', 'android.permission.READ_EXTERNAL_STORAGE', 'android.permission.WRITE_EXTERNAL_STORAGE']),
+    );
+  });
 
 });
 
