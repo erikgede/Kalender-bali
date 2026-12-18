@@ -1,8 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, type Href } from 'expo-router';
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Keyboard } from 'react-native';
-import { hariIni, tambahHari, type Tanggal } from '@/mesin';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { AppState, Keyboard } from 'react-native';
+import { hariIni, nomorHari, samaTanggal, tambahHari, type Tanggal } from '@/mesin';
 import { KUNCI_SIMPAN } from './simpanan';
 
 export type ModeRing = '3' | '10';
@@ -88,12 +88,28 @@ export function PenyediaKalender({ children }: { children: ReactNode }) {
     AsyncStorage.getItem(KUNCI_RING)
       .then((v) => v === '10' && setRingState('10'))
       .catch(() => {});
-    // Ganti tanggal saat lewat tengah malam.
-    const t = setInterval(() => {
+  }, []);
+
+  // Ganti tanggal saat lewat tengah malam (cek tiap 30 dtk, dan saat app kembali dibuka dari latar belakang).
+  // Sedang melihat hari ini (geser 0): ikut pindah ke hari baru. Sedang melihat tanggal lain: tanggal itu tetap,
+  // geser disesuaikan supaya tidak ikut bergeser satu hari.
+  const hariRef = useRef(hari);
+  useEffect(() => {
+    const cek = () => {
       const h = hariIni();
-      setHari((lama) => (lama.hari === h.hari && lama.bulan === h.bulan && lama.tahun === h.tahun ? lama : h));
-    }, 30_000);
-    return () => clearInterval(t);
+      const lama = hariRef.current;
+      if (samaTanggal(lama, h)) return;
+      const selisih = nomorHari(h) - nomorHari(lama);
+      hariRef.current = h;
+      setHari(h);
+      setGeser((g) => (g === 0 ? 0 : g - selisih));
+    };
+    const t = setInterval(cek, 30_000);
+    const sub = AppState.addEventListener('change', (s) => s === 'active' && cek());
+    return () => {
+      clearInterval(t);
+      sub.remove();
+    };
   }, []);
 
   const setRing = useCallback((r: ModeRing) => {
