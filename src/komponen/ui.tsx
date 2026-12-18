@@ -470,7 +470,7 @@ export function IsianTanggal({
  */
 export const KonteksPanel = createContext<{ x?: number; dariAtas?: boolean }>({});
 
-const SEGITIGA = 20;
+const SEGITIGA = 22;
 const TINGGI_SEGITIGA = 10;
 
 export function Lembar({
@@ -611,11 +611,18 @@ export function Lembar({
           ]}
         >
           <Svg width={SEGITIGA} height={TINGGI_SEGITIGA + 2} viewBox={`0 0 ${SEGITIGA} ${TINGGI_SEGITIGA + 2}`}>
-            {/* Pemilik 18 Des: isi segitiga dihapus, tinggal garis sudutnya (chevron) yang menunjuk tombol asal. */}
+            {/* Pemilik 18 Des: ekor balon percakapan. Isi = warna panel, garis tepi menyambung tanpa garis di pangkal,
+                sehingga panel + ekor tampak satu bentuk (seperti balon chat). */}
             {dariAtas ? (
-              <Path d={`M1 ${TINGGI_SEGITIGA + 1}L${SEGITIGA / 2} 1L${SEGITIGA - 1} ${TINGGI_SEGITIGA + 1}`} stroke={t.w.garis3} strokeWidth={1.5} strokeLinejoin="round" strokeLinecap="round" fill="none" />
+              <>
+                <Path d={`M0 ${TINGGI_SEGITIGA + 2}L0 ${TINGGI_SEGITIGA + 0.5}Q${SEGITIGA * 0.35} ${TINGGI_SEGITIGA * 0.7} ${SEGITIGA / 2} 0.5Q${SEGITIGA * 0.65} ${TINGGI_SEGITIGA * 0.7} ${SEGITIGA} ${TINGGI_SEGITIGA + 0.5}L${SEGITIGA} ${TINGGI_SEGITIGA + 2}Z`} fill={t.w.bg} />
+                <Path d={`M0 ${TINGGI_SEGITIGA + 0.5}Q${SEGITIGA * 0.35} ${TINGGI_SEGITIGA * 0.7} ${SEGITIGA / 2} 0.5Q${SEGITIGA * 0.65} ${TINGGI_SEGITIGA * 0.7} ${SEGITIGA} ${TINGGI_SEGITIGA + 0.5}`} stroke={t.w.garis3} strokeWidth={1} strokeLinejoin="round" fill="none" />
+              </>
             ) : (
-              <Path d={`M1 1L${SEGITIGA / 2} ${TINGGI_SEGITIGA + 1}L${SEGITIGA - 1} 1`} stroke={t.w.garis3} strokeWidth={1.5} strokeLinejoin="round" strokeLinecap="round" fill="none" />
+              <>
+                <Path d={`M0 0L0 1.5Q${SEGITIGA * 0.35} ${TINGGI_SEGITIGA * 0.3 + 1} ${SEGITIGA / 2} ${TINGGI_SEGITIGA + 1.5}Q${SEGITIGA * 0.65} ${TINGGI_SEGITIGA * 0.3 + 1} ${SEGITIGA} 1.5L${SEGITIGA} 0Z`} fill={t.w.bg} />
+                <Path d={`M0 1.5Q${SEGITIGA * 0.35} ${TINGGI_SEGITIGA * 0.3 + 1} ${SEGITIGA / 2} ${TINGGI_SEGITIGA + 1.5}Q${SEGITIGA * 0.65} ${TINGGI_SEGITIGA * 0.3 + 1} ${SEGITIGA} 1.5`} stroke={t.w.garis3} strokeWidth={1} strokeLinejoin="round" fill="none" />
+              </>
             )}
           </Svg>
         </Animated.View>
