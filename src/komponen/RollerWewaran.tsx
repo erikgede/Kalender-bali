@@ -30,8 +30,11 @@ export function KolomRoller({
   nilai,
   ubah,
   redup,
+  pamer = 0,
 }: {
   judul: string;
+  /** Naik nilainya = roller berputar sendiri sebentar (turun lalu kembali) untuk memamerkan isinya. */
+  pamer?: number;
   lebar?: number;
   pilihan: string[];
   nilai: number | null;
@@ -95,6 +98,30 @@ export function KolomRoller({
       if (lepas.current) clearTimeout(lepas.current);
     };
   }, []);
+
+  // Pamer (pemilik 18 Des): saat wewaran lengkap, roller tahun berputar sendiri ~1,2 dtk turun lalu kembali,
+  // supaya pengguna tahu tahun-tahun itu kini berisi tanggal yang cocok. Tidak mengubah pilihan.
+  useEffect(() => {
+    if (!pamer || !t.gerak || !siap.current) return;
+    const awal = tengah;
+    const jauh = Math.min(6, baris.length - 1 - awal);
+    if (jauh < 1) return;
+    const LAMA = 1200;
+    const mulai = Date.now();
+    let id = 0;
+    tujuan.current = awal;
+    if (lepas.current) clearTimeout(lepas.current);
+    const langkah = () => {
+      const p = Math.min(1, (Date.now() - mulai) / LAMA);
+      // Naik-turun halus: 0 -> jauh -> 0 (setengah gelombang sinus, ujung melambat).
+      const y = (awal + jauh * Math.sin(Math.PI * p)) * TINGGI_BARIS;
+      gulir.current?.scrollTo({ y, animated: false });
+      if (p < 1) id = requestAnimationFrame(langkah);
+      else tuju(awal);
+    };
+    id = requestAnimationFrame(langkah);
+    return () => cancelAnimationFrame(id);
+  }, [pamer]);
 
   // Tandai gulir dari app; dilepas sendiri bila tidak ada kejadian gulir (posisi sudah sama).
   const lepas = useRef<ReturnType<typeof setTimeout> | null>(null);
