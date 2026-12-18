@@ -16,7 +16,7 @@ import { useBunyi } from '@/suara';
 import { useGetar } from '@/getar';
 
 export const TINGGI_BARIS = 36;
-const TERLIHAT = 5; // baris terlihat; baris tengah = pilihan
+const TERLIHAT = 4; // 1 baris tengah + 1,5 di atas + 1,5 di bawah (ujung terpotong setengah)
 const JEDA_DIAM = 140; // ms tanpa gulir = roller berhenti
 
 /**
@@ -144,7 +144,7 @@ export function KolomRoller({
         nestedScrollEnabled
         onScroll={onScroll}
         scrollEventThrottle={32}
-        contentContainerStyle={{ paddingVertical: TINGGI_BARIS * 2 }}
+        contentContainerStyle={{ paddingVertical: TINGGI_BARIS * 1.5 }}
         accessibilityLabel={tr(judul)}
       >
         {baris.map((teks, i) => {
@@ -217,7 +217,7 @@ export function WadahRoller({ judul, children }: { judul: [string, number][]; ch
             position: 'absolute',
             left: 0,
             right: 0,
-            top: TINGGI_BARIS * 2,
+            top: TINGGI_BARIS * 1.5,
             height: TINGGI_BARIS,
             borderRadius: 9,
             backgroundColor: w.garis2,
