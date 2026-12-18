@@ -31,8 +31,8 @@ const KELOMPOK: { judul: string; item: Item[] }[] = [
     judul: 'Panduan',
     item: [
       {
-        judul: 'Panduan wewaran',
-        sub: 'Arti wara, wuku, dan cara membaca ring',
+        judul: 'Panduan dan kamus',
+        sub: 'Wewaran, wuku, ingkel, sasih, dan istilah dasar',
         ikon: PATH.buku,
         warna: 'kuning',
         ke: '/fitur/panduan',
