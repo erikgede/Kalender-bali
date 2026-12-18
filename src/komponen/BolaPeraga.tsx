@@ -1,7 +1,7 @@
 /**
  * Petunjuk gerakan "bola peraga" (pemilik 19 Des, mockup screenshot/petunjuk-bola/revisi-2): bola ivory samar
  * memperagakan gerakan, teks menempel dan ikut ke mana bola bergerak.
- * Alur penuh: bola lahir dari titik detik & mengitari ring -> ketuk ring -> pindah ke kartu -> geser naik (daftar
+ * Alur penuh (±10 dtk, teks 2-3 kata): bola lahir dari titik detik & mengitari ring -> ketuk ring -> pindah ke kartu -> geser naik (daftar
  * terbuka) -> geser turun -> atau ketuk ✕ (daftar menutup) -> ketuk tab Kalender (denyut). Ketuk di mana saja = lewati.
  * Aturan kapan tampil ada di state/petunjuk-bola.ts.
  *
@@ -135,13 +135,13 @@ function maju() {
   if (kini === 'naik' && berikut === 'turun') {
     aksiBola.buka?.();
     ubah({ i: -1 });
-    setTimeout(() => kd.urutan && ubah({ i: lanjut }), 650);
+    setTimeout(() => kd.urutan && ubah({ i: lanjut }), 500);
     return;
   }
   if (kini === 'x' && berikut === 'kalender') {
     aksiBola.tutup?.();
     ubah({ i: -1 });
-    setTimeout(() => kd.urutan && ubah({ i: lanjut }), 350);
+    setTimeout(() => kd.urutan && ubah({ i: lanjut }), 300);
     return;
   }
   ubah({ i: lanjut });
@@ -157,12 +157,13 @@ const halus = Easing.inOut(Easing.cubic);
 type Sisi = 'a' | 'b' | 'l' | 'r';
 const TEKS: Record<LangkahBola, { teks?: string; sisi: Sisi }> = {
   putar: { sisi: 'b' },
-  ketuk: { teks: 'Ketuk untuk melihat detail wewaran', sisi: 'b' },
-  pindah: { teks: 'Ketuk untuk melihat detail wewaran', sisi: 'l' },
-  naik: { teks: 'Geser naik untuk membuka', sisi: 'a' },
-  turun: { teks: 'Geser turun untuk menutup', sisi: 'r' },
-  x: { teks: 'Atau ketuk ✕ untuk menutup', sisi: 'l' },
-  kalender: { teks: 'Ketuk untuk mode bulan', sisi: 'a' },
+  // Teks 2-3 kata (pemilik 19 Des): gerakan bola sudah menjelaskan caranya, teks cukup menyebut hasilnya.
+  ketuk: { teks: 'Detail wewaran', sisi: 'b' },
+  pindah: { teks: 'Detail wewaran', sisi: 'l' },
+  naik: { teks: 'Buka', sisi: 'a' },
+  turun: { teks: 'Tutup', sisi: 'r' },
+  x: { teks: 'Atau ✕', sisi: 'l' },
+  kalender: { teks: 'Mode bulan', sisi: 'a' },
 };
 
 /** Lapisan bola. `tempat` = akar (di tata letak tab) atau daftar (di dalam Modal daftar kartu). */
@@ -324,7 +325,7 @@ function Langkah({
           const R = 177 * s;
           setOrbit({ cx: cx - origin.x, cy: cy - origin.y, R, a0 });
           sudut.setValue(0);
-          jalan(Animated.sequence([tm(nampak, 1, 350), Animated.delay(100), tm(sudut, 1, 1800, Easing.inOut(Easing.sin))]), () =>
+          jalan(Animated.sequence([tm(nampak, 1, 220), tm(sudut, 1, 1150, Easing.inOut(Easing.sin))]), () =>
             selesai({ x: cx + R * Math.cos(a0), y: cy + R * Math.sin(a0) }),
           );
           return;
@@ -332,12 +333,11 @@ function Langkah({
         const p = { x: cx, y: cy + 8 * s };
         jalan(
           Animated.sequence([
-            datang(p, 520),
+            datang(p, 420),
+            Animated.parallel([ketukSekali(), tm(label, 1, 200)]),
+            Animated.delay(100),
             ketukSekali(),
-            tm(label, 1, 220),
-            Animated.delay(120),
-            ketukSekali(),
-            Animated.delay(mini ? 1400 : 900),
+            Animated.delay(mini ? 1000 : 300),
             ...(mini ? [Animated.parallel([tm(nampak, 0, 300), tm(label, 0, 300)])] : []),
           ]),
           () => selesai(p),
@@ -351,28 +351,20 @@ function Langkah({
         const p = { x: k.x + k.w / 2, y: k.y + (k.h - 18) / 2 };
         if (langkah === 'pindah') {
           label.setValue(1);
-          jalan(Animated.parallel([datang(p, 800), tm(label, 0, 800)]), () => selesai(p));
+          jalan(Animated.parallel([datang(p, 520), tm(label, 0, 520)]), () => selesai(p));
           return;
         }
         const l = lokal(p);
-        const sekali = () =>
-          Animated.sequence([
-            tm(tekan, 0.6, 120),
-            Animated.parallel([tm(y, l.y - 72, 620, keluar), tm(tekan, 0, 300)]),
-            Animated.delay(120),
-            tm(nampak, 0, 160),
-            tm(y, l.y, 0),
-            tm(nampak, 1, 180),
-          ]);
+        // Peragaan geser cukup sekali (pemilik 19 Des).
         jalan(
           Animated.sequence([
-            datang(p, 400),
-            tm(label, 1, 220),
-            sekali(),
-            sekali(),
-            ...(mini ? [Animated.delay(300), Animated.parallel([tm(nampak, 0, 300), tm(label, 0, 300)])] : []),
+            datang(p, 300),
+            Animated.parallel([tm(tekan, 0.6, 120), tm(label, 1, 200)]),
+            Animated.parallel([tm(y, l.y - 72, 560, keluar), tm(tekan, 0, 300)]),
+            Animated.delay(mini ? 500 : 150),
+            ...(mini ? [Animated.parallel([tm(nampak, 0, 300), tm(label, 0, 300)])] : []),
           ]),
-          () => selesai(p),
+          () => selesai({ x: p.x, y: p.y - 72 }),
         );
         return;
       }
@@ -382,16 +374,15 @@ function Langkah({
         if (!g) return maju();
         const p = { x: g.x + g.w / 2, y: g.y + g.h / 2 };
         const l = lokal(p);
-        const sekali = () =>
+        jalan(
           Animated.sequence([
-            tm(tekan, 0.6, 120),
-            Animated.parallel([tm(y, l.y + 90, 620, keluar), tm(tekan, 0, 300)]),
-            Animated.delay(120),
-            tm(nampak, 0, 160),
-            tm(y, l.y, 0),
-            tm(nampak, 1, 180),
-          ]);
-        jalan(Animated.sequence([datang(p, 450), tm(label, 1, 220), sekali(), sekali()]), () => selesai(p));
+            datang(p, 350),
+            Animated.parallel([tm(tekan, 0.6, 120), tm(label, 1, 200)]),
+            Animated.parallel([tm(y, l.y + 90, 560, keluar), tm(tekan, 0, 300)]),
+            Animated.delay(150),
+          ]),
+          () => selesai({ x: p.x, y: p.y + 90 }),
+        );
         return;
       }
       if (langkah === 'x') {
@@ -400,7 +391,7 @@ function Langkah({
         if (!b) return maju();
         const p = { x: b.x + b.w / 2, y: b.y + b.h / 2 };
         jalan(
-          Animated.sequence([datang(p, 600), tm(label, 1, 220), ketukSekali(), Animated.delay(120), ketukSekali(), Animated.delay(400)]),
+          Animated.sequence([datang(p, 450), Animated.parallel([ketukSekali(), tm(label, 1, 200)]), Animated.delay(350)]),
           () => selesai(p),
         );
         return;
@@ -414,11 +405,9 @@ function Langkah({
       const satuDenyut = () => Animated.sequence([tm(denyut, 0, 0), tm(denyut, 1, 950, keluar), Animated.delay(150)]);
       jalan(
         Animated.sequence([
-          datang(p, 800),
-          tm(label, 1, 220),
-          ketukSekali(),
-          Animated.parallel([Animated.sequence([satuDenyut(), satuDenyut()]), Animated.sequence([Animated.delay(250), ketukSekali()])]),
-          Animated.parallel([tm(nampak, 0, 350), tm(label, 0, 350)]),
+          datang(p, 550),
+          Animated.parallel([satuDenyut(), tm(label, 1, 200), ketukSekali()]),
+          Animated.parallel([tm(nampak, 0, 300), tm(label, 0, 300)]),
         ]),
         () => selesai(p),
       );
