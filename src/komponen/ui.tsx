@@ -572,9 +572,9 @@ export function Lembar({
               {tr(judul)}
             </Text>
             {children}
-            {/* Panel turun dari atas: pegangan & ✕ di bawah (✕ di sisi berlawanan arah keluar). */}
+            {/* Panel turun dari atas: pegangan & ✕ di bawah; garis sejajar sisi bawah ✕ (pemilik 18 Des). */}
             <View {...pan.panHandlers} style={[g.areaTarik, g.kakiAtas]}>
-              <View style={[g.pegangan, { marginBottom: 0, position: 'absolute', top: 21, left: '50%', marginLeft: -18 }]} />
+              <View style={[g.pegangan, { marginBottom: 0, position: 'absolute', top: 32, left: '50%', marginLeft: -18 }]} />
               <View style={g.xBawah}>{tombolX}</View>
             </View>
           </>
