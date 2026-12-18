@@ -69,6 +69,7 @@ export const EN: Record<string, string> = {
   'Ketuk untuk membuka daftar rahinan': 'Tap to open the list of holy days',
   'Tutup daftar rahinan': 'Close the list of holy days',
   'Tahun Saka': 'Saka year',
+  'geser kiri/kanan = hari lain': 'swipe left/right = another day',
   'Geser garis ke bawah untuk menutup': 'Swipe the bar down to close',
   'Tentang aplikasi Bli Bali': 'About the Bli Bali app',
 

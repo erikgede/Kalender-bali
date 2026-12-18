@@ -1,427 +1,354 @@
-import { router } from 'expo-router';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { PanResponder, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { FlatList, Pressable, StyleSheet, Text, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { IkonGaris, IkonPanah, PATH } from '@/komponen/Ikon';
-import { kunciPenjelasan } from '@/penjelasan/isi';
-import { PemilihBulan, RollerTahun } from '@/komponen/PemilihBulan';
-import { hariDalamMinggu, hitungHari, jumlahHariBulan, teksPenanggal, tingkatHariRaya, nomorHari, samaTanggal, tambahHari, type Tanggal } from '@/mesin';
-import { BilahAtas } from '@/komponen/BilahAtas';
+import { IkonGaris } from '@/komponen/Ikon';
+import { PemilihBulan, RollerTahun, TAHUN_MAX, TAHUN_MIN } from '@/komponen/PemilihBulan';
+import {
+  dariNomorHari,
+  hariDalamMinggu,
+  hitungHari,
+  jumlahHariBulan,
+  nomorHari,
+  samaTanggal,
+  type HariBali,
+  type Tanggal,
+} from '@/mesin';
+import { BilahAtas, TINGGI_ATAS } from '@/komponen/BilahAtas';
 import { BarisTitik } from '@/komponen/BarisTitik';
 import { KartuRahinan } from '@/komponen/KartuRahinan';
+import { PopoutTanggal } from '@/komponen/PopoutTanggal';
+import { Simbol } from '@/komponen/Simbol';
 import { useKalender } from '@/state/kalender';
-import { GerakPutar } from '@/komponen/GerakPutar';
 import { TINGGI_DOCK_MENDATAR, useTataLetak } from '@/tata-letak';
 import { useEja, usePengaturan } from '@/state/pengaturan';
 import { useGaya, useTema, type Tema } from '@/tema';
-import { bahasaAktif, namaBulan, namaHari, namaHariPendek, tr } from '@/bahasa';
+import { bahasaAktif, namaBulan, namaHariPendek, tr } from '@/bahasa';
 
-/** Mode bulan: kolom = wuku (Redite s/d Saniscara), baris = hari, seperti demo. */
-export default function Bulan() {
-  const { hariIni, tanggal, setGeser, setLembar } = useKalender();
+/**
+ * Mode bulan (redesain 18 Des, mockup disetujui pemilik):
+ * - grid hanya nama hari + tanggal (titik rahinan/libur, bulatan Purnama/Tilem di pojok kanan atas angka);
+ * - ganti bulan = gulir naik/turun menyambung, baris nama hari diam, tanggal bulan lain redup, berhenti di awal bulan;
+ * - area tanggal selalu 6 minggu; baris yang seluruhnya milik bulan berikutnya hanya ruang kosong saat diam;
+ * - hitung mundur 2 hari raya besar terdekat (ketuk = buka tanggalnya);
+ * - ketuk tanggal = pop-out ala kalender cetak + kartu rahinan yang sama dengan beranda di bawahnya.
+ */
+type Bulan = { tahun: number; bulan: number };
+
+/** Baris pertama: minggu yang memuat 1 Januari 1950 (dimulai Minggu). */
+const AWAL = nomorHari({ tahun: TAHUN_MIN, bulan: 1, hari: 1 }) - hariDalamMinggu({ tahun: TAHUN_MIN, bulan: 1, hari: 1 });
+const AKHIR = nomorHari({ tahun: TAHUN_MAX, bulan: 12, hari: 31 });
+const JUMLAH_BARIS = Math.ceil((AKHIR - AWAL + 1) / 7);
+const DATA = Array.from({ length: JUMLAH_BARIS }, (_, i) => i);
+const barisBulan = (b: Bulan) => Math.floor((nomorHari({ ...b, hari: 1 }) - AWAL) / 7);
+const BARIS_AWAL_BULAN: number[] = [];
+for (let th = TAHUN_MIN; th <= TAHUN_MAX; th++) for (let m = 1; m <= 12; m++) BARIS_AWAL_BULAN.push(barisBulan({ tahun: th, bulan: m }));
+/** Bulan yang "menguasai" baris r di atas layar: Sabtu dua baris di bawahnya pasti di bulan itu. */
+const bulanDiBaris = (r: number): Bulan => {
+  const t = dariNomorHari(AWAL + (r + 2) * 7 + 6);
+  return { tahun: t.tahun, bulan: t.bulan };
+};
+const awalBulanTerdekat = (r: number) => {
+  let lo = 0;
+  let hi = BARIS_AWAL_BULAN.length - 1;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (BARIS_AWAL_BULAN[mid] < r) lo = mid + 1;
+    else hi = mid;
+  }
+  const a = BARIS_AWAL_BULAN[Math.max(0, lo - 1)];
+  const b = BARIS_AWAL_BULAN[lo];
+  return Math.abs(a - r) <= Math.abs(b - r) ? a : b;
+};
+
+export default function HalamanBulan() {
+  const { hariIni, tanggal, setGeser } = useKalender();
   const { top: atas, bottom: bawahAman } = useSafeAreaInsets();
   const t = useTema();
   const w = t.w;
   const gaya = useGaya(buatGaya);
   const eja = useEja();
   const { indikatorRahinan, indikatorLibur } = usePengaturan();
-  const [bulan, setBulan] = useState({
-    tahun: tanggal.tahun,
-    bulan: tanggal.bulan,
-  });
-  const [pilih, setPilih] = useState<Tanggal>(tanggal);
+  const { width: lebarLayar } = useWindowDimensions();
   const { mendatar, kiri, tepiKiri, tepiKanan } = useTataLetak();
+  const [bulan, setBulan] = useState<Bulan>({ tahun: tanggal.tahun, bulan: tanggal.bulan });
+  const bulanRef = useRef(bulan);
+  bulanRef.current = bulan;
+  const [pilih, setPilih] = useState<Tanggal>(tanggal);
+  const [popout, setPopout] = useState(false);
   const [pemilih, setPemilih] = useState<'bulan' | 'tahun' | null>(null);
+  const [gulir, setGulir] = useState(false);
   const [tinggi, setTinggi] = useState(0);
-  // Tinggi baris menyesuaikan layar yang terlihat: tegak menyisakan ruang panel tanggal, mendatar memenuhi tinggi.
-  const jepit = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
-  const tKepala = mendatar ? 34 : 44;
-  const tKaki = mendatar ? 18 : 26;
-  // Mendatar: grid di kolom kiri dengan proporsi sel seperti tegak (lebar sel ≈ 1,1 x tinggi), setinggi layar.
-  // Judul bulan pindah ke kolom kanan, jadi grid memakai seluruh tinggi layar.
-  const lebarSel = (kiri - tepiKiri - 8 - 52) / 6;
-  const tBaris = !tinggi
-    ? 50
-    : mendatar
-      ? jepit(Math.min((tinggi - 16 - tKepala - tKaki) / 7, lebarSel / 1.1), 20, 110)
-      : jepit((tinggi - 64 - 70 - tKepala - tKaki - 150) / 7, 34, 50);
-  // Sel besar (web lebar): angka ikut membesar.
-  const skalaSel = mendatar ? Math.max(0.85, tBaris / 50) : 1;
-  const tAngka = mendatar ? Math.min(tBaris - 4, 32 * skalaSel) : Math.min(32, tBaris - 4);
-  const lebarGrid = mendatar ? Math.min(kiri - tepiKiri - 8, 52 + 6 * tBaris * 1.1) : undefined;
+  const daftar = useRef<FlatList<number>>(null);
 
-  // Tanggal ring berubah (geser/panah di beranda): mode bulan ikut membuka tanggal itu.
+  // Ukuran: 6 baris selalu terlihat. Tegak = sisa tinggi setelah bilah atas, judul, hitung mundur & keterangan.
+  const lebarGrid = mendatar ? kiri - tepiKiri - 8 : Math.min(lebarLayar, 640) - 24;
+  const lebarSel = lebarGrid / 7;
+  const tKepalaHari = 28;
+  const tBaris = Math.round(
+    !tinggi
+      ? 56
+      : mendatar
+        ? Math.max(30, Math.min((tinggi - 24 - tKepalaHari) / 6, lebarSel * 0.9))
+        : Math.max(40, Math.min((tinggi - TINGGI_ATAS - 66 - tKepalaHari - 104) / 6, 72)),
+  );
+  const offsets = useMemo(() => BARIS_AWAL_BULAN.map((r) => r * tBaris), [tBaris]);
+
+  const lompat = useCallback(
+    (b: Bulan, animasi = false) => {
+      setBulan(b);
+      daftar.current?.scrollToOffset({ offset: barisBulan(b) * tBaris, animated: animasi });
+    },
+    [tBaris],
+  );
+  // Tinggi baris berubah (putar HP, papan ketik): pertahankan bulan yang sedang dilihat.
+  useEffect(() => {
+    daftar.current?.scrollToOffset({ offset: barisBulan(bulanRef.current) * tBaris, animated: false });
+  }, [tBaris]);
+
+  // Tanggal ring berubah (geser/panah di beranda, atau geser di pop-out): mode bulan ikut ke bulan tanggal itu.
   useEffect(() => {
     setPilih((p) => (samaTanggal(p, tanggal) ? p : tanggal));
-    setBulan((b) => (b.tahun === tanggal.tahun && b.bulan === tanggal.bulan ? b : { tahun: tanggal.tahun, bulan: tanggal.bulan }));
-  }, [tanggal]);
-
-  // Ganti bulan: tanggal terpilih pindah ke hari ini (bila di bulan itu) atau tanggal 1, seperti demo.
-  useEffect(() => {
-    setPilih((p) => {
-      if (p.tahun === bulan.tahun && p.bulan === bulan.bulan) return p;
-      if (hariIni.tahun === bulan.tahun && hariIni.bulan === bulan.bulan) return hariIni;
-      return { ...bulan, hari: 1 };
-    });
-  }, [bulan, hariIni]);
+    const b = bulanRef.current;
+    if (b.tahun !== tanggal.tahun || b.bulan !== tanggal.bulan) lompat({ tahun: tanggal.tahun, bulan: tanggal.bulan }, true);
+  }, [tanggal, lompat]);
 
   // Tanggal terpilih ikut jadi tanggal ring, supaya tab Kalender ke mode ring membuka tanggal yang sama.
-  // Hanya saat PILIHAN berubah, bukan saat hari ini berganti (tengah malam). Dulu efek ini juga jalan saat hariIni
-  // berganti, padahal efek [tanggal] di atas juga memindah pilihan: keduanya saling membalik geser 0 <-> -1 tanpa
-  // henti, sehingga tanggal berkedip antara kemarin dan hari ini sampai app ditutup (laporan pemilik 18 Des).
+  // Hanya saat PILIHAN berubah, bukan saat hari ini berganti (tengah malam): dulu dua efek saling membalik geser
+  // 0 <-> -1 tanpa henti sehingga tanggal berkedip (laporan pemilik 18 Des, PR 92).
   const hariIniRef = useRef(hariIni);
   hariIniRef.current = hariIni;
   useEffect(() => {
     setGeser(nomorHari(pilih) - nomorHari(hariIniRef.current));
   }, [pilih, setGeser]);
 
-  const pindah = (d: number) =>
-    setBulan((b) => {
-      const m = b.bulan - 1 + d;
-      return {
-        tahun: b.tahun + Math.floor(m / 12),
-        bulan: (((m % 12) + 12) % 12) + 1,
-      };
-    });
-
-  const pan = useMemo(
-    () =>
-      PanResponder.create({
-        onMoveShouldSetPanResponderCapture: (_, g) => Math.abs(g.dx) > 12 && Math.abs(g.dx) > Math.abs(g.dy) * 1.2,
-        onPanResponderRelease: (_, g) => {
-          if (Math.abs(g.dx) > 40) pindah(g.dx < 0 ? 1 : -1);
-        },
-      }),
-    [],
-  );
-
-  const kolom = useMemo(() => {
-    const awal: Tanggal = { ...bulan, hari: 1 };
-    const minggu0 = tambahHari(awal, -hariDalamMinggu(awal));
-    const akhir: Tanggal = {
-      ...bulan,
-      hari: jumlahHariBulan(bulan.tahun, bulan.bulan),
-    };
-    const n = Math.ceil((nomorHari(akhir) - nomorHari(minggu0) + 1) / 7);
-    return Array.from({ length: n }, (_, c) => Array.from({ length: 7 }, (_, r) => hitungHari(tambahHari(minggu0, c * 7 + r))));
-  }, [bulan]);
-
-  const hp = hitungHari(pilih);
-  const sakaInfo = hitungHari({ ...bulan, hari: 15 }).sasih;
-
-  const keHariIni = () => {
-    setPilih(hariIni);
-    setBulan({ tahun: hariIni.tahun, bulan: hariIni.bulan });
+  // Gulir: judul ikut bulan yang dominan; setelah diam, berhenti pas di awal bulan terdekat (web tidak punya snap).
+  const jedaDiam = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const y = e.nativeEvent.contentOffset.y;
+    const r = Math.round(y / tBaris);
+    const b = bulanDiBaris(r);
+    if (b.tahun !== bulanRef.current.tahun || b.bulan !== bulanRef.current.bulan) setBulan(b);
+    if (!gulir) setGulir(true);
+    if (jedaDiam.current) clearTimeout(jedaDiam.current);
+    jedaDiam.current = setTimeout(() => {
+      const tujuan = awalBulanTerdekat(y / tBaris);
+      setBulan(bulanDiBaris(tujuan));
+      setGulir(false);
+      if (Math.abs(tujuan * tBaris - y) > 1) daftar.current?.scrollToOffset({ offset: tujuan * tBaris, animated: true });
+    }, 160);
   };
+  useEffect(() => () => void (jedaDiam.current && clearTimeout(jedaDiam.current)), []);
+
+  const buka = useCallback((tg: Tanggal) => {
+    setPilih(tg);
+    setPopout(true);
+  }, []);
+  const gantiHariPopout = (d: number) => setPilih((p) => dariNomorHari(nomorHari(p) + d));
+  const hp = hitungHari(pilih);
+
+  // Hitung mundur 2 hari raya besar terdekat dari hari ini (nama berbeda), maks. 400 hari ke depan.
+  const hariRaya = useMemo(() => {
+    const n0 = nomorHari(hariIni);
+    const hasil: { nama: string; tg: Tanggal; n: number }[] = [];
+    for (let d = 1; d <= 400 && hasil.length < 2; d++) {
+      const h = hitungHari(dariNomorHari(n0 + d));
+      for (const r of h.rahinan)
+        if (r.jenis === 'hari-raya' && !hasil.some((x) => x.nama === r.nama) && hasil.length < 2)
+          hasil.push({ nama: r.nama, tg: h.tanggal, n: d });
+    }
+    return hasil;
+  }, [hariIni]);
+
+  const awalBulan = hitungHari({ ...bulan, hari: 1 }).sasih;
+  const akhirBulan = hitungHari({ ...bulan, hari: jumlahHariBulan(bulan.tahun, bulan.bulan) }).sasih;
+  const bulanIni = bulan.tahun === hariIni.tahun && bulan.bulan === hariIni.bulan;
 
   const kepala = (
-    <View style={[gaya.kepala, mendatar && gaya.kepalaMendatar]}>
+    <View style={[gaya.kepala, mendatar && { paddingHorizontal: 8 }]}>
       <View style={{ flex: 1 }}>
         <View style={gaya.judulBaris} accessibilityRole="header">
           <Pressable onPress={() => setPemilih('bulan')} accessibilityLabel={tr('Pilih bulan')} accessibilityRole="button">
             <Text style={[gaya.judul, mendatar && gaya.judulMendatar]}>{namaBulan(bulan.bulan - 1)}</Text>
           </Pressable>
-          <Pressable
-            onPress={() => setPemilih('tahun')}
-            accessibilityLabel={tr('Pilih tahun')}
-            accessibilityRole="button"
-            style={gaya.tahunTombol}
-          >
+          <Pressable onPress={() => setPemilih('tahun')} accessibilityLabel={tr('Pilih tahun')} accessibilityRole="button" style={gaya.tahunTombol}>
             <Text style={[gaya.judul, mendatar && gaya.judulMendatar]}>{bulan.tahun}</Text>
             <IkonGaris d="M4 8l8 8 8-8" warna={w.amber} ukuran={13} />
           </Pressable>
         </View>
-        <View style={gaya.sakaBaris}>
-          <Text style={gaya.saka}>Saka {sakaInfo.tahunSaka}</Text>
-        </View>
+        <Text style={gaya.sub} numberOfLines={1}>
+          Saka {awalBulan.tahunSaka} · Sasih {awalBulan.sasih}
+          {akhirBulan.sasih !== awalBulan.sasih ? ` – ${akhirBulan.sasih}` : ''}
+        </Text>
       </View>
-      <Pressable accessibilityLabel={tr('Bulan sebelumnya')} onPress={() => pindah(-1)} style={gaya.navBtn} hitSlop={6}>
-        <IkonPanah warna={w.merah} arah="kiri" tinggi={18} />
-      </Pressable>
-      <Pressable accessibilityLabel={tr('Bulan berikutnya')} onPress={() => pindah(1)} style={gaya.navBtn} hitSlop={6}>
-        <IkonPanah warna={w.merah} arah="kanan" tinggi={18} />
-      </Pressable>
+      {!bulanIni && (
+        <Pressable onPress={() => lompat({ tahun: hariIni.tahun, bulan: hariIni.bulan }, true)} style={gaya.chipHariIni} accessibilityRole="button">
+          <Text style={gaya.chipHariIniTeks}>{tr('Hari ini')}</Text>
+        </Pressable>
+      )}
     </View>
+  );
+
+  const kepalaHari = (
+    <View style={[gaya.kepalaHari, { height: tKepalaHari, width: lebarGrid }]}>
+      {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+        <Text key={i} style={[gaya.namaHari, { width: lebarSel }, i === 0 && { color: w.minggu }]}>
+          {namaHariPendek(i)}
+        </Text>
+      ))}
+    </View>
+  );
+
+  const renderItem = ({ item }: { item: number }) => (
+    <BarisMinggu
+      r={item}
+      bulan={bulan}
+      tinggi={tBaris}
+      lebarSel={lebarSel}
+      hariIni={hariIni}
+      gulir={gulir}
+      indikatorLibur={indikatorLibur}
+      buka={buka}
+    />
   );
 
   const grid = (
-    <View style={gaya.grid}>
-      <View style={gaya.kolomLabel}>
-        <View style={[gaya.selKepala, { height: tKepala }]}>
-          <Text style={gaya.labelKecil}>Wuku</Text>
-          <View style={gaya.pemisah} />
-          <Text style={gaya.labelKecil}>Bhatara</Text>
-        </View>
-        {[0, 1, 2, 3, 4, 5, 6].map(namaHariPendek).map((d, i) => (
-          <View key={d} style={[gaya.sel, { height: tBaris }]}>
-            <Text style={[gaya.labelHari, i === 0 && { color: w.minggu }]}>{d}</Text>
-          </View>
-        ))}
-        <View style={[gaya.selKaki, { height: tKaki }]}>
-          <Text style={gaya.labelKecil}>Ingkel</Text>
-        </View>
+    <View style={{ width: lebarGrid, alignSelf: 'center' }}>
+      {kepalaHari}
+      <View style={{ height: tBaris * 6 }}>
+        {tinggi > 0 && (
+          <FlatList
+            ref={daftar}
+            data={DATA}
+            keyExtractor={(i) => String(i)}
+            renderItem={renderItem}
+            extraData={`${bulan.tahun}-${bulan.bulan}-${gulir}-${tBaris}-${hariIni.hari}-${indikatorLibur}-${indikatorRahinan}`}
+            getItemLayout={(_, i) => ({ length: tBaris, offset: tBaris * i, index: i })}
+            initialScrollIndex={barisBulan(bulan)}
+            initialNumToRender={8}
+            windowSize={5}
+            maxToRenderPerBatch={8}
+            snapToOffsets={offsets}
+            decelerationRate="fast"
+            showsVerticalScrollIndicator={false}
+            onScroll={onScroll}
+            scrollEventThrottle={32}
+            accessibilityLabel={`${namaBulan(bulan.bulan - 1)} ${bulan.tahun}`}
+          />
+        )}
       </View>
-      {kolom.map((minggu, c) => (
-        <View key={c} style={gaya.kolom}>
-          <View style={[gaya.selKepala, { height: tKepala }]}>
-            <Text style={gaya.wuku} numberOfLines={1} adjustsFontSizeToFit>
-              {minggu[0].wuku}
+    </View>
+  );
+
+  const hitungMundur = (
+    <View style={gaya.mundurBaris}>
+      {hariRaya.map((x) => (
+        <Pressable
+          key={x.nama}
+          onPress={() => buka(x.tg)}
+          accessibilityRole="button"
+          style={({ pressed }) => [gaya.mundur, pressed && { opacity: 0.6 }]}
+        >
+          <Simbol jenis="hari-raya" ukuran={18} />
+          <View style={{ flexShrink: 1 }}>
+            <Text style={gaya.mundurNama} numberOfLines={1}>
+              {eja(x.nama)}
             </Text>
-            <View style={gaya.pemisah} />
-            <Text style={gaya.bhatara} numberOfLines={1} adjustsFontSizeToFit>
-              {minggu[0].bhatara}
+            <Text style={gaya.mundurSub} numberOfLines={1}>
+              <Text style={{ color: w.kuning, fontWeight: '600' }}>{tr('{n} hari lagi', { n: x.n })}</Text>
+              {' · '}
+              {bahasaAktif() === 'en'
+                ? `${namaBulan(x.tg.bulan - 1).slice(0, 3)} ${x.tg.hari}`
+                : `${x.tg.hari} ${namaBulan(x.tg.bulan - 1).slice(0, 3)}`}
             </Text>
           </View>
-          {minggu.map((h, r) => {
-            const luar = h.tanggal.bulan !== bulan.bulan;
-            const kini = samaTanggal(h.tanggal, hariIni);
-            const dipilih = samaTanggal(h.tanggal, pilih);
-            const merah = r === 0 || (indikatorLibur && h.libur.some((l) => !l.cutiBersama));
-            const raya = indikatorRahinan ? tingkatHariRaya(h.rahinan) : undefined;
-            return (
-              <Pressable
-                key={r}
-                style={[gaya.sel, { height: tBaris }]}
-                onPress={() => setPilih(h.tanggal)}
-                accessibilityLabel={`${h.tanggal.hari} ${namaBulan(h.tanggal.bulan - 1)}${h.rahinan.length ? ', ' + h.rahinan.map((x) => x.nama).join(', ') : ''}`}
-              >
-                <View
-                  style={[
-                    gaya.angkaWadah,
-                    { width: tAngka, height: tAngka, borderRadius: tAngka / 2 },
-                    kini && gaya.hariIni,
-                    dipilih && !kini && !raya && gaya.dipilih,
-                  ]}
-                >
-                  {/* Ring merah hari raya besar: tebal = hari raya utama, tipis = rangkaiannya. Ukurannya sama
-                      dengan lingkaran angka, jadi angka & titik tidak bergeser. Bila dipilih, cincin kuning masuk ke dalam. */}
-                  {raya && (
-                    <View
-                      pointerEvents="none"
-                      style={[
-                        gaya.cincin,
-                        { borderRadius: tAngka / 2 },
-                        raya === 'utama' ? gaya.cincinUtama : gaya.cincinRangkaian,
-                        luar && { opacity: 0.3 },
-                      ]}
-                    />
-                  )}
-                  {raya && dipilih && !kini && (
-                    <View pointerEvents="none" style={[gaya.cincinPilih, { borderRadius: tAngka / 2 }]} />
-                  )}
-                  <Text
-                    style={[
-                      gaya.angka,
-                      skalaSel !== 1 && { fontSize: 17 * skalaSel },
-                      merah && { color: w.minggu },
-                      luar && { opacity: 0.3 },
-                      kini && { color: w.bg, fontWeight: '700' },
-                    ]}
-                  >
-                    {h.tanggal.hari}
-                  </Text>
-                  {(h.sasih.purnama || h.sasih.tilem) && (
-                    <View
-                      style={[
-                        gaya.bulat,
-                        {
-                          backgroundColor: h.sasih.purnama ? w.purnama : w.tilem,
-                        },
-                        raya && gaya.bulatBerbatas,
-                        luar && { opacity: 0.3 },
-                      ]}
-                    />
-                  )}
-                </View>
-                <View style={[gaya.titikBaris, luar && { opacity: 0.3 }]}>
-                  <BarisTitik hari={h} ukuran={5} jarak={3} />
-                </View>
-              </Pressable>
-            );
-          })}
-          <View style={[gaya.selKaki, { height: tKaki }]}>
-            <Text style={gaya.labelKecil}>{minggu[0].ingkel}</Text>
-          </View>
-        </View>
+        </Pressable>
       ))}
     </View>
   );
 
-  // Ketuk rahinan/libur di panel tanggal = lembar penjelasan singkat; tombolnya "Lihat ring".
-  const bukaPenjelasan = (nama: string) => {
-    const libur = indikatorLibur ? hp.libur : [];
-    const tagLibur = libur.some((l) => !l.cutiBersama) ? 'Libur nasional' : libur.length ? 'Cuti bersama' : undefined;
-    setLembar({
-      nama,
-      tanggal: pilih,
-      // Nyepi sekaligus libur: rahinan diberi tag libur seperti di kartu beranda.
-      libur: nama.toLowerCase().includes('nyepi') ? tagLibur : undefined,
-      semua: hp.rahinan.map((r) => r.nama),
-      lihatRing: true,
-    });
-  };
-
-  const panel = (
-    <ScrollView style={gaya.panel} contentContainerStyle={{ gap: 4, paddingBottom: 16 }}>
-      <View style={gaya.panelKepala}>
-        <Text style={gaya.panelJudul}>
-          {bahasaAktif() === 'en'
-            ? `${namaHari(hariDalamMinggu(pilih))}, ${namaBulan(pilih.bulan - 1)} ${pilih.hari}, ${pilih.tahun}`
-            : `${namaHari(hariDalamMinggu(pilih))}, ${pilih.hari} ${namaBulan(pilih.bulan - 1)} ${pilih.tahun}`}
-        </Text>
-        {!samaTanggal(pilih, hariIni) && (
-          <Pressable onPress={keHariIni} style={gaya.tombolUtama} accessibilityRole="button">
-            <Text style={gaya.tombolUtamaTeks}>{tr('Kembali ke hari ini')}</Text>
-          </Pressable>
-        )}
-      </View>
-      <Text style={gaya.panelSub}>
-        {hp.wewaran[6]} {eja(hp.wewaran[4])} {hp.wuku} · Urip {hp.pawukon.urip} · Sasih {hp.sasih.sasih}
-        {hp.sasih.nampih ? ' (nampih)' : ''} · {teksPenanggal(hp.sasih)}
-      </Text>
-      {/* Mendatar (web lebar, HP dimiringkan): tumpukan kartu seperti beranda ring (rahinan hari itu atau yang
-          berikutnya, sponsor di urutan ke-2). Tegak tetap daftar teks yang bisa diketuk. */}
-      {mendatar ? (
-        <View style={gaya.kartuMendatar}>
-          <KartuRahinan hari={hp} geser={nomorHari(pilih) - nomorHari(hariIni)} lihatRing />
-        </View>
-      ) : hp.rahinan.length ? (
-        hp.rahinan.map((r) => (
-          <Pressable
-            key={r.nama}
-            onPress={() => bukaPenjelasan(r.nama)}
-            accessibilityRole="button"
-            accessibilityHint={tr('Ketuk untuk penjelasan singkat')}
-            style={({ pressed }) => [gaya.acara, pressed && { opacity: 0.6 }]}
-          >
-            <View
-              style={[
-                gaya.garisAcara,
-                {
-                  backgroundColor: r.jenis === 'bulan' ? (hp.sasih.purnama ? w.purnama : w.tilem) : w.amber,
-                },
-              ]}
-            />
-            <Text style={[gaya.rahinan, { flexShrink: 1 }]}>{eja(r.nama)}</Text>
-            <IkonGaris d={PATH.info} warna={w.abu} ukuran={16} />
-          </Pressable>
-        ))
-      ) : (
-        <Text style={gaya.kosong}>{tr('Tidak ada rahinan')}</Text>
+  const legenda = (
+    <View style={gaya.legenda}>
+      <View style={[gaya.bulatLegenda, { backgroundColor: w.purnama }, t.terang && { borderWidth: 1, borderColor: w.garis3 }]} />
+      <Text style={gaya.legendaTeks}>Purnama</Text>
+      <View style={[gaya.bulatLegenda, { backgroundColor: w.tilem }]} />
+      <Text style={gaya.legendaTeks}>Tilem</Text>
+      {indikatorRahinan && (
+        <>
+          <View style={[gaya.titik, { backgroundColor: w.amber }]} />
+          <Text style={gaya.legendaTeks}>{tr('Rahinan')}</Text>
+        </>
       )}
-      {(indikatorLibur && !mendatar ? hp.libur : []).map((l) => (
-        <Pressable
-          key={l.nama}
-          onPress={() =>
-            setLembar({
-              nama: l.nama,
-              kunci: kunciPenjelasan(l.nama, true),
-              tanggal: pilih,
-              libur: l.cutiBersama ? 'Cuti bersama' : 'Libur nasional',
-              lihatRing: true,
-            })
-          }
-          accessibilityRole="button"
-          accessibilityHint={tr('Ketuk untuk penjelasan singkat')}
-          style={({ pressed }) => [gaya.acara, pressed && { opacity: 0.6 }]}
-        >
-          <View style={[gaya.garisAcara, { backgroundColor: w.minggu }]} />
-          <Text style={[gaya.rahinan, { flexShrink: 1 }]}>
-            {tr(l.nama)}
-            {l.cutiBersama ? ` (${tr('cuti bersama')})` : ''}
-          </Text>
-          <IkonGaris d={PATH.info} warna={w.abu} ukuran={16} />
-        </Pressable>
-      ))}
-      <View style={gaya.aksi}>
-        <Pressable
-          onPress={() => {
-            setGeser(nomorHari(pilih) - nomorHari(hariIni));
-            router.navigate('/');
-          }}
-          style={gaya.tombol}
-        >
-          <Text style={gaya.tombolTeks}>{tr('Lihat ring')}</Text>
-        </Pressable>
-      </View>
-      <View style={gaya.legenda}>
-        <View style={[gaya.bulatLegenda, { backgroundColor: w.purnama }]} />
-        <Text style={gaya.legendaTeks}>Purnama</Text>
-        <View style={[gaya.bulatLegenda, { backgroundColor: w.tilem }]} />
-        <Text style={gaya.legendaTeks}>Tilem</Text>
-        {indikatorRahinan && (
-          <>
-            <View style={[gaya.titik, gaya.titikRahinan]} />
-            <Text style={gaya.legendaTeks}>{tr('Rahinan')}</Text>
-          </>
-        )}
-        {indikatorLibur && (
-          <>
-            <View style={[gaya.titik, gaya.titikLibur]} />
-            <Text style={gaya.legendaTeks}>{tr('Libur')}</Text>
-          </>
-        )}
-        {indikatorRahinan && (
-          <>
-            <View style={gaya.cincinLegenda} />
-            <Text style={gaya.legendaTeks}>{tr('Hari raya besar')}</Text>
-          </>
-        )}
-      </View>
-    </ScrollView>
+      {indikatorLibur && (
+        <>
+          <View style={[gaya.titik, { backgroundColor: w.minggu }]} />
+          <Text style={gaya.legendaTeks}>{tr('Libur')}</Text>
+        </>
+      )}
+    </View>
   );
 
+  const kolomKanan = mendatar
+    ? { marginLeft: kiri, paddingBottom: TINGGI_DOCK_MENDATAR + bawahAman, paddingRight: tepiKanan - 8 }
+    : null;
+
   return (
-    <View
-      style={[gaya.akar, { paddingTop: atas }]}
-      onLayout={(e) => setTinggi(e.nativeEvent.layout.height - atas)}
-      {...pan.panHandlers}
-    >
-      {/* Pohon elemen sama untuk tegak & mendatar (hanya gaya yang berubah), jadi grid tidak dibuat ulang saat HP
-          diputar. Mendatar: grid melayang di kolom kiri setinggi layar; bilah atas, judul dan panel di kolom kanan. */}
-      <View
-        style={[
-          { flex: 1 },
-          mendatar && { marginLeft: kiri, paddingBottom: TINGGI_DOCK_MENDATAR + bawahAman, paddingRight: tepiKanan - 8 },
-        ]}
-      >
-        <GerakPutar mendatar={mendatar}>
+    <View style={[gaya.akar, { paddingTop: atas }]} onLayout={(e) => setTinggi(e.nativeEvent.layout.height - atas)}>
+      {mendatar ? (
+        <>
+          <View style={{ position: 'absolute', top: atas + 12, bottom: 12, left: tepiKiri, width: kiri - tepiKiri - 8, justifyContent: 'center' }}>
+            {grid}
+          </View>
+          <View style={[{ flex: 1 }, kolomKanan]}>
+            <BilahAtas />
+            {kepala}
+            <View style={{ flex: 1 }} />
+            {hitungMundur}
+            {legenda}
+          </View>
+        </>
+      ) : (
+        <>
           <BilahAtas />
           {kepala}
-        </GerakPutar>
-        <View
-          style={
-            mendatar
-              ? {
-                  position: 'absolute',
-                  top: 0,
-                  bottom: 0,
-                  left: -kiri,
-                  width: kiri,
-                  paddingLeft: tepiKiri,
-                  paddingRight: 8,
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                }
-              : undefined
-          }
-        >
-          {/* Saat diputar, grid meluncur & berubah ukuran dengan mulus dari tempat lama ke tempat baru. */}
-          <GerakPutar mendatar={mendatar} skala style={mendatar ? { width: lebarGrid } : undefined}>
-            {grid}
-          </GerakPutar>
-        </View>
-        <GerakPutar mendatar={mendatar} style={{ flex: 1 }}>
-          {panel}
-        </GerakPutar>
-      </View>
+          {grid}
+          <View style={{ flex: 1, justifyContent: 'flex-end', paddingBottom: 6 }}>
+            {hitungMundur}
+            {legenda}
+          </View>
+        </>
+      )}
+
+      {popout && (
+        <>
+          <Pressable
+            style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.62)' }]}
+            onPress={() => setPopout(false)}
+            accessibilityLabel={tr('Tutup')}
+            accessibilityRole="button"
+          />
+          <View
+            pointerEvents="box-none"
+            style={[
+              gaya.wadahPopout,
+              { top: atas + (mendatar ? 12 : TINGGI_ATAS + 8) },
+              mendatar && { left: tepiKiri, width: kiri - tepiKiri - 8, bottom: 12, justifyContent: 'center' },
+            ]}
+          >
+            <PopoutTanggal hari={hp} tutup={() => setPopout(false)} gantiHari={gantiHariPopout} />
+          </View>
+          <View style={[gaya.wadahKartu, mendatar && { left: kiri, right: tepiKanan - 8, bottom: TINGGI_DOCK_MENDATAR + bawahAman }]}>
+            <KartuRahinan hari={hp} geser={nomorHari(pilih) - nomorHari(hariIni)} lihatRing />
+          </View>
+        </>
+      )}
+
       {pemilih === 'bulan' && (
         <PemilihBulan
           tahunAwal={bulan.tahun}
           bulanAktif={bulan}
           hariIni={hariIni}
           pilih={(b) => {
-            setBulan(b);
+            lompat(b);
             setPemilih(null);
           }}
           tutup={() => setPemilih(null)}
@@ -432,7 +359,7 @@ export default function Bulan() {
           awal={bulan.tahun}
           tutup={() => setPemilih(null)}
           pilih={(th) => {
-            setBulan((b) => ({ ...b, tahun: th }));
+            lompat({ tahun: th, bulan: bulan.bulan });
             setPemilih(null);
           }}
         />
@@ -441,150 +368,120 @@ export default function Bulan() {
   );
 }
 
+/** Satu baris (minggu). Tanggal bulan lain redup; baris yang seluruhnya di luar bulan = ruang kosong saat diam. */
+const BarisMinggu = memo(function BarisMinggu({
+  r,
+  bulan,
+  tinggi,
+  lebarSel,
+  hariIni,
+  gulir,
+  indikatorLibur,
+  buka,
+}: {
+  r: number;
+  bulan: Bulan;
+  tinggi: number;
+  lebarSel: number;
+  hariIni: Tanggal;
+  gulir: boolean;
+  indikatorLibur: boolean;
+  buka: (t: Tanggal) => void;
+}) {
+  const t = useTema();
+  const w = t.w;
+  const gaya = useGaya(buatGaya);
+  const hari: HariBali[] = Array.from({ length: 7 }, (_, c) => hitungHari(dariNomorHari(AWAL + r * 7 + c)));
+  const diBulan = (h: HariBali) => h.tanggal.bulan === bulan.bulan && h.tanggal.tahun === bulan.tahun;
+  const semuaLuar = !hari.some(diBulan);
+  const ukAngka = Math.min(36, tinggi - 14);
+  return (
+    <View style={[gaya.baris, { height: tinggi }, semuaLuar && !gulir && { opacity: 0 }]}>
+      {hari.map((h, c) => {
+        const luar = !diBulan(h);
+        const kini = samaTanggal(h.tanggal, hariIni);
+        const merah = c === 0 || (indikatorLibur && h.libur.some((l) => !l.cutiBersama));
+        return (
+          <Pressable
+            key={c}
+            style={[gaya.sel, { width: lebarSel, height: tinggi }, luar && { opacity: 0.3 }]}
+            onPress={() => buka(h.tanggal)}
+            accessibilityRole="button"
+            accessibilityLabel={`${h.tanggal.hari} ${namaBulan(h.tanggal.bulan - 1)} ${h.tanggal.tahun}${h.rahinan.length ? ', ' + h.rahinan.map((x) => x.nama).join(', ') : ''}`}
+          >
+            {h.tanggal.hari === 1 && (
+              <Text style={gaya.labelBulan}>{namaBulan(h.tanggal.bulan - 1).slice(0, 3).toUpperCase()}</Text>
+            )}
+            <View style={[gaya.angkaWadah, { width: ukAngka, height: ukAngka, borderRadius: ukAngka / 2 }, kini && { backgroundColor: w.kuning }]}>
+              <Text style={[gaya.angka, merah && { color: w.minggu }, kini && { color: '#000000', fontWeight: '700' }]}>
+                {h.tanggal.hari}
+              </Text>
+              {(h.sasih.purnama || h.sasih.tilem) && (
+                <View
+                  style={[
+                    gaya.bulat,
+                    { backgroundColor: h.sasih.purnama ? w.purnama : w.tilem },
+                    h.sasih.purnama && t.terang && { borderWidth: 1, borderColor: w.abu },
+                  ]}
+                />
+              )}
+            </View>
+            <View style={gaya.titikBaris}>
+              <BarisTitik hari={h} ukuran={5} jarak={3} />
+            </View>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+});
+
 const buatGaya = (t: Tema) => {
   const w = t.w;
   return StyleSheet.create({
     akar: { flex: 1, backgroundColor: w.bg },
-    kepala: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      paddingHorizontal: 16,
-      marginBottom: 10,
-    },
-    kepalaMendatar: { marginBottom: 4, minHeight: 42 },
+    kepala: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, marginBottom: 8, minHeight: 58 },
     judulMendatar: { fontSize: t.fs(20) },
     judul: { color: w.fg, fontSize: Math.min(t.fs(28), 32), fontWeight: '700' },
     judulBaris: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     tahunTombol: { flexDirection: 'row', alignItems: 'center', gap: 3 },
-    panelKepala: {
+    sub: { color: w.abu, fontSize: t.fs(13), marginTop: 2 },
+    chipHariIni: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 99, backgroundColor: w.amber },
+    chipHariIniTeks: { color: w.gelapTeks, fontSize: t.fs(13), fontWeight: '700' },
+    kepalaHari: {
       flexDirection: 'row',
       alignItems: 'center',
-      justifyContent: 'space-between',
-      gap: 8,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: w.garis3,
     },
-    tombolUtama: {
-      paddingHorizontal: 12,
-      paddingVertical: 5,
-      borderRadius: 99,
-      backgroundColor: w.amber,
-    },
-    tombolUtamaTeks: {
-      color: w.gelapTeks,
-      fontSize: t.fs(13),
-      fontWeight: '600',
-    },
-    acara: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 10,
-      marginTop: 2,
-      minHeight: 32,
-    },
-    garisAcara: { width: 3, height: 18, borderRadius: 2 },
-    sakaBaris: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 6,
-      marginTop: 2,
-    },
-    saka: { color: w.abu, fontSize: 13 },
-    navBtn: {
-      width: 40,
-      height: 40,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    grid: {
-      flexDirection: 'row',
-      borderTopWidth: 1,
-      borderTopColor: w.garis2,
-      marginHorizontal: 4,
-    },
-    kolomLabel: { width: 44 },
-    kolom: {
+    namaHari: { color: w.abu, fontSize: 12.5, fontWeight: '600', textAlign: 'center' },
+    baris: { flexDirection: 'row', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: w.garis2 },
+    sel: { alignItems: 'center', justifyContent: 'center' },
+    labelBulan: { position: 'absolute', top: 1, fontSize: 9, fontWeight: '700', letterSpacing: 0.6, color: w.kuning },
+    angkaWadah: { alignItems: 'center', justifyContent: 'center' },
+    angka: { color: w.fg, fontSize: 19, fontVariant: ['tabular-nums'] },
+    bulat: { position: 'absolute', right: -1, top: 0, width: 9, height: 9, borderRadius: 5 },
+    titikBaris: { flexDirection: 'row', gap: 3, height: 5, marginTop: 1 },
+    titik: { width: 6, height: 6, borderRadius: 3 },
+    mundurBaris: { flexDirection: 'row', gap: 8, paddingHorizontal: 14, marginBottom: 10 },
+    mundur: {
       flex: 1,
-      borderLeftWidth: StyleSheet.hairlineWidth,
-      borderLeftColor: w.garis2,
-    },
-    selKepala: {
-      height: 44,
-      justifyContent: 'center',
-      alignItems: 'center',
-      paddingHorizontal: 2,
-      borderBottomWidth: StyleSheet.hairlineWidth,
-      borderBottomColor: w.garis2,
-    },
-    // Garis pembatas mendatar antara nama wuku dan bhatara di kepala kolom.
-    pemisah: { alignSelf: 'stretch', height: StyleSheet.hairlineWidth, backgroundColor: w.garis2, marginVertical: 2, marginHorizontal: 2 },
-    selKaki: { height: 26, justifyContent: 'center', alignItems: 'center' },
-    sel: {
-      height: 50,
-      alignItems: 'center',
-      justifyContent: 'center',
-      borderBottomWidth: StyleSheet.hairlineWidth,
-      borderBottomColor: w.garis,
-    },
-    labelKecil: { color: w.abu, fontSize: 11 },
-    labelHari: { color: w.abu, fontSize: 12 },
-    wuku: { color: w.fg, fontSize: 11, fontWeight: '700' },
-    bhatara: { color: w.abu, fontSize: 11 },
-    angkaWadah: {
-      width: 32,
-      height: 32,
-      borderRadius: 16,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    hariIni: { backgroundColor: w.fg },
-    dipilih: { borderWidth: 1.5, borderColor: w.amber },
-    angka: { color: w.fg, fontSize: 17, fontVariant: ['tabular-nums'] },
-    bulat: {
-      position: 'absolute',
-      right: -3,
-      top: -1,
-      width: 8,
-      height: 8,
-      borderRadius: 4,
-    },
-    titikBaris: { flexDirection: 'row', gap: 3, height: 5, marginTop: 2 },
-    titik: { width: 5, height: 5, borderRadius: 2.5 },
-    titikRahinan: { backgroundColor: w.amber },
-    titikLibur: { backgroundColor: w.tilem },
-    kartuMendatar: { marginHorizontal: -16, marginTop: 8, marginBottom: 4 },
-    panel: { flex: 1, paddingHorizontal: 16, paddingTop: 12 },
-    panelJudul: {
-      color: w.fg,
-      fontSize: t.fs(15),
-      fontWeight: '600',
-      flexShrink: 1,
-    },
-    panelSub: { color: w.abu, fontSize: t.fs(13) },
-    rahinan: { color: w.fg, fontSize: t.fs(14) },
-    kosong: { color: w.abuGelap, fontSize: t.fs(13) },
-    aksi: { flexDirection: 'row', gap: 8, marginTop: 8 },
-    tombol: {
-      paddingHorizontal: 12,
-      paddingVertical: 7,
-      borderRadius: 99,
-      borderWidth: 1,
-      borderColor: w.amber,
-    },
-    tombolTeks: { color: w.amber, fontSize: t.fs(13), fontWeight: '600' },
-    legenda: {
       flexDirection: 'row',
-      flexWrap: 'wrap',
-      rowGap: 4,
       alignItems: 'center',
-      gap: 6,
-      marginTop: 10,
+      gap: 8,
+      backgroundColor: w.kartu,
+      borderRadius: 14,
+      borderWidth: 1,
+      borderColor: w.garis2,
+      paddingHorizontal: 12,
+      paddingVertical: 8,
     },
-    bulatLegenda: { width: 8, height: 8, borderRadius: 4 },
-    cincin: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
-    cincinUtama: { borderWidth: 2.5, borderColor: w.merah },
-    cincinRangkaian: { borderWidth: 1, borderColor: w.merah },
-    cincinPilih: { position: 'absolute', top: 3.5, left: 3.5, right: 3.5, bottom: 3.5, borderWidth: 1.5, borderColor: w.amber },
-    bulatBerbatas: { borderWidth: 1.5, borderColor: w.bg, width: 10, height: 10, borderRadius: 5, right: -4, top: -2 },
-    cincinLegenda: { width: 10, height: 10, borderRadius: 5, borderWidth: 2, borderColor: w.merah },
-    legendaTeks: { color: w.abu, fontSize: 11, marginRight: 6 },
+    mundurNama: { color: w.fg, fontSize: t.fs(13.5), fontWeight: '700' },
+    mundurSub: { color: w.abu, fontSize: t.fs(11.5) },
+    legenda: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, paddingHorizontal: 18 },
+    bulatLegenda: { width: 9, height: 9, borderRadius: 5 },
+    legendaTeks: { color: w.abu, fontSize: 11.5, marginRight: 8 },
+    wadahPopout: { position: 'absolute', left: 14, right: 14 },
+    wadahKartu: { position: 'absolute', left: 0, right: 0, bottom: 4, minHeight: 120, justifyContent: 'center' },
   });
 };
