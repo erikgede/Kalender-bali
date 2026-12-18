@@ -273,6 +273,8 @@ function IsiHasilWewaran({
  * Otonan untuk yang tidak tahu tanggal lahir: nama + wewaran kelahiran, lalu simpan ke Otonan saya.
  * Bila tahun lahir diisi, tampil tanggal lahir Masehi yang cocok (1–2 per tahun bila wuku diketahui).
  */
+const DAFTAR_TAHUN = Array.from({ length: new Date().getFullYear() - 1900 + 1 }, (_, i) => new Date().getFullYear() - i);
+
 export function OtonanDariWewaran({ selesai, awal }: { selesai?: () => void; awal?: PilihanWewaran }) {
   const { tambah } = useMilik();
   const { pakai } = usePremium();
@@ -280,7 +282,8 @@ export function OtonanDariWewaran({ selesai, awal }: { selesai?: () => void; awa
   const eja = useEja();
   const [nama, setNama] = useState('');
   const [pilihan, setPilihan] = useState<PilihanWewaran>(awal ?? PILIHAN_KOSONG);
-  const [tahunTeks, setTahunTeks] = useState('');
+  // Tahun lahir lewat roller (pemilik 18 Des): terbaru di atas; '—' = tidak tahu.
+  const [tahunIdx, setTahunIdx] = useState<number | null>(null);
   const [lahir, setLahir] = useState<Tanggal | null>(null);
   const [tersimpan, setTersimpan] = useState(false);
   useEffect(() => {
@@ -293,8 +296,18 @@ export function OtonanDariWewaran({ selesai, awal }: { selesai?: () => void; awa
     setTersimpan(false);
   };
   const calon = useMemo(() => indeksCocok(pilihan), [pilihan]);
-  const tahun = /^\d{4}$/.test(tahunTeks) ? Number(tahunTeks) : null;
-  const tahunSah = tahun !== null && tahun >= 1900 && tahun <= 2100;
+  const tahun = tahunIdx === null ? null : DAFTAR_TAHUN[tahunIdx];
+  const tahunSah = tahun !== null;
+  // Tiap baris roller: tahun + tanggal yang cocok dengan wewaran (wewaran berulang tiap 210 hari, jadi tiap tahun
+  // ada 1–2 tanggal bila wewaran lengkap; bila belum lengkap cukup jumlahnya).
+  const barisTahun = useMemo(() => {
+    if (calon.length < 1 || calon.length > 6) return DAFTAR_TAHUN.map(String);
+    return DAFTAR_TAHUN.map((th) => {
+      const tg = tanggalDalamTahun(th, calon);
+      if (calon.length > 1) return `${th} · ${tr('{n} tanggal', { n: tg.length })}`;
+      return `${th} · ${tg.map((x) => `${x.hari} ${namaBulan(x.bulan - 1).slice(0, 3)}`).join(', ')}`;
+    });
+  }, [calon]);
   const kemungkinan = useMemo(
     () => (tahunSah && calon.length >= 1 && calon.length <= 6 ? tanggalDalamTahun(tahun!, calon) : []),
     [tahunSah, tahun, calon],
@@ -314,25 +327,23 @@ export function OtonanDariWewaran({ selesai, awal }: { selesai?: () => void; awa
             setTersimpan(false);
           }}
           contoh="mis. Putu"
-        />
-        <IsianTeks
-          label="Tahun lahir"
-          nilai={tahunTeks}
-          ubah={(s) => {
-            setTahunTeks(s.replace(/\D/g, ''));
-            setTersimpan(false);
-          }}
-          contoh="opsional, mis. 1958"
-          angka
           akhir
         />
       </Kelompok>
-      {tahunTeks.length === 4 && !tahunSah ? (
-        <Text style={{ color: t.w.abu, fontSize: t.fs(13), marginTop: 8, marginLeft: 4 }}>
-          {tr('Isi tahun antara 1900 dan 2100.')}
-        </Text>
-      ) : null}
       <PemilihWewaran nilai={pilihan} ubah={ubah} />
+      <JudulBagian>Tahun lahir (opsional)</JudulBagian>
+      <WadahRoller judul={[[calon.length >= 1 && calon.length <= 6 ? 'Tahun · tanggal yang cocok' : 'Tahun', 1]]}>
+        <KolomRoller
+          judul="Tahun lahir"
+          pilihan={barisTahun}
+          nilai={tahunIdx}
+          ubah={(v) => {
+            setTahunIdx(v);
+            setTersimpan(false);
+          }}
+          redup={() => false}
+        />
+      </WadahRoller>
       {kemungkinan.length ? (
         <>
           <JudulBagian>Kemungkinan tanggal lahir</JudulBagian>
