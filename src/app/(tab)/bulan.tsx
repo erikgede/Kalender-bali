@@ -103,11 +103,19 @@ export default function HalamanBulan() {
   }, []);
   // Posisi gulir terakhir; dipakai gulir halus buatan sendiri (animasi bawaan terlalu cepat & beda tiap platform).
   const yRef = useRef(0);
+  const jedaDiam = useRef<ReturnType<typeof setTimeout> | null>(null);
   const animasiGulir = useRef<number | null>(null);
   const lompat = useCallback(
     (b: Bulan, animasi = false) => {
       setBulan(b);
       otomatis.current = true;
+      // Bug 18 Des (rekaman pemilik): penanda "gulir berhenti" dari gulir jari sebelumnya bisa menyala di tengah
+      // lompatan dan menimpa judul ke bulan lama -> baris bulan ini tersembunyi (kosong). Batalkan dulu.
+      if (jedaDiam.current) {
+        clearTimeout(jedaDiam.current);
+        jedaDiam.current = null;
+      }
+      setGulir(false);
       if (animasiGulir.current !== null) {
         cancelAnimationFrame(animasiGulir.current);
         clearTimeout(animasiGulir.current);
@@ -128,6 +136,9 @@ export default function HalamanBulan() {
           daftar.current?.scrollToOffset({ offset: tujuan, animated: true });
           animasiGulir.current = setTimeout(() => {
             animasiGulir.current = null;
+            // Pastikan tepat di tujuan dan judul = bulan tujuan (gulir momentum jari bisa menggeser).
+            daftar.current?.scrollToOffset({ offset: tujuan, animated: false });
+            setBulan(b);
             otomatis.current = false;
           }, 600) as unknown as number;
         };
@@ -209,7 +220,6 @@ export default function HalamanBulan() {
   }, [pilih, setGeser]);
 
   // Gulir: judul ikut bulan yang dominan; setelah diam, berhenti pas di awal bulan terdekat (web tidak punya snap).
-  const jedaDiam = useRef<ReturnType<typeof setTimeout> | null>(null);
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const y = e.nativeEvent.contentOffset.y;
     yRef.current = y;
@@ -220,6 +230,8 @@ export default function HalamanBulan() {
     if (!gulir && !otomatis.current) setGulir(true);
     if (jedaDiam.current) clearTimeout(jedaDiam.current);
     jedaDiam.current = setTimeout(() => {
+      jedaDiam.current = null;
+      if (otomatis.current) return; // lompatan app sedang berjalan: jangan timpa judul/posisi
       const tujuan = awalBulanTerdekat(y / tBaris);
       setBulan(bulanDiBaris(tujuan));
       setGulir(false);
