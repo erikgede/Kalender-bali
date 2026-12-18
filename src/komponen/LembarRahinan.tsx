@@ -136,7 +136,7 @@ export function LembarRahinan() {
             <View style={gaya.lencana}>
               <Simbol
                 jenis={simbolNama(lembar.nama, p.jenis === 'Libur' ? 'libur' : p.jenis === 'Hari raya' ? 'hari-raya' : 'rahinan')}
-                ukuran={36}
+                ukuran={44}
               />
             </View>
             <Text style={gaya.label}>{label}</Text>
