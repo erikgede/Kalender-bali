@@ -350,7 +350,7 @@ export default function Beranda() {
       <View style={[gaya.barisPenanggal, { top: (sepuluh ? BIDANG.tinggi : BIDANG.tinggi - 10) * s + 4, maxWidth: lebarPanggung - 16 }]}>
         <View
           style={gaya.wuku10}
-          accessibilityLabel={sepuluh ? `Wuku ${h.wuku}, ${teksPenanggal(h.sasih)}` : teksPenanggal(h.sasih)}
+          accessibilityLabel={sepuluh ? `Wuku ${h.wuku}, ${teksPenanggal(h.sasih)}` : `${teksPenanggal(h.sasih)}, Saka ${h.sasih.tahunSaka}`}
         >
           {/* 16 Des: di iPhone dengan huruf sistem besar, teks ini terpotong ("Penang...") saat tombol "Kembali ke hari ini"
               tampil. Pertumbuhan huruf dibatasi x1,3 dan di HP dikecilkan otomatis sampai muat. */}
@@ -361,7 +361,7 @@ export default function Beranda() {
             minimumFontScale={0.7}
             maxFontSizeMultiplier={1.3}
           >
-            {sepuluh ? `Wuku ${h.wuku} · ${teksPenanggal(h.sasih)}` : teksPenanggal(h.sasih)}
+            {sepuluh ? `Wuku ${h.wuku} · ${teksPenanggal(h.sasih)}` : `${teksPenanggal(h.sasih)} · Saka ${h.sasih.tahunSaka}`}
           </Text>
         </View>
         {geser !== 0 && (
@@ -518,7 +518,7 @@ const buatGaya = (t: Tema) => {
       borderWidth: 1,
       borderColor: w.garis3,
     },
-    infoGeserTeks: { color: '#F2F2F2', fontSize: t.fs(13) },
+    infoGeserTeks: { color: '#F5F1E8', fontSize: t.fs(13) },
     barisPetunjuk: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 24 },
     barisPenanggal: {
       position: 'absolute',

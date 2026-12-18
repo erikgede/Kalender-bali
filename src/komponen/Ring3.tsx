@@ -85,7 +85,7 @@ export const Ring3 = memo(function Ring3({ lebar, saptawara, pancawara, triwara,
     >
       <Animated.View style={[StyleSheet.absoluteFill, { opacity: masuk, transform: [{ rotate: putar }] }]}>
         <Svg width={lebar} height={tinggi} viewBox={`0 0 ${BIDANG.lebar} ${BIDANG.tinggi}`}>
-          <Skala besarW={t.terang ? '#8E8E93' : '#9A9A9A'} kecilW={t.terang ? '#C7C7CC' : '#3C3C3C'} />
+          <Skala besarW={t.terang ? '#6E685C' : '#9A968C'} kecilW={t.terang ? '#C9C1AF' : '#3A3A3A'} />
           <Circle cx={cx} cy={cy} r={KUNING[0]} stroke={w.kuning} strokeWidth={KUNING[1]} fill="none" />
           <Circle cx={cx} cy={cy} r={PUTIH[0]} stroke={w.ringPutih} strokeWidth={PUTIH[1]} fill="none" />
           <Circle cx={cx} cy={cy} r={MERAH[0]} stroke={w.merah} strokeWidth={MERAH[1]} fill="none" />
@@ -94,8 +94,8 @@ export const Ring3 = memo(function Ring3({ lebar, saptawara, pancawara, triwara,
       </Animated.View>
       <Svg style={StyleSheet.absoluteFill} width={lebar} height={tinggi} viewBox={`0 0 ${BIDANG.lebar} ${BIDANG.tinggi}`}>
         <TeksMelengkung teks={saptawara} r={KUNING[0]} ukuran={KUNING[2]} isi={w.gelapTeks} />
-        <TeksMelengkung teks={pancawara} r={PUTIH[0]} ukuran={PUTIH[2]} isi={w.gelapTeks} />
-        <TeksMelengkung teks={triwara} r={MERAH[0]} ukuran={MERAH[2]} isi="#FFFFFF" />
+        <TeksMelengkung teks={pancawara} r={PUTIH[0]} ukuran={PUTIH[2]} isi={w.teksRingTengah} />
+        <TeksMelengkung teks={triwara} r={MERAH[0]} ukuran={MERAH[2]} isi="#F5F1E8" />
         <TeksMelengkung teks={`Wuku ${wuku}`} r={195} ukuran={12} isi={w.fg2} />
       </Svg>
     </View>
