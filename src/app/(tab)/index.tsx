@@ -14,6 +14,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BilahAtas, TINGGI_ATAS } from '@/komponen/BilahAtas';
 import { IkonPanah, IkonTangan } from '@/komponen/Ikon';
+import { catatCobaBola, useBolaSibuk, useSasaranBola } from '@/komponen/BolaPeraga';
 import { Jam } from '@/komponen/Jam';
 import { KartuRahinan } from '@/komponen/KartuRahinan';
 import { BarisTitik } from '@/komponen/BarisTitik';
@@ -43,22 +44,6 @@ const F = 1.36;
 /** Pusat panah dari pusat ring (satuan bidang). 16 Des: 70,7 -> 86 (iPhone: mepet angka), lalu 80 dan panah
  *  lebih besar (tinggi 30 x F) atas permintaan pemilik setelah teks tengah memakai ukuran "Sedang" (F 1,36). */
 const JARAK_PANAH = 80;
-/** Kunci lama dipertahankan: hitungan ketukan ring untuk menyembunyikan petunjuk (sama dengan demo). */
-const KUNCI_KETUK = 'kb-hint-tahan';
-const EMPAT_BELAS_HARI = 14 * 864e5;
-
-function bacaKetuk(v: string | null, ulang: number): { n: number; last: number } {
-  try {
-    const d = v ? JSON.parse(v) : null;
-    if (d && typeof d.n === 'number' && typeof d.last === 'number' && d.last >= ulang) return d;
-  } catch {}
-  return { n: 0, last: 0 };
-}
-function perluPetunjuk(v: string | null, ulang: number) {
-  const d = bacaKetuk(v, ulang);
-  return d.n < 3 || Date.now() - d.last > EMPAT_BELAS_HARI;
-}
-
 /** Muncul pudar 0,2 dtk ease-out (tombol "Kembali ke hari ini"). */
 function Pudar({ gerak, children }: { gerak: boolean; children: ReactNode }) {
   const v = useRef(new Animated.Value(gerak ? 0 : 1)).current;
@@ -66,51 +51,6 @@ function Pudar({ gerak, children }: { gerak: boolean; children: ReactNode }) {
     if (gerak) Animated.timing(v, { toValue: 1, duration: 200, easing: Easing.out(Easing.quad), useNativeDriver: true }).start();
   }, [gerak, v]);
   return <Animated.View style={{ opacity: v, flexShrink: 0 }}>{children}</Animated.View>;
-}
-
-/** Tangan yang mengetuk-ngetuk, untuk petunjuk "Ketuk untuk detail wewaran" di gelembung petunjuk. */
-function TanganKetuk({ warna }: { warna: string }) {
-  const t = useTema();
-  const tekan = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    if (!t.gerak) return;
-    const a = Animated.loop(
-      Animated.sequence([
-        Animated.timing(tekan, {
-          toValue: 1,
-          duration: 160,
-          useNativeDriver: true,
-        }),
-        Animated.timing(tekan, {
-          toValue: 0,
-          duration: 220,
-          useNativeDriver: true,
-        }),
-        Animated.delay(250),
-        Animated.timing(tekan, {
-          toValue: 1,
-          duration: 160,
-          useNativeDriver: true,
-        }),
-        Animated.delay(1000),
-        Animated.timing(tekan, {
-          toValue: 0,
-          duration: 220,
-          useNativeDriver: true,
-        }),
-        Animated.delay(500),
-      ]),
-    );
-    a.start();
-    return () => a.stop();
-  }, [tekan, t.gerak]);
-  const skala = tekan.interpolate({ inputRange: [0, 1], outputRange: [1, 0.84] });
-  const turun = tekan.interpolate({ inputRange: [0, 1], outputRange: [0, 2] });
-  return (
-    <Animated.View style={{ transform: [{ translateY: turun }, { scale: skala }] }}>
-      <IkonTangan warna={warna} />
-    </Animated.View>
-  );
 }
 
 export default function Beranda() {
@@ -124,63 +64,38 @@ export default function Beranda() {
   const gerak = t.gerak;
   const { petunjukUlang, indikatorRahinan, indikatorLibur } = usePengaturan();
 
-  // Info gestur geser tampil sekali saat pertama buka (atau setelah "Ulang" di Pengaturan).
+  // Info gestur geser tampil sekali (atau setelah "Ulang" di Pengaturan), setelah petunjuk bola peraga selesai.
+  // Petunjuk ketuk ring, buka kartu & mode bulan kini diperagakan bola (komponen/BolaPeraga, pemilik 19 Des).
+  const bolaSibuk = useBolaSibuk();
   const [infoGeser, setInfoGeser] = useState(false);
   useEffect(() => {
     let batal = false;
-    let jeda: ReturnType<typeof setTimeout> | undefined;
     AsyncStorage.getItem('kb-hint-geser').then((v) => {
       if (batal || (v && +v >= petunjukUlang)) return;
       setInfoGeser(true);
-      AsyncStorage.setItem('kb-hint-geser', String(Date.now())).catch(() => {});
     });
     return () => {
       batal = true;
-      if (jeda) clearTimeout(jeda);
     };
   }, [petunjukUlang]);
-
-  // Petunjuk "ketuk" di bawah kartu: tampil sampai ring diketuk 3 kali (muncul lagi setelah 14 hari), seperti demo.
-  const [petunjuk, setPetunjuk] = useState(false);
-  useEffect(() => {
-    AsyncStorage.getItem(KUNCI_KETUK)
-      .then((v) => setPetunjuk(perluPetunjuk(v, petunjukUlang)))
-      .catch(() => setPetunjuk(true));
-  }, [petunjukUlang]);
-  const catatKetuk = useCallback(() => {
-    AsyncStorage.getItem(KUNCI_KETUK)
-      .then((v) => {
-        const lama = bacaKetuk(v, petunjukUlang);
-        const baru = {
-          n: Date.now() - lama.last > EMPAT_BELAS_HARI ? 1 : lama.n + 1,
-          last: Date.now(),
-        };
-        setPetunjuk(baru.n < 3);
-        return AsyncStorage.setItem(KUNCI_KETUK, JSON.stringify(baru));
-      })
-      .catch(() => {});
-  }, [petunjukUlang]);
+  const sasaranRing = useSasaranBola('ring');
 
   // Kembali ke beranda dari layar lain: 3 ring diputar masuk lagi, seperti demo yang memuat ulang beranda.
   const [masukN, setMasukN] = useState(0);
   useKembaliFokus(useCallback(() => setMasukN((n) => n + 1), []));
 
-  // Semua petunjuk penggunaan digabung di satu gelembung di atas ring (posisi "Geser untuk ganti hari", pilihan
-  // pemilik 12 Des). Gelembung tampil sebentar tiap beranda dibuka, lalu hilang sendiri atau saat menggeser.
-  // tahap 0 = petunjuk pertama, 1 = petunjuk kedua, 2 = gelembung hilang.
-  const [tahap, setTahap] = useState(0);
+  // Gelembung "Geser untuk ganti hari" di atas ring: tampil 3 dtk setelah bola peraga selesai, lalu tidak lagi.
+  const [tahap, setTahap] = useState(2);
   useEffect(() => {
+    if (!infoGeser || bolaSibuk) return;
     setTahap(0);
-    const j1 = setTimeout(() => setTahap((x) => Math.max(x, 1)), LAMA_PETUNJUK);
-    const j2 = setTimeout(() => {
+    AsyncStorage.setItem('kb-hint-geser', String(Date.now())).catch(() => {});
+    const j = setTimeout(() => {
       setTahap(2);
       setInfoGeser(false);
     }, LAMA_PETUNJUK * 2);
-    return () => {
-      clearTimeout(j1);
-      clearTimeout(j2);
-    };
-  }, [masukN, petunjukUlang]);
+    return () => clearTimeout(j);
+  }, [infoGeser, bolaSibuk]);
 
   const h = useMemo(() => hitungHari(tanggal), [tanggal]);
   // Bulan ditulis lengkap ("September 2027"): ukuran huruf dikecilkan menurut panjang teks supaya muat lebar 150
@@ -263,9 +178,7 @@ export default function Beranda() {
     liburNasional || raya === 'utama' ? w.minggu : indikatorRahinan && h.rahinan.length ? w.amber : undefined;
 
   const lebarPanggung = mendatar ? lebarRing : width;
-  const daftarPetunjuk = [infoGeser && 'geser', petunjuk && geser === 0 && !sepuluh && 'ketuk'].filter(Boolean);
-  const petunjukTampil =
-    tahap >= 2 ? undefined : daftarPetunjuk.length > 1 ? daftarPetunjuk[tahap] : daftarPetunjuk[0];
+  const petunjukTampil = tahap < 2 && infoGeser ? 'geser' : undefined;
   const panggung = (
     <View
       style={{
@@ -274,12 +187,12 @@ export default function Beranda() {
         alignItems: 'center',
       }}
     >
-      <View style={{ width: lebar, height: BIDANG.tinggi * s }}>
+      <View ref={sasaranRing} collapsable={false} style={{ width: lebar, height: BIDANG.tinggi * s }}>
         <Pressable
           style={StyleSheet.absoluteFill}
           onPress={() => {
             if (Date.now() - terakhirGeser.current <= 350) return;
-            catatKetuk();
+            catatCobaBola('ring');
             setPopout(true);
           }}
           accessibilityRole="button"
@@ -432,15 +345,6 @@ export default function Beranda() {
                 <IkonTangan warna={w.amber} />
               </View>
               <Text style={gaya.infoGeserTeks}>{tr('Geser untuk ganti hari')}</Text>
-            </View>
-          )}
-          {petunjukTampil === 'ketuk' && (
-            <View style={gaya.barisPetunjuk}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
-                <View style={{ width: 6 }} />
-                <TanganKetuk warna={w.amber} />
-              </View>
-              <Text style={gaya.infoGeserTeks}>{tr('Ketuk untuk detail wewaran')}</Text>
             </View>
           )}
         </View>

@@ -24,6 +24,7 @@ import { Simbol, simbolLibur, type JenisSimbol } from "./Simbol";
 import { RuangSponsor } from "./RuangSponsor";
 import { TINGGI_ATAS } from "./BilahAtas";
 import { useGetar } from "@/getar";
+import { LapisBola, aksiBola, catatCobaBola, useSasaranBola } from "./BolaPeraga";
 import { kunciPenjelasan } from "@/penjelasan/isi";
 import { SEMUA_ORIENTASI, TINGGI_DOCK_MENDATAR, useTataLetak } from "@/tata-letak";
 import { bahasaAktif, namaBulanPendek, namaHari, tr } from "@/bahasa";
@@ -99,7 +100,6 @@ const TINGGI_LAPIS = 86;
 const TINGGI_KARTU = 82;
 const EASE_OUT = Easing.bezier(0.2, 0.8, 0.2, 1);
 /** Petunjuk "geser ke atas" di daftar kartu: tampil tiap dibuka sampai pengguna menggulir daftar sekali. */
-const KUNCI_AJAK = "kb-hint-gulir-kartu";
 /** Petunjuk "geser garis ke bawah untuk menutup" (pemilik 18 Des): tampil sampai daftar pernah ditutup dengan geser. */
 const KUNCI_TUTUP = "kb-hint-tutup-kartu";
 const KUNCI_HARI_INI = "kb-hint-hari-ini";
@@ -205,18 +205,13 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
   const menutup = useRef(false);
   const [pulih, setPulih] = useState(false); // kartu tertutup tampil lagi selama daftar memudar
   const getar = useGetar();
+  // Sasaran & aksi bola peraga (hanya kartu di beranda; mode bulan memakai lihatRing).
+  const diBeranda = !lihatRing;
+  const sasaranKartu = useSasaranBola("kartu", diBeranda);
+  const sasaranPegangan = useSasaranBola("pegangan", diBeranda);
+  const sasaranX = useSasaranBola("x", diBeranda);
   // Ajakan geser ke atas: daftar terangkat sedikit lalu turun lagi + titik jari bergerak naik (2 kali).
   const ajak = useRef(new Animated.Value(0)).current;
-  const [perluAjak, setPerluAjak] = useState(false);
-  useEffect(() => {
-    let batal = false;
-    AsyncStorage.getItem(KUNCI_AJAK)
-      .then((v) => !batal && setPerluAjak(!v || +v < petunjukUlang))
-      .catch(() => {});
-    return () => {
-      batal = true;
-    };
-  }, [petunjukUlang]);
   // HP diputar saat daftar terbuka (temuan 16 Des, iOS & Android): posisi kartu yang diukur sebelum diputar sudah
   // basi, jadi kartu jatuh di luar layar dan ✕ naik ke atas. Ukur ulang setelah tata letak baru selesai.
   const ukurUlang = () => {
@@ -264,14 +259,6 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
     setPerluTutup(false);
     AsyncStorage.setItem(KUNCI_TUTUP, String(Date.now())).catch(() => {});
   };
-  const sudahGulir = () => {
-    if (!perluAjak) return;
-    setPerluAjak(false);
-    ajak.stopAnimation();
-    ajak.setValue(0);
-    AsyncStorage.setItem(KUNCI_AJAK, String(Date.now())).catch(() => {});
-  };
-
   // Geser ke bawah untuk menutup daftar yang terbuka (seperti Cari/Pengaturan): hanya saat daftar di posisi paling atas,
   // supaya menggulir daftar tetap biasa. Daftar mengikuti jari; lewat ~70px atau dilempar = tutup.
   const tarik = useRef(new Animated.Value(0)).current;
@@ -376,7 +363,8 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
     });
   };
   tutupRef.current = tutup;
-  const bukaDaftar = () => {
+  const bukaDaftar = (olehBola?: boolean) => {
+    if (!olehBola) catatCobaBola("kartu");
     tandaiHariIni();
     const mulai = () => {
       tarik.setValue(0);
@@ -399,10 +387,10 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
         Animated.timing(kembang, { toValue: 1, duration: 320, easing: EASE_OUT, useNativeDriver: asli }).start();
       }
       // Langsung tampilkan ~3,5 kartu (pemilik 18 Des): daftar digulir naik sendiri setelah mengembang.
-      setTimeout(() => {
+      // Saat diperagakan bola: tidak digulir, supaya garis pegangan & ✕ tetap di dekat kartu.
+      if (!olehBola) setTimeout(() => {
         const y = Math.max(0, ruangAtas - (tinggiBidang - 32 - 3.5 * (TINGGI_KARTU + 8)));
         gulirRef.current?.scrollTo({ y, animated: t.gerak });
-        if (y > 40) sudahGulir();
       }, t.gerak ? 340 : 30);
     };
     if (acuan.current?.measureInWindow)
@@ -413,6 +401,11 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
     else mulai();
   };
   bukaRef.current = bukaDaftar;
+  if (diBeranda) {
+    aksiBola.buka = () => bukaDaftar(true);
+    aksiBola.tutup = tutup;
+    aksiBola.terbuka = () => buka;
+  }
   const bukaLembar = (x: Acara, j: number) => {
     tandaiHariIni();
     // Daftar tetap terbuka di belakang lembar; tutup lembar = kembali ke kartu yang sama (pemilik 18 Des).
@@ -430,7 +423,7 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
   const kartu = (x: Acara, kapanIni: string, bayang?: boolean, pegangan?: boolean, ruangLainnya?: boolean) => (
     <View style={[gaya.kartu, bayang && gaya.bayang, pegangan && { paddingTop: 20 }]}>
       {/* Garis pegangan di dalam kartu teratas (seperti Cari/Pengaturan/Tambah): geser ke bawah untuk menutup. */}
-      {pegangan && <View style={gaya.peganganKartu} />}
+      {pegangan && <View ref={sasaranPegangan} collapsable={false} style={gaya.peganganKartu} />}
       {/* Simbol besar di kiri, setinggi isi kartu (permintaan pemilik 18 Des: "full 1 slide"). */}
       <View style={gaya.barisIsi}>
       <View style={gaya.lencana}>
@@ -512,10 +505,10 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
 
   return (
     <>
-      <View {...panBuka.panHandlers}>
+      <View ref={sasaranKartu} collapsable={false} {...panBuka.panHandlers}>
       <Pressable
         ref={acuan}
-        onPress={bukaDaftar}
+        onPress={() => bukaDaftar()}
         onLayout={buka ? ukurUlang : undefined}
         accessibilityRole="button"
         accessibilityLabel={`${judul}: ${isi[0].nama}${isi[0].libur ? ` (${tr(isi[0].libur)})` : ""}. ${tr("Ketuk untuk membuka daftar rahinan")}`}
@@ -601,7 +594,6 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
                 useNativeDriver: false,
                 listener: (e: { nativeEvent: { contentOffset: { y: number } } }) => {
                   posGulir.current = e.nativeEvent.contentOffset.y;
-                  if (perluAjak && e.nativeEvent.contentOffset.y > 40) sudahGulir();
                 },
               },
             )}
@@ -655,24 +647,6 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
               </Animated.View>
             </Animated.View>
           </Animated.ScrollView>
-          {/* Titik jari kuning bergerak naik di atas kartu: mengajak menggulir daftar ke atas (sampai pernah digulir). */}
-          {perluAjak && t.gerak && (
-            <Animated.View
-              pointerEvents="none"
-              style={[
-                gaya.jari,
-                {
-                  left: kiriKolom + lebarKolom / 2 - 14,
-                  top: Math.min(tinggiBidang - 40, ruangAtas + 32 + 150),
-                  opacity: ajak.interpolate({ inputRange: [0, 0.15, 0.8, 1], outputRange: [0, 0.9, 0.7, 0] }),
-                  transform: [
-                    { translateY: ajak.interpolate({ inputRange: [0, 1], outputRange: [0, -90] }) },
-                    { scale: ajak.interpolate({ inputRange: [0, 0.15, 1], outputRange: [0.7, 1, 0.9] }) },
-                  ],
-                },
-              ]}
-            />
-          )}
           {/* Pita atas pekat setelah tombol menempel: kartu menghilang di bawahnya, tidak bertumpuk dengan "Ciutkan". */}
           <Animated.View
             pointerEvents="none"
@@ -720,6 +694,7 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
             }}
           >
             <Pressable
+              ref={sasaranX}
               onPress={tutup}
               hitSlop={10}
               accessibilityRole="button"
@@ -779,6 +754,7 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
         </Animated.View>
         {/* Lembar penjelasan dari daftar: di atas daftar, daftar tetap di posisinya. */}
         {lembar?.dariDaftar && <LembarRahinan diDaftar />}
+        {diBeranda && <LapisBola tempat="daftar" />}
       </Modal>
     </>
   );
