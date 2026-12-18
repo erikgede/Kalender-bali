@@ -605,9 +605,6 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
           >
           <Animated.View
             style={{
-              flexDirection: "row",
-              alignItems: "center",
-              gap: 10,
               transform: [
                 {
                   translateY: gulir.interpolate({
@@ -619,21 +616,6 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
               ],
             }}
           >
-            {/* Terbuka penuh (tombol sudah jadi "Ciutkan" di atas): garis pegangan pindah ke pojok atas, di kiri tombol. */}
-            <Animated.View
-              pointerEvents="none"
-              style={[
-                gaya.pegangan,
-                {
-                  marginTop: 0,
-                  opacity: gulir.interpolate({
-                    inputRange: [mulaiLebar, akhirLebar],
-                    outputRange: [0, 1],
-                    extrapolate: "clamp",
-                  }),
-                },
-              ]}
-            />
             <Pressable
               onPress={tutup}
               hitSlop={10}
@@ -809,7 +791,6 @@ const buatGaya = (t: Tema) => {
       borderRadius: 3,
       backgroundColor: w.garis3,
     },
-    pegangan: { alignSelf: "center", width: 36, height: 5, borderRadius: 3, backgroundColor: w.garis3, marginTop: 10 },
     tombolSetahun: {
       paddingHorizontal: 18,
       paddingVertical: 10,
