@@ -9,12 +9,20 @@
  * - Rahinan 2026: detik.com/bali "Jadwal lengkap hari raya Hindu sepanjang tahun 2026"
  * - Libur 2027: setneg.go.id "Inilah SKB 3 Menteri Libur Nasional dan Cuti Bersama 2027"
  *
- * Tes `it.fails` = SELISIH YANG SUDAH DITEMUKAN dan belum diperbaiki (menunggu keputusan pemilik). Begitu mesin
- * diperbaiki, tes itu akan gagal: ubah `it.fails` menjadi `it` agar menjadi penjaga.
+ * - Nyepi 1983–2100: tabel NYEPI_DATES pustaka vacanza/holidays (MIT; 1983–2025 dari libur resmi
+ *   id.wikipedia "Indonesia dalam tahun …", 2020–2050 dari balitrips.com)
+ *
+ * Tiga selisih yang ditemukan 18 Des (pengalantaka sebelum 2000, nama Tilem ngunaratri, nampih Desta/Sada) sudah
+ * diperbaiki; tesnya kini menjadi penjaga.
+ *
+ * Beda yang SENGAJA dibiarkan: di masa Sasih Kesinambungan (1993–2002) kalenderbali.org menamai Tilem dengan sasih
+ * berikutnya dan menaruh Nyepi 1994 pada 13 Mar & 2003 pada 3 Mar; libur resmi (vacanza/holidays, Asia Times
+ * 2 Apr 2003) mencatat 12 Apr 1994 & 2 Apr 2003, sama dengan mesin. Untuk 2000 hanya nama Purnama dibandingkan.
  */
 import { describe, expect, it } from 'vitest';
 import { LIBUR } from '../data/libur';
 import { dariKunci, dariNomorHari, hitungHari, keKunci, nomorHari, tanggalNyepi, teksPenanggal, type Tanggal } from '..';
+import { NYEPI_RESMI } from './acuan/nyepi';
 import { PURNAMA_TILEM_KALENDERBALI_ORG as ACUAN } from './acuan/purnama-tilem';
 
 const T = (s: string): Tanggal => dariKunci(s)!;
@@ -55,32 +63,24 @@ describe('Purnama & Tilem (tanggal) vs kalenderbali.org', () => {
     expect(urut(mesin(th, false))).toEqual(urut(acuan(th, false)));
   });
 
-  // SELISIH 1: sebelum 6 Jan 2000 Bali memakai pengalantaka Eka Sungsang ke Pon; mesin memakai pola sesudah 2000
-  // (Eka Sungsang ke Paing) untuk semua tahun, sehingga Purnama/Tilem 1950–1999 jatuh SEHARI LEBIH AWAL.
-  it.fails.each([1950, 1980])('%i: tanggal Purnama/Tilem sama (mesin 1 hari lebih awal)', (th) => {
+  // Sebelum 6 Jan 2000 = pengalantaka Eka Sungsang ke Pon (dulu mesin 1 hari lebih awal).
+  it.each([1950, 1980])('%i: semua tanggal Purnama/Tilem sama (Eka Sungsang ke Pon)', (th) => {
     expect(urut(mesin(th, false))).toEqual(urut(acuan(th, false)));
   });
 });
 
 describe('nama sasih Purnama/Tilem vs kalenderbali.org', () => {
-  it('2028: semua nama sasih sama', () => {
-    expect(urut(mesin(2028))).toEqual(urut(acuan(2028)));
+  it.each([1950, 1980, 2022, 2025, 2028, 2030, 2033])('%i: semua nama sasih sama (termasuk nampih/mala)', (th) => {
+    expect(urut(mesin(th))).toEqual(urut(acuan(th)));
   });
 
-  // Hari di luar selisih yang sudah diketahui harus sama.
+  it('2000 (Sasih Kesinambungan): nama sasih Purnama sama', () => {
+    const purnama = (m: Map<string, string>) => urut(m).filter(([, v]) => v.startsWith('Purnama'));
+    expect(purnama(mesin(2000))).toEqual(purnama(acuan(2000)));
+  });
+
+  // Tilem yang jatuh pada hari ngunaratri (pangelong 15 + penanggal 1) dulu diberi nama sasih berikutnya.
   it.each([
-    [2022, ['2022-10-25']],
-    [2025, ['2025-05-27']],
-    [2033, ['2033-03-01']],
-    [2030, ['2030-05-17', '2030-05-31', '2030-06-15', '2030-06-30', '2030-07-30']],
-  ] as const)('%i: nama sasih sama di luar selisih yang tercatat', (th, kecuali) => {
-    const buang = (m: Map<string, string>) => urut(m).filter(([k]) => !(kecuali as readonly string[]).includes(k));
-    expect(buang(mesin(th))).toEqual(buang(acuan(th)));
-  });
-
-  // SELISIH 2: Tilem yang jatuh pada hari ngunaratri (satu hari memuat pangelong 15 + penanggal 1) diberi nama
-  // sasih BERIKUTNYA. Terjadi kira-kira tiap 2,5 tahun (mis. 2022, 2025, 2030, 2033, 2035, 2038, 2040).
-  it.fails.each([
     ['2022-10-25', 'Tilem Kapat'],
     ['2025-05-27', 'Tilem Desta'],
     ['2030-07-30', 'Tilem Kasa'],
@@ -89,9 +89,8 @@ describe('nama sasih Purnama/Tilem vs kalenderbali.org', () => {
     expect(mesin(+tgl.slice(0, 4)).get(tgl)).toBe(harap);
   });
 
-  // SELISIH 3: mesin selalu menamai bulan sisipan "Desta nampih". Menurut kalenderbali.org nampih bisa Desta
-  // atau Sada (2030 = Mala Sadha), mengikuti tahun Saka (Saka mod 19: 0, 6, 11 = Desta; 3, 8, 14, 16 = Sada).
-  it.fails('2030: nampih Sada (Mala Sadha), bukan Desta', () => {
+  // Nampih mengikuti tahun Saka (Saka mod 19: 0, 6, 11 = Desta; 3, 8, 14, 16 = Sada); dulu selalu Desta.
+  it('2030: nampih Sada (Mala Sadha), bukan Desta', () => {
     expect(mesin(2030).get('2030-05-17')).toBe('Purnama Sada');
     expect(mesin(2030).get('2030-06-15')).toBe('Purnama Sada*');
   });
@@ -105,12 +104,11 @@ describe('Siwaratri (Purwaning Tilem Kapitu)', () => {
   it.each(['2026-01-17', '2027-01-06', '2028-01-25'])('%s', (tgl) => {
     expect(nama(tgl)).toContain('Siwaratri');
   });
-  // Akibat SELISIH 2: Tilem Kapitu yang ngunaratri dinamai Kawolu, jadi Siwaratri hilang (2015, 2059, 2090),
-  // dan Tilem Kanem ngunaratri dinamai Kapitu, jadi ada Siwaratri palsu di Desember (2040, 2071).
-  it.fails('2015-01-19 Siwaratri (Tilem Kapitu 20 Jan 2015)', () => {
+  // Dulu Siwaratri hilang (2015, 2059, 2090) / palsu (2040, 2071) karena nama Tilem ngunaratri.
+  it('2015-01-19 Siwaratri (Tilem Kapitu 20 Jan 2015)', () => {
     expect(nama('2015-01-19')).toContain('Siwaratri');
   });
-  it.fails('2040-12-03 bukan Siwaratri', () => {
+  it('2040-12-03 bukan Siwaratri', () => {
     expect(nama('2040-12-03')).not.toContain('Siwaratri');
   });
 });
@@ -123,11 +121,27 @@ describe('Nyepi', () => {
     expect(keKunci(tanggalNyepi(T(tgl).tahun))).toBe(tgl);
     expect(nama(tgl)).toContain('Nyepi');
   });
-  // Akibat SELISIH 1 (dan aturan sasih 1993–2002 yang berbeda), Nyepi sebelum 2000 meleset.
-  // 1950-03-19 & 1980-03-18: Tilem Kasanga kalenderbali.org + m.kalenderbali.org (18 Mar 1980 = Nyepi Saka 1902).
-  // 2000-04-04: m.kalenderbali.org ("Hari Raya Nyepi Tahun Baru Saka 1922"); mesin 6 Maret 2000.
-  it.fails.each(['1950-03-19', '1980-03-18', '2000-04-04'])('%s (mesin meleset)', (tgl) => {
+  // 1950-03-19 & 1980-03-18: kalenderbali.org (18 Mar 1980 = Nyepi Saka 1902); 2000-04-04: m.kalenderbali.org.
+  it.each(['1950-03-19', '1980-03-18', '2000-04-04'])('%s', (tgl) => {
     expect(keKunci(tanggalNyepi(T(tgl).tahun))).toBe(tgl);
+    expect(nama(tgl)).toContain('Nyepi');
+  });
+
+  it('1983–2100 sama dengan tabel libur resmi (vacanza/holidays)', () => {
+    const beda = Object.entries(NYEPI_RESMI)
+      .map(([th, tgl]) => [tgl, keKunci(tanggalNyepi(+th))])
+      .filter(([a, b]) => a !== b);
+    expect(beda).toEqual([]);
+  });
+
+  it('Nyepi, Pengerupukan, Ngembak Geni dan tahun Saka konsisten 1950–2100', () => {
+    for (let th = 1950; th <= 2100; th++) {
+      const n = nomorHari(tanggalNyepi(th));
+      const h = hitungHari(dariNomorHari(n));
+      const kemarin = hitungHari(dariNomorHari(n - 1));
+      expect([th, h.sasih.nyepi, h.sasih.tahunSaka, h.sasih.sasih]).toEqual([th, true, th - 78, 'Kadasa']);
+      expect([th, kemarin.sasih.tahunSaka, kemarin.sasih.tilem, kemarin.sasih.sasih]).toEqual([th, th - 79, true, 'Kasanga']);
+    }
   });
 });
 
