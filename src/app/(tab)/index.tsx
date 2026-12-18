@@ -18,7 +18,7 @@ import { Jam } from '@/komponen/Jam';
 import { KartuRahinan } from '@/komponen/KartuRahinan';
 import { BarisTitik } from '@/komponen/BarisTitik';
 import { Ring3 } from '@/komponen/Ring3';
-import { Ring10 } from '@/komponen/Ring10';
+import { Bubble } from '@/komponen/Bubble';
 import { hariDalamMinggu, hitungHari, teksPenanggal, tingkatHariRaya } from '@/mesin';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useKembaliFokus } from '@/gerak-layar';
@@ -258,7 +258,7 @@ export default function Beranda() {
           accessibilityHint={tr('Ketuk untuk detail wewaran, geser untuk ganti hari')}
         >
           {sepuluh ? (
-            <Ring10 lebar={lebar} wewaran={wewaranEja} gerak={gerak} />
+            <Bubble lebar={lebar} hari={h} wewaran={wewaranEja} gerak={gerak} />
           ) : (
             <>
               <Ring3
@@ -348,9 +348,11 @@ export default function Beranda() {
       {/* Baris penanggal: saat melihat hari lain, label bergeser ke kiri dan tombol "Kembali ke hari ini" di kanannya
           (usul pemilik 12 Des), jadi kartu rahinan tidak ikut bergeser. */}
       <View style={[gaya.barisPenanggal, { top: (sepuluh ? BIDANG.tinggi : BIDANG.tinggi - 10) * s + 4, maxWidth: lebarPanggung - 16 }]}>
+        {/* Mode bubble: sasih, penanggal, wuku & Saka sudah ada di bulatan, jadi baris ini kosong (tombol kembali tetap). */}
+        {!sepuluh && (
         <View
           style={gaya.wuku10}
-          accessibilityLabel={sepuluh ? `Wuku ${h.wuku}, ${teksPenanggal(h.sasih)}` : `${teksPenanggal(h.sasih)}, Saka ${h.sasih.tahunSaka}`}
+          accessibilityLabel={`${teksPenanggal(h.sasih)}, Saka ${h.sasih.tahunSaka}`}
         >
           {/* 16 Des: di iPhone dengan huruf sistem besar, teks ini terpotong ("Penang...") saat tombol "Kembali ke hari ini"
               tampil. Pertumbuhan huruf dibatasi x1,3 dan di HP dikecilkan otomatis sampai muat. */}
@@ -361,9 +363,10 @@ export default function Beranda() {
             minimumFontScale={0.7}
             maxFontSizeMultiplier={1.3}
           >
-            {sepuluh ? `Wuku ${h.wuku} · ${teksPenanggal(h.sasih)}` : `${teksPenanggal(h.sasih)} · Saka ${h.sasih.tahunSaka}`}
+            {`${teksPenanggal(h.sasih)} · Saka ${h.sasih.tahunSaka}`}
           </Text>
         </View>
+        )}
         {geser !== 0 && (
           <Pudar gerak={gerak}>
             <Pressable onPress={() => setGeser(0)} style={gaya.keHariIni} accessibilityRole="button">
