@@ -20,6 +20,7 @@ import { usePapanKetikWeb } from '@/papan-ketik-web';
 import { useGaya, useTema, type Tema } from '@/tema';
 import { tr } from '@/bahasa';
 import { TombolX } from './TombolX';
+import Svg, { Path, Rect } from 'react-native-svg';
 
 /* ---------- Teks ---------- */
 
@@ -200,7 +201,7 @@ export function Saklar({ nyala, ubah, label }: { nyala: boolean; ubah: (b: boole
             width: 27,
             height: 27,
             borderRadius: 14,
-            backgroundColor: '#FFFFFF',
+            backgroundColor: '#F5F1E8',
             transform: [{ translateX: x.interpolate({ inputRange: [0, 1], outputRange: [0, 20] }) }],
           }}
         />
@@ -284,7 +285,7 @@ export function Penggeser({
           width: 20,
           height: 20,
           borderRadius: 10,
-          backgroundColor: '#FFFFFF',
+          backgroundColor: '#F5F1E8',
           borderWidth: StyleSheet.hairlineWidth,
           borderColor: t.w.garis3,
         }}
@@ -469,7 +470,8 @@ export function IsianTanggal({
  */
 export const KonteksPanel = createContext<{ x?: number; dariAtas?: boolean }>({});
 
-const SEGITIGA = 18;
+const SEGITIGA = 20;
+const TINGGI_SEGITIGA = 10;
 
 export function Lembar({
   judul,
@@ -590,16 +592,37 @@ export function Lembar({
         )}
       </Animated.View>
       {adaPenunjuk && (
-        // Segitiga penghubung: persegi diputar 45° yang menutup garis tepi panel, ujungnya menunjuk tombol asal.
+        // Segitiga penghubung: hanya bagian yang menonjol keluar panel (bukan persegi diputar, yang dulu tampak
+        // seperti belah ketupat di atas isi saat digulir). Garis tepi panel di pangkalnya ditutup 2 px warna latar.
         <Animated.View
           pointerEvents="none"
           style={[
-            g.segitiga,
-            { left: (penunjukX as number) - SEGITIGA / 2 },
-            dariAtas ? [{ top: 2 }, g.segitigaAtas] : [{ bottom: jarakBawah - SEGITIGA / 2 }, g.segitigaBawah],
-            { opacity: naik, transform: [...gerak.transform, { rotate: '45deg' }] },
+            {
+              position: 'absolute',
+              width: SEGITIGA,
+              height: TINGGI_SEGITIGA + 2,
+              left: (penunjukX as number) - SEGITIGA / 2,
+            },
+            dariAtas ? { top: SEGITIGA / 2 + 2 - TINGGI_SEGITIGA } : { bottom: jarakBawah - TINGGI_SEGITIGA },
+            { opacity: naik, transform: gerak.transform },
           ]}
-        />
+        >
+          <Svg width={SEGITIGA} height={TINGGI_SEGITIGA + 2} viewBox={`0 0 ${SEGITIGA} ${TINGGI_SEGITIGA + 2}`}>
+            {dariAtas ? (
+              <>
+                <Path d={`M0 ${TINGGI_SEGITIGA + 1}L${SEGITIGA / 2} 0.5L${SEGITIGA} ${TINGGI_SEGITIGA + 1}Z`} fill={t.w.bg} />
+                <Path d={`M0 ${TINGGI_SEGITIGA + 0.5}L${SEGITIGA / 2} 0.5L${SEGITIGA} ${TINGGI_SEGITIGA + 0.5}`} stroke={t.w.garis3} strokeWidth={1} fill="none" />
+                <Rect x={1} y={TINGGI_SEGITIGA} width={SEGITIGA - 2} height={2} fill={t.w.bg} />
+              </>
+            ) : (
+              <>
+                <Path d={`M0 1L${SEGITIGA / 2} ${TINGGI_SEGITIGA + 1.5}L${SEGITIGA} 1Z`} fill={t.w.bg} />
+                <Path d={`M0 1.5L${SEGITIGA / 2} ${TINGGI_SEGITIGA + 1.5}L${SEGITIGA} 1.5`} stroke={t.w.garis3} strokeWidth={1} fill="none" />
+                <Rect x={1} y={0} width={SEGITIGA - 2} height={2} fill={t.w.bg} />
+              </>
+            )}
+          </Svg>
+        </Animated.View>
       )}
     </>
   );
@@ -631,7 +654,7 @@ export function gayaUi(t: Tema) {
     // sehingga pilihan ringkas menyusut jadi kotak kosong tanpa teks.
     segmenItemPenuh: { flexGrow: 1, flexShrink: 1, flexBasis: 0 },
     segmenItemRingkas: { paddingHorizontal: 12 },
-    segmenAktif: { backgroundColor: t.terang ? '#FFFFFF' : '#636366' },
+    segmenAktif: { backgroundColor: t.terang ? '#F5F1E8' : '#3A3A3A' },
     segmenTeks: { color: w.fg, fontSize: t.fs(13) },
     segmenTeksAktif: { fontWeight: '700' },
     chip: { paddingHorizontal: 13, paddingVertical: 7, borderRadius: 99, borderWidth: 1, borderColor: w.garis3 },

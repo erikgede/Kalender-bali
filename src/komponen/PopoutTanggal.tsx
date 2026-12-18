@@ -18,7 +18,7 @@ const SERIF = Platform.select({ ios: 'Georgia', android: 'serif', default: 'Geor
 export function PopoutTanggal({ hari, tutup, gantiHari }: { hari: HariBali; tutup: () => void; gantiHari: (d: number) => void }) {
   const { w, terang, gerak } = useTema();
   const eja = useEja();
-  const bg = terang ? '#000000' : '#FFFFFF';
+  const bg = terang ? '#000000' : '#F5F1E8';
   const fg = terang ? '#F5F1E8' : '#000000';
   const abu = terang ? '#9A968C' : '#6E685C';
   const merah = terang ? '#D94A5C' : '#A92732';
@@ -101,7 +101,7 @@ export function PopoutTanggal({ hari, tutup, gantiHari }: { hari: HariBali; tutu
       </View>
       <View style={gaya.baris}>
         <Text style={[kecil, { fontWeight: '600', fontSize: 13 }]}>
-          Urip {p.urip} = {URIP_SAPTAWARA[p.saptawara]} + {URIP_PANCAWARA[p.pancawara]}
+          Urip {p.urip} = {ww[6]} {URIP_SAPTAWARA[p.saptawara]} + {ww[4]} {URIP_PANCAWARA[p.pancawara]}
         </Text>
         <Text style={[kecil, { fontWeight: '600', fontSize: 13 }]}>{hari.wuku}</Text>
       </View>
@@ -127,7 +127,7 @@ export function PopoutTanggal({ hari, tutup, gantiHari }: { hari: HariBali; tutu
                 style={[
                   gaya.bulat,
                   s.purnama
-                    ? { backgroundColor: terang ? '#FFFFFF' : '#D8D2C4', borderColor: terang ? '#FFFFFF' : '#B5AE9F' }
+                    ? { backgroundColor: '#FFFFFF', borderColor: '#FFFFFF' }
                     : { backgroundColor: merah, borderColor: merah },
                 ]}
               />

@@ -19,6 +19,7 @@ import { useGaya, useTema, type Tema } from "@/tema";
 import { useEja, usePengaturan } from "@/state/pengaturan";
 import { useKalender } from "@/state/kalender";
 import Svg, { Path } from "react-native-svg";
+import { LembarRahinan } from "./LembarRahinan";
 import { Simbol, simbolLibur, type JenisSimbol } from "./Simbol";
 import { RuangSponsor } from "./RuangSponsor";
 import { TINGGI_ATAS } from "./BilahAtas";
@@ -94,6 +95,8 @@ export const MAKS_KARTU = 13;
 const MAKS_ACARA = MAKS_KARTU - 2;
 /** Kira-kira tinggi kartu + jarak, untuk animasi lapisan yang mengembang. */
 const TINGGI_LAPIS = 86;
+/** Perkiraan tinggi satu kartu di daftar (untuk menggulir otomatis sampai ~3,5 kartu terlihat). */
+const TINGGI_KARTU = 82;
 const EASE_OUT = Easing.bezier(0.2, 0.8, 0.2, 1);
 /** Petunjuk "geser ke atas" di daftar kartu: tampil tiap dibuka sampai pengguna menggulir daftar sekali. */
 const KUNCI_AJAK = "kb-hint-gulir-kartu";
@@ -156,10 +159,11 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
   const { mendatar, kiri } = useTataLetak();
   const { width: lebarLayar, height: tinggiLayar } = useWindowDimensions();
   const { indikatorLibur, petunjukUlang } = usePengaturan();
-  const { setLembar, bukaFitur } = useKalender();
+  const { lembar, setLembar, bukaFitur } = useKalender();
   const acuan = useRef<HostInstance>(null);
   const kembang = useRef(new Animated.Value(0)).current;
   const gulir = useRef(new Animated.Value(0)).current;
+  const gulirRef = useRef<{ scrollTo: (o: { y: number; animated?: boolean }) => void } | null>(null);
   // Daftar memudar dulu saat ditutup: tanpa ini, isi daftar (sampai "Lihat Rahinan setahun") sempat terlihat
   // sepersekian detik sebelum Modal hilang.
   const pudar = useRef(new Animated.Value(1)).current;
@@ -243,6 +247,20 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
     [tarik],
   );
 
+  // Geser kartu teratas ke ATAS = buka daftar (pemilik 18 Des); ketuk tetap bisa.
+  const bukaRef = useRef<() => void>(() => {});
+  const panBuka = useMemo(
+    () =>
+      PanResponder.create({
+        onMoveShouldSetPanResponder: (_, g) => g.dy < -10 && Math.abs(g.dy) > Math.abs(g.dx) * 1.2,
+        onMoveShouldSetPanResponderCapture: (_, g) => g.dy < -10 && Math.abs(g.dy) > Math.abs(g.dx) * 1.2,
+        onPanResponderRelease: (_, g) => {
+          if (g.dy < -30 || g.vy < -0.3) bukaRef.current();
+        },
+      }),
+    [],
+  );
+
   const { judul, kapan, isi, k } = useMemo(() => {
     const ini = acaraHari(
       hari,
@@ -293,6 +311,7 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
 
   const tutup = () => {
     if (menutup.current) return;
+    if (lembar?.dariDaftar) setLembar(null);
     if (!t.gerak) return setBuka(false);
     menutup.current = true;
     setPulih(true);
@@ -326,11 +345,15 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
           Animated.timing(ajak, { toValue: 0, duration: 420, easing: Easing.inOut(Easing.quad), useNativeDriver: asli }),
           Animated.delay(350),
         ]);
-        Animated.sequence([
-          Animated.timing(kembang, { toValue: 1, duration: 320, easing: EASE_OUT, useNativeDriver: asli }),
-          ...(perluAjak ? [Animated.delay(450), satuAjak, satuAjak] : []),
-        ]).start();
+        void satuAjak;
+        Animated.timing(kembang, { toValue: 1, duration: 320, easing: EASE_OUT, useNativeDriver: asli }).start();
       }
+      // Langsung tampilkan ~3,5 kartu (pemilik 18 Des): daftar digulir naik sendiri setelah mengembang.
+      setTimeout(() => {
+        const y = Math.max(0, ruangAtas - (tinggiBidang - 32 - 3.5 * (TINGGI_KARTU + 8)));
+        gulirRef.current?.scrollTo({ y, animated: t.gerak });
+        if (y > 40) sudahGulir();
+      }, t.gerak ? 340 : 30);
     };
     if (acuan.current?.measureInWindow)
       acuan.current.measureInWindow((x, y, lebar) => {
@@ -339,9 +362,12 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
       });
     else mulai();
   };
+  bukaRef.current = bukaDaftar;
   const bukaLembar = (x: Acara, j: number) => {
-    setBuka(false);
+    // Daftar tetap terbuka di belakang lembar; tutup lembar = kembali ke kartu yang sama (pemilik 18 Des).
     setLembar({
+      dariDaftar: true,
+      tutupDaftar: () => setBuka(false),
       nama: x.nama,
       kunci: x.jenis === "libur" ? kunciPenjelasan(x.nama, true) : undefined,
       tanggal: tambahHari(hari.tanggal as Tanggal, j),
@@ -437,6 +463,7 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
 
   return (
     <>
+      <View {...panBuka.panHandlers}>
       <Pressable
         ref={acuan}
         onPress={bukaDaftar}
@@ -466,6 +493,7 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
           {tr("+{n} lainnya", { n: MAKS_ACARA - 1 })}
         </Text>
       </Pressable>
+      </View>
       {/* Daftar melayang tanpa layar gelap: kartu tetap di tempatnya, lalu bisa digulir naik melewati ring. */}
       <Modal
         supportedOrientations={[...SEMUA_ORIENTASI]}
@@ -474,7 +502,7 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
         statusBarTranslucent
         navigationBarTranslucent
         animationType="none"
-        onRequestClose={tutup}
+        onRequestClose={() => (lembar?.dariDaftar ? setLembar(null) : tutup())}
       >
         <Pressable
           style={StyleSheet.absoluteFill}
@@ -513,6 +541,7 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
             style={[StyleSheet.absoluteFill, { transform: [{ translateY: tarik }] }]}
           >
           <Animated.ScrollView
+            ref={gulirRef as never}
             style={{ flex: 1 }}
             contentContainerStyle={{ paddingBottom: 24 }}
             showsVerticalScrollIndicator={false}
@@ -707,6 +736,8 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
           </Animated.View>
           </Animated.View>
         </Animated.View>
+        {/* Lembar penjelasan dari daftar: di atas daftar, daftar tetap di posisinya. */}
+        {lembar?.dariDaftar && <LembarRahinan diDaftar />}
       </Modal>
     </>
   );
@@ -733,7 +764,8 @@ const buatGaya = (t: Tema) => {
     },
     bayang: {
       shadowColor: "#000",
-      shadowOpacity: 0.25,
+      // Terang: bayangan tipis saja (pemilik 18 Des: kurangi gradasi, bersih & nyaman di mata).
+      shadowOpacity: t.terang ? 0.08 : 0.25,
       shadowRadius: 9,
       shadowOffset: { width: 0, height: 6 },
     },
@@ -786,7 +818,7 @@ const buatGaya = (t: Tema) => {
       position: "absolute",
       right: 28,
       fontSize: t.fs(11),
-      color: w.amber,
+      color: t.terang ? w.fg2 : w.amber,
     },
     jari: {
       position: "absolute",
@@ -795,7 +827,7 @@ const buatGaya = (t: Tema) => {
       borderRadius: 14,
       backgroundColor: w.amber,
       borderWidth: 2,
-      borderColor: "#FFFFFF",
+      borderColor: "#F5F1E8",
       shadowColor: "#000",
       shadowOpacity: 0.3,
       shadowRadius: 6,

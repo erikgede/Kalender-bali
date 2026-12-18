@@ -23,7 +23,7 @@ export function Simbol({ jenis, ukuran = 18 }: { jenis: JenisSimbol; ukuran?: nu
     case 'purnama':
       return (
         <Svg width={ukuran} height={ukuran} viewBox="0 0 24 24">
-          <Circle cx={12} cy={12} r={9} fill="#FFFFFF" stroke={terang ? '#9E978A' : '#BDB6A6'} strokeWidth={1.4} />
+          <Circle cx={12} cy={12} r={9} fill="#FFFFFF" />
         </Svg>
       );
     case 'tilem':

@@ -100,7 +100,7 @@ export function TandaSelesai({ tampil, teks }: { tampil: boolean; teks: string }
           style={[
             gaya.teks,
             {
-              color: '#fff',
+              color: '#F5F1E8',
               fontSize: t.fs(17),
               opacity: v.label,
               transform: [{ translateY: v.label.interpolate({ inputRange: [0, 1], outputRange: [6, 0] }) }],

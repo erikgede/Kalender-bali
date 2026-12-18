@@ -41,7 +41,7 @@ export default function PurnamaTilem() {
                 tilem
                   ? { teks: 'Tilem', warna: t.w.merah, isi: true }
                   : // Purnama: latar putih, teks hitam (bulan penuh); tema terang diberi garis tipis.
-                    { teks: 'Purnama', warna: '#FFFFFF', isi: true, teksWarna: '#141414', garis: t.terang ? t.w.abu : '#FFFFFF' }
+                    { teks: 'Purnama', warna: '#FFFFFF', isi: true, teksWarna: '#141414', garis: '#FFFFFF' }
               }
               sorot={isBerikut}
               akhir={akhir}

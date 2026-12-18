@@ -120,7 +120,7 @@ export function Dock() {
               {tab.k === 'cari' && <IkonCari warna={c} />}
               {tab.k === 'atur' && <IkonPengaturan warna={c} />}
               <Text
-                style={[gaya.label, mendatar && gaya.labelMendatar, { color: c }]}
+                style={[gaya.label, mendatar && gaya.labelMendatar, { color: t.terang && aktif ? w.fg : c }, aktif && t.terang && { fontWeight: '700' }]}
                 numberOfLines={1}
                 adjustsFontSizeToFit
                 minimumFontScale={0.8}
