@@ -677,6 +677,7 @@ export const EN: Record<string, string> = {
   'Salin nomor rekening': 'Copy account number',
   'Dukung lewat transfer': 'Support by bank transfer',
   'Nomor tersalin.': 'Number copied.',
+  'Tersalin': 'Copied',
   // Iklan & bebas iklan (monetisasi)
   'Bebas iklan': 'Ad-free',
   'Beli sekali atau langganan': 'One-time purchase or subscription',
