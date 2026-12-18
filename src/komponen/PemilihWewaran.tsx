@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Keyboard, Text, View } from 'react-native';
+import { Keyboard, Pressable, Text, View } from 'react-native';
 import {
   PANCAWARA,
   SAPTAWARA,
@@ -103,6 +103,33 @@ export function PemilihWewaran({
         {kolom('panca', 'Pancawara', PANCAWARA, 1)}
         {kolom('wuku', 'Wuku', WUKU, 1.35, true)}
       </WadahRoller>
+      {/* Redesain 18 Des: wuku yang cocok dijajarkan sebagai chip (ketuk = pilih), bila wuku belum dipilih. */}
+      {nilai.wuku === null && calon.length > 1 && calon.length <= 6 && (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
+          <Text style={{ color: t.w.abu, fontSize: t.fs(12), alignSelf: 'center', marginLeft: 4 }}>
+            {tr('Wuku cocok')}
+          </Text>
+          {calon.map((i) => (
+            <Pressable
+              key={i}
+              onPress={() => atur('wuku', Math.floor(i / 7))}
+              accessibilityRole="button"
+              style={({ pressed }) => ({
+                borderWidth: 1,
+                borderColor: t.w.kuning,
+                borderRadius: 99,
+                paddingHorizontal: 10,
+                paddingVertical: 5,
+                opacity: pressed ? 0.6 : 1,
+              })}
+            >
+              <Text style={{ color: t.w.fg, fontSize: t.fs(12.5), fontWeight: '600' }}>
+                {eja(`${Math.floor(i / 7) + 1}. ${WUKU[Math.floor(i / 7)]}`)}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+      )}
       <Text
         style={{
           color: t.w.abu,
@@ -111,7 +138,7 @@ export function PemilihWewaran({
           marginLeft: 4,
         }}
       >
-        {tr('Putar tiap roller. Baris “—” = tidak tahu. Pilihan yang samar tidak cocok dengan yang lain.')}
+        {tr('Putar tiap roller. Baris “—” = tidak tahu. Pilihan yang redup tidak cocok, yang bertitik kuning cocok.')}
       </Text>
     </>
   );

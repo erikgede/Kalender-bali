@@ -154,8 +154,9 @@ export const EN: Record<string, string> = {
   'Dari tanggal lahir atau wewaran, tiap 210 hari': 'From a date of birth or wewaran, every 210 days',
   'Saya tahu': 'What I know',
   'Wewaran lahir': 'Birth wewaran',
-  'Putar tiap roller. Baris “—” = tidak tahu. Pilihan yang samar tidak cocok dengan yang lain.':
-    'Spin each roller. The “—” row = not known. Dimmed options do not fit the others.',
+  'Putar tiap roller. Baris “—” = tidak tahu. Pilihan yang redup tidak cocok, yang bertitik kuning cocok.':
+    'Spin each roller. The “—” row = not known. Dimmed options do not fit; options with a yellow dot fit.',
+  'Wuku cocok': 'Matching wuku',
   'Wewaran yang diketahui': 'Wewaran you know',
   'Wewaran piodalan': 'Piodalan wewaran',
   'Pilih Saptawara dan Wuku piodalan.': 'Choose the Saptawara and Wuku of the piodalan.',

@@ -48,6 +48,7 @@ export function KolomRoller({
     getar('tik');
   };
   const baris = ['—', ...pilihan];
+  const saring = pilihan.some((_, i) => redup(i));
   const target = nilai === null ? 0 : nilai + 1;
   const [tengah, setTengah] = useState(target);
   const gulir = useRef<ScrollViewInstance>(null);
@@ -150,6 +151,9 @@ export function KolomRoller({
           const jarak = Math.abs(i - tengah);
           const aktif = i === tengah;
           const mati = i > 0 && redup(i - 1);
+          // Redesain 18 Des: yang tidak cocok cukup diredupkan kuat (tanpa coret); yang cocok tebal + titik kuning,
+          // hanya bila kolom ini memang tersaring (ada baris yang tidak cocok).
+          const cocok = i > 0 && !mati && saring;
           return (
             <Pressable
               key={i}
@@ -159,16 +163,19 @@ export function KolomRoller({
               accessibilityLabel={i === 0 ? tr('Tidak tahu') : teks}
               accessibilityState={{ selected: aktif }}
             >
-              <Text
-                numberOfLines={1}
-                style={[
-                  aktif ? g.aktif : g.teks,
-                  mati && !aktif && { color: t.w.abuGelap },
-                  !aktif && { opacity: jarak === 1 ? 0.85 : 0.45 },
-                ]}
-              >
-                {teks}
-              </Text>
+              <View style={g.isiBaris}>
+                {cocok && !aktif && <View style={g.titik} />}
+                <Text
+                  numberOfLines={1}
+                  style={[
+                    aktif ? g.aktif : g.teks,
+                    cocok && !aktif && g.cocok,
+                    !aktif && { opacity: mati ? 0.2 : cocok ? 1 : jarak === 1 ? 0.85 : 0.45 },
+                  ]}
+                >
+                  {teks}
+                </Text>
+              </View>
             </Pressable>
           );
         })}
@@ -183,6 +190,9 @@ const buatGaya = (t: Tema) => {
     kolom: { flex: 1, minWidth: 0 },
     baris: { height: TINGGI_BARIS, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 2 },
     teks: { color: w.fg, fontSize: t.fs(15) },
+    isiBaris: { flexDirection: 'row', alignItems: 'center', gap: 5, maxWidth: '100%' },
+    titik: { width: 5, height: 5, borderRadius: 3, backgroundColor: w.kuning },
+    cocok: { fontWeight: '700' },
     aktif: { color: w.amber, fontSize: t.fs(16.5), fontWeight: '700' },
   });
 };
