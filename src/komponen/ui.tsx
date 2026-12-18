@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   Animated,
   Easing,
@@ -462,6 +462,15 @@ export function IsianTanggal({
  * Panel mengambang di atas dock (Cari, Pengaturan) atau lembar dari bawah (Tambah).
  * Muncul dengan geser naik singkat; tidak menggeser tata letak di belakangnya.
  */
+/**
+ * Sistem panel mengambang (redesain 18 Des): Tambah, Cari, Pengaturan memakai segitiga penghubung yang ujungnya
+ * tepat di tombol asalnya. `x` = posisi ujung (px, dihitung dari tepi kiri wadah panel). `dariAtas` = panel turun dari
+ * tombol + di bilah atas: segitiga di atas, pegangan & ✕ di bawah, geser ke atas untuk menutup.
+ */
+export const KonteksPanel = createContext<{ x?: number; dariAtas?: boolean }>({});
+
+const SEGITIGA = 18;
+
 export function Lembar({
   judul,
   tutup,
@@ -482,6 +491,11 @@ export function Lembar({
   const g = useGaya(gayaUi);
   const t = useTema();
   const mendatar = useMendatar();
+  const { x: penunjukX, dariAtas: dariAtasKonteks } = useContext(KonteksPanel);
+  const dariAtas = !!mengambang && !!dariAtasKonteks;
+  const adaPenunjuk = !!mengambang && penunjukX !== undefined;
+  // Panel dari bawah dengan segitiga: beri ruang di bawah untuk segitiga yang menunjuk tab dock.
+  const jarakBawah = adaPenunjuk && !dariAtas ? 16 : 6;
   // Papan ketik (web): naikkan tepi bawah panel di atas papan ketik, tata letak lain tetap diam.
   const papan = usePapanKetikWeb();
   const kotak = useRef<unknown>(null);
@@ -504,57 +518,90 @@ export function Lembar({
     if (!t.gerak) return;
     Animated.timing(naik, { toValue: 1, duration: 260, easing: Easing.bezier(0.2, 0.8, 0.2, 1), useNativeDriver: true }).start();
   }, [naik, t.gerak]);
-  // Tutup lewat tombol: turun & pudar 0,18 dtk ease-in (keluar lebih cepat dari masuk), lalu dilepas.
+  // Tutup lewat tombol: kembali ke arah asal & pudar 0,18 dtk ease-in (keluar lebih cepat dari masuk), lalu dilepas.
   const tutupHalus = () =>
     t.gerak
       ? Animated.timing(naik, { toValue: 0, duration: 180, easing: Easing.in(Easing.quad), useNativeDriver: true }).start(() => tutup())
       : tutup();
-  // Geser ke bawah dari bagian atas lembar (pegangan / judul) untuk menutup; lembar mengikuti jari.
+  // Geser ke arah asal panel (bawah; ke atas untuk panel +) dari pegangan / judul untuk menutup; panel mengikuti jari.
   const tarik = useRef(new Animated.Value(0)).current;
+  const arah = dariAtas ? -1 : 1;
   const pan = useMemo(
     () =>
       PanResponder.create({
-        onMoveShouldSetPanResponderCapture: (_, g) => g.dy > 8 && g.dy > Math.abs(g.dx) * 1.2,
-        onPanResponderMove: (_, g) => tarik.setValue(Math.max(0, g.dy)),
+        onMoveShouldSetPanResponderCapture: (_, g) => g.dy * arah > 8 && Math.abs(g.dy) > Math.abs(g.dx) * 1.2,
+        onPanResponderMove: (_, g) => tarik.setValue(arah * Math.max(0, g.dy * arah)),
         onPanResponderRelease: (_, g) => {
-          if (g.dy > 70 || g.vy > 0.5)
-            Animated.timing(tarik, { toValue: 600, duration: 180, easing: Easing.in(Easing.quad), useNativeDriver: true }).start(
+          if (g.dy * arah > 70 || g.vy * arah > 0.5)
+            Animated.timing(tarik, { toValue: 600 * arah, duration: 180, easing: Easing.in(Easing.quad), useNativeDriver: true }).start(
               tutup,
             );
           else Animated.spring(tarik, { toValue: 0, useNativeDriver: true, bounciness: 0 }).start();
         },
         onPanResponderTerminate: () => Animated.spring(tarik, { toValue: 0, useNativeDriver: true, bounciness: 0 }).start(),
       }),
-    [tarik, tutup],
+    [tarik, tutup, arah],
   );
+  const gerak = {
+    opacity: naik,
+    transform: [{ translateY: Animated.add(naik.interpolate({ inputRange: [0, 1], outputRange: [40 * arah, 0] }), tarik) }],
+  };
+  const besar = mengambang && !mendatar && !ringkas;
+  const tombolX = <TombolX onPress={tutupHalus} style={besar && { position: 'absolute', right: 0, top: -6 }} />;
   return (
-    <Animated.View
-      ref={kotak as never}
-      accessibilityViewIsModal
-      style={[
-        mengambang ? [g.panel, ringkas && g.panelRingkas] : [g.lembar, { alignSelf: 'center', width: '100%', maxWidth: 640 }],
-        tinggi !== undefined && { height: tinggi },
-        angkat > 0 && { bottom: 6 + angkat },
-        {
-          opacity: naik,
-          transform: [{ translateY: Animated.add(naik.interpolate({ inputRange: [0, 1], outputRange: [40, 0] }), tarik) }],
-        },
-      ]}
-    >
-      <View {...pan.panHandlers} style={g.areaTarik}>
-        <View style={g.pegangan} />
-        <View style={g.lembarKepala}>
-          <Text style={mengambang && !mendatar && !ringkas ? g.lembarJudulBesar : g.lembarJudul} accessibilityRole="header">
-            {tr(judul)}
-          </Text>
-          <TombolX
-            onPress={tutupHalus}
-            style={mengambang && !mendatar && !ringkas && { position: 'absolute', right: 0, top: -6 }}
-          />
-        </View>
-      </View>
-      {children}
-    </Animated.View>
+    <>
+      <Animated.View
+        ref={kotak as never}
+        accessibilityViewIsModal
+        style={[
+          mengambang ? [g.panel, ringkas && g.panelRingkas] : [g.lembar, { alignSelf: 'center', width: '100%', maxWidth: 640 }],
+          mengambang && { bottom: jarakBawah },
+          dariAtas && { top: SEGITIGA / 2 + 2, bottom: 'auto', paddingTop: 14, paddingBottom: 6 },
+          tinggi !== undefined && { height: tinggi },
+          angkat > 0 && { bottom: jarakBawah + angkat },
+          gerak,
+        ]}
+      >
+        {dariAtas ? (
+          <>
+            <Text style={[g.lembarJudul, { marginBottom: 6 }]} accessibilityRole="header">
+              {tr(judul)}
+            </Text>
+            {children}
+            {/* Panel turun dari atas: pegangan & ✕ di bawah (✕ di sisi berlawanan arah keluar). */}
+            <View {...pan.panHandlers} style={[g.areaTarik, g.kakiAtas]}>
+              <View style={[g.pegangan, { marginBottom: 0 }]} />
+              <View style={g.xBawah}>{tombolX}</View>
+            </View>
+          </>
+        ) : (
+          <>
+            <View {...pan.panHandlers} style={g.areaTarik}>
+              <View style={g.pegangan} />
+              <View style={g.lembarKepala}>
+                <Text style={besar ? g.lembarJudulBesar : g.lembarJudul} accessibilityRole="header">
+                  {tr(judul)}
+                </Text>
+                {tombolX}
+              </View>
+            </View>
+            {children}
+          </>
+        )}
+      </Animated.View>
+      {adaPenunjuk && (
+        // Segitiga penghubung: persegi diputar 45° yang menutup garis tepi panel, ujungnya menunjuk tombol asal.
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            g.segitiga,
+            { left: (penunjukX as number) - SEGITIGA / 2 },
+            dariAtas ? [{ top: 2 }, g.segitigaAtas] : [{ bottom: jarakBawah - SEGITIGA / 2 }, g.segitigaBawah],
+            { opacity: naik, transform: [...gerak.transform, { rotate: '45deg' }] },
+          ]}
+        />
+      )}
+    </>
   );
 }
 
@@ -634,6 +681,17 @@ export function gayaUi(t: Tema) {
       paddingTop: 8,
       paddingBottom: 24,
     },
+    kakiAtas: { minHeight: 44, justifyContent: 'center', marginTop: 4 },
+    xBawah: { position: 'absolute', right: -4, top: 0, bottom: 0, justifyContent: 'center' },
+    segitiga: {
+      position: 'absolute',
+      width: SEGITIGA,
+      height: SEGITIGA,
+      backgroundColor: w.bg,
+      borderColor: w.garis3,
+    },
+    segitigaBawah: { borderRightWidth: 1, borderBottomWidth: 1 },
+    segitigaAtas: { borderLeftWidth: 1, borderTopWidth: 1 },
     pegangan: { alignSelf: 'center', width: 36, height: 5, borderRadius: 3, backgroundColor: w.garis3, marginBottom: 10 },
     lembarKepala: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10, marginTop: 4 },
     lembarJudul: { color: w.fg, fontSize: t.fs(19), fontWeight: '700' },
