@@ -519,7 +519,18 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
               {/* Tempat tombol ✕ (tombolnya sendiri melayang di atas, lihat di bawah). */}
               <View style={gaya.barisX}>
                 {/* Garis pegangan seperti Cari/Pengaturan: tarik ke bawah untuk menutup. */}
-                <View style={gaya.pegangan} />
+                <Animated.View
+                  style={[
+                    gaya.pegangan,
+                    {
+                      opacity: gulir.interpolate({
+                        inputRange: [0, Math.max(1, mulaiLebar)],
+                        outputRange: [1, 0],
+                        extrapolate: "clamp",
+                      }),
+                    },
+                  ]}
+                />
               </View>
               {daftar.map((b, i) => (
                 <Animated.View key={b.jenis === "sponsor" ? b.kunci : `${b.j}-${b.x.nama}-${i}`} style={gerakButir(i)}>
@@ -606,6 +617,9 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
           >
           <Animated.View
             style={{
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 10,
               transform: [
                 {
                   translateY: gulir.interpolate({
@@ -617,6 +631,21 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
               ],
             }}
           >
+            {/* Terbuka penuh (tombol sudah jadi "Ciutkan" di atas): garis pegangan pindah ke pojok atas, di kiri tombol. */}
+            <Animated.View
+              pointerEvents="none"
+              style={[
+                gaya.pegangan,
+                {
+                  marginTop: 0,
+                  opacity: gulir.interpolate({
+                    inputRange: [mulaiLebar, akhirLebar],
+                    outputRange: [0, 1],
+                    extrapolate: "clamp",
+                  }),
+                },
+              ]}
+            />
             <Pressable
               onPress={tutup}
               hitSlop={10}
