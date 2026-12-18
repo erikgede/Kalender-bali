@@ -18,7 +18,7 @@ import { Jam } from '@/komponen/Jam';
 import { KartuRahinan } from '@/komponen/KartuRahinan';
 import { BarisTitik } from '@/komponen/BarisTitik';
 import { Ring3 } from '@/komponen/Ring3';
-import { Bubble } from '@/komponen/Bubble';
+import { PopoutTanggal } from '@/komponen/PopoutTanggal';
 import { hariDalamMinggu, hitungHari, teksPenanggal, tingkatHariRaya } from '@/mesin';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useKembaliFokus } from '@/gerak-layar';
@@ -188,7 +188,10 @@ export default function Beranda() {
   const ukuranBulan = Math.min(15 * F, 150 / ((namaBulan(tanggal.bulan - 1).length + 5) * 0.66));
   const eja = useEja();
   const wewaranEja = useMemo(() => h.wewaran.map(eja), [h, eja]);
-  const sepuluh = ring === '10';
+  // Mode bubble dihapus (keputusan pemilik 18 Des): ketuk ring = pop-out detail ala kalender cetak, seperti mode bulan.
+  const sepuluh = false;
+  void ring;
+  const [popout, setPopout] = useState(false);
 
   // Bidang ring diskalakan agar muat di lebar dan tinggi layar yang benar-benar terlihat.
   // Tegak: ring di atas, kartu di bawah. Mendatar (HP dimiringkan, web lebar): ring setinggi layar di kolom kiri,
@@ -252,14 +255,12 @@ export default function Beranda() {
           onPress={() => {
             if (Date.now() - terakhirGeser.current <= 350) return;
             catatKetuk();
-            setRing(ring === '3' ? '10' : '3');
+            setPopout(true);
           }}
           accessibilityRole="button"
           accessibilityHint={tr('Ketuk untuk detail wewaran, geser untuk ganti hari')}
         >
-          {sepuluh ? (
-            <Bubble lebar={lebar} hari={h} wewaran={wewaranEja} gerak={gerak} />
-          ) : (
+          {sepuluh ? null : (
             <>
               <Ring3
                 key={masukN}
@@ -459,6 +460,27 @@ export default function Beranda() {
             {panggung}
           </GerakPutar>
         </View>
+        {/* Pop-out detail hari: menutupi bilah atas & ring (redup), kartu rahinan di bawah tetap di atasnya.
+            ✕ atau ketuk di mana saja = kembali ke 3 ring; geser kiri/kanan = hari lain. */}
+        {popout && (
+          <>
+            <Pressable
+              style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.62)' }, mendatar && { left: -kiri }]}
+              onPress={() => setPopout(false)}
+              accessibilityLabel={tr('Tutup')}
+              accessibilityRole="button"
+            />
+            <View
+              pointerEvents="box-none"
+              style={[
+                { position: 'absolute', left: 14, right: 14, top: TINGGI_ATAS + 8 },
+                mendatar && { left: tepiKiri - kiri, width: kiri - tepiKiri - 8, top: 12, bottom: 12, justifyContent: 'center' },
+              ]}
+            >
+              <PopoutTanggal hari={h} tutup={() => setPopout(false)} gantiHari={gantiHari} />
+            </View>
+          </>
+        )}
         <GerakPutar mendatar={mendatar} style={gaya.isi}>
           {bawah}
         </GerakPutar>

@@ -90,7 +90,7 @@ export function PenyediaKalender({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     AsyncStorage.getItem(KUNCI_RING)
-      .then((v) => v === '10' && setRingState('10'))
+      .then(() => setRingState('3')) // mode bubble/10 ring dihapus 18 Des
       .catch(() => {});
   }, []);
 

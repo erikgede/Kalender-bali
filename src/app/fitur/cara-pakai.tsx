@@ -9,7 +9,7 @@ const ISI: [string, [string, string][]][] = [
     ['Kembali ke hari ini', 'Tombol kuning di bawah ring atau tab Kalender'],
   ]],
   ['Mode ring', [
-    ['Ketuk ring', 'Ganti 3 ring dan mode bubble'],
+    ['Ketuk ring', 'Detail hari ala kalender cetak; geser kiri/kanan = hari lain; ✕ atau ketuk di mana saja = kembali'],
     ['Mode tersimpan', 'Mode terakhir tetap dipakai saat kembali ke kalender'],
     ['HP dimiringkan', 'Ring di kiri; kartu rahinan, menu dan dock di kanan'],
   ]],
