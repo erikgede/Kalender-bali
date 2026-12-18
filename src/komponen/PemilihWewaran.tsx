@@ -299,10 +299,15 @@ export function OtonanDariWewaran({ selesai, awal }: { selesai?: () => void; awa
   const tahun = tahunIdx === null ? null : DAFTAR_TAHUN[tahunIdx];
   // Wewaran baru saja lengkap (satu kemungkinan) dan tahun belum dipilih: roller tahun berputar sendiri sebentar.
   const [pamer, setPamer] = useState(0);
+  const [pamerKe, setPamerKe] = useState(0);
   const lengkapSebelum = useRef(calon.length === 1);
   useEffect(() => {
     const lengkap = calon.length === 1;
-    if (lengkap && !lengkapSebelum.current && tahunIdx === null) setPamer((n) => n + 1);
+    if (lengkap && !lengkapSebelum.current && tahunIdx === null) {
+      // Berhenti di tahun acak (usia 15–60 tahun), pengguna menggeser sendiri ke tahun yang tepat.
+      setPamerKe(Math.min(DAFTAR_TAHUN.length - 1, 15 + Math.floor(Math.random() * 46)));
+      setPamer((n) => n + 1);
+    }
     lengkapSebelum.current = lengkap;
   }, [calon]);
   const tahunSah = tahun !== null;
@@ -351,6 +356,7 @@ export function OtonanDariWewaran({ selesai, awal }: { selesai?: () => void; awa
           }}
           redup={() => false}
           pamer={pamer}
+          pamerKe={pamerKe}
         />
       </WadahRoller>
       {kemungkinan.length ? (

@@ -559,7 +559,8 @@ export function Lembar({
         style={[
           mengambang ? [g.panel, ringkas && g.panelRingkas] : [g.lembar, { alignSelf: 'center', width: '100%', maxWidth: 640 }],
           mengambang && { bottom: jarakBawah },
-          dariAtas && { top: SEGITIGA / 2 + 2, bottom: 'auto', paddingTop: 14, paddingBottom: 6 },
+          // Tombol + dekat sudut kanan atas: sudut itu dibuat kecil agar garis segitiga tidak jatuh di lengkungan.
+          dariAtas && { top: SEGITIGA / 2 + 2, bottom: 'auto', paddingTop: 14, paddingBottom: 6, borderTopRightRadius: 12 },
           tinggi !== undefined && { height: tinggi },
           angkat > 0 && { bottom: jarakBawah + angkat },
           gerak,
@@ -595,7 +596,7 @@ export function Lembar({
       </Animated.View>
       {adaPenunjuk && (
         // Segitiga penghubung: hanya bagian yang menonjol keluar panel (bukan persegi diputar, yang dulu tampak
-        // seperti belah ketupat di atas isi saat digulir). Garis tepi panel di pangkalnya ditutup 2 px warna latar.
+        // seperti belah ketupat di atas isi saat digulir).
         <Animated.View
           pointerEvents="none"
           style={[
@@ -610,18 +611,11 @@ export function Lembar({
           ]}
         >
           <Svg width={SEGITIGA} height={TINGGI_SEGITIGA + 2} viewBox={`0 0 ${SEGITIGA} ${TINGGI_SEGITIGA + 2}`}>
+            {/* Pemilik 18 Des: isi segitiga dihapus, tinggal garis sudutnya (chevron) yang menunjuk tombol asal. */}
             {dariAtas ? (
-              <>
-                <Path d={`M0 ${TINGGI_SEGITIGA + 1}L${SEGITIGA / 2} 0.5L${SEGITIGA} ${TINGGI_SEGITIGA + 1}Z`} fill={t.w.bg} />
-                <Path d={`M0 ${TINGGI_SEGITIGA + 0.5}L${SEGITIGA / 2} 0.5L${SEGITIGA} ${TINGGI_SEGITIGA + 0.5}`} stroke={t.w.garis3} strokeWidth={1} fill="none" />
-                <Rect x={1} y={TINGGI_SEGITIGA} width={SEGITIGA - 2} height={2} fill={t.w.bg} />
-              </>
+              <Path d={`M1 ${TINGGI_SEGITIGA + 1}L${SEGITIGA / 2} 1L${SEGITIGA - 1} ${TINGGI_SEGITIGA + 1}`} stroke={t.w.garis3} strokeWidth={1.5} strokeLinejoin="round" strokeLinecap="round" fill="none" />
             ) : (
-              <>
-                <Path d={`M0 1L${SEGITIGA / 2} ${TINGGI_SEGITIGA + 1.5}L${SEGITIGA} 1Z`} fill={t.w.bg} />
-                <Path d={`M0 1.5L${SEGITIGA / 2} ${TINGGI_SEGITIGA + 1.5}L${SEGITIGA} 1.5`} stroke={t.w.garis3} strokeWidth={1} fill="none" />
-                <Rect x={1} y={0} width={SEGITIGA - 2} height={2} fill={t.w.bg} />
-              </>
+              <Path d={`M1 1L${SEGITIGA / 2} ${TINGGI_SEGITIGA + 1}L${SEGITIGA - 1} 1`} stroke={t.w.garis3} strokeWidth={1.5} strokeLinejoin="round" strokeLinecap="round" fill="none" />
             )}
           </Svg>
         </Animated.View>
