@@ -326,8 +326,10 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
     });
   };
 
-  const kartu = (x: Acara, kapanIni: string, bayang?: boolean) => (
-    <View style={[gaya.kartu, bayang && gaya.bayang]}>
+  const kartu = (x: Acara, kapanIni: string, bayang?: boolean, pegangan?: boolean) => (
+    <View style={[gaya.kartu, bayang && gaya.bayang, pegangan && { paddingTop: 20 }]}>
+      {/* Garis pegangan di dalam kartu teratas (seperti Cari/Pengaturan/Tambah): geser ke bawah untuk menutup. */}
+      {pegangan && <View style={gaya.peganganKartu} />}
       <View style={gaya.kepala}>
         <View
           style={[
@@ -517,21 +519,7 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
               }}
             >
               {/* Tempat tombol ✕ (tombolnya sendiri melayang di atas, lihat di bawah). */}
-              <View style={gaya.barisX}>
-                {/* Garis pegangan seperti Cari/Pengaturan: tarik ke bawah untuk menutup. */}
-                <Animated.View
-                  style={[
-                    gaya.pegangan,
-                    {
-                      opacity: gulir.interpolate({
-                        inputRange: [0, Math.max(1, mulaiLebar)],
-                        outputRange: [1, 0],
-                        extrapolate: "clamp",
-                      }),
-                    },
-                  ]}
-                />
-              </View>
+              <View style={gaya.barisX} />
               {daftar.map((b, i) => (
                 <Animated.View key={b.jenis === "sponsor" ? b.kunci : `${b.j}-${b.x.nama}-${i}`} style={gerakButir(i)}>
                   {b.jenis === "sponsor" ? (
@@ -545,7 +533,7 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
                       accessibilityHint={tr("Buka penjelasan singkat")}
                       onPress={() => bukaLembar(b.x, b.j)}
                     >
-                      {kartu(b.x, b.kapan, true)}
+                      {kartu(b.x, b.kapan, true, i === 0)}
                     </Pressable>
                   )}
                 </Animated.View>
@@ -812,6 +800,15 @@ const buatGaya = (t: Tema) => {
     },
     lapisTeksX: { position: "absolute", left: 0, right: 0, textAlign: "center" },
     tombolXTeks: { color: w.abu, fontSize: 15, fontWeight: "700", lineHeight: 18 },
+    peganganKartu: {
+      position: "absolute",
+      top: 7,
+      alignSelf: "center",
+      width: 36,
+      height: 5,
+      borderRadius: 3,
+      backgroundColor: w.garis3,
+    },
     pegangan: { alignSelf: "center", width: 36, height: 5, borderRadius: 3, backgroundColor: w.garis3, marginTop: 10 },
     tombolSetahun: {
       paddingHorizontal: 18,
