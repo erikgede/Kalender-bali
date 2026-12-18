@@ -549,7 +549,8 @@ export function Lembar({
     transform: [{ translateY: Animated.add(naik.interpolate({ inputRange: [0, 1], outputRange: [40 * arah, 0] }), tarik) }],
   };
   const besar = mengambang && !mendatar && !ringkas;
-  const tombolX = <TombolX onPress={tutupHalus} style={besar && { position: 'absolute', right: 0, top: -6 }} />;
+  // Cari/Pengaturan: ✕ sejajar dengan garis pegangan di atas (pemilik 18 Des), bukan dengan judul.
+  const tombolX = <TombolX onPress={tutupHalus} />;
   return (
     <>
       <Animated.View
@@ -572,19 +573,20 @@ export function Lembar({
             {children}
             {/* Panel turun dari atas: pegangan & ✕ di bawah (✕ di sisi berlawanan arah keluar). */}
             <View {...pan.panHandlers} style={[g.areaTarik, g.kakiAtas]}>
-              <View style={[g.pegangan, { marginBottom: 0 }]} />
+              <View style={[g.pegangan, { marginBottom: 0, position: 'absolute', top: 19.5, left: '50%', marginLeft: -18 }]} />
               <View style={g.xBawah}>{tombolX}</View>
             </View>
           </>
         ) : (
           <>
             <View {...pan.panHandlers} style={g.areaTarik}>
-              <View style={g.pegangan} />
+              <View style={[g.pegangan, besar && { marginTop: 9, marginBottom: 14 }]} />
+              {besar && <View style={g.xAtas}>{tombolX}</View>}
               <View style={g.lembarKepala}>
                 <Text style={besar ? g.lembarJudulBesar : g.lembarJudul} accessibilityRole="header">
                   {tr(judul)}
                 </Text>
-                {tombolX}
+                {!besar && tombolX}
               </View>
             </View>
             {children}
@@ -704,8 +706,11 @@ export function gayaUi(t: Tema) {
       paddingTop: 8,
       paddingBottom: 24,
     },
-    kakiAtas: { minHeight: 44, justifyContent: 'center', marginTop: 4 },
-    xBawah: { position: 'absolute', right: -4, top: 0, bottom: 0, justifyContent: 'center' },
+    // Panel + (turun dari atas): garis pegangan & ✕ di satu baris, pusatnya tepat sama (22 dari atas baris).
+    kakiAtas: { height: 44, marginTop: 4 },
+    xBawah: { position: 'absolute', right: -4, top: 7 },
+    // Cari/Pengaturan: pusat ✕ = pusat garis pegangan (garis: atas 9, tinggi 5 -> pusat 11,5; ✕ 30 -> atas -3,5).
+    xAtas: { position: 'absolute', right: 0, top: -3.5 },
     segitiga: {
       position: 'absolute',
       width: SEGITIGA,

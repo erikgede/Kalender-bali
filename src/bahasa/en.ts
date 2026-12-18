@@ -84,6 +84,8 @@ export const EN: Record<string, string> = {
   'Ongkara = rahinan, pajegan = hari raya, bulatan putih = Purnama, bulatan merah = Tilem, kalender merah = libur nasional, bintang = hari raya agama lain': 'Ongkara = holy day, pajegan = major holy day, white circle = Purnama, red circle = Tilem, red calendar = public holiday, star = other religious holiday',
   'Di kiri dan kanan tanggal': 'Beside the date',
   'Tombol kuning di bawah ring atau tab Kalender': 'Yellow button below the rings or the Calendar tab',
+  'Tombol kuning di bawah ring atau di judul mode bulan: kembali ke hari ini': 'Yellow button below the rings or in the month title: back to today',
+  'Muncul di samping judul saat melihat bulan lain atau tanggal lain': 'Appears next to the title when viewing another month or date',
   'Ganti 3 ring dan mode bubble': 'Switch between 3 rings and bubble view',
   'Gulir naik atau turun': 'Scroll up or down',
   'Bulan berikutnya atau sebelumnya, menyambung; berhenti pas di awal bulan': 'Next or previous month, continuous; stops at the start of a month',
