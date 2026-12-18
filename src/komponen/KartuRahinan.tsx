@@ -208,7 +208,6 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
   // Sasaran & aksi bola peraga (hanya kartu di beranda; mode bulan memakai lihatRing).
   const diBeranda = !lihatRing;
   const sasaranKartu = useSasaranBola("kartu", diBeranda);
-  const sasaranPegangan = useSasaranBola("pegangan", diBeranda);
   const sasaranX = useSasaranBola("x", diBeranda);
   // Ajakan geser ke atas: daftar terangkat sedikit lalu turun lagi + titik jari bergerak naik (2 kali).
   const ajak = useRef(new Animated.Value(0)).current;
@@ -387,9 +386,11 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
         Animated.timing(kembang, { toValue: 1, duration: 320, easing: EASE_OUT, useNativeDriver: asli }).start();
       }
       // Langsung tampilkan ~3,5 kartu (pemilik 18 Des): daftar digulir naik sendiri setelah mengembang.
-      // Saat diperagakan bola: tidak digulir, supaya garis pegangan & ✕ tetap di dekat kartu.
-      if (!olehBola) setTimeout(() => {
-        const y = Math.max(0, ruangAtas - (tinggiBidang - 32 - 3.5 * (TINGGI_KARTU + 8)));
+      // Saat diperagakan bola: digulir sampai ✕ melebar penuh jadi "Ciutkan".
+      setTimeout(() => {
+        const y = olehBola
+          ? ruangAtas + 4
+          : Math.max(0, ruangAtas - (tinggiBidang - 32 - 3.5 * (TINGGI_KARTU + 8)));
         gulirRef.current?.scrollTo({ y, animated: t.gerak });
       }, t.gerak ? 340 : 30);
     };
@@ -423,7 +424,7 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
   const kartu = (x: Acara, kapanIni: string, bayang?: boolean, pegangan?: boolean, ruangLainnya?: boolean) => (
     <View style={[gaya.kartu, bayang && gaya.bayang, pegangan && { paddingTop: 20 }]}>
       {/* Garis pegangan di dalam kartu teratas (seperti Cari/Pengaturan/Tambah): geser ke bawah untuk menutup. */}
-      {pegangan && <View ref={sasaranPegangan} collapsable={false} style={gaya.peganganKartu} />}
+      {pegangan && <View style={gaya.peganganKartu} />}
       {/* Simbol besar di kiri, setinggi isi kartu (permintaan pemilik 18 Des: "full 1 slide"). */}
       <View style={gaya.barisIsi}>
       <View style={gaya.lencana}>

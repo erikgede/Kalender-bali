@@ -1,7 +1,7 @@
 /**
  * Aturan tampil petunjuk gerakan "bola peraga" (pemilik 19 Des). Murni (tanpa React Native) supaya bisa dites.
  *
- * - Alur penuh (7 langkah) tampil sekali saat pertama buka.
+ * - Alur penuh (7 langkah tanpa teks) tampil sekali saat pertama buka.
  * - Bila dilewati sebelum selesai, alur penuh muncul sekali lagi pada pembukaan app berikutnya; setelah itu tidak lagi.
  * - Setelah alur penuh (selesai atau 2 kali dilewati) dan lewat JEDA_MINI, gerakan yang belum pernah dicoba
  *   (ketuk ring, buka kartu, mode bulan) mendapat bola kecil untuk gerakan itu saja, masing-masing sekali,
@@ -9,14 +9,14 @@
  * - Pengaturan > Tampilkan ulang petunjuk (petunjukUlang) memutar ulang alur penuh.
  */
 
-export type LangkahBola = 'putar' | 'ketuk' | 'pindah' | 'naik' | 'turun' | 'x' | 'kalender';
+export type LangkahBola = 'muncul' | 'ketuk' | 'xPopout' | 'naik' | 'ciutkan' | 'kalender' | 'kembali';
 export type GerakCoba = 'ring' | 'kartu' | 'bulan';
 
-export const ALUR_PENUH: LangkahBola[] = ['putar', 'ketuk', 'pindah', 'naik', 'turun', 'x', 'kalender'];
+export const ALUR_PENUH: LangkahBola[] = ['muncul', 'ketuk', 'xPopout', 'naik', 'ciutkan', 'kalender', 'kembali'];
 export const ALUR_MINI: Record<GerakCoba, LangkahBola[]> = {
-  ring: ['ketuk'],
-  kartu: ['naik'],
-  bulan: ['kalender'],
+  ring: ['ketuk', 'xPopout'],
+  kartu: ['naik', 'ciutkan'],
+  bulan: ['kalender', 'kembali'],
 };
 export const JEDA_MINI = 3 * 864e5;
 export const KUNCI_BOLA = 'kb-hint-bola';

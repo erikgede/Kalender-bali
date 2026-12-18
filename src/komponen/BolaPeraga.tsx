@@ -1,8 +1,9 @@
 /**
- * Petunjuk gerakan "bola peraga" (pemilik 19 Des, mockup screenshot/petunjuk-bola/revisi-2): bola ivory samar
- * memperagakan gerakan, teks menempel dan ikut ke mana bola bergerak.
- * Alur penuh (±10 dtk, teks 2-3 kata): bola lahir dari titik detik & mengitari ring -> ketuk ring -> pindah ke kartu -> geser naik (daftar
- * terbuka) -> geser turun -> atau ketuk ✕ (daftar menutup) -> ketuk tab Kalender (denyut). Ketuk di mana saja = lewati.
+ * Petunjuk gerakan "bola peraga" (pemilik 19 Des): bola ivory samar memperagakan gerakan TANPA teks, dan app ikut
+ * bereaksi pada tiap ketukan/geseran (pop-out terbuka, daftar naik, pindah mode) sehingga pengguna paham sendiri.
+ * Alur penuh (±9 dtk): bola muncul di tengah -> ketuk ring (pop-out) -> ketuk ✕ pop-out -> geser naik kartu (daftar
+ * terbuka sampai "Ciutkan") -> ketuk Ciutkan -> ketuk Kalender (mode bulan) -> ketuk Kalender (kembali ke 3 ring).
+ * Ketuk di mana saja = lewati.
  * Aturan kapan tampil ada di state/petunjuk-bola.ts.
  *
  * Bola digambar di dua lapisan: `akar` (di atas beranda + dock) dan `daftar` (di dalam Modal daftar kartu, karena
@@ -10,7 +11,7 @@
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { usePathname } from 'expo-router';
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions, type HostInstance } from 'react-native';
 import { tr } from '@/bahasa';
 import { useKalender } from '@/state/kalender';
@@ -29,13 +30,20 @@ import { BIDANG, useTema } from '@/tema';
 
 // ---------- Penyimpanan bersama (tingkat modul) ----------
 
-type Sasaran = 'ring' | 'kartu' | 'pegangan' | 'x' | 'tabKal';
+type Sasaran = 'ring' | 'kartu' | 'x' | 'xPopout' | 'tabKal';
 type Ukur = { measureInWindow?: (cb: (x: number, y: number, w: number, h: number) => void) => void } | null;
 type Kotak = { x: number; y: number; w: number; h: number };
 
 const sasaran: Partial<Record<Sasaran, { current: Ukur }>> = {};
 /** Aksi daftar kartu yang dipasang KartuRahinan. */
-export const aksiBola: { buka?: () => void; tutup?: () => void; terbuka?: () => boolean } = {};
+export const aksiBola: {
+  buka?: () => void;
+  tutup?: () => void;
+  terbuka?: () => boolean;
+  bukaPopout?: () => void;
+  tutupPopout?: () => void;
+  tekanKalender?: () => void;
+} = {};
 
 interface Keadaan {
   urutan: LangkahBola[] | null;
@@ -62,12 +70,6 @@ let posAkhir: { x: number; y: number } | null = null;
 let keputusan: { urutan: LangkahBola[]; mini?: GerakCoba } | null = null;
 let sudahSesiIni = false;
 let ulangTerakhir = -1;
-
-/** true selama bola berjalan atau keputusan belum dibuat: petunjuk lama (geser ganti hari) menunggu. */
-export function useBolaSibuk() {
-  const k = useKeadaan();
-  return k.menunggu || k.urutan !== null;
-}
 
 /** Daftarkan view sasaran bola (ring, kartu, pegangan, ✕, tab Kalender). */
 export function useSasaranBola(nama: Sasaran, aktif = true) {
@@ -109,13 +111,16 @@ function ukur(nama: Sasaran): Promise<Kotak | null> {
   });
 }
 
-const tempatLangkah = (l: LangkahBola): 'akar' | 'daftar' => (l === 'turun' || l === 'x' ? 'daftar' : 'akar');
+const tempatLangkah = (l: LangkahBola): 'akar' | 'daftar' => (l === 'ciutkan' ? 'daftar' : 'akar');
 
 function akhiri(hasil: 'selesai' | 'lewati') {
   const k = keputusan;
   keputusan = null;
   posAkhir = null;
-  if (hasil === 'lewati' && aksiBola.terbuka?.()) aksiBola.tutup?.();
+  if (hasil === 'lewati') {
+    if (aksiBola.terbuka?.()) aksiBola.tutup?.();
+    aksiBola.tutupPopout?.();
+  }
   ubah({ urutan: null, i: 0 });
   if (!k) return;
   const ulang = ulangTerakhir;
@@ -130,41 +135,19 @@ function maju() {
   const kini = u[kd.i];
   const lanjut = kd.i + 1;
   if (lanjut >= u.length) return akhiri('selesai');
-  const berikut = u[lanjut];
-  // Pindah lapisan: buka/tutup daftar kartu dulu, tunggu animasinya.
-  if (kini === 'naik' && berikut === 'turun') {
-    aksiBola.buka?.();
-    ubah({ i: -1 });
-    setTimeout(() => kd.urutan && ubah({ i: lanjut }), 500);
-    return;
-  }
-  if (kini === 'x' && berikut === 'kalender') {
-    aksiBola.tutup?.();
-    ubah({ i: -1 });
-    setTimeout(() => kd.urutan && ubah({ i: lanjut }), 300);
-    return;
-  }
-  ubah({ i: lanjut });
+  // Beri waktu app bereaksi (daftar terbuka & tergulir, daftar menutup) sebelum langkah berikutnya diukur.
+  const jeda = kini === 'naik' ? 950 : kini === 'ciutkan' ? 250 : 0;
+  if (kini === 'ciutkan') aksiBola.tutup?.();
+  if (!jeda) return ubah({ i: lanjut });
+  ubah({ i: -1 });
+  setTimeout(() => kd.urutan && ubah({ i: lanjut }), jeda);
 }
 
 // ---------- Tampilan ----------
 
 const UK = 34; // diameter bola
-const JARAK_LABEL = 30;
 const keluar = Easing.bezier(0.2, 0.8, 0.2, 1);
 const halus = Easing.inOut(Easing.cubic);
-
-type Sisi = 'a' | 'b' | 'l' | 'r';
-const TEKS: Record<LangkahBola, { teks?: string; sisi: Sisi }> = {
-  putar: { sisi: 'b' },
-  // Teks 2-3 kata (pemilik 19 Des): gerakan bola sudah menjelaskan caranya, teks cukup menyebut hasilnya.
-  ketuk: { teks: 'Detail wewaran', sisi: 'b' },
-  pindah: { teks: 'Detail wewaran', sisi: 'l' },
-  naik: { teks: 'Buka', sisi: 'a' },
-  turun: { teks: 'Tutup', sisi: 'r' },
-  x: { teks: 'Atau ✕', sisi: 'l' },
-  kalender: { teks: 'Mode bulan', sisi: 'a' },
-};
 
 /** Lapisan bola. `tempat` = akar (di tata letak tab) atau daftar (di dalam Modal daftar kartu). */
 export function LapisBola({ tempat }: { tempat: 'akar' | 'daftar' }) {
@@ -197,7 +180,7 @@ export function LapisBola({ tempat }: { tempat: 'akar' | 'daftar' }) {
           />
         )}
         {aktif && origin && t.gerak && (
-          <Langkah key={`${k.n}-${k.i}`} langkah={langkah!} origin={origin} pertama={k.i === 0} mini={k.urutan!.length === 1} />
+          <Langkah key={`${k.n}-${k.i}`} langkah={langkah!} origin={origin} akhir={k.i === k.urutan!.length - 1} />
         )}
       </View>
     </>
@@ -248,31 +231,22 @@ function PemicuBola() {
 function Langkah({
   langkah,
   origin,
-  pertama,
-  mini,
+  akhir,
 }: {
   langkah: LangkahBola;
   origin: { x: number; y: number };
-  pertama: boolean;
-  mini: boolean;
+  /** Langkah terakhir: bola memudar setelahnya. */
+  akhir: boolean;
 }) {
   const t = useTema();
   const w = t.w;
-  const { width: L } = useWindowDimensions();
+  const { width: L, height: T } = useWindowDimensions();
   const asli = Platform.OS !== 'web';
   const x = useRef(new Animated.Value(-200)).current;
   const y = useRef(new Animated.Value(-200)).current;
   const nampak = useRef(new Animated.Value(0)).current; // opacity bola
   const tekan = useRef(new Animated.Value(0)).current; // 0..1 = bola mengecil (mengetuk)
   const riak = useRef(new Animated.Value(0)).current;
-  const label = useRef(new Animated.Value(0)).current;
-  const denyut = useRef(new Animated.Value(0)).current;
-  const [orbit, setOrbit] = useState<{ cx: number; cy: number; R: number; a0: number } | null>(null);
-  const sudut = useRef(new Animated.Value(0)).current;
-  const [lebarLabel, setLebarLabel] = useState(0);
-  const [lewatiY, setLewatiY] = useState<number | null>(null);
-  const [denyutPos, setDenyutPos] = useState<{ x: number; y: number } | null>(null);
-  const info = TEKS[langkah];
 
   useEffect(() => {
     let batal = false;
@@ -283,9 +257,14 @@ function Langkah({
     };
     const tm = (v: Animated.Value, ke: number, lama: number, e = halus) =>
       Animated.timing(v, { toValue: ke, duration: lama, easing: e, useNativeDriver: asli });
-    const ketukSekali = () =>
+    /** Langkah animasi kosong yang menjalankan f (app bereaksi tepat di titik itu). */
+    const panggil = (f: () => void) =>
+      ({ start: (cb?: (r: { finished: boolean }) => void) => { if (!batal) f(); cb?.({ finished: true }); }, stop: () => {}, reset: () => {} }) as Animated.CompositeAnimation;
+    /** Bola mengetuk; `aksi` dijalankan tepat saat bola menekan (app ikut bereaksi). */
+    const ketuk = (aksi?: () => void) =>
       Animated.sequence([
         Animated.parallel([tm(tekan, 1, 110), tm(riak, 0, 0)]),
+        panggil(() => aksi?.()),
         Animated.parallel([tm(tekan, 0, 160), tm(riak, 1, 400, keluar)]),
       ]);
     const lokal = (p: { x: number; y: number }) => ({ x: p.x - origin.x, y: p.y - origin.y });
@@ -296,118 +275,112 @@ function Langkah({
       if (!a) {
         x.setValue(b.x);
         y.setValue(b.y);
-        return tm(nampak, 1, 300);
+        return tm(nampak, 1, 280);
       }
       x.setValue(a.x);
       y.setValue(a.y);
       nampak.setValue(1);
       return Animated.parallel([tm(x, b.x, lama), tm(y, b.y, lama)]);
     };
-    const selesai = (akhir: { x: number; y: number }) => {
-      posAkhir = akhir;
+    const pudar = () => (akhir ? [tm(nampak, 0, 300)] : []);
+    const selesai = (p: { x: number; y: number }) => {
+      posAkhir = p;
       maju();
     };
+    const tengah = (b: { x: number; y: number; w: number; h: number }) => ({ x: b.x + b.w / 2, y: b.y + b.h / 2 });
 
     (async () => {
-      if (langkah === 'putar' || langkah === 'ketuk') {
+      if (langkah === 'muncul') {
+        // Bola muncul di tengah layar.
+        const p = { x: origin.x + L / 2, y: origin.y + T / 2 };
+        const b = lokal(p);
+        x.setValue(b.x);
+        y.setValue(b.y);
+        jalan(Animated.sequence([tm(nampak, 1, 300), Animated.delay(150)]), () => selesai(p));
+        return;
+      }
+      if (langkah === 'ketuk') {
+        // Ketuk ring = pop-out detail wewaran benar-benar terbuka.
         const r = await ukur('ring');
         if (batal) return;
         if (!r) return maju();
         const s = r.w / BIDANG.lebar;
-        const cx = r.x + BIDANG.cx * s;
-        const cy = r.y + BIDANG.cy * s;
-        const kartu = await ukur('kartu');
-        if (batal) return;
-        setLewatiY(kartu ? kartu.y - origin.y - 26 : r.y + r.h - origin.y + 8);
-        if (langkah === 'putar') {
-          // Mulai di titik detik merah (r 177 satuan bidang), lalu satu putaran penuh searah jarum jam.
-          const a0 = ((Date.now() % 60_000) / 60_000) * 2 * Math.PI - Math.PI / 2;
-          const R = 177 * s;
-          setOrbit({ cx: cx - origin.x, cy: cy - origin.y, R, a0 });
-          sudut.setValue(0);
-          jalan(Animated.sequence([tm(nampak, 1, 220), tm(sudut, 1, 1150, Easing.inOut(Easing.sin))]), () =>
-            selesai({ x: cx + R * Math.cos(a0), y: cy + R * Math.sin(a0) }),
-          );
-          return;
-        }
-        const p = { x: cx, y: cy + 8 * s };
-        jalan(
-          Animated.sequence([
-            datang(p, 420),
-            Animated.parallel([ketukSekali(), tm(label, 1, 200)]),
-            Animated.delay(100),
-            ketukSekali(),
-            Animated.delay(mini ? 1000 : 300),
-            ...(mini ? [Animated.parallel([tm(nampak, 0, 300), tm(label, 0, 300)])] : []),
-          ]),
-          () => selesai(p),
+        const p = { x: r.x + BIDANG.cx * s, y: r.y + BIDANG.cy * s + 8 * s };
+        jalan(Animated.sequence([datang(p, 380), ketuk(() => aksiBola.bukaPopout?.()), Animated.delay(450), ...pudar()]), () =>
+          selesai(p),
         );
         return;
       }
-      if (langkah === 'pindah' || langkah === 'naik') {
+      if (langkah === 'xPopout') {
+        const b = await ukur('xPopout');
+        if (batal) return;
+        if (!b) {
+          aksiBola.tutupPopout?.();
+          return maju();
+        }
+        const p = tengah(b);
+        jalan(Animated.sequence([datang(p, 420), ketuk(() => aksiBola.tutupPopout?.()), Animated.delay(200), ...pudar()]), () =>
+          selesai(p),
+        );
+        return;
+      }
+      if (langkah === 'naik') {
+        // Geser naik di kartu: daftar terbuka dan tergulir sampai tombol ✕ melebar jadi "Ciutkan".
         const k = await ukur('kartu');
         if (batal) return;
         if (!k) return maju();
         const p = { x: k.x + k.w / 2, y: k.y + (k.h - 18) / 2 };
-        if (langkah === 'pindah') {
-          label.setValue(1);
-          jalan(Animated.parallel([datang(p, 520), tm(label, 0, 520)]), () => selesai(p));
-          return;
-        }
-        const l = lokal(p);
-        // Peragaan geser cukup sekali (pemilik 19 Des).
-        jalan(
-          Animated.sequence([
-            datang(p, 300),
-            Animated.parallel([tm(tekan, 0.6, 120), tm(label, 1, 200)]),
-            Animated.parallel([tm(y, l.y - 72, 560, keluar), tm(tekan, 0, 300)]),
-            Animated.delay(mini ? 500 : 150),
-            ...(mini ? [Animated.parallel([tm(nampak, 0, 300), tm(label, 0, 300)])] : []),
-          ]),
-          () => selesai({ x: p.x, y: p.y - 72 }),
-        );
-        return;
-      }
-      if (langkah === 'turun') {
-        const g = await ukur('pegangan');
-        if (batal) return;
-        if (!g) return maju();
-        const p = { x: g.x + g.w / 2, y: g.y + g.h / 2 };
         const l = lokal(p);
         jalan(
           Animated.sequence([
-            datang(p, 350),
-            Animated.parallel([tm(tekan, 0.6, 120), tm(label, 1, 200)]),
-            Animated.parallel([tm(y, l.y + 90, 560, keluar), tm(tekan, 0, 300)]),
-            Animated.delay(150),
+            datang(p, 420),
+            tm(tekan, 0.6, 110),
+            Animated.parallel([tm(y, l.y - 80, 480, keluar), tm(tekan, 0, 260)]),
+            panggil(() => aksiBola.buka?.()),
+            tm(nampak, 0, 120),
           ]),
-          () => selesai({ x: p.x, y: p.y + 90 }),
+          () => selesai({ x: p.x, y: p.y - 80 }),
         );
         return;
       }
-      if (langkah === 'x') {
+      if (langkah === 'ciutkan') {
         const b = await ukur('x');
         if (batal) return;
-        if (!b) return maju();
-        const p = { x: b.x + b.w / 2, y: b.y + b.h / 2 };
+        if (!b) {
+          aksiBola.tutup?.();
+          return maju();
+        }
+        const p = tengah(b);
+        const a = posAkhir ? lokal(posAkhir) : lokal(p);
+        x.setValue(a.x);
+        y.setValue(a.y);
         jalan(
-          Animated.sequence([datang(p, 450), Animated.parallel([ketukSekali(), tm(label, 1, 200)]), Animated.delay(350)]),
+          Animated.sequence([
+            Animated.parallel([tm(nampak, 1, 200), tm(x, lokal(p).x, 420), tm(y, lokal(p).y, 420)]),
+            // Daftar ditutup oleh maju(): lapisan ini ikut hilang bersama Modal, jadi animasi harus selesai dulu.
+            ketuk(),
+          ]),
           () => selesai(p),
         );
         return;
       }
-      // kalender
+      // kalender / kembali: ketuk tab Kalender (ke mode bulan, lalu kembali ke 3 ring).
       const b = await ukur('tabKal');
       if (batal) return;
       if (!b) return maju();
-      const p = { x: b.x + b.w / 2, y: b.y + b.h / 2 };
-      setDenyutPos(lokal(p));
-      const satuDenyut = () => Animated.sequence([tm(denyut, 0, 0), tm(denyut, 1, 950, keluar), Animated.delay(150)]);
+      const p = tengah(b);
+      if (langkah === 'kembali') {
+        const l = lokal(p);
+        x.setValue(l.x);
+        y.setValue(l.y);
+        nampak.setValue(1);
+      }
       jalan(
         Animated.sequence([
-          datang(p, 550),
-          Animated.parallel([satuDenyut(), tm(label, 1, 200), ketukSekali()]),
-          Animated.parallel([tm(nampak, 0, 300), tm(label, 0, 300)]),
+          langkah === 'kembali' ? Animated.delay(80) : datang(p, 500),
+          ketuk(() => aksiBola.tekanKalender?.()),
+          Animated.delay(langkah === 'kalender' ? 650 : 250),
+          ...pudar(),
         ]),
         () => selesai(p),
       );
@@ -419,65 +392,11 @@ function Langkah({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Posisi bola: orbit (langkah putar) atau x/y.
-  const N = 48;
-  const posX = useMemo(
-    () =>
-      orbit
-        ? sudut.interpolate({
-            inputRange: Array.from({ length: N + 1 }, (_, i) => i / N),
-            outputRange: Array.from({ length: N + 1 }, (_, i) => orbit.cx + orbit.R * Math.cos(orbit.a0 + (2 * Math.PI * i) / N)),
-          })
-        : x,
-    [orbit, sudut, x],
-  );
-  const posY = useMemo(
-    () =>
-      orbit
-        ? sudut.interpolate({
-            inputRange: Array.from({ length: N + 1 }, (_, i) => i / N),
-            outputRange: Array.from({ length: N + 1 }, (_, i) => orbit.cy + orbit.R * Math.sin(orbit.a0 + (2 * Math.PI * i) / N)),
-          })
-        : y,
-    [orbit, sudut, y],
-  );
-
-  // Label menempel pada bola; dijepit supaya tetap di dalam layar.
-  const W = lebarLabel;
-  const H = 30;
-  const tepi = 8;
-  const jepit = (v: Animated.AnimatedInterpolation<number> | Animated.Value, geser: number, min: number, max: number) =>
-    (v as Animated.Value).interpolate({ inputRange: [min - geser, max - geser], outputRange: [min, max], extrapolate: 'clamp' });
-  const sisi = info.sisi;
-  const labelX =
-    sisi === 'l'
-      ? jepit(posX, -(JARAK_LABEL + W), tepi, L - tepi - W)
-      : sisi === 'r'
-        ? jepit(posX, JARAK_LABEL, tepi, L - tepi - W)
-        : jepit(posX, -W / 2, tepi, L - tepi - W);
-  const labelY = Animated.add(posY, sisi === 'a' ? -(JARAK_LABEL + H) : sisi === 'b' ? JARAK_LABEL : -H / 2);
-
   const warnaBola = w.fg;
   const skalaTekan = tekan.interpolate({ inputRange: [0, 1], outputRange: [1, 0.78] });
+  const geser = [{ translateX: Animated.add(x, -UK / 2) }, { translateY: Animated.add(y, -UK / 2) }];
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      {lewatiY !== null && (langkah === 'putar' || langkah === 'ketuk') && !mini && (
-        <Text style={[gaya.lewati, { top: lewatiY, color: w.fg }]}>{tr('Ketuk di mana saja untuk lewati')}</Text>
-      )}
-      {denyutPos && (
-        <Animated.View
-          style={[
-            gaya.denyut,
-            {
-              borderColor: w.amber,
-              left: denyutPos.x - 18,
-              top: denyutPos.y - 18,
-              opacity: denyut.interpolate({ inputRange: [0, 0.15, 1], outputRange: [0, 0.8, 0] }),
-              transform: [{ scale: denyut.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1.9] }) }],
-            },
-          ]}
-        />
-      )}
       {/* Riak ketukan */}
       <Animated.View
         style={[
@@ -487,49 +406,17 @@ function Langkah({
             borderWidth: 2,
             backgroundColor: 'transparent',
             opacity: riak.interpolate({ inputRange: [0, 0.05, 1], outputRange: [0, 0.55, 0] }),
-            transform: [
-              { translateX: Animated.add(posX, -UK / 2) },
-              { translateY: Animated.add(posY, -UK / 2) },
-              { scale: riak.interpolate({ inputRange: [0, 1], outputRange: [0.8, 2.4] }) },
-            ],
+            transform: [...geser, { scale: riak.interpolate({ inputRange: [0, 1], outputRange: [0.8, 2.4] }) }],
           },
         ]}
       />
       {/* Bola: cahaya lembut + inti samar */}
-      <Animated.View
-        style={[
-          gaya.bola,
-          {
-            opacity: nampak,
-            transform: [
-              { translateX: Animated.add(posX, -UK / 2) },
-              { translateY: Animated.add(posY, -UK / 2) },
-              { scale: skalaTekan },
-            ],
-          },
-        ]}
-      >
+      <Animated.View style={[gaya.bola, { opacity: nampak, transform: [...geser, { scale: skalaTekan }] }]}>
         <View style={[gaya.cahaya, { backgroundColor: warnaBola }]} />
         <View style={[gaya.inti, { backgroundColor: warnaBola, borderColor: warnaBola }]} />
+        {/* Garis tepi kontras supaya bola tetap terlihat di atas pop-out putih (gelap) / hitam (terang). */}
+        <View style={[gaya.tepi, { borderColor: w.bg }]} />
       </Animated.View>
-      {info.teks && (
-        <Animated.View
-          onLayout={(e) => setLebarLabel(e.nativeEvent.layout.width)}
-          style={[
-            gaya.label,
-            {
-              backgroundColor: t.terang ? w.fg : '#0B0B0D',
-              borderColor: w.amber,
-              opacity: W ? Animated.multiply(label, nampak) : 0,
-              transform: [{ translateX: labelX }, { translateY: labelY }],
-            },
-          ]}
-        >
-          <Text style={[gaya.teksLabel, { color: t.terang ? w.bg : w.amber }]} numberOfLines={1} maxFontSizeMultiplier={1.2}>
-            {tr(info.teks)}
-          </Text>
-        </Animated.View>
-      )}
     </View>
   );
 }
@@ -538,17 +425,5 @@ const gaya = StyleSheet.create({
   bola: { position: 'absolute', left: 0, top: 0, width: UK, height: UK, borderRadius: UK / 2 },
   cahaya: { position: 'absolute', left: -8, top: -8, width: UK + 16, height: UK + 16, borderRadius: (UK + 16) / 2, opacity: 0.12 },
   inti: { width: UK, height: UK, borderRadius: UK / 2, opacity: 0.4, borderWidth: 1.5 },
-  label: {
-    position: 'absolute',
-    left: 0,
-    top: 0,
-    height: 30,
-    paddingHorizontal: 14,
-    borderRadius: 15,
-    borderWidth: 1,
-    justifyContent: 'center',
-  },
-  teksLabel: { fontSize: 13, fontWeight: '600' },
-  lewati: { position: 'absolute', left: 0, right: 0, textAlign: 'center', fontSize: 12, opacity: 0.5 },
-  denyut: { position: 'absolute', width: 36, height: 36, borderRadius: 18, borderWidth: 2 },
+  tepi: { position: 'absolute', left: -1, top: -1, width: UK + 2, height: UK + 2, borderRadius: UK / 2 + 1, borderWidth: 1.5, opacity: 0.35 },
 });

@@ -19,7 +19,7 @@ describe('aturan petunjuk bola peraga', () => {
   it('selesai = tidak tampil lagi sebelum jeda; setelah jeda bola kecil untuk gerakan yang belum dicoba', () => {
     const r = catatHasil(bacaCatatan(null), { urutan: ALUR_PENUH }, 'selesai', 0, 1);
     expect(putuskanBola(r, {}, 0, H)).toBeNull();
-    expect(putuskanBola(r, { ring: 5 }, 0, JEDA_MINI + 2)).toEqual({ urutan: ['naik'], mini: 'kartu' });
+    expect(putuskanBola(r, { ring: 5 }, 0, JEDA_MINI + 2)).toEqual({ urutan: ['naik', 'ciutkan'], mini: 'kartu' });
     expect(putuskanBola(r, { ring: 5, kartu: 5, bulan: 5 }, 0, JEDA_MINI + 2)).toBeNull();
   });
 

@@ -7,7 +7,7 @@ import { useMendatar } from '@/tata-letak';
 import { useGaya, useTema, type Tema } from '@/tema';
 import { IkonBulan, IkonCari, IkonHariIni, IkonPengaturan } from './Ikon';
 import { tr } from '@/bahasa';
-import { catatCobaBola, useSasaranBola } from './BolaPeraga';
+import { aksiBola, catatCobaBola, useSasaranBola } from './BolaPeraga';
 
 type Kunci = 'kal' | 'cari' | 'atur';
 const TAB: { k: Kunci; label: string }[] = [
@@ -70,6 +70,8 @@ export function Dock() {
     router.navigate('/');
   };
 
+
+  aksiBola.tekanKalender = () => tekan('kal');
 
   return (
     <View style={[gaya.luar, { paddingBottom: Math.max(bawah, mendatar ? 4 : 10) }]}>
