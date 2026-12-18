@@ -1,6 +1,6 @@
 // Membuat semua ikon, splash, dan aset toko dari satu sumber: assets/logo.svg (logo resmi Bli Bali).
 // Pakai: node scripts/buat-ikon.mjs   (butuh Playwright + Chromium; tidak ikut dependensi app)
-// Warna ikon app (layar utama HP, toko, favicon): WARNA_IKON, bawaan emas. Logo di dalam app, ikon notifikasi,
+// Warna ikon app (layar utama HP, toko, favicon, splash): WARNA_IKON, bawaan emas #C5A15B (palet final 18 Des). Logo di dalam app, ikon notifikasi,
 // dan ikon bertema Android tetap putih (sistem hanya memakai bentuknya / app mewarnainya sendiri).
 // Contoh varian putih: WARNA_IKON=#FFFFFF node scripts/buat-ikon.mjs
 import { createRequire } from 'node:module';
@@ -17,7 +17,7 @@ try {
 
 const svg = readFileSync('assets/logo.svg', 'utf8');
 const RASIO = 446.2 / 406; // lebar : tinggi logo
-const IKON = process.env.WARNA_IKON || '#F5B83D';
+const IKON = process.env.WARNA_IKON || '#C5A15B';
 const KELUAR = process.env.KELUAR || '';
 const svgWarna = (w) => svg.replace(/fill="#FFFFFF"/g, `fill="${w}"`);
 
@@ -37,7 +37,7 @@ const aset = [
   // Ikon notifikasi Android (bilah status): putih di atas transparan.
   { file: 'assets/notification-icon.png', w: 96, h: 96, logo: 76, bg: null },
   // Splash bawaan (native): logo di kanvas persegi transparan; ukurannya diatur imageWidth di app.json.
-  { file: 'assets/splash-icon.png', w: 600, h: 600, logo: 420, bg: null },
+  { warna: IKON, file: 'assets/splash-icon.png', w: 600, h: 600, logo: 420, bg: null },
   // Logo di dalam app (bilah atas, menu, Tentang, layar memuat): 3x ukuran tampil terbesar.
   { file: 'assets/logo.png', w: 330, h: Math.round(330 / RASIO), logo: 330, bg: null },
   // Web: favicon + ikon PWA (manifest) + ikon "maskable" (Android memotong jadi lingkaran).

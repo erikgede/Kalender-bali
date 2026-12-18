@@ -104,7 +104,7 @@ const buatGaya = (t: Tema) => {
   return StyleSheet.create({
     baris: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 14, paddingVertical: 10, minHeight: 56 },
     garis: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: w.garis3 },
-    sorot: { backgroundColor: t.terang ? '#FFF6DD' : '#3A3220' },
+    sorot: { backgroundColor: t.terang ? '#EFE3BD' : '#2E2612' },
     kolomAngka: { width: 44, alignItems: 'center' },
     angka: { color: w.fg, fontSize: t.fs(20), fontWeight: '700', fontVariant: ['tabular-nums'] },
     kecil: { color: w.abu, fontSize: t.fs(11) },

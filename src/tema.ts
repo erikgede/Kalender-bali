@@ -12,11 +12,15 @@ export interface Palet {
   garis2: string;
   garis3: string;
   ringPutih: string;
+  /** Warna teks di ring tengah (putih di gelap, hitam di terang). */
+  teksRingTengah: string;
   kuning: string;
   merah: string;
   tilem: string;
   minggu: string;
   amber: string;
+  /** Emas logo #C5A15B, sama di semua mode. */
+  emas: string;
   purnama: string;
   gelapTeks: string;
   /** Warna teks/garis label 10 ring (hitam di tema terang supaya terbaca). */
@@ -25,48 +29,55 @@ export interface Palet {
   logoTerbalik: boolean;
 }
 
-/** Warna tema, sama dengan demo (docs/Main.dc.html). */
+/**
+ * Palet final pemilik (18 Des 2026): hitam #000000, ivory #F5F1E8, merah #A92732, kuning #D1AF38, emas #C5A15B.
+ * Gelap = latar hitam, ring kuning/putih/merah. Terang = latar ivory, ring kuning/hitam/merah.
+ * Emas hanya untuk logo (semua mode). `amber` = aksen interaktif (tab aktif, tombol teks, chip): kuning di gelap,
+ * kuning tua di terang supaya teks kecil tetap terbaca di atas ivory.
+ */
 export const GELAP: Palet = {
   bg: '#000000',
-  fg: '#F2F2F2',
-  fg2: '#C7C7CC',
-  abu: '#8E8E93',
-  abuGelap: '#636366',
-  kartu: '#1C1C1E',
+  fg: '#F5F1E8',
+  fg2: '#D2CCBF',
+  abu: '#8C877B',
+  abuGelap: '#5F5B52',
+  kartu: '#151515',
   garis: '#1F1F1F',
-  garis2: '#2C2C2E',
-  garis3: '#3A3A3C',
-  ringPutih: '#F2F2F2',
-  kuning: '#E8F500',
-  merah: '#F0193A',
-  tilem: '#FF453A',
-  minggu: '#FF6B60',
-  amber: '#F5B83D',
+  garis2: '#2A2A2A',
+  garis3: '#3A3A3A',
+  ringPutih: '#FFFFFF',
+  teksRingTengah: '#000000',
+  kuning: '#D1AF38',
+  merah: '#A92732',
+  tilem: '#A92732',
+  minggu: '#D94A5C',
+  amber: '#D1AF38',
+  emas: '#C5A15B',
   purnama: '#FFFFFF',
-  gelapTeks: '#141414',
+  gelapTeks: '#000000',
   label10: null,
-  dock: '#0B0B0C',
+  dock: '#0B0B0B',
   logoTerbalik: false,
 };
 
 export const TERANG: Palet = {
   ...GELAP,
-  bg: '#FFFFFF',
-  fg: '#1C1C1E',
-  fg2: '#3C3C43',
-  abu: '#6C6C70',
-  abuGelap: '#8E8E93',
-  kartu: '#F2F2F7',
-  garis: '#E5E5EA',
-  garis2: '#E5E5EA',
-  garis3: '#C7C7CC',
-  ringPutih: '#D1D1D6',
-  kuning: '#D4C600',
-  minggu: '#E0352B',
-  amber: '#C98A00',
-  purnama: '#C7C7CC',
+  bg: '#F5F1E8',
+  fg: '#000000',
+  fg2: '#2B2925',
+  abu: '#6E685C',
+  abuGelap: '#8C877B',
+  kartu: '#EBE5D7',
+  garis: '#DDD6C6',
+  garis2: '#DDD6C6',
+  garis3: '#C9C1AF',
+  ringPutih: '#000000',
+  teksRingTengah: '#F5F1E8',
+  minggu: '#A92732',
+  amber: '#8F7419',
+  purnama: '#CFC8B8',
   label10: '#000000',
-  dock: '#F7F7F9',
+  dock: '#EFE9DC',
   logoTerbalik: true,
 };
 
