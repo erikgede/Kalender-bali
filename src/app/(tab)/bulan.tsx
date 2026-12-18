@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
-import { FlatList, Pressable, StyleSheet, Text, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { FlatList, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { IkonGaris } from '@/komponen/Ikon';
 import { PemilihBulan, RollerTahun, TAHUN_MAX, TAHUN_MIN } from '@/komponen/PemilihBulan';
@@ -117,6 +117,24 @@ export default function HalamanBulan() {
       if (!animasi || Math.abs(tujuan - dari) < 1) {
         daftar.current?.scrollToOffset({ offset: tujuan, animated: false });
         setTimeout(() => (otomatis.current = false), 80);
+        return;
+      }
+      // HP (iOS/Android): gulir per frame dari JS membuat FlatList tidak sempat merender baris -> kalender kosong
+      // 1,5-2 dtk (rekaman pemilik 18 Des). Di HP pakai gulir animasi bawaan (native, baris ikut dirender);
+      // jarak jauh: lompat dulu ke ~1 bulan sebelum tujuan, tunggu baris dirender, lalu meluncur.
+      if (Platform.OS !== 'web') {
+        const dekat = 5 * tBaris;
+        const meluncur = () => {
+          daftar.current?.scrollToOffset({ offset: tujuan, animated: true });
+          animasiGulir.current = setTimeout(() => {
+            animasiGulir.current = null;
+            otomatis.current = false;
+          }, 600) as unknown as number;
+        };
+        if (Math.abs(tujuan - dari) > dekat) {
+          daftar.current?.scrollToOffset({ offset: tujuan - Math.sign(tujuan - dari) * dekat, animated: false });
+          animasiGulir.current = setTimeout(meluncur, 90) as unknown as number;
+        } else meluncur();
         return;
       }
       // Gulir halus (pemilik 18 Des): 0,45-0,9 dtk sesuai jarak, perlambatan ease-in-out. Jarak jauh (> 2 bulan)
@@ -306,7 +324,7 @@ export default function HalamanBulan() {
             getItemLayout={(_, i) => ({ length: tBaris, offset: tBaris * i, index: i })}
             initialScrollIndex={barisBulan(bulan)}
             initialNumToRender={8}
-            windowSize={5}
+            windowSize={9}
             maxToRenderPerBatch={8}
             snapToOffsets={offsets}
             decelerationRate="fast"
