@@ -273,7 +273,7 @@ export function RollerTahun({ awal, pilih, tutup }: { awal: number; pilih: (th: 
             decelerationRate="fast"
             onScroll={onScroll}
             scrollEventThrottle={32}
-            contentContainerStyle={{ paddingVertical: TINGGI_ROL * 2 }}
+            contentContainerStyle={{ paddingVertical: TINGGI_ROL * 1.5 }}
           >
             {tahun.map((y) => {
               const jarak = Math.abs(y - th);
@@ -413,12 +413,12 @@ const buatGaya = (t: Tema) => {
     rolTombol: { height: 44, paddingHorizontal: 12, justifyContent: 'center' },
     rolAksi: { fontSize: t.fs(16) },
     rolJudul: { color: w.fg, fontSize: t.fs(16), fontWeight: '700' },
-    rolWadah: { height: TINGGI_ROL * 5, marginHorizontal: 16, marginTop: 6 },
+    rolWadah: { height: TINGGI_ROL * 4, marginHorizontal: 16, marginTop: 6 },
     rolSorot: {
       position: 'absolute',
       left: 0,
       right: 0,
-      top: TINGGI_ROL * 2,
+      top: TINGGI_ROL * 1.5,
       height: TINGGI_ROL,
       borderRadius: 12,
       backgroundColor: w.garis2,
