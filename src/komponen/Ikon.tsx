@@ -6,14 +6,24 @@ type P = { warna: string; ukuran?: number };
 export function IkonHariIni({ warna, ukuran = 24, sepuluh }: P & { sepuluh: boolean }) {
   return (
     <Svg width={ukuran} height={ukuran} viewBox="0 0 24 24">
-      <Circle cx={12} cy={12} r={9.5} stroke={warna} strokeWidth={1.8} fill="none" />
       {sepuluh ? (
+        // Mode bubble: bulatan tengah + 4 bulatan kecil di sudut.
         <>
-          <Circle cx={12} cy={12} r={6.2} stroke={warna} strokeWidth={1.6} fill="none" />
-          <Circle cx={12} cy={12} r={2.9} stroke={warna} strokeWidth={1.6} fill="none" />
+          <Circle cx={12} cy={12} r={5.4} stroke={warna} strokeWidth={1.7} fill="none" />
+          {[
+            [4, 4.5],
+            [20, 4.5],
+            [4, 19.5],
+            [20, 19.5],
+          ].map(([x, y]) => (
+            <Circle key={`${x}${y}`} cx={x} cy={y} r={2.4} stroke={warna} strokeWidth={1.6} fill="none" />
+          ))}
         </>
       ) : (
-        <Circle cx={12} cy={12} r={2.8} fill={warna} />
+        <>
+          <Circle cx={12} cy={12} r={9.5} stroke={warna} strokeWidth={1.8} fill="none" />
+          <Circle cx={12} cy={12} r={2.8} fill={warna} />
+        </>
       )}
     </Svg>
   );
