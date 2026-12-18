@@ -574,7 +574,7 @@ export function Lembar({
             {children}
             {/* Panel turun dari atas: pegangan & ✕ di bawah (✕ di sisi berlawanan arah keluar). */}
             <View {...pan.panHandlers} style={[g.areaTarik, g.kakiAtas]}>
-              <View style={[g.pegangan, { marginBottom: 0, position: 'absolute', top: 19.5, left: '50%', marginLeft: -18 }]} />
+              <View style={[g.pegangan, { marginBottom: 0, position: 'absolute', top: 21, left: '50%', marginLeft: -18 }]} />
               <View style={g.xBawah}>{tombolX}</View>
             </View>
           </>
