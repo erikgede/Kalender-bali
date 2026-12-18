@@ -193,13 +193,28 @@ export default function Beranda() {
   void ring;
   const [popout, setPopout] = useState(false);
   // Kembali ke hari ini dengan halus (pemilik 18 Des): ring meredup 0,14 dtk, tanggal berganti, lalu terang lagi 0,26 dtk.
-  const redupHari = useRef(new Animated.Value(1)).current;
+  // Kembali ke hari ini (pemilik 18 Des): tanpa kedip; tanggal dihitung mundur/maju sampai hari ini,
+  // cepat di awal lalu melambat (~0,3-0,8 dtk, maks ~16 langkah agar ring tidak berat digambar ulang).
+  const hitungMundur = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (hitungMundur.current) clearTimeout(hitungMundur.current);
+  }, []);
   const keHariIniHalus = () => {
-    if (!gerak) return setGeser(0);
-    Animated.timing(redupHari, { toValue: 0.15, duration: 140, easing: Easing.in(Easing.quad), useNativeDriver: true }).start(() => {
-      setGeser(0);
-      Animated.timing(redupHari, { toValue: 1, duration: 260, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
-    });
+    if (hitungMundur.current) clearTimeout(hitungMundur.current);
+    const g0 = geser;
+    if (!gerak || Math.abs(g0) <= 1) return setGeser(0);
+    const langkah = Math.min(16, Math.abs(g0));
+    const lama = Math.min(800, 300 + Math.abs(g0) * 25);
+    let i = 0;
+    const maju = () => {
+      i++;
+      const p = i / langkah;
+      const e = 1 - Math.pow(1 - p, 3);
+      setGeser(i >= langkah ? 0 : Math.round(g0 * (1 - e)));
+      if (i < langkah) hitungMundur.current = setTimeout(maju, lama / langkah);
+      else hitungMundur.current = null;
+    };
+    maju();
   };
 
   // Bidang ring diskalakan agar muat di lebar dan tinggi layar yang benar-benar terlihat.
@@ -466,7 +481,7 @@ export default function Beranda() {
         >
           {/* Saat diputar, ring meluncur & berubah ukuran dengan mulus dari tempat lama ke tempat baru. */}
           <GerakPutar mendatar={mendatar} skala ukuran={lebar} pusatY={BIDANG.cy * s}>
-            <Animated.View style={{ opacity: redupHari }}>{panggung}</Animated.View>
+            {panggung}
           </GerakPutar>
         </View>
         {/* Pop-out detail hari: menutupi bilah atas & ring (redup), kartu rahinan di bawah tetap di atasnya.
