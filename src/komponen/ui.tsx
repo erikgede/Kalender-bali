@@ -19,6 +19,7 @@ import { useMendatar } from '@/tata-letak';
 import { usePapanKetikWeb } from '@/papan-ketik-web';
 import { useGaya, useTema, type Tema } from '@/tema';
 import { tr } from '@/bahasa';
+import { TombolX } from './TombolX';
 
 /* ---------- Teks ---------- */
 
@@ -464,7 +465,6 @@ export function IsianTanggal({
 export function Lembar({
   judul,
   tutup,
-  teksTutup = 'Tutup',
   children,
   mengambang,
   ringkas,
@@ -472,7 +472,6 @@ export function Lembar({
 }: {
   judul: string;
   tutup: () => void;
-  teksTutup?: string;
   children: ReactNode;
   /** true = panel berbingkai di atas dock; false = lembar menempel di bawah layar. */
   mengambang?: boolean;
@@ -548,14 +547,10 @@ export function Lembar({
           <Text style={mengambang && !mendatar && !ringkas ? g.lembarJudulBesar : g.lembarJudul} accessibilityRole="header">
             {tr(judul)}
           </Text>
-          <Pressable
+          <TombolX
             onPress={tutupHalus}
-            hitSlop={10}
-            accessibilityRole="button"
             style={mengambang && !mendatar && !ringkas && { position: 'absolute', right: 0, top: -6 }}
-          >
-            <Text style={g.tutup}>{tr(teksTutup)}</Text>
-          </Pressable>
+          />
         </View>
       </View>
       {children}
@@ -643,6 +638,5 @@ export function gayaUi(t: Tema) {
     lembarKepala: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10, marginTop: 4 },
     lembarJudul: { color: w.fg, fontSize: t.fs(19), fontWeight: '700' },
     lembarJudulBesar: { color: w.fg, fontSize: t.fs(30), fontWeight: '700', marginTop: 18 },
-    tutup: { color: w.amber, fontSize: t.fs(15), fontWeight: '500' },
   });
 }

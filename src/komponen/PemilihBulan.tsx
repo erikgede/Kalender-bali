@@ -16,6 +16,7 @@ import { hariDalamMinggu, hitungHari, jumlahHariBulan, samaTanggal, type Tanggal
 import { useMendatar } from '@/tata-letak';
 import { useGaya, useTema, type Tema } from '@/tema';
 import { IkonGaris, IkonPanah } from './Ikon';
+import { TombolX } from './TombolX';
 import { namaBulanPendek, tr } from '@/bahasa';
 
 const NAMA = Array.from({ length: 12 }, (_, i) => i);
@@ -207,9 +208,7 @@ export function PemilihBulan({
           <Text style={g.legendaTeks}>Tilem</Text>
         </View>
       </ScrollView>
-      <Pressable onPress={tutup} accessibilityRole="button" style={g.tutup}>
-        <Text style={g.tutupTeks}>{tr('Tutup')}</Text>
-      </Pressable>
+      <TombolX onPress={tutup} ukuran={36} style={g.tutup} />
       {rol && (
         <RollerTahun
           awal={th}
@@ -257,9 +256,9 @@ export function RollerTahun({ awal, pilih, tutup }: { awal: number; pilih: (th: 
       <Animated.View style={[g.lembar, { paddingBottom: Math.max(bottom, 16) + 8 }, muncul]} accessibilityViewIsModal>
         <View style={g.pegangan} />
         <View style={g.rolKepala}>
-          <Pressable onPress={tutup} style={g.rolTombol} accessibilityRole="button">
-            <Text style={[g.rolAksi, { color: t.w.fg2 }]}>{tr('Batal')}</Text>
-          </Pressable>
+          <View style={[g.rolTombol, { minWidth: 64 }]}>
+            <TombolX onPress={tutup} />
+          </View>
           <Text style={g.rolJudul}>{tr('Pilih tahun')}</Text>
           <Pressable onPress={() => pilih(th)} style={g.rolTombol} accessibilityRole="button">
             <Text style={[g.rolAksi, { color: t.w.amber, fontWeight: '700' }]}>{tr('Pilih')}</Text>
@@ -382,18 +381,7 @@ const buatGaya = (t: Tema) => {
     },
     bulat: { width: 10, height: 10, borderRadius: 5 },
     legendaTeks: { color: w.fg2, fontSize: t.fs(12) },
-    tutup: {
-      alignSelf: 'center',
-      minWidth: 140,
-      height: 44,
-      borderRadius: 22,
-      borderWidth: 1,
-      borderColor: w.garis3,
-      alignItems: 'center',
-      justifyContent: 'center',
-      marginTop: 8,
-    },
-    tutupTeks: { color: w.fg, fontSize: t.fs(15), fontWeight: '600' },
+    tutup: { alignSelf: 'center', marginTop: 8 },
     latar: { backgroundColor: 'rgba(0,0,0,0.6)' },
     lembar: {
       position: 'absolute',

@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useKalender } from '@/state/kalender';
 import { useGaya, useTema, type Tema } from '@/tema';
 import { IkonGaris, PATH } from './Ikon';
+import { IkonX } from './TombolX';
 import { tr } from '@/bahasa';
 import { MONETISASI_AKTIF } from '@/monetisasi/atur';
 import { VERSI } from '@/versi';
@@ -130,7 +131,7 @@ export function MenuSamping() {
             <Text style={gaya.sub}>Kalender Bali</Text>
           </View>
           <Pressable onPress={() => setMenu(false)} hitSlop={10} accessibilityLabel={tr('Tutup menu')} accessibilityRole="button">
-            <IkonGaris d={PATH.silang} warna={w.abu} ukuran={22} />
+            <IkonX />
           </Pressable>
         </View>
         <ScrollView contentContainerStyle={{ paddingBottom: bottom + 16 }}>

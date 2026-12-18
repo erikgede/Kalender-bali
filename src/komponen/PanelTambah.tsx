@@ -32,7 +32,7 @@ export function PanelTambah({ tutup }: { tutup: () => void }) {
   const gaya = useGaya(buatGaya);
   const warna = { fg: t.w.fg, merah: '#FF6B60', kuning: t.w.kuning };
   return (
-    <Lembar judul="Tambah" tutup={tutup} teksTutup="Batal" mengambang ringkas>
+    <Lembar judul="Tambah" tutup={tutup} mengambang ringkas>
       <View style={{ paddingBottom: 6 }}>
         {ITEM.map((it, i) => (
           <Pressable
