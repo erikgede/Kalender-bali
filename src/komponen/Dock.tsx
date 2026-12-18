@@ -116,7 +116,7 @@ export function Dock() {
               hitSlop={4}
             >
               {tab.k === 'kal' && tampilPetunjuk && <DenyutTab />}
-              {tab.k === 'kal' && (ikonBulan ? <IkonBulan warna={c} /> : <IkonHariIni warna={c} sepuluh={ring === '10'} />)}
+              {tab.k === 'kal' && (ikonBulan ? <IkonBulan warna={c} /> : <IkonHariIni warna={c} sepuluh={false} />)}
               {tab.k === 'cari' && <IkonCari warna={c} />}
               {tab.k === 'atur' && <IkonPengaturan warna={c} />}
               <Text

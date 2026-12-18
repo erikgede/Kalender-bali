@@ -69,6 +69,8 @@ export const EN: Record<string, string> = {
   'Ketuk untuk membuka daftar rahinan': 'Tap to open the list of holy days',
   'Tutup daftar rahinan': 'Close the list of holy days',
   'Tahun Saka': 'Saka year',
+  'Detail hari ala kalender cetak: semua wewaran, urip, wuku, ingkel, sasih, penanggal, Saka': 'Day details in printed-calendar style: all wewaran, urip, wuku, ingkel, sasih, penanggal, Saka',
+  'Detail hari ala kalender cetak; geser kiri/kanan = hari lain; ✕ atau ketuk di mana saja = kembali': 'Day details in printed-calendar style; swipe left/right = another day; ✕ or tap anywhere = back',
   'Dalam merah = Triwara, tengah ivory (hitam di mode terang) = Pancawara, luar kuning = Saptawara': 'Inner red = Triwara, middle ivory (black in light mode) = Pancawara, outer yellow = Saptawara',
   'Mode bubble': 'Bubble view',
   'Bulatan tengah = hari dan tanggal. Di sekelilingnya 14 bulatan: 10 wewaran bernomor 1–10, Sasih dan penanggal, Ingkel, Wuku dan bhatara, Tahun Saka': 'Centre circle = day and date. Around it 14 circles: the 10 wewaran numbered 1–10, Sasih and penanggal, Ingkel, Wuku and bhatara, Saka year',

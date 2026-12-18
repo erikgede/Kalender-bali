@@ -10,12 +10,11 @@ import { tr } from '@/bahasa';
 
 const BACA = [
   ['3 ring', 'Dalam merah = Triwara, tengah ivory (hitam di mode terang) = Pancawara, luar kuning = Saptawara'],
-  ['Mode bubble', 'Bulatan tengah = hari dan tanggal. Di sekelilingnya 14 bulatan: 10 wewaran bernomor 1–10, Sasih dan penanggal, Ingkel, Wuku dan bhatara, Tahun Saka'],
-  ['Bulatan besar di mode bubble', 'Merah = Triwara, ivory = Pancawara, kuning = Saptawara; garis putus kuning = Wuku dan Tahun Saka'],
   ['Titik kuning di bawah tanggal', 'Satu titik per rahinan, paling banyak 3; lebih dari 3 ditandai +'],
   ['Titik merah di bawah tanggal', 'Libur nasional atau cuti bersama'],
   ['Bulatan putih di pojok kanan atas tanggal', 'Purnama (bulan penuh)'],
   ['Bulatan merah di pojok kanan atas tanggal', 'Tilem (bulan mati)'],
+  ['Ketuk ring', 'Detail hari ala kalender cetak: semua wewaran, urip, wuku, ingkel, sasih, penanggal, Saka'],
   ['Wuku di bawah ring', 'Wuku yang berjalan (30 wuku x 7 hari = 210 hari)'],
   ['Pil di bawah ring', 'Penanggal atau pangelong dan Tahun Saka'],
   ['Simbol di kartu rahinan', 'Ongkara = rahinan, pajegan = hari raya, bulatan putih = Purnama, bulatan merah = Tilem, kalender merah = libur nasional, bintang = hari raya agama lain'],
