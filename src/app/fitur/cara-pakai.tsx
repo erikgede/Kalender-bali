@@ -6,7 +6,7 @@ const ISI: [string, [string, string][]][] = [
     ['Geser jari ke kiri', 'Hari berikutnya, sama dengan ›'],
     ['Geser jari ke kanan', 'Hari sebelumnya, sama dengan ‹'],
     ['Ketuk ‹ atau ›', 'Di kiri dan kanan tanggal'],
-    ['Kembali ke hari ini', 'Tombol kuning di bawah ring atau tab Kalender'],
+    ['Hari ini', 'Tombol kuning di bawah ring atau di judul mode bulan: kembali ke hari ini'],
   ]],
   ['Mode ring', [
     ['Ketuk ring', 'Detail hari ala kalender cetak; geser kiri/kanan = hari lain; ✕ atau ketuk di mana saja = kembali'],
@@ -19,7 +19,7 @@ const ISI: [string, [string, string][]][] = [
     ['Ketuk nama bulan atau tahun', 'Pilih dari 12 bulan atau dari roller tahun'],
     ['Ketuk tanggal', 'Pop-out ala kalender cetak; geser kiri/kanan = hari lain; ✕ atau ketuk di luar = tutup'],
     ['Hitung mundur', 'Dua hari raya besar terdekat; ketuk untuk membuka tanggalnya'],
-    ['Tombol Hari ini', 'Muncul di samping judul saat melihat bulan lain'],
+    ['Tombol Hari ini', 'Muncul di samping judul saat melihat bulan lain atau tanggal lain'],
   ]],
   ['Kartu rahinan', [
     ['Geser kartu ke atas atau ketuk', 'Buka daftar rahinan dan libur berikutnya'],

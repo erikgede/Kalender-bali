@@ -801,7 +801,7 @@ const buatGaya = (t: Tema) => {
       paddingHorizontal: 8,
       paddingVertical: 2,
       borderRadius: 99,
-      backgroundColor: w.amber,
+      backgroundColor: w.kuning,
     },
     hariIniTeks: { fontSize: t.fs(11.5), fontWeight: "700", color: w.gelapTeks },
     tagLibur: {

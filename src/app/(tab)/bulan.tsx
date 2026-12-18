@@ -101,12 +101,38 @@ export default function HalamanBulan() {
     const j = setTimeout(() => (otomatis.current = false), 500);
     return () => clearTimeout(j);
   }, []);
+  // Posisi gulir terakhir; dipakai gulir halus buatan sendiri (animasi bawaan terlalu cepat & beda tiap platform).
+  const yRef = useRef(0);
+  const animasiGulir = useRef<number | null>(null);
   const lompat = useCallback(
     (b: Bulan, animasi = false) => {
       setBulan(b);
       otomatis.current = true;
-      daftar.current?.scrollToOffset({ offset: barisBulan(b) * tBaris, animated: animasi });
-      setTimeout(() => (otomatis.current = false), animasi ? 600 : 80);
+      if (animasiGulir.current !== null) cancelAnimationFrame(animasiGulir.current);
+      const tujuan = barisBulan(b) * tBaris;
+      const dari = yRef.current;
+      if (!animasi || Math.abs(tujuan - dari) < 1) {
+        daftar.current?.scrollToOffset({ offset: tujuan, animated: false });
+        setTimeout(() => (otomatis.current = false), 80);
+        return;
+      }
+      // Gulir halus (pemilik 18 Des): 0,45-0,9 dtk sesuai jarak, perlambatan ease-in-out. Jarak sangat jauh
+      // (> 12 bulan) dipendekkan: lompat dulu ke 12 bulan sebelum tujuan, lalu meluncur.
+      const maks = 12 * 5 * tBaris;
+      const awal = Math.abs(tujuan - dari) > maks ? tujuan - Math.sign(tujuan - dari) * maks : dari;
+      const lama = Math.min(900, 450 + Math.abs(tujuan - awal) / 6);
+      const t0 = Date.now();
+      const langkah = () => {
+        const p = Math.min(1, (Date.now() - t0) / lama);
+        const e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+        daftar.current?.scrollToOffset({ offset: awal + (tujuan - awal) * e, animated: false });
+        if (p < 1) animasiGulir.current = requestAnimationFrame(langkah);
+        else {
+          animasiGulir.current = null;
+          setTimeout(() => (otomatis.current = false), 80);
+        }
+      };
+      animasiGulir.current = requestAnimationFrame(langkah);
     },
     [tBaris],
   );
@@ -146,6 +172,8 @@ export default function HalamanBulan() {
   const jedaDiam = useRef<ReturnType<typeof setTimeout> | null>(null);
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const y = e.nativeEvent.contentOffset.y;
+    yRef.current = y;
+    if (otomatis.current) return; // gulir oleh app: judul sudah diatur lompat()
     const r = Math.round(y / tBaris);
     const b = bulanDiBaris(r);
     if (b.tahun !== bulanRef.current.tahun || b.bulan !== bulanRef.current.bulan) setBulan(b);
@@ -201,8 +229,17 @@ export default function HalamanBulan() {
           {akhirBulan.sasih !== awalBulan.sasih ? ` – ${akhirBulan.sasih}` : ''}
         </Text>
       </View>
-      {!bulanIni && (
-        <Pressable onPress={() => lompat({ tahun: hariIni.tahun, bulan: hariIni.bulan }, true)} style={gaya.chipHariIni} accessibilityRole="button">
+      {/* Muncul bila melihat bulan lain ATAU tanggal lain dipilih (pemilik 18 Des). */}
+      {(!bulanIni || !samaTanggal(pilih, hariIni)) && (
+        <Pressable
+          onPress={() => {
+            setPilih(hariIni);
+            lompat({ tahun: hariIni.tahun, bulan: hariIni.bulan }, true);
+          }}
+          style={gaya.chipHariIni}
+          accessibilityRole="button"
+          accessibilityLabel={tr('Kembali ke hari ini')}
+        >
           <Text style={gaya.chipHariIniTeks}>{tr('Hari ini')}</Text>
         </Pressable>
       )}
@@ -472,7 +509,7 @@ const buatGaya = (t: Tema) => {
     judulBaris: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     tahunTombol: { flexDirection: 'row', alignItems: 'center', gap: 3 },
     sub: { color: w.abu, fontSize: t.fs(13), marginTop: 2 },
-    chipHariIni: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 99, backgroundColor: w.amber },
+    chipHariIni: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 99, backgroundColor: w.kuning },
     chipHariIniTeks: { color: w.gelapTeks, fontSize: t.fs(13), fontWeight: '700' },
     kepalaHari: {
       flexDirection: 'row',

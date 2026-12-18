@@ -192,6 +192,15 @@ export default function Beranda() {
   const sepuluh = false;
   void ring;
   const [popout, setPopout] = useState(false);
+  // Kembali ke hari ini dengan halus (pemilik 18 Des): ring meredup 0,14 dtk, tanggal berganti, lalu terang lagi 0,26 dtk.
+  const redupHari = useRef(new Animated.Value(1)).current;
+  const keHariIniHalus = () => {
+    if (!gerak) return setGeser(0);
+    Animated.timing(redupHari, { toValue: 0.15, duration: 140, easing: Easing.in(Easing.quad), useNativeDriver: true }).start(() => {
+      setGeser(0);
+      Animated.timing(redupHari, { toValue: 1, duration: 260, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+    });
+  };
 
   // Bidang ring diskalakan agar muat di lebar dan tinggi layar yang benar-benar terlihat.
   // Tegak: ring di atas, kartu di bawah. Mendatar (HP dimiringkan, web lebar): ring setinggi layar di kolom kiri,
@@ -370,9 +379,9 @@ export default function Beranda() {
         )}
         {geser !== 0 && (
           <Pudar gerak={gerak}>
-            <Pressable onPress={() => setGeser(0)} style={gaya.keHariIni} accessibilityRole="button">
+            <Pressable onPress={keHariIniHalus} style={gaya.keHariIni} accessibilityRole="button" accessibilityLabel={tr('Kembali ke hari ini')}>
               <Text style={gaya.teksHariIni} numberOfLines={1} maxFontSizeMultiplier={1.3}>
-                {tr('Kembali ke hari ini')}
+                {tr('Hari ini')}
               </Text>
             </Pressable>
           </Pudar>
@@ -457,7 +466,7 @@ export default function Beranda() {
         >
           {/* Saat diputar, ring meluncur & berubah ukuran dengan mulus dari tempat lama ke tempat baru. */}
           <GerakPutar mendatar={mendatar} skala ukuran={lebar} pusatY={BIDANG.cy * s}>
-            {panggung}
+            <Animated.View style={{ opacity: redupHari }}>{panggung}</Animated.View>
           </GerakPutar>
         </View>
         {/* Pop-out detail hari: menutupi bilah atas & ring (redup), kartu rahinan di bawah tetap di atasnya.
@@ -560,7 +569,7 @@ const buatGaya = (t: Tema) => {
       paddingHorizontal: 12,
       paddingVertical: 5,
       borderRadius: 99,
-      backgroundColor: w.amber,
+      backgroundColor: w.kuning,
     },
     teksHariIni: { color: w.gelapTeks, fontSize: t.fs(13), fontWeight: '600' },
   });
