@@ -457,8 +457,8 @@ const BarisMinggu = memo(function BarisMinggu({
   const semuaLuar = !hari.some(diBulan);
   const ukAngka = Math.min(36, tinggi - 14);
   return (
-    // Garis pemisah selalu 6 baris; baris yang seluruhnya di luar bulan hanya isinya yang disembunyikan saat diam.
-    <View style={[gaya.baris, { height: tinggi }]}>
+    // Baris yang seluruhnya di luar bulan: isi dan garis bawahnya disembunyikan saat diam (pemilik 18 Des).
+    <View style={[gaya.baris, { height: tinggi }, semuaLuar && !gulir && { borderBottomColor: 'transparent' }]}>
       {hari.map((h, c) => {
         const luar = !diBulan(h);
         const kini = samaTanggal(h.tanggal, hariIni);
