@@ -108,7 +108,10 @@ export default function HalamanBulan() {
     (b: Bulan, animasi = false) => {
       setBulan(b);
       otomatis.current = true;
-      if (animasiGulir.current !== null) cancelAnimationFrame(animasiGulir.current);
+      if (animasiGulir.current !== null) {
+        cancelAnimationFrame(animasiGulir.current);
+        clearTimeout(animasiGulir.current);
+      }
       const tujuan = barisBulan(b) * tBaris;
       const dari = yRef.current;
       if (!animasi || Math.abs(tujuan - dari) < 1) {
@@ -116,22 +119,41 @@ export default function HalamanBulan() {
         setTimeout(() => (otomatis.current = false), 80);
         return;
       }
-      // Gulir halus (pemilik 18 Des): 0,45-0,9 dtk sesuai jarak, perlambatan ease-in-out. Jarak sangat jauh
-      // (> 12 bulan) dipendekkan: lompat dulu ke 12 bulan sebelum tujuan, lalu meluncur.
-      const maks = 12 * 5 * tBaris;
-      const awal = Math.abs(tujuan - dari) > maks ? tujuan - Math.sign(tujuan - dari) * maks : dari;
+      // Gulir halus (pemilik 18 Des): 0,45-0,9 dtk sesuai jarak, perlambatan ease-in-out. Jarak jauh (> 2 bulan)
+      // dipendekkan: lompat dulu ke ~2 bulan sebelum tujuan, beri FlatList waktu merender baris di sana, baru
+      // meluncur. (Bug 18 Des: dulu meluncur 12 bulan melewati baris yang belum dirender -> layar kosong dan
+      // tombol Hari ini harus diketuk dua kali.)
+      const maks = 9 * tBaris;
+      const jauh = Math.abs(tujuan - dari) > maks;
+      const awal = jauh ? tujuan - Math.sign(tujuan - dari) * maks : dari;
       const lama = Math.min(900, 450 + Math.abs(tujuan - awal) / 6);
-      const t0 = Date.now();
+      let t0 = 0;
       const langkah = () => {
+        if (!t0) t0 = Date.now();
         const p = Math.min(1, (Date.now() - t0) / lama);
         const e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
         daftar.current?.scrollToOffset({ offset: awal + (tujuan - awal) * e, animated: false });
         if (p < 1) animasiGulir.current = requestAnimationFrame(langkah);
         else {
           animasiGulir.current = null;
-          setTimeout(() => (otomatis.current = false), 80);
+          // Pastikan berhenti tepat di tujuan (gulir momentum jari yang masih berjalan bisa menggeser).
+          setTimeout(() => {
+            daftar.current?.scrollToOffset({ offset: tujuan, animated: false });
+            otomatis.current = false;
+          }, 80);
         }
       };
+      if (jauh) {
+        daftar.current?.scrollToOffset({ offset: awal, animated: false });
+        animasiGulir.current = requestAnimationFrame(() => {
+          animasiGulir.current = requestAnimationFrame(() => {
+            animasiGulir.current = setTimeout(() => {
+              animasiGulir.current = requestAnimationFrame(langkah);
+            }, 60) as unknown as number;
+          });
+        });
+        return;
+      }
       animasiGulir.current = requestAnimationFrame(langkah);
     },
     [tBaris],
