@@ -19,7 +19,7 @@ import { useGaya, useTema, type Tema } from "@/tema";
 import { useEja, usePengaturan } from "@/state/pengaturan";
 import { useKalender } from "@/state/kalender";
 import Svg, { Path } from "react-native-svg";
-import { IkonLonceng } from "./Ikon";
+import { Simbol, simbolLibur, type JenisSimbol } from "./Simbol";
 import { RuangSponsor } from "./RuangSponsor";
 import { TINGGI_ATAS } from "./BilahAtas";
 import { useGetar } from "@/getar";
@@ -43,6 +43,8 @@ export interface Acara {
   jenis: "rahinan" | "libur";
   /** Label merah bila hari itu libur nasional atau cuti bersama. */
   libur?: "Libur nasional" | "Cuti bersama";
+  /** Simbol kartu (8 simbol, keputusan pemilik 18 Des). */
+  simbol: JenisSimbol;
 }
 
 /**
@@ -58,6 +60,7 @@ export function acaraHari(
     nama: r.nama,
     sub,
     jenis: "rahinan",
+    simbol: /^Purnama/.test(r.nama) ? "purnama" : /^Tilem/.test(r.nama) ? "tilem" : r.jenis === "hari-raya" ? "hari-raya" : "rahinan",
   }));
   if (!denganLibur) return out;
   for (const l of x.libur) {
@@ -70,7 +73,7 @@ export function acaraHari(
     if (sama) {
       if (sama.libur !== "Libur nasional") sama.libur = label;
     } else if (!out.some((a) => a.jenis === "libur" && a.nama === l.nama)) {
-      out.push({ nama: l.nama, sub, jenis: "libur", libur: label });
+      out.push({ nama: l.nama, sub, jenis: "libur", libur: label, simbol: simbolLibur(l.nama) });
     } else if (!l.cutiBersama) {
       const a = out.find((b) => b.jenis === "libur" && b.nama === l.nama);
       if (a) a.libur = "Libur nasional";
@@ -94,6 +97,8 @@ const TINGGI_LAPIS = 86;
 const EASE_OUT = Easing.bezier(0.2, 0.8, 0.2, 1);
 /** Petunjuk "geser ke atas" di daftar kartu: tampil tiap dibuka sampai pengguna menggulir daftar sekali. */
 const KUNCI_AJAK = "kb-hint-gulir-kartu";
+/** Petunjuk "geser garis ke bawah untuk menutup" (pemilik 18 Des): tampil sampai daftar pernah ditutup dengan geser. */
+const KUNCI_TUTUP = "kb-hint-tutup-kartu";
 
 type Butir =
   | { jenis: "acara"; x: Acara; j: number; kapan: string }
@@ -190,6 +195,22 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lebarLayar, tinggiLayar]);
+  const [perluTutup, setPerluTutup] = useState(false);
+  useEffect(() => {
+    let batal = false;
+    AsyncStorage.getItem(KUNCI_TUTUP)
+      .then((v) => !batal && setPerluTutup(!v || +v < petunjukUlang))
+      .catch(() => {});
+    return () => {
+      batal = true;
+    };
+  }, [petunjukUlang]);
+  const sudahTutupGeser = useRef(() => {});
+  sudahTutupGeser.current = () => {
+    if (!perluTutup) return;
+    setPerluTutup(false);
+    AsyncStorage.setItem(KUNCI_TUTUP, String(Date.now())).catch(() => {});
+  };
   const sudahGulir = () => {
     if (!perluAjak) return;
     setPerluAjak(false);
@@ -210,7 +231,10 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
           posGulir.current <= 2 && g.dy > 8 && g.dy > Math.abs(g.dx) * 1.2,
         onPanResponderMove: (_, g) => tarik.setValue(Math.max(0, g.dy)),
         onPanResponderRelease: (_, g) => {
-          if (g.dy > 70 || g.vy > 0.5) tutupRef.current();
+          if (g.dy > 70 || g.vy > 0.5) {
+            sudahTutupGeser.current();
+            tutupRef.current();
+          }
           else Animated.spring(tarik, { toValue: 0, useNativeDriver: false, bounciness: 0 }).start();
         },
         onPanResponderTerminate: () =>
@@ -331,13 +355,8 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
       {/* Garis pegangan di dalam kartu teratas (seperti Cari/Pengaturan/Tambah): geser ke bawah untuk menutup. */}
       {pegangan && <View style={gaya.peganganKartu} />}
       <View style={gaya.kepala}>
-        <View
-          style={[
-            gaya.lencana,
-            x.jenis === "libur" && { backgroundColor: w.tilem },
-          ]}
-        >
-          <IkonLonceng warna={x.jenis === "libur" ? "#FFFFFF" : w.gelapTeks} />
+        <View style={gaya.lencana}>
+          <Simbol jenis={x.simbol} ukuran={18} />
         </View>
         <Text style={gaya.label}>
           {x.jenis === "libur"
@@ -519,7 +538,16 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
               }}
             >
               {/* Tempat tombol ✕ (tombolnya sendiri melayang di atas, lihat di bawah). */}
-              <View style={gaya.barisX} />
+              <View style={gaya.barisX}>
+                {perluTutup && (
+                  <View style={gaya.petunjukTutup} accessibilityLiveRegion="polite">
+                    <View style={gaya.petunjukGaris} />
+                    <Text style={gaya.petunjukTeks} numberOfLines={1} maxFontSizeMultiplier={1.2}>
+                      {tr("Geser garis ke bawah untuk menutup")}
+                    </Text>
+                  </View>
+                )}
+              </View>
               {daftar.map((b, i) => (
                 <Animated.View key={b.jenis === "sponsor" ? b.kunci : `${b.j}-${b.x.nama}-${i}`} style={gerakButir(i)}>
                   {b.jenis === "sponsor" ? (
@@ -720,10 +748,10 @@ const buatGaya = (t: Tema) => {
       marginBottom: 2,
     },
     lencana: {
-      width: 20,
-      height: 20,
-      borderRadius: 6,
-      backgroundColor: w.amber,
+      width: 26,
+      height: 26,
+      borderRadius: 8,
+      backgroundColor: t.terang ? w.garis : w.garis2,
       alignItems: "center",
       justifyContent: "center",
     },
@@ -766,7 +794,19 @@ const buatGaya = (t: Tema) => {
       shadowRadius: 6,
       shadowOffset: { width: 0, height: 3 },
     },
-    barisX: { height: 32 },
+    barisX: { height: 32, justifyContent: "center", alignItems: "flex-start" },
+    petunjukTutup: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+      backgroundColor: w.kuning,
+      borderRadius: 14,
+      paddingHorizontal: 10,
+      paddingVertical: 5,
+      maxWidth: "82%",
+    },
+    petunjukGaris: { width: 16, height: 4, borderRadius: 2, backgroundColor: "#000000" },
+    petunjukTeks: { color: "#000000", fontSize: t.fs(12.5), fontWeight: "600", flexShrink: 1 },
     tombolX: {
       width: 30,
       overflow: "hidden",
