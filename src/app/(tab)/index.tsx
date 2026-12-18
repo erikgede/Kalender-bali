@@ -194,7 +194,8 @@ export default function Beranda() {
   const [popout, setPopout] = useState(false);
   // Kembali ke hari ini dengan halus (pemilik 18 Des): ring meredup 0,14 dtk, tanggal berganti, lalu terang lagi 0,26 dtk.
   // Kembali ke hari ini (pemilik 18 Des): tanpa kedip; tanggal dihitung mundur/maju sampai hari ini,
-  // cepat di awal lalu melambat (~0,3-0,8 dtk, maks ~16 langkah agar ring tidak berat digambar ulang).
+  // cepat di awal lalu melambat. Durasi TETAP 0,6 dtk berapa pun jaraknya (pemilik 18 Des), maks 12 langkah
+  // agar ring tidak berat digambar ulang; jarak pendek = langkah lebih sedikit tapi tetap 0,6 dtk.
   const hitungMundur = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => {
     if (hitungMundur.current) clearTimeout(hitungMundur.current);
@@ -203,8 +204,8 @@ export default function Beranda() {
     if (hitungMundur.current) clearTimeout(hitungMundur.current);
     const g0 = geser;
     if (!gerak || Math.abs(g0) <= 1) return setGeser(0);
-    const langkah = Math.min(16, Math.abs(g0));
-    const lama = Math.min(800, 300 + Math.abs(g0) * 25);
+    const langkah = Math.min(12, Math.abs(g0));
+    const lama = 600;
     let i = 0;
     const maju = () => {
       i++;
