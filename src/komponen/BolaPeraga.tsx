@@ -2,7 +2,7 @@
  * Petunjuk gerakan "bola peraga" (pemilik 19 Des): bola ivory samar memperagakan gerakan TANPA teks, dan app ikut
  * bereaksi pada tiap ketukan/geseran (pop-out terbuka, daftar naik, pindah mode) sehingga pengguna paham sendiri.
  * Alur penuh (±9 dtk): bola muncul di tengah -> ketuk ring (pop-out) -> ketuk ✕ pop-out -> geser naik kartu (daftar
- * terbuka sampai "Ciutkan") -> ketuk Ciutkan -> ketuk Kalender (mode bulan) -> ketuk Kalender (kembali ke 3 ring).
+ * terbuka) -> ketuk area kosong di bawah (tutup daftar) -> ketuk Kalender (mode bulan) -> ketuk Kalender (kembali ke 3 ring).
  * Ketuk di mana saja = lewati.
  * Aturan kapan tampil ada di state/petunjuk-bola.ts.
  *
@@ -325,7 +325,7 @@ function Langkah({
         return;
       }
       if (langkah === 'naik') {
-        // Geser naik di kartu: daftar terbuka dan tergulir sampai tombol ✕ melebar jadi "Ciutkan".
+        // Geser naik di kartu: daftar terbuka dan tergulir naik.
         const k = await ukur('kartu');
         if (batal) return;
         if (!k) return maju();

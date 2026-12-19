@@ -19,11 +19,9 @@ import { hitungHari, tambahHari, type HariBali, type Tanggal } from "@/mesin";
 import { useGaya, useTema, type Tema } from "@/tema";
 import { useEja, usePengaturan } from "@/state/pengaturan";
 import { useKalender } from "@/state/kalender";
-import Svg, { Path } from "react-native-svg";
 import { LembarRahinan } from "./LembarRahinan";
 import { Simbol, simbolLibur, type JenisSimbol } from "./Simbol";
 import { RuangSponsor } from "./RuangSponsor";
-import { TINGGI_ATAS } from "./BilahAtas";
 import { useGetar } from "@/getar";
 import { LapisBola, aksiBola, catatCobaBola, useSasaranBola } from "./BolaPeraga";
 import { kunciPenjelasan } from "@/penjelasan/isi";
@@ -179,7 +177,7 @@ export function daftarKartu(
 /**
  * Kartu rahinan di bawah ring, melayang seperti notifikasi iOS.
  * Tertutup: satu kartu + 2 lapis tipis. Ketuk: tumpukan mengembang di tempat (rahinan, sponsor, rahinan berikutnya),
- * lalu bisa digulir ke atas melewati ring (ring memudar) sampai 13 kartu. Tombol ✕ abu-abu (melebar jadi "Ciutkan" saat digulir) / ketuk ring / geser ke bawah = tutup.
+ * lalu bisa digulir ke atas melewati ring (ring memudar) sampai 13 kartu. Tutup = ketuk latar pudar (mis. area dock) atau geser garis pegangan ke bawah; tombol Ciutkan dihapus (pemilik 19 Des).
  * Aturannya sama di HP tegak, HP mendatar, dan web lebar.
  */
 export function KartuRahinan({ hari, geser, lihatRing }: Props) {
@@ -461,21 +459,16 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
   );
 
   // Bidang daftar: di bawah bilah atas, di atas dock. Mendatar: kolom kanan saja (ring kiri tidak tertutup).
-  const atasBidang = sisi.top + TINGGI_ATAS;
+  // Daftar bisa digulir sampai atas layar (pemilik 19 Des): lebih banyak kartu utuh terlihat sekaligus.
+  const atasBidang = sisi.top + 6;
   const bawahBidang = mendatar ? bawah + TINGGI_DOCK_MENDATAR + 6 : bawah + 96;
   const kiriBidang = mendatar ? kiri : 0;
   const tinggiBidang = Math.max(200, tinggiLayar - atasBidang - bawahBidang);
   // Kolom kartu = tepat di posisi kartu tertutup (tanpa padding 16 di kiri-kanan tumpukan).
   const lebarKolom = posisi ? posisi.w - 32 : Math.min(528, lebarLayar - kiriBidang - 32);
   const kiriKolom = posisi ? posisi.x + 16 - kiriBidang : Math.max(16, (lebarLayar - kiriBidang - lebarKolom) / 2);
-  const RUANG_X = 40;
   const yKartu = posisi ? posisi.y : tinggiLayar - bawahBidang - 100;
-  const ruangAtas = Math.max(0, Math.min(tinggiBidang - 120, yKartu - atasBidang - RUANG_X));
-  // Lebar tombol ✕ -> "Ciutkan" ikut posisi gulir; lebar tidak bisa lewat native driver, jadi gulir di JS.
-  const lebarArea = lebarLayar - kiriBidang;
-  const kananKolom = Math.max(12, lebarArea - kiriKolom - lebarKolom);
-  const mulaiLebar = Math.max(0, ruangAtas - 70);
-  const akhirLebar = Math.max(mulaiLebar + 1, ruangAtas);
+  const ruangAtas = Math.max(0, Math.min(tinggiBidang - 120, yKartu - atasBidang));
 
   // Tumpukan bawah ala notifikasi iOS (pemilik 19 Des): kartu yang mendekati dock tidak terpotong garis kaku,
   // tapi mengecil dan menumpuk 2 lapis tipis di bawah kartu terakhir yang utuh, lalu terbuka penuh saat digulir.
@@ -580,10 +573,27 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
         animationType="none"
         onRequestClose={() => (lembar?.dariDaftar ? setLembar(null) : tutup())}
       >
+        {/* Latar memudar rata di seluruh layar (bilah atas, ring, dock), hanya kartu yang terlihat (pemilik 19 Des).
+            Dua lapis: `pudar` (tutup) dan `kembang` (buka), keduanya native. */}
+        <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: pudar }]}>
+          <Animated.View
+            style={[
+              StyleSheet.absoluteFill,
+              { backgroundColor: w.bg, opacity: kembang.interpolate({ inputRange: [0, 1], outputRange: [0, 0.94] }) },
+            ]}
+          />
+        </Animated.View>
         <Pressable
           style={StyleSheet.absoluteFill}
           onPress={tutup}
           accessibilityLabel={tr("Tutup daftar rahinan")}
+        />
+        {/* Area kosong di bawah tumpukan (tempat dock): ketuk = tutup; juga sasaran bola peraga langkah "tutup daftar". */}
+        <Pressable
+          ref={sasaranX}
+          style={{ position: "absolute", left: kiriBidang, right: 0, bottom: 0, height: bawahBidang }}
+          onPress={tutup}
+          accessible={false}
         />
         <Animated.View
           style={{
@@ -597,21 +607,6 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
           }}
           accessibilityViewIsModal
         >
-          {/* Ring di belakang memudar saat daftar digulir naik. */}
-          <Animated.View
-            pointerEvents="none"
-            style={[
-              StyleSheet.absoluteFill,
-              {
-                backgroundColor: w.bg,
-                opacity: gulir.interpolate({
-                  inputRange: [0, Math.max(60, ruangAtas * 0.8)],
-                  outputRange: [0, 0.88],
-                  extrapolate: "clamp",
-                }),
-              },
-            ]}
-          />
           <Animated.View
             {...pan.panHandlers}
             style={[StyleSheet.absoluteFill, { transform: [{ translateY: tarik }] }]}
@@ -646,9 +641,6 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
                 transform: [{ translateY: ajak.interpolate({ inputRange: [0, 1], outputRange: [0, -34] }) }],
               }}
             >
-              {/* Tempat tombol ✕ (tombolnya sendiri melayang di atas, lihat di bawah). */}
-              <View style={gaya.barisX}>
-              </View>
               {daftar.map((b, i) => (
                 <Animated.View
                   key={b.jenis === "sponsor" ? b.kunci : `${b.j}-${b.x.nama}-${i}`}
@@ -690,109 +682,6 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
               </Animated.View>
             </Animated.View>
           </Animated.ScrollView>
-          {/* Pita atas pekat setelah tombol menempel: kartu menghilang di bawahnya, tidak bertumpuk dengan "Ciutkan". */}
-          <Animated.View
-            pointerEvents="none"
-            style={{
-              position: "absolute",
-              top: 0,
-              left: 0,
-              right: 0,
-              height: 48,
-              backgroundColor: w.bg,
-              opacity: gulir.interpolate({
-                inputRange: [Math.max(0, ruangAtas - 8), ruangAtas + 12],
-                outputRange: [0, 1],
-                extrapolate: "clamp",
-              }),
-            }}
-          />
-          {/* Tombol ✕ abu-abu (seragam dengan panel lain): mula-mula di atas kartu pertama; saat daftar digulir naik ia menempel di atas
-              dan melebar jadi "Ciutkan". Satu ketuk = ciut. */}
-          {/* Dua lapis terpisah: `kembang` berjalan di native driver, `gulir` di JS. Bila keduanya ada di satu
-              View, `gulir` ikut pindah ke native dan lebar (width) tidak bisa dianimasikan native, sehingga
-              di iPhone/Android tombol tidak melebar jadi "Ciutkan" (di web tidak terlihat karena tanpa native driver). */}
-          <Animated.View
-            pointerEvents="box-none"
-            style={{
-              position: "absolute",
-              right: kananKolom,
-              top: 0,
-              opacity: kembang,
-              // Ikut terangkat bersama daftar saat ajakan geser ke atas (keduanya native).
-              transform: [{ translateY: ajak.interpolate({ inputRange: [0, 1], outputRange: [0, -34] }) }],
-            }}
-          >
-          <Animated.View
-            style={{
-              transform: [
-                {
-                  translateY: gulir.interpolate({
-                    inputRange: [0, Math.max(1, ruangAtas - 8)],
-                    outputRange: [ruangAtas + 1, 9],
-                    extrapolate: "clamp",
-                  }),
-                },
-              ],
-            }}
-          >
-            <Pressable
-              ref={sasaranX}
-              onPress={tutup}
-              hitSlop={10}
-              accessibilityRole="button"
-              accessibilityLabel={tr("Ciutkan")}
-            >
-              <Animated.View
-                style={[
-                  gaya.tombolX,
-                  {
-                    width: gulir.interpolate({
-                      inputRange: [mulaiLebar, akhirLebar],
-                      outputRange: [30, 96],
-                      extrapolate: "clamp",
-                    }),
-                  },
-                ]}
-              >
-                <Animated.View
-                  style={[
-                    gaya.lapisTeksX,
-                    {
-                      alignItems: "center",
-                      opacity: gulir.interpolate({
-                        inputRange: [mulaiLebar, (mulaiLebar + akhirLebar) / 2],
-                        outputRange: [1, 0],
-                        extrapolate: "clamp",
-                      }),
-                    },
-                  ]}
-                >
-                  <Svg width={13} height={13} viewBox="0 0 24 24">
-                    <Path d="M5 5l14 14M19 5L5 19" stroke={w.abu} strokeWidth={3} fill="none" strokeLinecap="round" />
-                  </Svg>
-                </Animated.View>
-                <Animated.Text
-                  numberOfLines={1}
-                  style={[
-                    gaya.tombolXTeks,
-                    gaya.lapisTeksX,
-                    {
-                      fontSize: t.fs(13.5),
-                      opacity: gulir.interpolate({
-                        inputRange: [(mulaiLebar + akhirLebar) / 2, akhirLebar],
-                        outputRange: [0, 1],
-                        extrapolate: "clamp",
-                      }),
-                    },
-                  ]}
-                >
-                  {tr("Ciutkan")}
-                </Animated.Text>
-              </Animated.View>
-            </Pressable>
-          </Animated.View>
-          </Animated.View>
           </Animated.View>
         </Animated.View>
         {/* Lembar penjelasan dari daftar: di atas daftar, daftar tetap di posisinya. */}
@@ -893,7 +782,6 @@ const buatGaya = (t: Tema) => {
       shadowRadius: 6,
       shadowOffset: { width: 0, height: 3 },
     },
-    barisX: { height: 32, justifyContent: "center", alignItems: "flex-start" },
     petunjukTutup: {
       flexDirection: "row",
       alignItems: "center",
@@ -906,21 +794,6 @@ const buatGaya = (t: Tema) => {
     },
     petunjukGaris: { width: 16, height: 4, borderRadius: 2, backgroundColor: "#000000" },
     petunjukTeks: { color: "#000000", fontSize: t.fs(12.5), fontWeight: "600", flexShrink: 1 },
-    tombolX: {
-      width: 30,
-      overflow: "hidden",
-      height: 30,
-      borderRadius: 15,
-      backgroundColor: w.garis2,
-      alignItems: "center",
-      justifyContent: "center",
-      shadowColor: "#000",
-      shadowOpacity: 0.35,
-      shadowRadius: 6,
-      shadowOffset: { width: 0, height: 3 },
-    },
-    lapisTeksX: { position: "absolute", left: 0, right: 0, textAlign: "center" },
-    tombolXTeks: { color: w.abu, fontSize: 15, fontWeight: "700", lineHeight: 18 },
     peganganKartu: {
       position: "absolute",
       top: 7,
