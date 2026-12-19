@@ -17,7 +17,7 @@ import { tr } from '@/bahasa';
 import { LapisBola } from '@/komponen/BolaPeraga';
 
 export default function TataLetakTab() {
-  const { panel, setPanel, menu, tambah, setTambah } = useKalender();
+  const { panel, setPanel, menu, tambah, setTambah, tutupPopout } = useKalender();
   const { w } = useTema();
   const { top: atas, bottom: bawah } = useSafeAreaInsets();
   const { mendatar, kiri, tepiKanan } = useTataLetak();
@@ -87,7 +87,18 @@ export default function TataLetakTab() {
           </TabList>
           {/* Dock selalu di dalam pembungkus yang sama (hanya gayanya berganti), supaya tidak dibuat ulang saat diputar. */}
           <GerakPutar mendatar={mendatar} style={mendatar ? [gaya.dockMendatar, { left: kiri, right: tepiKanan - 10 }] : undefined}>
-            <Dock />
+            <View>
+              <Dock />
+              {/* Pop-out tanggal terbuka: dock & area garis home ikut redup seperti layar di atasnya; ketuk = tutup. */}
+              {tutupPopout && (
+                <Pressable
+                  style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.62)' }]}
+                  onPress={tutupPopout}
+                  accessibilityLabel={tr('Tutup')}
+                  accessibilityRole="button"
+                />
+              )}
+            </View>
           </GerakPutar>
         </Tabs>
       </View>

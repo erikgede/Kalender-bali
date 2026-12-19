@@ -52,6 +52,9 @@ interface NilaiKalender {
   /** Lembar penjelasan singkat rahinan yang sedang terbuka. */
   lembar: InfoLembar | null;
   setLembar: (l: InfoLembar | null) => void;
+  /** Penutup pop-out tanggal yang sedang terbuka (beranda/bulan), supaya dock ikut redup & ketukannya menutup pop-out. */
+  tutupPopout: (() => void) | null;
+  setTutupPopout: (f: (() => void) | null) => void;
 }
 
 const Ctx = createContext<NilaiKalender | null>(null);
@@ -65,6 +68,8 @@ export function PenyediaKalender({ children }: { children: ReactNode }) {
   const [menu, setMenu] = useState(false);
   const [tambah, setTambah] = useState(false);
   const [lembar, setLembar] = useState<InfoLembar | null>(null);
+  const [tutupPopout, setTutupPopoutState] = useState<(() => void) | null>(null);
+  const setTutupPopout = useCallback((f: (() => void) | null) => setTutupPopoutState(() => f), []);
   // Layar fitur dibuka DI ATAS lapisan asalnya (menu ☰, panel +, Cari, Pengaturan) tanpa menutupnya dulu.
   // Dulu lapisan ditutup sebelum pindah layar, sehingga ring/bulan sempat terlihat sepersekian detik.
   // Karena lapisan tetap terbuka di bawah, semua jalan kembali (tombol Kembali, geser dari tepi kiri,
@@ -140,8 +145,10 @@ export function PenyediaKalender({ children }: { children: ReactNode }) {
       keBeranda,
       lembar,
       setLembar,
+      tutupPopout,
+      setTutupPopout,
     }),
-    [geser, hari, ring, setRing, panel, menu, tambah, bukaFitur, kembali, keBeranda, lembar],
+    [geser, hari, ring, setRing, panel, menu, tambah, bukaFitur, kembali, keBeranda, lembar, tutupPopout, setTutupPopout],
   );
   return <Ctx.Provider value={nilai}>{children}</Ctx.Provider>;
 }

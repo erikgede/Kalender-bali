@@ -52,7 +52,7 @@ function Pudar({ gerak, children }: { gerak: boolean; children: ReactNode }) {
 }
 
 export default function Beranda() {
-  const { tanggal, geser, setGeser, ring, setRing } = useKalender();
+  const { tanggal, geser, setGeser, ring, setRing, setTutupPopout } = useKalender();
   const t = useTema();
   const w = t.w;
   const gaya = useGaya(buatGaya);
@@ -80,6 +80,12 @@ export default function Beranda() {
   const sepuluh = false;
   void ring;
   const [popout, setPopout] = useState(false);
+  // Dock (di luar layar ini) ikut redup selama pop-out terbuka; ketuk dock = tutup pop-out.
+  useEffect(() => {
+    if (!popout) return;
+    setTutupPopout(() => setPopout(false));
+    return () => setTutupPopout(null);
+  }, [popout, setTutupPopout]);
   aksiBola.bukaPopout = () => setPopout(true);
   aksiBola.tutupPopout = () => setPopout(false);
   // Kembali ke hari ini dengan halus (pemilik 18 Des): ring meredup 0,14 dtk, tanggal berganti, lalu terang lagi 0,26 dtk.
