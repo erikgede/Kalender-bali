@@ -270,6 +270,16 @@ export default function HalamanBulan() {
   const akhirBulan = hitungHari({ ...bulan, hari: jumlahHariBulan(bulan.tahun, bulan.bulan) }).sasih;
   const bulanIni = bulan.tahun === hariIni.tahun && bulan.bulan === hariIni.bulan;
 
+  // Simbol ↩ di bawah tombol + (pemilik 19 Des): menyala bila melihat bulan lain ATAU tanggal lain dipilih.
+  const tombolHariIni = {
+    lain: !bulanIni || !samaTanggal(pilih, hariIni),
+    kembali: () => {
+      setPilih(hariIni);
+      lompat({ tahun: hariIni.tahun, bulan: hariIni.bulan }, true);
+    },
+    angkat: !popout,
+  };
+
   const kepala = (
     <View style={[gaya.kepala, mendatar && { paddingHorizontal: 8 }]}>
       <View style={{ flex: 1 }}>
@@ -287,20 +297,6 @@ export default function HalamanBulan() {
           {akhirBulan.sasih !== awalBulan.sasih ? ` – ${akhirBulan.sasih}` : ''}
         </Text>
       </View>
-      {/* Muncul bila melihat bulan lain ATAU tanggal lain dipilih (pemilik 18 Des). */}
-      {(!bulanIni || !samaTanggal(pilih, hariIni)) && (
-        <Pressable
-          onPress={() => {
-            setPilih(hariIni);
-            lompat({ tahun: hariIni.tahun, bulan: hariIni.bulan }, true);
-          }}
-          style={gaya.chipHariIni}
-          accessibilityRole="button"
-          accessibilityLabel={tr('Kembali ke hari ini')}
-        >
-          <Text style={gaya.chipHariIniTeks}>{tr('Hari ini')}</Text>
-        </Pressable>
-      )}
     </View>
   );
 
@@ -416,7 +412,7 @@ export default function HalamanBulan() {
             {grid}
           </View>
           <View style={[{ flex: 1 }, kolomKanan]}>
-            <BilahAtas />
+            <BilahAtas hariIni={tombolHariIni} />
             {kepala}
             <View style={{ flex: 1 }} />
             {hitungMundur}
@@ -425,7 +421,7 @@ export default function HalamanBulan() {
         </>
       ) : (
         <>
-          <BilahAtas />
+          <BilahAtas hariIni={tombolHariIni} />
           {kepala}
           {grid}
           <View style={{ flex: 1, justifyContent: 'flex-end', paddingBottom: 6 }}>
@@ -567,8 +563,6 @@ const buatGaya = (t: Tema) => {
     judulBaris: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     tahunTombol: { flexDirection: 'row', alignItems: 'center', gap: 3 },
     sub: { color: w.abu, fontSize: t.fs(13), marginTop: 2 },
-    chipHariIni: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 99, backgroundColor: w.kuning },
-    chipHariIniTeks: { color: w.gelapTeks, fontSize: t.fs(13), fontWeight: '700' },
     kepalaHari: {
       flexDirection: 'row',
       alignItems: 'center',

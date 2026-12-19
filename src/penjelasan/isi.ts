@@ -124,7 +124,7 @@ export const PENJELASAN: Record<string, Penjelasan> = {
     nama: 'Tumpek Wariga',
     jenis: 'Rahinan',
     makna:
-      'Disebut juga Tumpek Bubuh atau Tumpek Pengatag. Hari untuk mensyukuri tumbuh-tumbuhan, 25 hari sebelum Galungan.',
+      'Di beberapa daerah disebut Tumpek Uduh, Tumpek Bubuh, Tumpek Pengarah, atau Tumpek Pengatag. Hari untuk mensyukuri tumbuh-tumbuhan, 25 hari sebelum Galungan.',
     umum: 'Pohon dan tanaman diberi banten, termasuk bubur (bubuh), dengan harapan berbuah lebat menjelang Galungan.',
   },
   'tumpek-wayang': {

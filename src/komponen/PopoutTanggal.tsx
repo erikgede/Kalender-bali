@@ -4,7 +4,6 @@ import Svg, { Path } from 'react-native-svg';
 import { URIP_PANCAWARA, URIP_SAPTAWARA, hariDalamMinggu, teksPenanggal, type HariBali } from '@/mesin';
 import { useEja } from '@/state/pengaturan';
 import { useTema } from '@/tema';
-import { useSasaranBola } from './BolaPeraga';
 import { bahasaAktif, namaBulan, namaHari, tr } from '@/bahasa';
 
 /** Angka serif (pemilik suka: kesan nostalgia, padu modern-klasik). */
@@ -17,7 +16,6 @@ const SERIF = Platform.select({ ios: 'Georgia', android: 'serif', default: 'Geor
  * Gelap = kartu putih, terang = kartu hitam. Geser kiri/kanan = hari sesudah/sebelum (seragam dengan beranda).
  */
 export function PopoutTanggal({ hari, tutup, gantiHari }: { hari: HariBali; tutup: () => void; gantiHari: (d: number) => void }) {
-  const sasaranX = useSasaranBola('xPopout');
   const { w, terang, gerak } = useTema();
   const eja = useEja();
   const bg = terang ? '#000000' : '#F5F1E8';
@@ -92,7 +90,6 @@ export function PopoutTanggal({ hari, tutup, gantiHari }: { hari: HariBali; tutu
         </Text>
         <Text style={{ color: fg, fontSize: 17, fontWeight: '700', marginTop: 2 }}>{judulTgl}</Text>
         <Pressable
-          ref={sasaranX}
           onPress={tutup}
           accessibilityRole="button"
           accessibilityLabel={tr('Tutup')}

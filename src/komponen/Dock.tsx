@@ -7,7 +7,6 @@ import { useMendatar } from '@/tata-letak';
 import { useGaya, useTema, type Tema } from '@/tema';
 import { IkonBulan, IkonCari, IkonHariIni, IkonPengaturan } from './Ikon';
 import { tr } from '@/bahasa';
-import { aksiBola, catatCobaBola, useSasaranBola } from './BolaPeraga';
 
 type Kunci = 'kal' | 'cari' | 'atur';
 const TAB: { k: Kunci; label: string }[] = [
@@ -19,7 +18,7 @@ const TAB: { k: Kunci; label: string }[] = [
 /**
  * Dock 3 tab tetap: Cari (kiri), Kalender (tengah), Pengaturan (kanan). Tab aktif menyala kuning tanpa garis bawah.
  * Kalender: dari layar/panel lain = pulang ke mode kalender terakhir (ring atau bulan);
- * sudah di kalender = ganti ring <-> bulan; tanggal pilihan tetap (ke hari ini lewat tombol di samping penanggal).
+ * sudah di kalender = ganti ring <-> bulan; tanggal pilihan tetap (ke hari ini lewat simbol ↩ di bawah tombol +).
  * Ikonnya ikut mode: titik = 3 ring, tiga lingkaran = 10 ring, kotak kalender = bulan. 3 <-> 10 ring lewat ketuk ring.
  * Cari & Pengaturan membuka panel mengambang di atas dock (ketuk lagi untuk menutup).
  */
@@ -38,9 +37,6 @@ export function Dock() {
   else if (path === '/bulan') modeKal.current = 'bulan';
   const ikonBulan = modeKal.current === 'bulan';
 
-  // Petunjuk tab Kalender kini diperagakan bola (BolaPeraga, pemilik 19 Des); sasarannya ikon tab ini.
-  const sasaranKal = useSasaranBola('tabKal');
-
   const aktifKunci: Kunci = panel === 'cari' ? 'cari' : panel === 'atur' ? 'atur' : 'kal';
 
   const tekan = (k: Kunci) => {
@@ -55,13 +51,12 @@ export function Dock() {
     const diKalender = path === '/' || path === '/bulan';
     if (!diKalender) {
       // Dari layar lain: pulang ke mode terakhir.
-      // Tanggal pilihan dipertahankan; kembali ke hari ini lewat tombol di samping penanggal.
+      // Tanggal pilihan dipertahankan; kembali ke hari ini lewat simbol ↩ di bawah tombol +.
       router.navigate(modeKal.current === 'bulan' ? '/bulan' : '/');
       return;
     }
     if (adaPanel) return; // panel Cari/Pengaturan cukup ditutup
     if (path === '/') {
-      catatCobaBola('bulan');
       // Ring ke mode bulan membuka bulan dari tanggal yang sedang dilihat (bukan reset ke hari ini).
       router.navigate('/bulan');
       return;
@@ -71,7 +66,6 @@ export function Dock() {
   };
 
 
-  aksiBola.tekanKalender = () => tekan('kal');
 
   return (
     <View style={[gaya.luar, { paddingBottom: Math.max(bawah, mendatar ? 4 : 10) }]}>
@@ -96,7 +90,7 @@ export function Dock() {
               hitSlop={4}
             >
               {tab.k === 'kal' && (
-                <View ref={sasaranKal} collapsable={false}>
+                <View>
                   {ikonBulan ? <IkonBulan warna={c} /> : <IkonHariIni warna={c} sepuluh={false} />}
                 </View>
               )}

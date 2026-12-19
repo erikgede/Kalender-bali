@@ -14,7 +14,6 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BilahAtas, TINGGI_ATAS } from '@/komponen/BilahAtas';
 import { IkonPanah } from '@/komponen/Ikon';
-import { aksiBola, catatCobaBola, useSasaranBola } from '@/komponen/BolaPeraga';
 import { Jam } from '@/komponen/Jam';
 import { KartuRahinan } from '@/komponen/KartuRahinan';
 import { BarisTitik } from '@/komponen/BarisTitik';
@@ -42,15 +41,6 @@ const F = 1.36;
 /** Pusat panah dari pusat ring (satuan bidang). 16 Des: 70,7 -> 86 (iPhone: mepet angka), lalu 80 dan panah
  *  lebih besar (tinggi 30 x F) atas permintaan pemilik setelah teks tengah memakai ukuran "Sedang" (F 1,36). */
 const JARAK_PANAH = 80;
-/** Muncul pudar 0,2 dtk ease-out (tombol "Kembali ke hari ini"). */
-function Pudar({ gerak, children }: { gerak: boolean; children: ReactNode }) {
-  const v = useRef(new Animated.Value(gerak ? 0 : 1)).current;
-  useEffect(() => {
-    if (gerak) Animated.timing(v, { toValue: 1, duration: 200, easing: Easing.out(Easing.quad), useNativeDriver: true }).start();
-  }, [gerak, v]);
-  return <Animated.View style={{ opacity: v, flexShrink: 0 }}>{children}</Animated.View>;
-}
-
 export default function Beranda() {
   const { tanggal, geser, setGeser, ring, setRing, setTutupPopout } = useKalender();
   const t = useTema();
@@ -61,10 +51,6 @@ export default function Beranda() {
   const [tinggi, setTinggi] = useState(0);
   const gerak = t.gerak;
   const { indikatorRahinan, indikatorLibur } = usePengaturan();
-
-  // Petunjuk gerakan kini diperagakan bola tanpa teks (komponen/BolaPeraga, pemilik 19 Des);
-  // gelembung "Geser untuk ganti hari" dihapus atas permintaan pemilik.
-  const sasaranRing = useSasaranBola('ring');
 
   // Kembali ke beranda dari layar lain: 3 ring diputar masuk lagi, seperti demo yang memuat ulang beranda.
   const [masukN, setMasukN] = useState(0);
@@ -86,8 +72,6 @@ export default function Beranda() {
     setTutupPopout(() => setPopout(false));
     return () => setTutupPopout(null);
   }, [popout, setTutupPopout]);
-  aksiBola.bukaPopout = () => setPopout(true);
-  aksiBola.tutupPopout = () => setPopout(false);
   // Kembali ke hari ini dengan halus (pemilik 18 Des): ring meredup 0,14 dtk, tanggal berganti, lalu terang lagi 0,26 dtk.
   // Kembali ke hari ini (pemilik 18 Des): tanpa kedip; tanggal dihitung mundur/maju sampai hari ini,
   // cepat di awal lalu melambat. Durasi TETAP 0,6 dtk berapa pun jaraknya (pemilik 18 Des), maks 12 langkah
@@ -166,12 +150,11 @@ export default function Beranda() {
         alignItems: 'center',
       }}
     >
-      <View ref={sasaranRing} collapsable={false} style={{ width: lebar, height: BIDANG.tinggi * s }}>
+      <View style={{ width: lebar, height: BIDANG.tinggi * s }}>
         <Pressable
           style={StyleSheet.absoluteFill}
           onPress={() => {
             if (Date.now() - terakhirGeser.current <= 350) return;
-            catatCobaBola('ring');
             setPopout(true);
           }}
           accessibilityRole="button"
@@ -263,8 +246,7 @@ export default function Beranda() {
 
       {/* Di 10 ring, label wewaran memenuhi bagian bawah, jadi wuku ditulis lurus tepat di bawah bidang ring.
           Penanggal/pangelong ditulis lurus di tempat yang sama (3 ring: wuku sudah melengkung di bawah ring). */}
-      {/* Baris penanggal: saat melihat hari lain, label bergeser ke kiri dan tombol "Kembali ke hari ini" di kanannya
-          (usul pemilik 12 Des), jadi kartu rahinan tidak ikut bergeser. */}
+      {/* Kembali ke hari ini kini lewat simbol ↩ di bawah tombol + (pemilik 19 Des), bukan pil di samping penanggal. */}
       <View style={[gaya.barisPenanggal, { top: (sepuluh ? BIDANG.tinggi : BIDANG.tinggi - 10) * s + 4, maxWidth: lebarPanggung - 16 }]}>
         {/* Mode bubble: sasih, penanggal, wuku & Saka sudah ada di bulatan, jadi baris ini kosong (tombol kembali tetap). */}
         {!sepuluh && (
@@ -284,15 +266,6 @@ export default function Beranda() {
             {`${teksPenanggal(h.sasih)} · Saka ${h.sasih.tahunSaka}`}
           </Text>
         </View>
-        )}
-        {geser !== 0 && (
-          <Pudar gerak={gerak}>
-            <Pressable onPress={keHariIniHalus} style={gaya.keHariIni} accessibilityRole="button" accessibilityLabel={tr('Kembali ke hari ini')}>
-              <Text style={gaya.teksHariIni} numberOfLines={1} maxFontSizeMultiplier={1.3}>
-                {tr('Hari ini')}
-              </Text>
-            </Pressable>
-          </Pudar>
         )}
       </View>
 
@@ -340,8 +313,9 @@ export default function Beranda() {
           mendatar && { marginLeft: kiri, paddingBottom: TINGGI_DOCK_MENDATAR + bawahAman, paddingRight: tepiKanan - 8 },
         ]}
       >
-        <GerakPutar mendatar={mendatar}>
-          <BilahAtas />
+        {/* Dinaikkan (zIndex) supaya simbol ↩ di bawah tombol + tidak tertutup bidang ring yang bisa diketuk. */}
+        <GerakPutar mendatar={mendatar} style={!popout && { zIndex: 5 }}>
+          <BilahAtas hariIni={{ lain: geser !== 0, kembali: keHariIniHalus, angkat: !popout }} />
         </GerakPutar>
         <View
           style={
@@ -439,13 +413,5 @@ const buatGaya = (t: Tema) => {
     bawah: { flex: 1, justifyContent: 'center', gap: 10 },
     isi: { flex: 1 },
     kolomRing: { position: 'absolute', top: 0, bottom: 0, justifyContent: 'center', alignItems: 'center' },
-    keHariIni: {
-      flexShrink: 0,
-      paddingHorizontal: 12,
-      paddingVertical: 5,
-      borderRadius: 99,
-      backgroundColor: w.kuning,
-    },
-    teksHariIni: { color: w.gelapTeks, fontSize: t.fs(13), fontWeight: '600' },
   });
 };

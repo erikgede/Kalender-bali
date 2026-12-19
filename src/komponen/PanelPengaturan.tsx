@@ -1,7 +1,5 @@
 import { useKalender } from '@/state/kalender';
-import { useEffect, useRef, useState } from 'react';
-import { Animated, Platform, Pressable, ScrollView, Text, View } from 'react-native';
-import { useGetar } from '@/getar';
+import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { usePengaturan } from '@/state/pengaturan';
 import { useTema } from '@/tema';
 import { tr } from '@/bahasa';
@@ -13,61 +11,6 @@ import { SakelarKategori } from '@/pengingat/Kategori';
 function ringkasSandya(s: PengaturanSandya) {
   const on = SEMUA_SESI.filter((k) => s[k].nyala).map((k) => s[k].jam);
   return on.length ? on.join(' · ') : 'Mati';
-}
-
-/**
- * Tombol "Ulang" petunjuk gerakan. Dulu tanpa tanggapan apa pun saat diketuk (temuan uji 16 Des):
- * kini berubah jadi centang kuning "✓ Siap" yang memantul sebentar, lalu kembali jadi "Ulang".
- */
-function TombolUlang({ ulang }: { ulang: () => void }) {
-  const t = useTema();
-  const getar = useGetar();
-  const [siap, setSiap] = useState(false);
-  const pantul = useRef(new Animated.Value(1)).current;
-  useEffect(() => {
-    if (!siap) return;
-    const w = setTimeout(() => setSiap(false), 2200);
-    return () => clearTimeout(w);
-  }, [siap]);
-  const tekan = () => {
-    ulang();
-    setSiap(true);
-    getar('ketuk');
-    if (!t.gerak) return;
-    pantul.setValue(0.6);
-    Animated.spring(pantul, { toValue: 1, friction: 4, tension: 160, useNativeDriver: true }).start();
-  };
-  return (
-    <Pressable
-      onPress={tekan}
-      hitSlop={8}
-      accessibilityRole="button"
-      accessibilityLabel={tr(siap ? 'Petunjuk akan tampil lagi' : 'Ulang')}
-      accessibilityLiveRegion="polite"
-    >
-      {siap ? (
-        <Animated.View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 5,
-            paddingHorizontal: 10,
-            paddingVertical: 4,
-            borderRadius: 14,
-            backgroundColor: t.w.amber,
-            transform: [{ scale: pantul }],
-          }}
-        >
-          <View>
-            <Text style={{ color: t.w.gelapTeks, fontSize: t.fs(14), fontWeight: '800' }}>✓</Text>
-          </View>
-          <Text style={{ color: t.w.gelapTeks, fontSize: t.fs(14), fontWeight: '700' }}>{tr('Siap')}</Text>
-        </Animated.View>
-      ) : (
-        <Text style={{ color: t.w.amber, fontSize: t.fs(15), fontWeight: '600', paddingVertical: 4 }}>{tr('Ulang')}</Text>
-      )}
-    </Pressable>
-  );
 }
 
 /** Panel Pengaturan mengambang di atas dock. */
@@ -174,14 +117,8 @@ export function PanelPengaturan({ tutup }: { tutup: () => void }) {
           <Baris
             judul="Getar halus"
             sub="Roller wewaran dan kartu rahinan"
-            kanan={<Saklar label="Getar halus" nyala={p.getarHalus} ubah={(getarHalus) => p.ubah({ getarHalus })} />}
-          />
-          <Baris
-            judul="Tampilkan ulang petunjuk gerakan"
             akhir
-            kanan={
-              <TombolUlang ulang={() => p.ubah({ petunjukUlang: Date.now() })} />
-            }
+            kanan={<Saklar label="Getar halus" nyala={p.getarHalus} ubah={(getarHalus) => p.ubah({ getarHalus })} />}
           />
         </Kelompok>
 

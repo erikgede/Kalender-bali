@@ -19,7 +19,6 @@ export const EN: Record<string, string> = {
   Hapus: 'Delete',
   Ulang: 'Reset',
   Siap: 'Done',
-  'Petunjuk akan tampil lagi': 'Hints will show again',
   Versi: 'Version',
   versi: 'version',
   Besok: 'Tomorrow',
@@ -54,7 +53,6 @@ export const EN: Record<string, string> = {
   'Geser untuk ganti hari': 'Swipe to change the day',
   'Kembali ke hari ini': 'Back to today',
   'Ketuk untuk detail wewaran': 'Tap for wewaran details',
-  'Lewati petunjuk': 'Skip guide',
   'Ketuk untuk detail wewaran, geser untuk ganti hari': 'Tap for wewaran details, swipe to change the day',
   'Rahinan hari ini': 'Holy days today',
   'Rahinan {tgl}': 'Holy days on {tgl}',
@@ -85,7 +83,10 @@ export const EN: Record<string, string> = {
   'Ongkara = rahinan, pajegan = hari raya, bulatan putih = Purnama, bulatan merah = Tilem, kalender merah = libur nasional, bintang = hari raya agama lain': 'Ongkara = holy day, pajegan = major holy day, white circle = Purnama, red circle = Tilem, red calendar = public holiday, star = other religious holiday',
   'Di kiri dan kanan tanggal': 'Beside the date',
   'Tombol kuning di bawah ring atau tab Kalender': 'Yellow button below the rings or the Calendar tab',
-  'Tombol kuning di bawah ring atau di judul mode bulan: kembali ke hari ini': 'Yellow button below the rings or in the month title: back to today',
+  'Simbol ↩ di bawah tombol +': '↩ symbol below the + button',
+  'Menyala kuning saat melihat hari atau bulan lain; ketuk untuk kembali ke hari ini': 'Lights up yellow when viewing another day or month; tap to go back to today',
+  'Geser garis ke bawah': 'Swipe the bar down',
+  'Tutup daftar atau penjelasan; bisa juga ketuk area redup, atau ✕ di penjelasan': 'Closes the list or the explanation; you can also tap the dimmed area, or ✕ on the explanation',
   'Muncul di samping judul saat melihat bulan lain atau tanggal lain': 'Appears next to the title when viewing another month or date',
   'Ganti 3 ring dan mode bubble': 'Switch between 3 rings and bubble view',
   'Gulir naik atau turun': 'Scroll up or down',
@@ -151,7 +152,6 @@ export const EN: Record<string, string> = {
   'Ukuran huruf': 'Text size',
   'Animasi ring dan jam': 'Ring and clock animation',
   'Dimatikan oleh pengaturan "Kurangi gerakan" di HP': 'Turned off by the phone\'s "Reduce motion" setting',
-  'Tampilkan ulang petunjuk gerakan': 'Show gesture tips again',
   Ejaan: 'Spelling',
   Pengingat: 'Reminders',
   'Notifikasi rahinan': 'Holy day notifications',
@@ -496,8 +496,8 @@ export const EN: Record<string, string> = {
   'Disebut juga Tumpek Kandang. Hari untuk mensyukuri hewan, terutama ternak.':
     'Also called Tumpek Kandang. A day of thanks for animals, especially livestock.',
   'Hewan peliharaan dan ternak diberi banten sesuai jenisnya.': 'Pets and livestock receive offerings suited to each kind.',
-  'Disebut juga Tumpek Bubuh atau Tumpek Pengatag. Hari untuk mensyukuri tumbuh-tumbuhan, 25 hari sebelum Galungan.':
-    'Also called Tumpek Bubuh or Tumpek Pengatag. A day of thanks for plants, 25 days before Galungan.',
+  'Di beberapa daerah disebut Tumpek Uduh, Tumpek Bubuh, Tumpek Pengarah, atau Tumpek Pengatag. Hari untuk mensyukuri tumbuh-tumbuhan, 25 hari sebelum Galungan.':
+    'Depending on the region, also called Tumpek Uduh, Tumpek Bubuh, Tumpek Pengarah or Tumpek Pengatag. A day of thanks for plants, 25 days before Galungan.',
   'Pohon dan tanaman diberi banten, termasuk bubur (bubuh), dengan harapan berbuah lebat menjelang Galungan.':
     'Trees and plants receive offerings, including rice porridge (bubuh), in the hope of a rich harvest before Galungan.',
   'Tumpek untuk wayang dan seni pertunjukan. Anak yang lahir pada wuku Wayang umumnya diupacarai sapuh leger.':

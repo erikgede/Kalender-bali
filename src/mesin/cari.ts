@@ -30,14 +30,21 @@ export function hariRahinan(awal: Tanggal, jumlahHari: number): HariBali[] {
  * Bila ada rahinan yang namanya persis `kata` (mis. "Galungan"), hanya itu yang diambil, supaya
  * rangkaiannya (Penampahan Galungan, Umanis Galungan) tidak menutupi hari rayanya.
  */
+/** Sebutan daerah untuk rahinan yang sama (masukan reviewer 18 Des): dicari sebagai nama di mesin. */
+const SEBUTAN: [RegExp, string][] = [
+  [/\b(uduh|bubuh|pengarah|pengatag)\b/g, 'wariga'],
+  [/\bkandang\b/g, 'uye'],
+];
+
 export function cariRahinan(
   kata: string,
   dari: Tanggal,
   jumlah = 6,
   batasHari = 1100,
 ): { hari: HariBali; nama: string }[] {
-  const q = kata.trim().toLowerCase();
+  let q = kata.trim().toLowerCase();
   if (!q) return [];
+  for (const [pola, nama] of SEBUTAN) q = q.replace(pola, nama);
   const cari = (cocok: (nama: string) => boolean) => {
     const n0 = nomorHari(dari);
     const hasil: { hari: HariBali; nama: string }[] = [];
