@@ -34,6 +34,7 @@ export interface Palet {
  * Gelap = latar hitam, ring kuning/putih/merah. Terang = latar ivory, ring kuning/hitam/merah.
  * Emas hanya untuk logo (semua mode). `amber` = aksen interaktif (tab aktif, tombol teks, chip): kuning di gelap,
  * juga kuning di terang (18 Des, pemilik: emas/kuning tua hanya logo). Putih = ivory; putih murni hanya Purnama.
+ * Purnama: putih di latar gelap, kuning di latar terang (19 Des).
  */
 export const GELAP: Palet = {
   bg: '#000000',
@@ -75,7 +76,8 @@ export const TERANG: Palet = {
   teksRingTengah: '#F5F1E8',
   minggu: '#A92732',
   amber: '#D1AF38',
-  purnama: '#FFFFFF',
+  // 19 Des (saran penguji, pemilik): Purnama putih tak terlihat di latar ivory -> kuning di tema terang.
+  purnama: '#D1AF38',
   label10: '#000000',
   dock: '#EFE9DC',
   logoTerbalik: true,
