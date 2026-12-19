@@ -3,7 +3,7 @@ import { useTema } from '@/tema';
 
 /**
  * 8 simbol kartu rahinan & notifikasi (keputusan pemilik 18 Des):
- * purnama = lingkaran putih, tilem = lingkaran merah, rahinan = Ongkara Bali, hari raya utama = pajegan,
+ * purnama = lingkaran putih (kuning di tema terang, 19 Des), tilem = lingkaran merah, rahinan = Ongkara Bali, hari raya utama = pajegan,
  * otonan = kue ulang tahun, piodalan = pura, libur nasional = kalender (seperti menu ☰), hari besar agama lain = bintang segi empat.
  */
 export type JenisSimbol = 'purnama' | 'tilem' | 'rahinan' | 'hari-raya' | 'otonan' | 'piodalan' | 'libur' | 'agama';
@@ -23,7 +23,7 @@ export function Simbol({ jenis, ukuran = 18 }: { jenis: JenisSimbol; ukuran?: nu
     case 'purnama':
       return (
         <Svg width={ukuran} height={ukuran} viewBox="0 0 24 24">
-          <Circle cx={12} cy={12} r={9} fill="#FFFFFF" />
+          <Circle cx={12} cy={12} r={9} fill={w.purnama} />
         </Svg>
       );
     case 'tilem':

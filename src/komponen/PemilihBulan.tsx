@@ -63,7 +63,7 @@ function useMuncul(dari: number) {
   };
 }
 
-/** Grid 12 bulan mini setahun (Purnama putih, Tilem merah); ketuk bulan untuk membukanya. */
+/** Grid 12 bulan mini setahun (Purnama putih/kuning di tema terang, Tilem merah); ketuk bulan untuk membukanya. */
 export function PemilihBulan({
   tahunAwal,
   bulanAktif,

@@ -24,6 +24,8 @@ export function PopoutTanggal({ hari, tutup, gantiHari }: { hari: HariBali; tutu
   const fg = terang ? '#F5F1E8' : '#000000';
   const abu = terang ? '#9A968C' : '#6E685C';
   const merah = terang ? '#D94A5C' : '#A92732';
+  // Purnama ikut latar kartu: kartu hitam (tema terang) = putih, kartu ivory (tema gelap) = kuning (19 Des).
+  const purnama = terang ? '#FFFFFF' : '#D1AF38';
   const garis = terang ? '#2A2A2A' : '#E4DED1';
   const p = hari.pawukon;
   const ww = hari.wewaran.map(eja);
@@ -130,7 +132,7 @@ export function PopoutTanggal({ hari, tutup, gantiHari }: { hari: HariBali; tutu
                 style={[
                   gaya.bulat,
                   s.purnama
-                    ? { backgroundColor: '#FFFFFF', borderColor: '#FFFFFF' }
+                    ? { backgroundColor: purnama, borderColor: purnama }
                     : { backgroundColor: merah, borderColor: merah },
                 ]}
               />
