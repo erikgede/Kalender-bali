@@ -62,7 +62,7 @@ const awalBulanTerdekat = (r: number) => {
 };
 
 export default function HalamanBulan() {
-  const { hariIni, tanggal, setGeser } = useKalender();
+  const { hariIni, tanggal, setGeser, setTutupPopout } = useKalender();
   const { top: atas, bottom: bawahAman } = useSafeAreaInsets();
   const t = useTema();
   const w = t.w;
@@ -76,6 +76,12 @@ export default function HalamanBulan() {
   bulanRef.current = bulan;
   const [pilih, setPilih] = useState<Tanggal>(tanggal);
   const [popout, setPopout] = useState(false);
+  // Dock (di luar layar ini) ikut redup selama pop-out terbuka; ketuk dock = tutup pop-out.
+  useEffect(() => {
+    if (!popout) return;
+    setTutupPopout(() => setPopout(false));
+    return () => setTutupPopout(null);
+  }, [popout, setTutupPopout]);
   const [pemilih, setPemilih] = useState<'bulan' | 'tahun' | null>(null);
   const [gulir, setGulir] = useState(false);
   const [tinggi, setTinggi] = useState(0);
