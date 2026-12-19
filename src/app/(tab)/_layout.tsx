@@ -89,13 +89,20 @@ export default function TataLetakTab() {
             <View>
               <Dock />
               {/* Pop-out tanggal terbuka: dock & area garis home ikut redup seperti layar di atasnya; ketuk = tutup. */}
-              {tutupPopout && (
+              {tutupPopout ? (
                 <Pressable
                   style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.62)' }]}
                   onPress={tutupPopout}
                   accessibilityLabel={tr('Tutup')}
                   accessibilityRole="button"
                 />
+              ) : (
+                // Panel Cari / Pengaturan / + terbuka (HP tegak): dock & area garis home ikut redup sama dengan layar
+                // di atasnya, tapi tab dock tetap bisa diketuk (pindah Cari <-> Pengaturan, Kalender = pulang).
+                !mendatar &&
+                (panel || tambah) && (
+                  <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.6)' }]} />
+                )
               )}
             </View>
           </GerakPutar>
