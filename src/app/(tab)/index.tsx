@@ -125,18 +125,21 @@ export default function Beranda() {
   const gantiHari = useCallback((d: number) => setGeser((g) => g + d), [setGeser]);
 
   // Geser: jari ke KIRI = hari berikutnya, jari ke KANAN = hari sebelumnya. Tidak pernah pindah ke mode bulan.
-  const pan = useMemo(
-    () =>
-      PanResponder.create({
-        onMoveShouldSetPanResponderCapture: (_, g) => Math.abs(g.dx) > 12 && Math.abs(g.dx) > Math.abs(g.dy) * 1.2,
-        onPanResponderRelease: (_, g) => {
-          terakhirGeser.current = Date.now();
-          if (Math.abs(g.dx) > 40 && Math.abs(g.dx) > Math.abs(g.dy) * 1.2) gantiHari(g.dx < 0 ? 1 : -1);
-        },
-        onPanResponderTerminationRequest: () => true,
-      }),
-    [gantiHari],
-  );
+  // Saat pop-out terbuka, geser diserahkan ke pop-out: kartunya ikut bergeser sedikit ke arah jari lalu ganti hari,
+  // sama dengan mode bulan (dulu beranda yang menangkap, jadi pop-out diam).
+  const popoutBuka = useRef(false);
+  popoutBuka.current = popout;
+  const pan = useMemo(() => {
+    const mendatarGeser = (g: { dx: number; dy: number }) => Math.abs(g.dx) > 12 && Math.abs(g.dx) > Math.abs(g.dy) * 1.2;
+    return PanResponder.create({
+      onMoveShouldSetPanResponderCapture: (_, g) => !popoutBuka.current && mendatarGeser(g),
+      onPanResponderRelease: (_, g) => {
+        terakhirGeser.current = Date.now();
+        if (Math.abs(g.dx) > 40 && Math.abs(g.dx) > Math.abs(g.dy) * 1.2) gantiHari(g.dx < 0 ? 1 : -1);
+      },
+      onPanResponderTerminationRequest: () => true,
+    });
+  }, [gantiHari]);
 
   const purnama = h.sasih.purnama;
   const tilem = h.sasih.tilem;
