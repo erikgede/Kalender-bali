@@ -4,6 +4,7 @@ import {
   useWindowDimensions,
   Animated,
   type HostInstance,
+  type LayoutChangeEvent,
   Easing,
   Modal,
   PanResponder,
@@ -198,6 +199,7 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
   const acuan = useRef<HostInstance>(null);
   const kembang = useRef(new Animated.Value(0)).current;
   const gulir = useRef(new Animated.Value(0)).current;
+  const [letakButir, setLetakButir] = useState<Record<number, { y: number; h: number }>>({});
   const gulirRef = useRef<{ scrollTo: (o: { y: number; animated?: boolean }) => void } | null>(null);
   // Daftar memudar dulu saat ditutup: tanpa ini, isi daftar (sampai "Lihat Rahinan setahun") sempat terlihat
   // sepersekian detik sebelum Modal hilang.
@@ -475,6 +477,37 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
   const mulaiLebar = Math.max(0, ruangAtas - 70);
   const akhirLebar = Math.max(mulaiLebar + 1, ruangAtas);
 
+  // Tumpukan bawah ala notifikasi iOS (pemilik 19 Des): kartu yang mendekati dock tidak terpotong garis kaku,
+  // tapi mengecil dan menumpuk 2 lapis tipis di bawah kartu terakhir yang utuh, lalu terbuka penuh saat digulir.
+  // Nilai `gulir` berjalan di JS, jadi transform ini dipasang di View dalam (bukan di View `gerakButir` yang native).
+  const BATAS_TUMPUK = 30; // ruang di bawah kartu utuh terakhir untuk 2 lapis yang mengintip
+  const tumpuk = (i: number) => {
+    const l = letakButir[i];
+    if (!l) return null;
+    const y = ruangAtas + l.y; // posisi atas butir di dalam konten gulir
+    const h = Math.max(1, l.h);
+    const P = tinggiBidang - BATAS_TUMPUK - h; // posisi atas terendah bila butir masih utuh
+    const g0 = y - P; // gulir saat butir tepat menyentuh batas
+    const masukan = [g0 - 2 * h - 10000, g0 - 2 * h, g0 - h, g0];
+    return {
+      opacity: gulir.interpolate({ inputRange: [g0 - 2 * h, g0 - h, g0], outputRange: [0, 0.9, 1], extrapolate: 'clamp' }),
+      transform: [
+        {
+          translateY: gulir.interpolate({
+            inputRange: masukan,
+            outputRange: [-(2 * h + 10000) + 22, -2 * h + 22, -h + 12, 0],
+            extrapolateRight: 'clamp',
+          }),
+        },
+        { scale: gulir.interpolate({ inputRange: [g0 - 2 * h, g0 - h, g0], outputRange: [0.88, 0.94, 1], extrapolate: 'clamp' }) },
+      ],
+    };
+  };
+  const catatLetak = (i: number) => (e: LayoutChangeEvent) => {
+    const { y, height } = e.nativeEvent.layout;
+    setLetakButir((lama) => (lama[i] && lama[i].y === y && lama[i].h === height ? lama : { ...lama, [i]: { y, h: height } }));
+  };
+
   // Lapisan 1-3 mengembang dari tumpukan; sisanya muncul memudar sedikit setelahnya.
   const gerakButir = (i: number) =>
     i < 3
@@ -586,7 +619,7 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
           <Animated.ScrollView
             ref={gulirRef as never}
             style={{ flex: 1 }}
-            contentContainerStyle={{ paddingBottom: 24 }}
+            contentContainerStyle={{ paddingBottom: BATAS_TUMPUK + 12 }}
             showsVerticalScrollIndicator={false}
             scrollEventThrottle={16}
             onScroll={Animated.event(
@@ -617,7 +650,13 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
               <View style={gaya.barisX}>
               </View>
               {daftar.map((b, i) => (
-                <Animated.View key={b.jenis === "sponsor" ? b.kunci : `${b.j}-${b.x.nama}-${i}`} style={gerakButir(i)}>
+                <Animated.View
+                  key={b.jenis === "sponsor" ? b.kunci : `${b.j}-${b.x.nama}-${i}`}
+                  style={[gerakButir(i), { zIndex: 100 - i }]}
+                  onLayout={catatLetak(i)}
+                >
+                  {/* Alas pekat: kartu yang menumpuk di belakang tidak tembus lewat kartu di depannya. */}
+                  <Animated.View style={[{ backgroundColor: w.bg, borderRadius: 18 }, tumpuk(i)]}>
                   {b.jenis === "sponsor" ? (
                     // Latar pekat: ring di belakang tidak tembus lewat ruang sponsor yang masih kosong.
                     <View style={{ backgroundColor: w.bg, borderRadius: 18 }}>
@@ -632,9 +671,11 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
                       {kartu(b.x, b.kapan, true, i === 0)}
                     </Pressable>
                   )}
+                  </Animated.View>
                 </Animated.View>
               ))}
-              <Animated.View style={{ opacity: kembang, alignItems: "center", paddingTop: 6 }}>
+              <Animated.View style={{ opacity: kembang, alignItems: "center", paddingTop: 6, zIndex: 0 }} onLayout={catatLetak(daftar.length)}>
+                <Animated.View style={tumpuk(daftar.length)}>
                 <Pressable
                   onPress={() => {
                     setBuka(false);
@@ -645,6 +686,7 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
                 >
                   <Text style={gaya.tombolSetahunTeks}>{tr("Lihat Rahinan setahun")} ›</Text>
                 </Pressable>
+                </Animated.View>
               </Animated.View>
             </Animated.View>
           </Animated.ScrollView>
