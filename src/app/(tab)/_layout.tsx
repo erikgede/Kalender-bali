@@ -14,7 +14,6 @@ import { useTema } from '@/tema';
 import { KonteksPanel } from '@/komponen/ui';
 import { TINGGI_ATAS } from '@/komponen/BilahAtas';
 import { tr } from '@/bahasa';
-import { LapisBola } from '@/komponen/BolaPeraga';
 
 export default function TataLetakTab() {
   const { panel, setPanel, menu, tambah, setTambah, tutupPopout } = useKalender();
@@ -103,8 +102,6 @@ export default function TataLetakTab() {
         </Tabs>
       </View>
       {menu && <MenuSamping />}
-      {/* Bola peraga petunjuk gerakan: di atas beranda dan dock. */}
-      <LapisBola tempat="akar" />
     </View>
   );
 }

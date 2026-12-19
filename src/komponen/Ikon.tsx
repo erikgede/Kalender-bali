@@ -80,6 +80,22 @@ export function IkonTambah({ warna }: P) {
   );
 }
 
+/** Panah balik ↩ (kembali ke hari ini). */
+export function IkonKembaliHariIni({ warna, ukuran = 24 }: P) {
+  return (
+    <Svg width={ukuran} height={ukuran} viewBox="0 0 24 24">
+      <Path
+        d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"
+        stroke={warna}
+        strokeWidth={2.2}
+        fill="none"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
 export function IkonPanah({ warna, arah, tinggi = 32 }: P & { arah: 'kiri' | 'kanan'; tinggi?: number }) {
   return (
     <Svg width={(tinggi * 10) / 32} height={tinggi} viewBox="0 0 10 32">

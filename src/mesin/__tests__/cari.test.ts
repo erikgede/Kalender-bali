@@ -14,6 +14,12 @@ import {
 const T = (s: string) => dariKunci(s)!;
 
 describe('pencarian', () => {
+  it('sebutan daerah Tumpek Wariga (Uduh, Bubuh, Pengarah) dan Kandang ikut ketemu', () => {
+    for (const k of ['Tumpek Uduh', 'tumpek bubuh', 'Pengarah', 'uduh']) {
+      expect(cariRahinan(k, T('2026-12-07'), 1)[0]?.nama).toBe('Tumpek Wariga');
+    }
+    expect(cariRahinan('Tumpek Kandang', T('2026-12-07'), 1)[0]?.nama).toBe('Tumpek Uye');
+  });
   it('otonan: tanggal berikutnya punya wewaran yang sama dengan tanggal lahir', () => {
     const lahir = hitungHari(T('1995-08-17'));
     const hasil = tanggalBerikutnya(T('2026-12-07'), lahir.pawukon.indeks, 3);

@@ -34,7 +34,7 @@ export interface TopikPanduan {
 const RAHINAN_WUKU: Record<number, string> = {
   0: 'Banyu Pinaruh · Soma Ribek · Sabuh Mas · Pagerwesi',
   1: 'Tumpek Landep',
-  6: 'Tumpek Wariga',
+  6: 'Tumpek Wariga (Uduh, Bubuh, Pengarah)',
   9: 'Sugihan Jawa · Sugihan Bali',
   10: 'Penyekeban · Penampahan Galungan · Galungan',
   11: 'Kuningan',
