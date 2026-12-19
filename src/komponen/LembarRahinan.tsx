@@ -133,6 +133,10 @@ export function LembarRahinan({ diDaftar }: { diDaftar?: boolean } = {}) {
         <View {...pan.panHandlers} style={gaya.areaPegangan} accessibilityLabel={tr('Geser garis ke bawah untuk menutup')}>
           <View style={gaya.pegangan} />
         </View>
+        {/* ✕ sejajar garis pegangan di pojok kanan atas (pemilik 19 Des), tidak ikut tergulir. */}
+        <Pressable onPress={tutupHalus} hitSlop={10} style={gaya.tutup} accessibilityRole="button" accessibilityLabel={tr('Tutup')}>
+          <IkonX />
+        </Pressable>
         <ScrollView contentContainerStyle={gaya.isi} bounces={false}>
           <View style={gaya.kepala}>
             <View style={gaya.lencana}>
@@ -147,9 +151,6 @@ export function LembarRahinan({ diDaftar }: { diDaftar?: boolean } = {}) {
                 <Text style={gaya.tagLiburTeks}>{tr(lembar.libur)}</Text>
               </View>
             )}
-            <Pressable onPress={tutupHalus} hitSlop={10} style={gaya.tutup} accessibilityRole="button" accessibilityLabel={tr('Tutup')}>
-              <IkonX />
-            </Pressable>
           </View>
           {lembar.semua && lembar.semua.length > 1 && (
             <View style={gaya.pilihan}>
@@ -226,7 +227,7 @@ const buatGaya = (t: Tema) => {
       overflow: 'hidden',
     },
     isi: { padding: 16, paddingTop: 2 },
-    areaPegangan: { alignItems: 'center', paddingTop: 10, paddingBottom: 8, userSelect: 'none' } as object,
+    areaPegangan: { alignItems: 'center', paddingTop: 17, paddingBottom: 12, userSelect: 'none' } as object,
     pegangan: { width: 40, height: 5, borderRadius: 3, backgroundColor: w.garis3 },
     kepala: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     lencana: {
@@ -240,7 +241,8 @@ const buatGaya = (t: Tema) => {
     label: { fontSize: t.fs(11.5), letterSpacing: 0.7, color: w.abu },
     tagLibur: { paddingHorizontal: 6, paddingVertical: 1, borderRadius: 6, borderWidth: 1, borderColor: w.tilem },
     tagLiburTeks: { fontSize: t.fs(10.5), fontWeight: '600', color: w.tilem },
-    tutup: { marginLeft: 'auto' },
+    // Pusat ✕ (30px) = pusat garis pegangan (17 + 2,5 = 19,5).
+    tutup: { position: 'absolute', top: 4.5, right: 14 },
     pilihan: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 12 },
     chip: { height: 32, paddingHorizontal: 12, borderRadius: 99, borderWidth: 1, borderColor: w.garis3, justifyContent: 'center' },
     chipAktif: { backgroundColor: w.amber, borderColor: w.amber },

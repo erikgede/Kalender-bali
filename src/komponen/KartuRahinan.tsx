@@ -579,7 +579,8 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
           <Animated.View
             style={[
               StyleSheet.absoluteFill,
-              { backgroundColor: w.bg, opacity: kembang.interpolate({ inputRange: [0, 1], outputRange: [0, 0.94] }) },
+              // Redup hitam di kedua tema (terang tidak jadi layar putih penuh); maks 57% (pemilik 19 Des: 94% terlalu pekat).
+              { backgroundColor: '#000000', opacity: kembang.interpolate({ inputRange: [0, 1], outputRange: [0, 0.57] }) },
             ]}
           />
         </Animated.View>
