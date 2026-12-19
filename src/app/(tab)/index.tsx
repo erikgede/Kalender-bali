@@ -354,7 +354,8 @@ export default function Beranda() {
         {popout && (
           <>
             <Pressable
-              style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.62)' }, mendatar && { left: -kiri }]}
+              // top -atas: redup juga menutupi area jam/baterai (dulu tampak pita terang di tema terang).
+              style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.62)', top: -atas }, mendatar && { left: -kiri }]}
               onPress={() => setPopout(false)}
               accessibilityLabel={tr('Tutup')}
               accessibilityRole="button"
