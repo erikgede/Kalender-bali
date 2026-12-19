@@ -1,11 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, Platform, StyleSheet, Text, View } from 'react-native';
 import { BIDANG, useGaya, type Tema } from '@/tema';
 
 const { cx, cy } = BIDANG;
 
+const SERIF = Platform.select({ ios: 'Georgia', android: 'serif', default: 'Georgia, "DejaVu Serif", "Times New Roman", serif' });
+const ROMAWI = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
+/** Lebar kotak jam (satuan bidang) per jumlah huruf Romawi. */
+const LEBAR_JAM = [0, 16, 21, 26, 31];
+
 /**
- * Jam analog yang mengorbit di luar ring: kotak jam emas (miring mengikuti sudut), segitiga menit
+ * Jam analog yang mengorbit di luar ring: kotak jam kuning berangka Romawi (I-XII, huruf serif), segitiga menit
  * lancip ke luar, titik detik merah halus di tengah garis skala, di atas kotak jam. Hanya komponen ini yang diperbarui tiap detik.
  */
 export function Jam({ skala, gerak }: { skala: number; gerak: boolean }) {
@@ -46,16 +51,6 @@ export function Jam({ skala, gerak }: { skala: number; gerak: boolean }) {
   const menitDeg = m * 6;
   const px = (v: number) => v * skala;
 
-  const posisi = (deg: number, r: number, ukuran: number) => {
-    const a = ((deg - 90) * Math.PI) / 180;
-    return {
-      left: px(cx + r * Math.cos(a) - ukuran / 2),
-      top: px(cy + r * Math.sin(a) - ukuran / 2),
-      width: px(ukuran),
-      height: px(ukuran),
-    };
-  };
-
   const R_DETIK = 177;
   const putarDetik = gerak
     ? detik.interpolate({
@@ -67,9 +62,9 @@ export function Jam({ skala, gerak }: { skala: number; gerak: boolean }) {
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
       {/* Kotak jam: lapisan paling bawah, lalu segitiga menit, lalu titik detik paling atas. */}
-      <View style={[gaya.kotakJam, posisi(jamDeg, 178, 22), { transform: [{ rotate: `${jamDeg}deg` }] }]}>
-        <Text allowFontScaling={false} style={[gaya.teksJam, { fontSize: px(11), transform: [{ rotate: `${-jamDeg}deg` }] }]}>
-          {String(H).padStart(2, '0')}
+      <View style={[gaya.kotakJam, kotakJam(jamDeg, ROMAWI[H % 12], px)]}>
+        <Text allowFontScaling={false} style={[gaya.teksJam, { fontSize: px(11), lineHeight: px(13) }]}>
+          {ROMAWI[H % 12]}
         </Text>
       </View>
       {/* Segitiga menit */}
@@ -116,6 +111,21 @@ export function Jam({ skala, gerak }: { skala: number; gerak: boolean }) {
   );
 }
 
+/**
+ * Posisi kotak jam (tegak, tidak ikut miring karena lebarnya beda per angka). Jaraknya dari pusat
+ * diatur supaya sisi dalam kotak tidak menimpa ring kuning (tepi luar r167), berapa pun lebar angkanya.
+ */
+function kotakJam(deg: number, romawi: string, px: (v: number) => number) {
+  const w = LEBAR_JAM[romawi.length];
+  const h = 18;
+  const a = (deg * Math.PI) / 180;
+  const jangkau = (w / 2) * Math.abs(Math.sin(a)) + (h / 2) * Math.abs(Math.cos(a));
+  const r = Math.max(178, 169 + jangkau);
+  const x = cx + r * Math.sin(a);
+  const y = cy - r * Math.cos(a);
+  return { left: px(x - w / 2), top: px(y - h / 2), width: px(w), height: px(h) };
+}
+
 const buatGaya = (t: Tema) => {
   const w = t.w;
   return StyleSheet.create({
@@ -147,6 +157,6 @@ const buatGaya = (t: Tema) => {
       shadowOpacity: 0.55,
       shadowRadius: 8,
     },
-    teksJam: { fontWeight: '700', color: w.gelapTeks },
+    teksJam: { fontFamily: SERIF, fontWeight: '700', color: w.gelapTeks, letterSpacing: 0.3 },
   });
 };
