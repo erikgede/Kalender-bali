@@ -1,5 +1,5 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useKalender } from '@/state/kalender';
 import { useTema } from '@/tema';
 import { useGetar } from '@/getar';
@@ -93,6 +93,22 @@ export function KembaliHariIni({ lain, kembali, ukuran = UKURAN_HARI_INI, ikon =
   const nyala = useRef(new Animated.Value(lain ? 1 : 0)).current;
   const pantul = useRef(new Animated.Value(1)).current;
   const gelang = useRef(new Animated.Value(0)).current;
+  // Diketuk saat sudah di hari ini (pemilik 20 Des): teks samar "Kembali ke hari ini" muncul sebentar di atas simbol,
+  // supaya pengguna tahu fungsi tombolnya walau tidak ada yang berpindah.
+  const keterangan = useRef(new Animated.Value(0)).current;
+  const tampilKeterangan = () => {
+    keterangan.stopAnimation();
+    if (!t.gerak) {
+      keterangan.setValue(1);
+      setTimeout(() => keterangan.setValue(0), 1600);
+      return;
+    }
+    Animated.sequence([
+      Animated.timing(keterangan, { toValue: 1, duration: 180, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+      Animated.delay(1300),
+      Animated.timing(keterangan, { toValue: 0, duration: 320, easing: Easing.in(Easing.quad), useNativeDriver: true }),
+    ]).start();
+  };
   useEffect(() => {
     if (!t.gerak) return nyala.setValue(lain ? 1 : 0);
     Animated.timing(nyala, {
@@ -112,6 +128,7 @@ export function KembaliHariIni({ lain, kembali, ukuran = UKURAN_HARI_INI, ikon =
   const tekan = () => {
     getar('ketuk');
     catatDicoba('kembali');
+    if (!lain) tampilKeterangan();
     kembali();
     animasiTekan();
   };
@@ -128,6 +145,21 @@ export function KembaliHariIni({ lain, kembali, ukuran = UKURAN_HARI_INI, ikon =
       accessibilityLabel={tr('Kembali ke hari ini')}
       accessibilityState={{ disabled: !lain }}
     >
+      <Animated.View
+        pointerEvents="none"
+        style={[
+          gaya.keterangan,
+          {
+            bottom: ukuran + 20,
+            opacity: keterangan,
+            transform: [{ translateY: keterangan.interpolate({ inputRange: [0, 1], outputRange: [4, 0] }) }],
+          },
+        ]}
+      >
+        <Text style={[gaya.keteranganTeks, { color: w.fg, fontSize: t.fs(12) }]} numberOfLines={1}>
+          {tr('Kembali ke hari ini')}
+        </Text>
+      </Animated.View>
       <Animated.View
         pointerEvents="none"
         style={[
@@ -166,4 +198,6 @@ const gaya = StyleSheet.create({
   logo: { width: 60, height: 55 },
   bulat: { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, borderRadius: UKURAN_HARI_INI / 2 },
   ikon: { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
+  keterangan: { position: 'absolute', left: 0, width: 220 },
+  keteranganTeks: { opacity: 0.55, fontWeight: '500' },
 });
