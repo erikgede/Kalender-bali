@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
 import { useKalender } from '@/state/kalender';
 import { useTema } from '@/tema';
@@ -6,27 +6,48 @@ import { useGetar } from '@/getar';
 import { IkonKembaliHariIni, IkonMenu, IkonTambah } from './Ikon';
 import { tr } from '@/bahasa';
 import { LogoBliBali } from './Logo';
+import { aksiBola, catatDicoba, useSasaranBola } from './BolaPeraga';
 
 export const TINGGI_ATAS = 64;
+
+// Simbol ↩ di dock (pemilik 20 Des): halaman yang sedang tampil mendaftarkan keadaannya di sini.
+let tombolDock: TombolHariIni | null = null;
+const pendengar = new Set<() => void>();
+export function useTombolHariIniDock() {
+  return useSyncExternalStore(
+    (f) => (pendengar.add(f), () => pendengar.delete(f)),
+    () => tombolDock,
+    () => tombolDock,
+  );
+}
+function daftarkan(t: TombolHariIni | null) {
+  tombolDock = t;
+  pendengar.forEach((f) => f());
+}
 const UKURAN_HARI_INI = 44;
 
-/** Tombol kembali ke hari ini (pemilik 19 Des): selalu ada di bawah tombol +. */
+/** Keadaan tombol kembali ke hari ini. Simbolnya kini di paling kiri dock (pemilik 20 Des); halaman beranda &
+ *  mode bulan mendaftarkan keadaannya lewat prop `hariIni` di BilahAtas, dock membacanya. */
 export type TombolHariIni = {
   /** Sedang melihat hari/bulan lain: tombol menyala (bulatan kuning). */
   lain: boolean;
   kembali: () => void;
-  /** Bilah atas dinaikkan di atas isi layar (ring/judul bulan) supaya tombol di bawah + tetap bisa diketuk.
-   *  Matikan saat pop-out terbuka agar tombol ikut tertutup lapisan redup. */
-  angkat?: boolean;
 };
 
-/** Bilah atas beranda & mode bulan: menu ☰ kiri, logo tengah (membuka Tentang), tombol + kanan,
- *  dan tombol kembali ke hari ini di bawah tombol +. */
+/** Bilah atas beranda & mode bulan: menu ☰ kiri, logo tengah (membuka Tentang), tombol + kanan.
+ *  `hariIni` = keadaan simbol ↩ yang tampil di dock. */
 export function BilahAtas({ hariIni }: { hariIni?: TombolHariIni }) {
   const { setMenu, tambah, setTambah, setPanel, bukaFitur } = useKalender();
   const { w } = useTema();
+  const lain = hariIni?.lain ?? false;
+  const kembaliRef = useRef(hariIni?.kembali);
+  kembaliRef.current = hariIni?.kembali;
+  useEffect(() => {
+    if (!hariIni) return;
+    daftarkan({ lain, kembali: () => kembaliRef.current?.() });
+  }, [lain, !!hariIni]);
   return (
-    <View style={[gaya.atas, hariIni?.angkat !== false && gaya.naik]}>
+    <View style={gaya.atas}>
       <Pressable
         accessibilityLabel={tr('Menu')}
         accessibilityRole="button"
@@ -56,16 +77,15 @@ export function BilahAtas({ hariIni }: { hariIni?: TombolHariIni }) {
       >
         <IkonTambah warna={w.fg} />
       </Pressable>
-      {hariIni && <KembaliHariIni {...hariIni} />}
     </View>
   );
 }
 
 /**
- * Simbol ↩ di bawah tombol +. Hari ini = ikon samar saja; hari/bulan lain = bulatan kuning menyala.
+ * Simbol ↩ di paling kiri dock. Hari ini = ikon samar saja; hari/bulan lain = bulatan kuning menyala.
  * Ketuk = kembali ke hari ini, dengan tanggapan: getar ringan, tombol memantul, dan gelang kuning memudar keluar.
  */
-function KembaliHariIni({ lain, kembali }: TombolHariIni) {
+export function KembaliHariIni({ lain, kembali, ukuran = UKURAN_HARI_INI, ikon = 24 }: TombolHariIni & { ukuran?: number; ikon?: number }) {
   const t = useTema();
   const w = t.w;
   const getar = useGetar();
@@ -81,20 +101,28 @@ function KembaliHariIni({ lain, kembali }: TombolHariIni) {
       useNativeDriver: true,
     }).start();
   }, [lain, t.gerak, nyala]);
-  const tekan = () => {
-    getar('ketuk');
-    kembali();
+  const animasiTekan = () => {
     if (!t.gerak) return;
     pantul.setValue(0.82);
     Animated.spring(pantul, { toValue: 1, friction: 4, tension: 180, useNativeDriver: true }).start();
     gelang.setValue(0);
     Animated.timing(gelang, { toValue: 1, duration: 480, easing: Easing.out(Easing.quad), useNativeDriver: true }).start();
   };
+  const tekan = () => {
+    getar('ketuk');
+    catatDicoba('kembali');
+    kembali();
+    animasiTekan();
+  };
+  // Bola peraga mengetuk simbol ini: hanya memantul, tanggal pengguna tidak dipindah.
+  aksiBola.pantulKembali = animasiTekan;
+  const sasaran = useSasaranBola('kembali');
   return (
     <Pressable
       onPress={tekan}
       hitSlop={6}
-      style={gaya.hariIni}
+      ref={sasaran}
+      style={{ width: ukuran, height: ukuran }}
       accessibilityRole="button"
       accessibilityLabel={tr('Kembali ke hari ini')}
       accessibilityState={{ disabled: !lain }}
@@ -102,7 +130,7 @@ function KembaliHariIni({ lain, kembali }: TombolHariIni) {
       <Animated.View
         pointerEvents="none"
         style={[
-          gaya.bulat,
+          [gaya.bulat, { borderRadius: ukuran / 2 }],
           {
             borderWidth: 2,
             borderColor: w.kuning,
@@ -111,14 +139,14 @@ function KembaliHariIni({ lain, kembali }: TombolHariIni) {
           },
         ]}
       />
-      <Animated.View style={[gaya.bulat, { transform: [{ scale: pantul }] }]}>
-        <Animated.View style={[gaya.bulat, { backgroundColor: w.kuning, opacity: nyala }]} />
+      <Animated.View style={[[gaya.bulat, { borderRadius: ukuran / 2 }], { transform: [{ scale: pantul }] }]}>
+        <Animated.View style={[[gaya.bulat, { borderRadius: ukuran / 2 }], { backgroundColor: w.kuning, opacity: nyala }]} />
         {/* Dua ikon ditumpuk: samar (hari ini) dan gelap di atas kuning (hari lain), ditukar dengan pudar. */}
         <Animated.View style={[gaya.ikon, { opacity: nyala.interpolate({ inputRange: [0, 1], outputRange: [0.6, 0] }) }]}>
-          <IkonKembaliHariIni warna={w.fg} />
+          <IkonKembaliHariIni warna={w.fg} ukuran={ikon} />
         </Animated.View>
         <Animated.View style={[gaya.ikon, { opacity: nyala }]}>
-          <IkonKembaliHariIni warna={w.gelapTeks} />
+          <IkonKembaliHariIni warna={w.gelapTeks} ukuran={ikon} />
         </Animated.View>
       </Animated.View>
     </Pressable>
@@ -133,17 +161,8 @@ const gaya = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  naik: { zIndex: 5 },
   tombol: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   logo: { width: 60, height: 55 },
-  // Tepat di bawah tombol + (lebar 48, tepi kanan 14), tengahnya sejajar.
-  hariIni: {
-    position: 'absolute',
-    right: 14 + (48 - UKURAN_HARI_INI) / 2,
-    top: TINGGI_ATAS - 4,
-    width: UKURAN_HARI_INI,
-    height: UKURAN_HARI_INI,
-  },
   bulat: { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, borderRadius: UKURAN_HARI_INI / 2 },
   ikon: { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
 });

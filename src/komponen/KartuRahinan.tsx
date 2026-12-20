@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { aksiBola, catatDicoba, useSasaranBola } from "./BolaPeraga";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   useWindowDimensions,
@@ -258,6 +259,8 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
   const tarik = useRef(new Animated.Value(0)).current;
   const posGulir = useRef(0);
   const tutupRef = useRef<() => void>(() => {});
+  // Bola peraga (pemilik 20 Des): sasaran geser naik kartu di beranda.
+  const sasaranKartu = useSasaranBola("kartu", !lihatRing);
   const pan = useMemo(
     () =>
       PanResponder.create({
@@ -358,6 +361,7 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
   };
   tutupRef.current = tutup;
   const bukaDaftar = () => {
+    catatDicoba("kartu");
     tandaiHariIni();
     const mulai = () => {
       tarik.setValue(0);
@@ -393,6 +397,10 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
     else mulai();
   };
   bukaRef.current = bukaDaftar;
+  if (!lihatRing) {
+    aksiBola.bukaDaftar = bukaDaftar;
+    aksiBola.tutupDaftar = tutup;
+  }
   const bukaLembar = (x: Acara, j: number) => {
     tandaiHariIni();
     // Daftar tetap terbuka di belakang lembar; tutup lembar = kembali ke kartu yang sama (pemilik 18 Des).
@@ -518,7 +526,7 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
 
   return (
     <>
-      <View {...panBuka.panHandlers}>
+      <View ref={sasaranKartu} collapsable={false} {...panBuka.panHandlers}>
       <Pressable
         ref={acuan}
         onPress={() => bukaDaftar()}

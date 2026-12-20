@@ -1,6 +1,6 @@
 import { router, usePathname } from 'expo-router';
 import { useEffect, useRef } from 'react';
-import { Animated, Easing, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, PanResponder, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useKalender } from '@/state/kalender';
 import { useMendatar } from '@/tata-letak';
@@ -8,26 +8,30 @@ import { useGaya, useTema, type Tema } from '@/tema';
 import { usePantulKenop } from './ui';
 import { IkonBulan, IkonCari, IkonHariIni, IkonPengaturan } from './Ikon';
 import { tr } from '@/bahasa';
+import { KembaliHariIni, useTombolHariIniDock } from './BilahAtas';
 
-type Kunci = 'kal' | 'cari' | 'atur';
+type Kunci = 'kal' | 'cari' | 'atur' | 'kembali';
 const TAB: { k: Kunci; label: string }[] = [
+  { k: 'kembali', label: 'Kembali ke hari ini' },
   { k: 'cari', label: 'Cari' },
   { k: 'kal', label: 'Kalender' },
   { k: 'atur', label: 'Pengaturan' },
 ];
 
 /**
- * Dock 3 tab tetap: Cari (kiri), Kalender (tengah), Pengaturan (kanan). Tab aktif menyala kuning tanpa garis bawah.
+ * Dock = navigasi, 4 simbol tanpa teks (pemilik 20 Des, simbol +15%): ↩ kembali ke hari ini | Cari | sakelar
+ * Ring/Kalender | Pengaturan. Selalu aktif di semua mode, juga saat pop-out tanggal terbuka (tidak diredupkan).
+ * ↩: samar saat melihat hari ini, bulatan kuning saat tanggal/bulan lain (posisi tetap, dock tidak bergeser).
  * Kalender: dari layar/panel lain = pulang ke mode kalender terakhir (ring atau bulan);
- * sudah di kalender = ganti ring <-> bulan; tanggal pilihan tetap (ke hari ini lewat simbol ↩ di bawah tombol +).
- * Tab Kalender berbentuk sakelar (sama dengan Saklar di Pengaturan, 20 Des): kenop kiri = Ring, kanan = mode bulan,
- * ikon di dalam kenop, label berganti "Ring" / "Kalender". Jalur kuning (Ring) atau ivory/hitam (Kalender);
+ * sudah di kalender = ganti ring <-> bulan; tanggal pilihan tetap.
+ * Tab Kalender berbentuk sakelar (sama dengan Saklar di Pengaturan): kenop kiri = Ring, kanan = mode bulan, ikon di
+ * dalam kenop, ikon mode lain samar di sisi kosong jalur. Jalur kuning (Ring) atau ivory/hitam (Kalender);
  * abu-abu saat Cari/Pengaturan terbuka.
  * Cari & Pengaturan membuka panel mengambang di atas dock (ketuk lagi untuk menutup).
  */
 export function Dock() {
   const path = usePathname();
-  const { ring, panel, setPanel, menu, setMenu, tambah, setTambah } = useKalender();
+  const { ring, panel, setPanel, setMenu, setTambah, tutupPopout } = useKalender();
   const bawah = useSafeAreaInsets().bottom;
   const t = useTema();
   const w = t.w;
@@ -45,8 +49,11 @@ export function Dock() {
   // Ketukan tab Kalender: getar ringan + kenop sakelar memantul.
   const { pantul, picu } = usePantulKenop();
 
+  const tombolHariIni = useTombolHariIniDock();
   const tekan = (k: Kunci) => {
+    if (k === 'kembali') return;
     if (k === 'kal') picu();
+    tutupPopout?.();
     setMenu(false);
     setTambah(false);
     if (k === 'cari' || k === 'atur') {
@@ -76,6 +83,7 @@ export function Dock() {
   const geser = useRef(new Animated.Value(0)).current;
   const keMode = (m: 'ring' | 'bulan') => {
     picu();
+    tutupPopout?.();
     setMenu(false);
     setTambah(false);
     setPanel(null);
@@ -109,6 +117,19 @@ export function Dock() {
           const aktif = aktifKunci === tab.k;
           // Label mode Kalender (sakelar di kanan) memakai warna teks biasa, bukan kuning.
           const c = aktif && !(tab.k === 'kal' && ikonBulan) ? w.amber : w.fg;
+          if (tab.k === 'kembali') {
+            const diKal = (path === '/' || path === '/bulan') && !panel;
+            return (
+              <View key={tab.k} style={[gaya.selTab, { alignItems: 'center', justifyContent: 'center' }]}>
+                <KembaliHariIni
+                  lain={diKal && !!tombolHariIni?.lain}
+                  kembali={() => tombolHariIni?.kembali()}
+                  ukuran={mendatar ? 36 : 46}
+                  ikon={mendatar ? 24 : 28}
+                />
+              </View>
+            );
+          }
           return (
             <View key={tab.k} style={gaya.selTab} {...(tab.k === 'kal' ? pan.panHandlers : {})}>
               <Pressable
@@ -128,21 +149,8 @@ export function Dock() {
                 {tab.k === 'kal' && (
                   <SakelarKalender bulan={ikonBulan} aktif={aktif} pantul={pantul} geser={geser} kecil={mendatar} />
                 )}
-                {tab.k === 'cari' && <IkonCari warna={c} />}
-                {tab.k === 'atur' && <IkonPengaturan warna={c} />}
-                <Text
-                  style={[
-                    gaya.label,
-                    mendatar && gaya.labelMendatar,
-                    { color: t.terang && aktif ? w.fg : c },
-                    aktif && t.terang && { fontWeight: '700' },
-                  ]}
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
-                  minimumFontScale={0.8}
-                >
-                  {tab.k === 'kal' ? tr(ikonBulan ? 'Kalender' : 'Ring') : tr(tab.label)}
-                </Text>
+                {tab.k === 'cari' && <IkonCari warna={c} ukuran={mendatar ? 24 : 28} />}
+                {tab.k === 'atur' && <IkonPengaturan warna={c} ukuran={mendatar ? 24 : 28} />}
               </Pressable>
             </View>
           );
@@ -185,9 +193,18 @@ function SakelarKalender({
   const kenopKal = t.terang ? ivory : '#000000';
   const jalur = aktif ? x.interpolate({ inputRange: [0, 1], outputRange: [w.amber, jalurKal] }) : w.garis3;
   const kenop = aktif ? x.interpolate({ inputRange: [0, 1], outputRange: [ivory, kenopKal] }) : ivory;
+  // Di jalur kuning/ivory = hitam samar; di jalur hitam (Kalender, tema terang) = ivory samar.
+  const hantu = !aktif ? w.abuGelap : bulan && t.terang ? 'rgba(245,241,232,0.28)' : 'rgba(0,0,0,0.2)';
   const ikon = !aktif ? w.abuGelap : bulan ? (t.terang ? '#000000' : ivory) : '#000000';
   return (
     <Animated.View style={[gayaSakelar.jalur, kecil && gayaSakelar.kecil, { backgroundColor: jalur }]}>
+      {/* Ikon mode yang tidak dipilih, samar di sisi kosong jalur (pemilik 20 Des). */}
+      <View pointerEvents="none" style={[gayaSakelar.hantu, { left: 2 }]}>
+        <IkonHariIni warna={hantu} ukuran={14} sepuluh={false} />
+      </View>
+      <View pointerEvents="none" style={[gayaSakelar.hantu, { left: 22 }]}>
+        <IkonBulan warna={hantu} ukuran={13} />
+      </View>
       <Animated.View
         style={[
           gayaSakelar.kenop,
@@ -216,16 +233,16 @@ function SakelarKalender({
 }
 
 const gayaSakelar = StyleSheet.create({
-  // 31 px (ikon tab lain 24 px): margin negatif supaya label sejajar dengan Cari & Pengaturan.
+  // 31 px x 1,15 (pemilik 20 Des: simbol dock +15%).
   jalur: {
     width: 51,
     height: 31,
     borderRadius: 16,
     padding: 2,
-    marginTop: -4,
-    marginBottom: -3,
+    transform: [{ scale: 1.15 }],
   },
-  kecil: { marginTop: -5, marginBottom: -4, transform: [{ scale: 0.8 }] },
+  kecil: { transform: [{ scale: 0.8 }] },
+  hantu: { position: 'absolute', top: 2, width: 27, height: 27, alignItems: 'center', justifyContent: 'center' },
   kenop: {
     width: 27,
     height: 27,
@@ -263,23 +280,15 @@ const buatGaya = (t: Tema) => {
     tab: {
       flex: 1,
       alignItems: 'center',
-      gap: 4,
-      paddingVertical: 6,
+      justifyContent: 'center',
       minHeight: 48,
     },
     dockMendatar: { paddingVertical: 2 },
-    // Mendatar: label tetap di bawah ikon seperti tegak (dulu di samping ikon dan bisa keluar dari dock), lebih rapat.
     tabMendatar: {
       gap: 1,
       minHeight: 0,
       paddingVertical: 1,
       paddingHorizontal: 2,
     },
-    label: {
-      fontSize: Math.min(t.fs(12), 13),
-      fontWeight: '500',
-      maxWidth: '100%',
-    },
-    labelMendatar: { fontSize: Math.min(t.fs(11), 12) },
   });
 };
