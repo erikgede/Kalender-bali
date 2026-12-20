@@ -1,17 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Platform, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import { BIDANG, useGaya, type Tema } from '@/tema';
 
 const { cx, cy } = BIDANG;
 
-const SERIF = Platform.select({ ios: 'Georgia', android: 'serif', default: 'Georgia, "DejaVu Serif", "Times New Roman", serif' });
-const ROMAWI = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
-/** Lebar kotak jam (satuan bidang) per jumlah huruf Romawi. */
-const LEBAR_JAM = [0, 16, 21, 26, 31];
+/** Lebar kotak jam (satuan bidang) per jumlah angka: 1-9 satu angka, 10-12 dua angka. */
+const LEBAR_JAM = [0, 16, 21];
+/** Jam format 12 jam (1-12), angka biasa (pemilik 20 Des, menggantikan Romawi PR 136). */
+const jam12 = (h: number) => String(h % 12 || 12);
 
 /**
- * Jam analog yang mengorbit di luar ring: kotak jam kuning berangka Romawi (I-XII, huruf serif), segitiga menit
- * lancip ke luar, titik detik merah halus di tengah garis skala, di atas kotak jam. Hanya komponen ini yang diperbarui tiap detik.
+ * Jam analog yang mengorbit di luar ring: kotak jam kuning berangka 1-12 (format 12 jam), bulatan menit
+ * berisi angka menit, titik detik merah halus di tengah garis skala, di atas kotak jam. Hanya komponen ini yang diperbarui tiap detik.
  */
 export function Jam({ skala, gerak }: { skala: number; gerak: boolean }) {
   const gaya = useGaya(buatGaya);
@@ -61,13 +61,13 @@ export function Jam({ skala, gerak }: { skala: number; gerak: boolean }) {
 
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      {/* Kotak jam: lapisan paling bawah, lalu segitiga menit, lalu titik detik paling atas. */}
-      <View style={[gaya.kotakJam, kotakJam(jamDeg, ROMAWI[H % 12], px)]}>
+      {/* Kotak jam: lapisan paling bawah, lalu bulatan menit, lalu titik detik paling atas. */}
+      <View style={[gaya.kotakJam, kotakJam(jamDeg, jam12(H), px)]}>
         <Text allowFontScaling={false} style={[gaya.teksJam, { fontSize: px(11), lineHeight: px(13) }]}>
-          {ROMAWI[H % 12]}
+          {jam12(H)}
         </Text>
       </View>
-      {/* Segitiga menit */}
+      {/* Bulatan menit (pemilik 20 Des, dulu segitiga): pusat r177, tepi dalam tepat di tepi luar ring (r167). */}
       <View
         style={{
           position: 'absolute',
@@ -80,19 +80,14 @@ export function Jam({ skala, gerak }: { skala: number; gerak: boolean }) {
       >
         <View
           style={[
-            gaya.segitiga,
-            { left: px(192 - 10), borderLeftWidth: px(10), borderRightWidth: px(10), borderBottomWidth: px(26) },
-          ]}
-        />
-        <Text
-          allowFontScaling={false}
-          style={[
-            gaya.menit,
-            { left: px(192 - 9), top: px(10.5), width: px(18), fontSize: px(9), transform: [{ rotate: `${-menitDeg}deg` }] },
+            gaya.bulatMenit,
+            { left: px(192 - 10), top: px(5), width: px(20), height: px(20), transform: [{ rotate: `${-menitDeg}deg` }] },
           ]}
         >
-          {String(M).padStart(2, '0')}
-        </Text>
+          <Text allowFontScaling={false} style={[gaya.menit, { fontSize: px(9), lineHeight: px(11) }]}>
+            {String(M).padStart(2, '0')}
+          </Text>
+        </View>
       </View>
       {/* Titik detik: di tengah garis skala jam (r 172-182), digambar paling akhir = lapisan paling atas. */}
       <Animated.View
@@ -115,8 +110,8 @@ export function Jam({ skala, gerak }: { skala: number; gerak: boolean }) {
  * Posisi kotak jam (tegak, tidak ikut miring karena lebarnya beda per angka). Jaraknya dari pusat
  * diatur supaya sisi dalam kotak tidak menimpa ring kuning (tepi luar r167), berapa pun lebar angkanya.
  */
-function kotakJam(deg: number, romawi: string, px: (v: number) => number) {
-  const w = LEBAR_JAM[romawi.length];
+function kotakJam(deg: number, angka: string, px: (v: number) => number) {
+  const w = LEBAR_JAM[angka.length];
   const h = 18;
   const a = (deg * Math.PI) / 180;
   const jangkau = (w / 2) * Math.abs(Math.sin(a)) + (h / 2) * Math.abs(Math.cos(a));
@@ -129,16 +124,14 @@ function kotakJam(deg: number, romawi: string, px: (v: number) => number) {
 const buatGaya = (t: Tema) => {
   const w = t.w;
   return StyleSheet.create({
-    segitiga: {
+    bulatMenit: {
       position: 'absolute',
-      top: 0,
-      width: 0,
-      height: 0,
-      borderLeftColor: 'transparent',
-      borderRightColor: 'transparent',
-      borderBottomColor: w.fg,
+      borderRadius: 99,
+      backgroundColor: w.fg,
+      alignItems: 'center',
+      justifyContent: 'center',
     },
-    menit: { position: 'absolute', textAlign: 'center', fontWeight: '700', color: w.bg },
+    menit: { textAlign: 'center', fontWeight: '700', color: w.bg, fontVariant: ['tabular-nums'] },
     detik: {
       position: 'absolute',
       borderRadius: 99,
@@ -157,6 +150,6 @@ const buatGaya = (t: Tema) => {
       shadowOpacity: 0.55,
       shadowRadius: 8,
     },
-    teksJam: { fontFamily: SERIF, fontWeight: '700', color: w.gelapTeks, letterSpacing: 0.3 },
+    teksJam: { fontWeight: '700', color: w.gelapTeks, fontVariant: ['tabular-nums'] },
   });
 };

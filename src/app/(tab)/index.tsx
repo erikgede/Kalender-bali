@@ -73,31 +73,8 @@ export default function Beranda() {
     setTutupPopout(() => setPopout(false));
     return () => setTutupPopout(null);
   }, [popout, setTutupPopout]);
-  // Kembali ke hari ini dengan halus (pemilik 18 Des): ring meredup 0,14 dtk, tanggal berganti, lalu terang lagi 0,26 dtk.
-  // Kembali ke hari ini (pemilik 18 Des): tanpa kedip; tanggal dihitung mundur/maju sampai hari ini,
-  // cepat di awal lalu melambat. Durasi TETAP 0,6 dtk berapa pun jaraknya (pemilik 18 Des), maks 12 langkah
-  // agar ring tidak berat digambar ulang; jarak pendek = langkah lebih sedikit tapi tetap 0,6 dtk.
-  const hitungMundur = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => () => {
-    if (hitungMundur.current) clearTimeout(hitungMundur.current);
-  }, []);
-  const keHariIniHalus = () => {
-    if (hitungMundur.current) clearTimeout(hitungMundur.current);
-    const g0 = geser;
-    if (!gerak || Math.abs(g0) <= 1) return setGeser(0);
-    const langkah = Math.min(12, Math.abs(g0));
-    const lama = 600;
-    let i = 0;
-    const maju = () => {
-      i++;
-      const p = i / langkah;
-      const e = 1 - Math.pow(1 - p, 3);
-      setGeser(i >= langkah ? 0 : Math.round(g0 * (1 - e)));
-      if (i < langkah) hitungMundur.current = setTimeout(maju, lama / langkah);
-      else hitungMundur.current = null;
-    };
-    maju();
-  };
+  // Kembali ke hari ini (pemilik 20 Des): langsung lompat ke hari ini, tanpa animasi hitung mundur.
+  const keHariIniHalus = () => setGeser(0);
 
   // Bidang ring diskalakan agar muat di lebar dan tinggi layar yang benar-benar terlihat.
   // Tegak: ring di atas, kartu di bawah. Mendatar (HP dimiringkan, web lebar): ring setinggi layar di kolom kiri,

@@ -2,7 +2,7 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 import { FlatList, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { IkonGaris } from '@/komponen/Ikon';
+import { IkonGaris, PATH } from '@/komponen/Ikon';
 import { PemilihBulan, RollerTahun, TAHUN_MAX, TAHUN_MIN } from '@/komponen/PemilihBulan';
 import {
   dariNomorHari,
@@ -97,7 +97,7 @@ export default function HalamanBulan() {
       ? 56
       : mendatar
         ? Math.max(30, Math.min((tinggi - 24 - tKepalaHari) / 6, lebarSel * 0.9))
-        : Math.max(40, Math.min((tinggi - TINGGI_ATAS - 66 - tKepalaHari - 104) / 6, 72)),
+        : Math.max(40, Math.min((tinggi - TINGGI_ATAS - 66 - tKepalaHari - 140) / 6, 72)),
   );
   const offsets = useMemo(() => BARIS_AWAL_BULAN.map((r) => r * tBaris), [tBaris]);
 
@@ -401,24 +401,31 @@ export default function HalamanBulan() {
     </View>
   );
 
+  // Keterangan = penanda info + contoh tanggal (angka 8) + indikatornya persis seperti di grid, lalu namanya (pemilik 20 Des).
+  const contoh = (label: string, isi: { bulat?: string; titik?: string; merah?: boolean }) => (
+    <View style={gaya.legendaItem} key={label}>
+      <View style={gaya.contohSel}>
+        <View style={gaya.contohAngkaWadah}>
+          <Text style={[gaya.contohAngka, isi.merah && { color: w.minggu }]}>8</Text>
+          {isi.bulat && <View style={[gaya.contohBulat, { backgroundColor: isi.bulat }]} />}
+        </View>
+        <View style={[gaya.titik, { width: 5, height: 5, backgroundColor: isi.titik ?? 'transparent' }]} />
+      </View>
+      <Text style={gaya.legendaTeks} numberOfLines={1}>
+        {label}
+      </Text>
+    </View>
+  );
   const legenda = (
-    <View style={gaya.legenda}>
-      <View style={[gaya.bulatLegenda, { backgroundColor: w.purnama }]} />
-      <Text style={gaya.legendaTeks}>Purnama</Text>
-      <View style={[gaya.bulatLegenda, { backgroundColor: w.tilem }]} />
-      <Text style={gaya.legendaTeks}>Tilem</Text>
-      {indikatorRahinan && (
-        <>
-          <View style={[gaya.titik, { backgroundColor: w.amber }]} />
-          <Text style={gaya.legendaTeks}>{tr('Rahinan')}</Text>
-        </>
-      )}
-      {indikatorLibur && (
-        <>
-          <View style={[gaya.titik, { backgroundColor: w.minggu }]} />
-          <Text style={gaya.legendaTeks}>{tr('Libur')}</Text>
-        </>
-      )}
+    <View style={gaya.legenda} accessibilityLabel="Keterangan">
+      {/* Penanda info (pemilik 20 Des): kotak ini keterangan, bukan tanggal. */}
+      <View style={gaya.legendaInfo}>
+        <IkonGaris d={PATH.info} warna={w.abu} ukuran={18} />
+      </View>
+      {contoh('Purnama', { bulat: w.purnama })}
+      {contoh('Tilem', { bulat: w.tilem })}
+      {indikatorRahinan && contoh(tr('Rahinan'), { titik: w.amber })}
+      {indikatorLibur && contoh(tr('Libur'), { titik: w.minggu, merah: true })}
     </View>
   );
 
@@ -446,7 +453,9 @@ export default function HalamanBulan() {
           <BilahAtas hariIni={tombolHariIni} />
           {kepala}
           {grid}
-          <View style={{ flex: 1, justifyContent: 'flex-end', paddingBottom: 6 }}>
+          {/* Hitung mundur & keterangan selalu tepat di bawah baris ke-6 (patokan pemilik 20 Des: posisi tetap
+              di semua bulan, karena sebagian bulan butuh 6 minggu; dulu menempel di dock, terlalu jauh). */}
+          <View style={{ flex: 1, paddingTop: 12 }}>
             {hitungMundur}
             {legenda}
           </View>
@@ -616,9 +625,21 @@ const buatGaya = (t: Tema) => {
     },
     mundurNama: { color: w.fg, fontSize: t.fs(13.5), fontWeight: '700' },
     mundurSub: { color: w.abu, fontSize: t.fs(11.5) },
-    legenda: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, paddingHorizontal: 18 },
-    bulatLegenda: { width: 9, height: 9, borderRadius: 5 },
-    legendaTeks: { color: w.abu, fontSize: 11.5, marginRight: 8 },
+    legenda: {
+      flexDirection: 'row',
+      marginHorizontal: 14,
+      paddingVertical: 8,
+      borderRadius: 14,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: w.garis2,
+    },
+    legendaInfo: { justifyContent: 'center', paddingLeft: 12, paddingRight: 2 },
+    legendaItem: { flex: 1, alignItems: 'center', gap: 3 },
+    contohSel: { alignItems: 'center' },
+    contohAngkaWadah: { width: 18, height: 22, alignItems: 'center', justifyContent: 'center' },
+    contohAngka: { color: w.fg, fontSize: 15, fontVariant: ['tabular-nums'] },
+    contohBulat: { position: 'absolute', right: -4, top: -1, width: 7, height: 7, borderRadius: 4 },
+    legendaTeks: { color: w.abu, fontSize: 11.5 },
     wadahPopout: { position: 'absolute', left: 14, right: 14 },
     wadahKartu: { position: 'absolute', left: 0, right: 0, bottom: 4, minHeight: 120, justifyContent: 'center' },
   });
