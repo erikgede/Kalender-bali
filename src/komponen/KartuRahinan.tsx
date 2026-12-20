@@ -20,6 +20,7 @@ import { hitungHari, tambahHari, type HariBali, type Tanggal } from "@/mesin";
 import { useGaya, useTema, type Tema } from "@/tema";
 import { useEja, usePengaturan } from "@/state/pengaturan";
 import { useKalender } from "@/state/kalender";
+import { useMilik, type ItemMilik } from "@/state/milik";
 import { LembarRahinan } from "./LembarRahinan";
 import { Simbol, simbolLibur, type JenisSimbol } from "./Simbol";
 import { RuangSponsor } from "./RuangSponsor";
@@ -40,8 +41,11 @@ export function labelTanggal(h: HariBali) {
 export interface Acara {
   nama: string;
   sub: string;
-  /** 'rahinan' = kartu rahinan (boleh berlabel libur), 'libur' = kartu libur nasional/cuti bersama saja. */
-  jenis: "rahinan" | "libur";
+  /**
+   * 'rahinan' = kartu rahinan (boleh berlabel libur), 'libur' = kartu libur nasional/cuti bersama saja,
+   * 'otonan'/'piodalan' = otonan atau piodalan pura yang disimpan pengguna (Otonan dan odalan saya).
+   */
+  jenis: "rahinan" | "libur" | "otonan" | "piodalan";
   /** Label merah bila hari itu libur nasional atau cuti bersama. */
   libur?: "Libur nasional" | "Cuti bersama";
   /** Simbol kartu (8 simbol, keputusan pemilik 18 Des). */
@@ -56,6 +60,7 @@ export function acaraHari(
   x: HariBali,
   denganLibur: boolean,
   sub: string,
+  milik: ItemMilik[] = [],
 ): Acara[] {
   const out: Acara[] = x.rahinan.map((r) => ({
     nama: r.nama,
@@ -63,6 +68,17 @@ export function acaraHari(
     jenis: "rahinan",
     simbol: /^Purnama/.test(r.nama) ? "purnama" : /^Tilem/.test(r.nama) ? "tilem" : r.jenis === "hari-raya" ? "hari-raya" : "rahinan",
   }));
+  // Otonan & piodalan milik pengguna (berulang tiap 210 hari) ikut tampil di kartu, setelah rahinan hari itu.
+  for (const m of milik)
+    if (m.indeks === x.pawukon.indeks) {
+      const otonan = m.jenis === "otonan";
+      out.push({
+        nama: `${tr(otonan ? "Otonan" : "Piodalan")} ${m.nama}`,
+        sub,
+        jenis: otonan ? "otonan" : "piodalan",
+        simbol: otonan ? "otonan" : "piodalan",
+      });
+    }
   if (!denganLibur) return out;
   for (const l of x.libur) {
     const label = l.cutiBersama ? "Cuti bersama" : "Libur nasional";
@@ -150,6 +166,7 @@ export function daftarKartu(
   hari: HariBali,
   awal: { isi: Acara[]; k: number; kapan: string },
   indikatorLibur: boolean,
+  milik: ItemMilik[] = [],
 ): Butir[] {
   if (!awal.isi.length) return [];
   const acara: Butir[] = awal.isi
@@ -157,7 +174,7 @@ export function daftarKartu(
     .map((x) => ({ jenis: "acara", x, j: awal.k, kapan: awal.kapan }));
   for (let j = awal.k + 1; acara.length < MAKS_ACARA && j <= awal.k + 400; j++) {
     const h = hitungHari(tambahHari(hari.tanggal as Tanggal, j));
-    const a = acaraHari(h, indikatorLibur, `${labelTanggal(h)} · ${h.wewaran[6]} ${h.wewaran[4]}`);
+    const a = acaraHari(h, indikatorLibur, `${labelTanggal(h)} · ${h.wewaran[6]} ${h.wewaran[4]}`, milik);
     const kapan = j === 1 ? tr("Besok") : tr("{n} hari lagi", { n: j });
     for (const x of a) {
       if (acara.length >= MAKS_ACARA) break;
@@ -194,6 +211,7 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
   const { width: lebarLayar, height: tinggiLayar } = useWindowDimensions();
   const { indikatorLibur, petunjukUlang } = usePengaturan();
   const { lembar, setLembar, bukaFitur } = useKalender();
+  const { daftar: milik } = useMilik();
   const acuan = useRef<HostInstance>(null);
   const kembang = useRef(new Animated.Value(0)).current;
   const gulir = useRef(new Animated.Value(0)).current;
@@ -299,9 +317,10 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
       hari,
       indikatorLibur,
       `${hari.wewaran[6]} ${hari.wewaran[4]}, wuku ${hari.wuku}`,
+      milik,
     );
     if (ini.length) {
-      const adaRahinan = hari.rahinan.length > 0;
+      const adaRahinan = ini.some((a) => a.jenis !== "libur");
       return {
         judul:
           geser === 0
@@ -320,11 +339,12 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
         x,
         indikatorLibur,
         `${labelTanggal(x)} · ${x.wewaran[6]} ${x.wewaran[4]}`,
+        milik,
       );
       if (a.length)
         return {
           judul: tr(
-            x.rahinan.length ? "Rahinan berikutnya" : "Libur berikutnya",
+            a.some((b) => b.jenis !== "libur") ? "Rahinan berikutnya" : "Libur berikutnya",
           ),
           kapan: k === 1 ? tr("Besok") : tr("{n} hari lagi", { n: k }),
           isi: a,
@@ -332,12 +352,12 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
         };
     }
     return { judul: "", kapan: "", isi: [] as Acara[], k: 0 };
-  }, [hari, geser, bhs, indikatorLibur]);
+  }, [hari, geser, bhs, indikatorLibur, milik]);
 
   // Daftar lengkap hanya dihitung saat dibuka (hemat saat ganti hari).
   const daftar = useMemo(
-    () => (buka ? daftarKartu(hari, { isi, k, kapan }, indikatorLibur) : []),
-    [buka, hari, isi, k, kapan, indikatorLibur],
+    () => (buka ? daftarKartu(hari, { isi, k, kapan }, indikatorLibur, milik) : []),
+    [buka, hari, isi, k, kapan, indikatorLibur, milik],
   );
 
   if (!isi.length) return null;
@@ -403,6 +423,12 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
   }
   const bukaLembar = (x: Acara, j: number) => {
     tandaiHariIni();
+    // Otonan/piodalan milik pengguna tidak punya lembar penjelasan: buka daftar "Otonan dan odalan saya".
+    if (x.jenis === "otonan" || x.jenis === "piodalan") {
+      setBuka(false);
+      bukaFitur("/fitur/saya", null);
+      return;
+    }
     // Daftar tetap terbuka di belakang lembar; tutup lembar = kembali ke kartu yang sama (pemilik 18 Des).
     setLembar({
       dariDaftar: true,
@@ -429,7 +455,11 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
         <Text style={gaya.label}>
           {x.jenis === "libur"
             ? tr(x.libur ?? "Libur nasional").toUpperCase()
-            : tr("RAHINAN")}
+            : x.jenis === "otonan"
+              ? tr("Otonan").toUpperCase()
+              : x.jenis === "piodalan"
+                ? tr("Piodalan").toUpperCase()
+                : tr("RAHINAN")}
         </Text>
         {x.jenis === "rahinan" && x.libur && (
           <View style={gaya.tagLibur}>
@@ -444,7 +474,7 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
         )}
       </View>
       <Text style={gaya.judul} numberOfLines={1}>
-        {x.jenis === "libur" ? tr(x.nama) : eja(x.nama)}
+        {x.jenis === "rahinan" ? eja(x.nama) : x.jenis === "libur" ? tr(x.nama) : x.nama}
       </Text>
       <Text style={[gaya.sub, ruangLainnya && { marginRight: 62 }]} numberOfLines={1}>{eja(x.sub)}</Text>
       </View>
