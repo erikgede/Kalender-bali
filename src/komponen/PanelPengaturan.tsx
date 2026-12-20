@@ -116,7 +116,7 @@ export function PanelPengaturan({ tutup }: { tutup: () => void }) {
           />
           <Baris
             judul="Getar halus"
-            sub="Roller wewaran dan kartu rahinan"
+            sub="Ganti hari, roller, kartu rahinan dan sakelar"
             akhir
             kanan={<Saklar label="Getar halus" nyala={p.getarHalus} ubah={(getarHalus) => p.ubah({ getarHalus })} />}
           />

@@ -4,7 +4,8 @@ import { Platform } from 'react-native';
 import { usePengaturan } from '@/state/pengaturan';
 
 /**
- * Getar halus: "tik" saat roller berpindah baris, ketukan ringan saat tumpukan kartu rahinan mengembang.
+ * Getar halus: "tik" saat roller berpindah baris dan saat hari berganti (geser/panah di ring, geser di mode bulan,
+ * geser pop-out), ketukan ringan saat tumpukan kartu rahinan mengembang dan saat tiba di hari ini atau tanggal 1.
  * Bisa dimatikan di Pengaturan (Getar halus); di HP juga ikut sakelar getar sentuh sistem.
  * Modul native baru aktif setelah build APK/AAB berikutnya; sebelum itu (dan di web) panggilan ini diam.
  */
@@ -33,4 +34,9 @@ export function getarkan(j: JenisGetar) {
 export function useGetar() {
   const { getarHalus } = usePengaturan();
   return useCallback((j: JenisGetar) => getarHalus && getarkan(j), [getarHalus]);
+}
+
+/** Jenis getar saat hari berganti (pemilik 20 Des): "tik" biasa, sedikit lebih terasa di hari ini atau tanggal 1. */
+export function getarHari(tanggal: number, hariIni: boolean): JenisGetar {
+  return hariIni || tanggal === 1 ? 'ketuk' : 'tik';
 }
