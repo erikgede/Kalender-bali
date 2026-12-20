@@ -41,6 +41,7 @@ export const EN: Record<string, string> = {
   Data: 'Details',
   Info: 'Info',
   Kalender: 'Calendar',
+  Ring: 'Ring',
   Rahinan: 'Holy days',
   RAHINAN: 'HOLY DAY',
   'Ruang sponsor': 'Sponsor space',
