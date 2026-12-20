@@ -1,6 +1,6 @@
 import { router, usePathname } from 'expo-router';
 import { useEffect, useRef } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useKalender } from '@/state/kalender';
 import { useMendatar } from '@/tata-letak';
@@ -72,7 +72,35 @@ export function Dock() {
     router.navigate('/');
   };
 
-
+  // Kenop sakelar bisa digeser jari: ke kanan = mode bulan, ke kiri = mode ring. Kenop ikut jari selama digeser.
+  const geser = useRef(new Animated.Value(0)).current;
+  const keMode = (m: 'ring' | 'bulan') => {
+    picu();
+    setMenu(false);
+    setTambah(false);
+    setPanel(null);
+    router.navigate(m === 'bulan' ? '/bulan' : '/');
+  };
+  const keModeRef = useRef(keMode);
+  keModeRef.current = keMode;
+  const lepas = () =>
+    Animated.spring(geser, {
+      toValue: 0,
+      friction: 6,
+      useNativeDriver: false,
+    }).start();
+  const pan = useRef(
+    PanResponder.create({
+      onMoveShouldSetPanResponderCapture: (_, g) => Math.abs(g.dx) > 6 && Math.abs(g.dx) > Math.abs(g.dy),
+      onPanResponderMove: (_, g) => geser.setValue(Math.max(-20, Math.min(20, g.dx))),
+      onPanResponderRelease: (_, g) => {
+        geser.setValue(0);
+        if (g.dx > 10) keModeRef.current('bulan');
+        else if (g.dx < -10) keModeRef.current('ring');
+      },
+      onPanResponderTerminate: lepas,
+    }),
+  ).current;
 
   return (
     <View style={[gaya.luar, { paddingBottom: Math.max(bawah, mendatar ? 4 : 10) }]}>
@@ -82,33 +110,41 @@ export function Dock() {
           // Label mode Kalender (sakelar di kanan) memakai warna teks biasa, bukan kuning.
           const c = aktif && !(tab.k === 'kal' && ikonBulan) ? w.amber : w.fg;
           return (
-            <Pressable
-              key={tab.k}
-              onPress={() => tekan(tab.k)}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: aktif }}
-              accessibilityLabel={
-                tab.k === 'kal'
-                  ? ikonBulan
-                    ? tr('Kalender, mode bulan')
-                    : tr('Kalender, mode {n} ring', { n: ring })
-                  : tr(tab.label)
-              }
-              style={({ pressed }) => [gaya.tab, mendatar && gaya.tabMendatar, pressed && { opacity: 0.6 }]}
-              hitSlop={4}
-            >
-              {tab.k === 'kal' && <SakelarKalender bulan={ikonBulan} aktif={aktif} pantul={pantul} kecil={mendatar} />}
-              {tab.k === 'cari' && <IkonCari warna={c} />}
-              {tab.k === 'atur' && <IkonPengaturan warna={c} />}
-              <Text
-                style={[gaya.label, mendatar && gaya.labelMendatar, { color: t.terang && aktif ? w.fg : c }, aktif && t.terang && { fontWeight: '700' }]}
-                numberOfLines={1}
-                adjustsFontSizeToFit
-                minimumFontScale={0.8}
+            <View key={tab.k} style={gaya.selTab} {...(tab.k === 'kal' ? pan.panHandlers : {})}>
+              <Pressable
+                onPress={() => tekan(tab.k)}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: aktif }}
+                accessibilityLabel={
+                  tab.k === 'kal'
+                    ? ikonBulan
+                      ? tr('Kalender, mode bulan')
+                      : tr('Kalender, mode {n} ring', { n: ring })
+                    : tr(tab.label)
+                }
+                style={({ pressed }) => [gaya.tab, mendatar && gaya.tabMendatar, pressed && { opacity: 0.6 }]}
+                hitSlop={4}
               >
-                {tab.k === 'kal' ? tr(ikonBulan ? 'Kalender' : 'Ring') : tr(tab.label)}
-              </Text>
-            </Pressable>
+                {tab.k === 'kal' && (
+                  <SakelarKalender bulan={ikonBulan} aktif={aktif} pantul={pantul} geser={geser} kecil={mendatar} />
+                )}
+                {tab.k === 'cari' && <IkonCari warna={c} />}
+                {tab.k === 'atur' && <IkonPengaturan warna={c} />}
+                <Text
+                  style={[
+                    gaya.label,
+                    mendatar && gaya.labelMendatar,
+                    { color: t.terang && aktif ? w.fg : c },
+                    aktif && t.terang && { fontWeight: '700' },
+                  ]}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.8}
+                >
+                  {tab.k === 'kal' ? tr(ikonBulan ? 'Kalender' : 'Ring') : tr(tab.label)}
+                </Text>
+              </Pressable>
+            </View>
           );
         })}
       </View>
@@ -121,11 +157,14 @@ function SakelarKalender({
   bulan,
   aktif,
   pantul,
+  geser,
   kecil,
 }: {
   bulan: boolean;
   aktif: boolean;
   pantul: Animated.Value;
+  /** Jarak geser jari (px, -20..20) selama kenop diseret. */
+  geser: Animated.Value;
   /** Mendatar: dock lebih rapat, sakelar diperkecil supaya tidak menyentuh tepi dock. */
   kecil: boolean;
 }) {
@@ -154,7 +193,19 @@ function SakelarKalender({
           gayaSakelar.kenop,
           {
             backgroundColor: kenop,
-            transform: [{ translateX: x.interpolate({ inputRange: [0, 1], outputRange: [0, 20] }) }, { scale: pantul }],
+            transform: [
+              {
+                translateX: Animated.add(
+                  x.interpolate({ inputRange: [0, 1], outputRange: [0, 20] }),
+                  geser,
+                ).interpolate({
+                  inputRange: [0, 20],
+                  outputRange: [0, 20],
+                  extrapolate: 'clamp',
+                }),
+              },
+              { scale: pantul },
+            ],
           },
         ]}
       >
@@ -166,7 +217,14 @@ function SakelarKalender({
 
 const gayaSakelar = StyleSheet.create({
   // 31 px (ikon tab lain 24 px): margin negatif supaya label sejajar dengan Cari & Pengaturan.
-  jalur: { width: 51, height: 31, borderRadius: 16, padding: 2, marginTop: -4, marginBottom: -3 },
+  jalur: {
+    width: 51,
+    height: 31,
+    borderRadius: 16,
+    padding: 2,
+    marginTop: -4,
+    marginBottom: -3,
+  },
   kecil: { marginTop: -5, marginBottom: -4, transform: [{ scale: 0.8 }] },
   kenop: {
     width: 27,
@@ -185,7 +243,11 @@ const gayaSakelar = StyleSheet.create({
 const buatGaya = (t: Tema) => {
   const w = t.w;
   return StyleSheet.create({
-    luar: { backgroundColor: 'transparent', paddingHorizontal: 10, paddingTop: 4 },
+    luar: {
+      backgroundColor: 'transparent',
+      paddingHorizontal: 10,
+      paddingTop: 4,
+    },
     dock: {
       flexDirection: 'row',
       width: '100%',
@@ -197,11 +259,27 @@ const buatGaya = (t: Tema) => {
       backgroundColor: w.dock,
       paddingVertical: 8,
     },
-    tab: { flex: 1, alignItems: 'center', gap: 4, paddingVertical: 6, minHeight: 48 },
+    selTab: { flex: 1 },
+    tab: {
+      flex: 1,
+      alignItems: 'center',
+      gap: 4,
+      paddingVertical: 6,
+      minHeight: 48,
+    },
     dockMendatar: { paddingVertical: 2 },
     // Mendatar: label tetap di bawah ikon seperti tegak (dulu di samping ikon dan bisa keluar dari dock), lebih rapat.
-    tabMendatar: { gap: 1, minHeight: 0, paddingVertical: 1, paddingHorizontal: 2 },
-    label: { fontSize: Math.min(t.fs(12), 13), fontWeight: '500', maxWidth: '100%' },
+    tabMendatar: {
+      gap: 1,
+      minHeight: 0,
+      paddingVertical: 1,
+      paddingHorizontal: 2,
+    },
+    label: {
+      fontSize: Math.min(t.fs(12), 13),
+      fontWeight: '500',
+      maxWidth: '100%',
+    },
     labelMendatar: { fontSize: Math.min(t.fs(11), 12) },
   });
 };

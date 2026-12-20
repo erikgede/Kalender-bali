@@ -143,9 +143,13 @@ export function Chip({
   redup?: boolean;
 }) {
   const g = useGaya(gayaUi);
+  const getar = useGetar();
   return (
     <Pressable
-      onPress={onPress}
+      onPress={() => {
+        getar('tik');
+        onPress();
+      }}
       accessibilityRole="button"
       accessibilityState={{ selected: !!aktif }}
       style={({ pressed }) => [
