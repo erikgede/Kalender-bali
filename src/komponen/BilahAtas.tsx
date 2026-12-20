@@ -150,14 +150,16 @@ export function KembaliHariIni({ lain, kembali, ukuran = UKURAN_HARI_INI, ikon =
         style={[
           gaya.keterangan,
           {
-            bottom: ukuran + 20,
+            bottom: ukuran + 16,
+            left: ukuran / 2 - 60,
             opacity: keterangan,
             transform: [{ translateY: keterangan.interpolate({ inputRange: [0, 1], outputRange: [4, 0] }) }],
           },
         ]}
       >
-        <Text style={[gaya.keteranganTeks, { color: w.fg, fontSize: t.fs(12) }]} numberOfLines={1}>
-          {tr('Kembali ke hari ini')}
+        {/* Dua baris rata tengah, pas di atas simbol (pemilik 20 Des). */}
+        <Text style={[gaya.keteranganTeks, { color: w.fg, fontSize: t.fs(12), lineHeight: t.fs(15) }]} numberOfLines={2}>
+          {tr('Kembali\nke hari ini')}
         </Text>
       </Animated.View>
       <Animated.View
@@ -198,6 +200,6 @@ const gaya = StyleSheet.create({
   logo: { width: 60, height: 55 },
   bulat: { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, borderRadius: UKURAN_HARI_INI / 2 },
   ikon: { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
-  keterangan: { position: 'absolute', left: 0, width: 220 },
-  keteranganTeks: { opacity: 0.55, fontWeight: '500' },
+  keterangan: { position: 'absolute', width: 120, alignItems: 'center' },
+  keteranganTeks: { opacity: 0.55, fontWeight: '500', textAlign: 'center' },
 });
