@@ -4,7 +4,7 @@ import { Animated, Easing, PanResponder, Platform, Pressable, StyleSheet, Text, 
 import Svg, { Path } from 'react-native-svg';
 import { URIP_PANCAWARA, URIP_SAPTAWARA, hariDalamMinggu, teksPenanggal, type HariBali } from '@/mesin';
 import { useEja } from '@/state/pengaturan';
-import { useGetar } from '@/getar';
+import { getarHari, useGetar } from '@/getar';
 import { useTema } from '@/tema';
 import { bahasaAktif, namaBulan, namaHari, tr } from '@/bahasa';
 
@@ -48,7 +48,7 @@ export function PopoutTanggal({ hari, tutup, gantiHari }: { hari: HariBali; tutu
     kunciAwal.current = kunciTgl;
     const k = new Date();
     const hariIni = k.getFullYear() === t.tahun && k.getMonth() + 1 === t.bulan && k.getDate() === t.hari;
-    getar(hariIni || t.hari === 1 ? 'ketuk' : 'tik');
+    getar(getarHari(t.hari, hariIni));
   }, [kunciTgl]); // eslint-disable-line react-hooks/exhaustive-deps
   const geserX = useRef(new Animated.Value(0)).current;
   const ganti = useRef(gantiHari);

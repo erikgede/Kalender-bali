@@ -17,7 +17,7 @@ import {
 import { BilahAtas, TINGGI_ATAS } from '@/komponen/BilahAtas';
 import { aksiBola, catatDicoba, useSasaranBola } from '@/komponen/BolaPeraga';
 import { BarisTitik } from '@/komponen/BarisTitik';
-import { getarkan } from '@/getar';
+import { getarHari, useGetar } from '@/getar';
 import { KartuRahinan } from '@/komponen/KartuRahinan';
 import { PopoutTanggal } from '@/komponen/PopoutTanggal';
 import { Simbol } from '@/komponen/Simbol';
@@ -277,17 +277,18 @@ export default function HalamanBulan() {
   // dan kalender ikut bergulir bila tanggal baru di bulan lain. Gulir naik/turun (ganti bulan) tetap.
   const pilihRef = useRef(pilih);
   pilihRef.current = pilih;
+  const getar = useGetar();
   const geserHari = useCallback(
     (d: number) => {
       const n = nomorHari(pilihRef.current) + d;
       if (n < nomorHari({ tahun: TAHUN_MIN, bulan: 1, hari: 1 }) || n > AKHIR) return;
       const tg = dariNomorHari(n);
       setPilih(tg);
-      getarkan('tik');
+      getar(getarHari(tg.hari, n === nomorHari(hariIniRef.current)));
       const b = bulanRef.current;
       if (b.tahun !== tg.tahun || b.bulan !== tg.bulan) lompat({ tahun: tg.tahun, bulan: tg.bulan }, true);
     },
-    [lompat],
+    [lompat, getar],
   );
   const panGrid = useMemo(() => {
     const mendatarGeser = (g: { dx: number; dy: number }) => Math.abs(g.dx) > 12 && Math.abs(g.dx) > Math.abs(g.dy) * 1.2;

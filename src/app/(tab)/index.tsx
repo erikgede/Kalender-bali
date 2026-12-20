@@ -20,9 +20,10 @@ import { KartuRahinan } from '@/komponen/KartuRahinan';
 import { BarisTitik } from '@/komponen/BarisTitik';
 import { Ring3 } from '@/komponen/Ring3';
 import { PopoutTanggal } from '@/komponen/PopoutTanggal';
-import { hariDalamMinggu, hitungHari, teksPenanggal, tingkatHariRaya } from '@/mesin';
+import { hariDalamMinggu, hitungHari, tambahHari, teksPenanggal, tingkatHariRaya } from '@/mesin';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useKembaliFokus } from '@/gerak-layar';
+import { getarHari, useGetar } from '@/getar';
 import { useKalender } from '@/state/kalender';
 import { GerakPutar } from '@/komponen/GerakPutar';
 import { RUANG_WUKU, TINGGI_DOCK_MENDATAR, useTataLetak } from '@/tata-letak';
@@ -91,6 +92,19 @@ export default function Beranda() {
   const terakhirGeser = useRef(0);
   // Ganti hari tanpa menggeser ring (sama dengan demo): ring tetap di tempat, hanya isinya berganti.
   const gantiHari = useCallback((d: number) => setGeser((g) => g + d), [setGeser]);
+  // Geser/panah oleh jari (pemilik 20 Des, sama dengan pop-out & mode bulan): "tik" getar tiap hari berganti,
+  // lebih terasa saat tiba di hari ini atau tanggal 1. Ikut sakelar Getar halus. Bola peraga & pop-out tidak lewat sini.
+  const getar = useGetar();
+  const posisi = useRef({ geser, tanggal });
+  posisi.current = { geser, tanggal };
+  const gantiHariSentuh = useCallback(
+    (d: number) => {
+      const { geser: g, tanggal: tg } = posisi.current;
+      gantiHari(d);
+      getar(getarHari(tambahHari(tg, d).hari, g + d === 0));
+    },
+    [gantiHari, getar],
+  );
   // Bola peraga (pemilik 20 Des): bola menggeser hari, membuka & menutup pop-out.
   const sasaranRing = useSasaranBola('ring');
   aksiBola.keHari = (n) => setGeser(n);
@@ -110,12 +124,12 @@ export default function Beranda() {
         terakhirGeser.current = Date.now();
         if (Math.abs(g.dx) > 40 && Math.abs(g.dx) > Math.abs(g.dy) * 1.2) {
           catatDicoba('hari');
-          gantiHari(g.dx < 0 ? 1 : -1);
+          gantiHariSentuh(g.dx < 0 ? 1 : -1);
         }
       },
       onPanResponderTerminationRequest: () => true,
     });
-  }, [gantiHari]);
+  }, [gantiHariSentuh]);
 
   const purnama = h.sasih.purnama;
   const tilem = h.sasih.tilem;
@@ -260,7 +274,7 @@ export default function Beranda() {
       <>
           <Pressable
             accessibilityLabel={tr('Hari sebelumnya')}
-            onPress={() => (catatDicoba('hari'), gantiHari(-1))}
+            onPress={() => (catatDicoba('hari'), gantiHariSentuh(-1))}
             style={[gaya.panah, { left: lebarPanggung / 2 - JARAK_PANAH * s - 18, top: BIDANG.cy * s - 28 }]}
             hitSlop={8}
           >
@@ -268,7 +282,7 @@ export default function Beranda() {
           </Pressable>
           <Pressable
             accessibilityLabel={tr('Hari berikutnya')}
-            onPress={() => (catatDicoba('hari'), gantiHari(1))}
+            onPress={() => (catatDicoba('hari'), gantiHariSentuh(1))}
             style={[gaya.panah, { left: lebarPanggung / 2 + JARAK_PANAH * s - 18, top: BIDANG.cy * s - 28 }]}
             hitSlop={8}
           >
