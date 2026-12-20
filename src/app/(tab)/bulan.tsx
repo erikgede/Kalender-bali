@@ -99,12 +99,6 @@ export default function HalamanBulan() {
         ? Math.max(30, Math.min((tinggi - 24 - tKepalaHari) / 6, lebarSel * 0.9))
         : Math.max(40, Math.min((tinggi - TINGGI_ATAS - 66 - tKepalaHari - 140) / 6, 72)),
   );
-  // Baris ke-6 kosong (bulan yang cukup 5 minggu, atau 4): hitung mundur & keterangan naik mengisinya saat diam
-  // (pemilik 20 Des: jaraknya terlalu jauh). Selama digulir keduanya disembunyikan agar baris tanggal tidak tertutup.
-  const mingguBulan = Math.ceil(
-    (hariDalamMinggu({ ...bulan, hari: 1 }) + jumlahHariBulan(bulan.tahun, bulan.bulan)) / 7,
-  );
-  const naikBawah = mendatar ? 0 : (6 - mingguBulan) * tBaris;
   const offsets = useMemo(() => BARIS_AWAL_BULAN.map((r) => r * tBaris), [tBaris]);
 
   // Gulir oleh app (lompat bulan) tidak dihitung sebagai gulir pengguna: baris ke-6 tetap kosong, tanpa kedip.
@@ -455,11 +449,9 @@ export default function HalamanBulan() {
           <BilahAtas hariIni={tombolHariIni} />
           {kepala}
           {grid}
-          {/* Hitung mundur & keterangan langsung di bawah grid (pemilik 20 Des: dulu menempel di dock, terlalu jauh). */}
-          <View
-            pointerEvents={gulir ? 'none' : 'auto'}
-            style={{ flex: 1, paddingTop: 12, marginTop: -naikBawah, opacity: gulir ? 0 : 1 }}
-          >
+          {/* Hitung mundur & keterangan selalu tepat di bawah baris ke-6 (patokan pemilik 20 Des: posisi tetap
+              di semua bulan, karena sebagian bulan butuh 6 minggu; dulu menempel di dock, terlalu jauh). */}
+          <View style={{ flex: 1, paddingTop: 12 }}>
             {hitungMundur}
             {legenda}
           </View>
