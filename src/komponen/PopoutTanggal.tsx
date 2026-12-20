@@ -4,6 +4,7 @@ import { Animated, Easing, PanResponder, Platform, Pressable, StyleSheet, Text, 
 import Svg, { Path } from 'react-native-svg';
 import { URIP_PANCAWARA, URIP_SAPTAWARA, hariDalamMinggu, teksPenanggal, type HariBali } from '@/mesin';
 import { useEja } from '@/state/pengaturan';
+import { useGetar } from '@/getar';
 import { useTema } from '@/tema';
 import { bahasaAktif, namaBulan, namaHari, tr } from '@/bahasa';
 
@@ -38,6 +39,17 @@ export function PopoutTanggal({ hari, tutup, gantiHari }: { hari: HariBali; tutu
     if (!gerak) return;
     Animated.timing(muncul, { toValue: 1, duration: 200, easing: Easing.bezier(0.2, 0.8, 0.2, 1), useNativeDriver: true }).start();
   }, [gerak, muncul]);
+  // Getar saat hari berganti lewat geser (20 Des): "tik" ringan; sedikit lebih terasa saat tiba di hari ini atau tanggal 1.
+  const getar = useGetar();
+  const kunciTgl = `${t.tahun}-${t.bulan}-${t.hari}`;
+  const kunciAwal = useRef(kunciTgl);
+  useEffect(() => {
+    if (kunciAwal.current === kunciTgl) return;
+    kunciAwal.current = kunciTgl;
+    const k = new Date();
+    const hariIni = k.getFullYear() === t.tahun && k.getMonth() + 1 === t.bulan && k.getDate() === t.hari;
+    getar(hariIni || t.hari === 1 ? 'ketuk' : 'tik');
+  }, [kunciTgl]); // eslint-disable-line react-hooks/exhaustive-deps
   const geserX = useRef(new Animated.Value(0)).current;
   const ganti = useRef(gantiHari);
   ganti.current = gantiHari;
