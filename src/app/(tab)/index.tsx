@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BilahAtas, TINGGI_ATAS } from '@/komponen/BilahAtas';
+import { aksiBola, catatDicoba, useSasaranBola } from '@/komponen/BolaPeraga';
 import { IkonPanah } from '@/komponen/Ikon';
 import { Jam } from '@/komponen/Jam';
 import { KartuRahinan } from '@/komponen/KartuRahinan';
@@ -113,6 +114,11 @@ export default function Beranda() {
   const terakhirGeser = useRef(0);
   // Ganti hari tanpa menggeser ring (sama dengan demo): ring tetap di tempat, hanya isinya berganti.
   const gantiHari = useCallback((d: number) => setGeser((g) => g + d), [setGeser]);
+  // Bola peraga (pemilik 20 Des): bola menggeser hari, membuka & menutup pop-out.
+  const sasaranRing = useSasaranBola('ring');
+  aksiBola.keHari = (n) => setGeser(n);
+  aksiBola.bukaPopout = () => setPopout(true);
+  aksiBola.tutupPopout = () => setPopout(false);
 
   // Geser: jari ke KIRI = hari berikutnya, jari ke KANAN = hari sebelumnya. Tidak pernah pindah ke mode bulan.
   // Saat pop-out terbuka, geser diserahkan ke pop-out: kartunya ikut bergeser sedikit ke arah jari lalu ganti hari,
@@ -125,7 +131,10 @@ export default function Beranda() {
       onMoveShouldSetPanResponderCapture: (_, g) => !popoutBuka.current && mendatarGeser(g),
       onPanResponderRelease: (_, g) => {
         terakhirGeser.current = Date.now();
-        if (Math.abs(g.dx) > 40 && Math.abs(g.dx) > Math.abs(g.dy) * 1.2) gantiHari(g.dx < 0 ? 1 : -1);
+        if (Math.abs(g.dx) > 40 && Math.abs(g.dx) > Math.abs(g.dy) * 1.2) {
+          catatDicoba('hari');
+          gantiHari(g.dx < 0 ? 1 : -1);
+        }
       },
       onPanResponderTerminationRequest: () => true,
     });
@@ -150,11 +159,12 @@ export default function Beranda() {
         alignItems: 'center',
       }}
     >
-      <View style={{ width: lebar, height: BIDANG.tinggi * s }}>
+      <View ref={sasaranRing} collapsable={false} style={{ width: lebar, height: BIDANG.tinggi * s }}>
         <Pressable
           style={StyleSheet.absoluteFill}
           onPress={() => {
             if (Date.now() - terakhirGeser.current <= 350) return;
+            catatDicoba('ring');
             setPopout(true);
           }}
           accessibilityRole="button"
@@ -246,7 +256,7 @@ export default function Beranda() {
 
       {/* Di 10 ring, label wewaran memenuhi bagian bawah, jadi wuku ditulis lurus tepat di bawah bidang ring.
           Penanggal/pangelong ditulis lurus di tempat yang sama (3 ring: wuku sudah melengkung di bawah ring). */}
-      {/* Kembali ke hari ini kini lewat simbol ↩ di bawah tombol + (pemilik 19 Des), bukan pil di samping penanggal. */}
+      {/* Kembali ke hari ini lewat simbol ↩ di paling kiri dock (pemilik 20 Des), bukan pil di samping penanggal. */}
       <View style={[gaya.barisPenanggal, { top: (sepuluh ? BIDANG.tinggi : BIDANG.tinggi - 10) * s + 4, maxWidth: lebarPanggung - 16 }]}>
         {/* Mode bubble: sasih, penanggal, wuku & Saka sudah ada di bulatan, jadi baris ini kosong (tombol kembali tetap). */}
         {!sepuluh && (
@@ -273,7 +283,7 @@ export default function Beranda() {
       <>
           <Pressable
             accessibilityLabel={tr('Hari sebelumnya')}
-            onPress={() => gantiHari(-1)}
+            onPress={() => (catatDicoba('hari'), gantiHari(-1))}
             style={[gaya.panah, { left: lebarPanggung / 2 - JARAK_PANAH * s - 18, top: BIDANG.cy * s - 28 }]}
             hitSlop={8}
           >
@@ -281,7 +291,7 @@ export default function Beranda() {
           </Pressable>
           <Pressable
             accessibilityLabel={tr('Hari berikutnya')}
-            onPress={() => gantiHari(1)}
+            onPress={() => (catatDicoba('hari'), gantiHari(1))}
             style={[gaya.panah, { left: lebarPanggung / 2 + JARAK_PANAH * s - 18, top: BIDANG.cy * s - 28 }]}
             hitSlop={8}
           >
@@ -313,9 +323,8 @@ export default function Beranda() {
           mendatar && { marginLeft: kiri, paddingBottom: TINGGI_DOCK_MENDATAR + bawahAman, paddingRight: tepiKanan - 8 },
         ]}
       >
-        {/* Dinaikkan (zIndex) supaya simbol ↩ di bawah tombol + tidak tertutup bidang ring yang bisa diketuk. */}
-        <GerakPutar mendatar={mendatar} style={!popout && { zIndex: 5 }}>
-          <BilahAtas hariIni={{ lain: geser !== 0, kembali: keHariIniHalus, angkat: !popout }} />
+        <GerakPutar mendatar={mendatar}>
+          <BilahAtas hariIni={{ lain: geser !== 0, kembali: keHariIniHalus }} />
         </GerakPutar>
         <View
           style={

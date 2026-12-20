@@ -15,6 +15,7 @@ import {
   type Tanggal,
 } from '@/mesin';
 import { BilahAtas, TINGGI_ATAS } from '@/komponen/BilahAtas';
+import { aksiBola, catatDicoba, useSasaranBola } from '@/komponen/BolaPeraga';
 import { BarisTitik } from '@/komponen/BarisTitik';
 import { KartuRahinan } from '@/komponen/KartuRahinan';
 import { PopoutTanggal } from '@/komponen/PopoutTanggal';
@@ -230,6 +231,7 @@ export default function HalamanBulan() {
     const y = e.nativeEvent.contentOffset.y;
     yRef.current = y;
     if (otomatis.current) return; // gulir oleh app: judul sudah diatur lompat()
+    if (Date.now() - sentuhGrid.current < 3000) catatDicoba('bulan');
     const r = Math.round(y / tBaris);
     const b = bulanDiBaris(r);
     if (b.tahun !== bulanRef.current.tahun || b.bulan !== bulanRef.current.bulan) setBulan(b);
@@ -245,6 +247,22 @@ export default function HalamanBulan() {
     }, 160);
   };
   useEffect(() => () => void (jedaDiam.current && clearTimeout(jedaDiam.current)), []);
+
+  // Bola peraga (pemilik 20 Des): bola menggeser naik (bulan berikutnya) lalu turun (kembali ke bulan semula).
+  const sasaranGrid = useSasaranBola('grid');
+  // Gulir awal (initialScrollIndex) & gulir oleh app bukan gerakan pengguna: catat hanya setelah grid disentuh.
+  const sentuhGrid = useRef(0);
+  const awalBola = useRef<typeof bulan | null>(null);
+  aksiBola.gantiBulan = (d) => {
+    if (d === 0) {
+      if (awalBola.current) lompat(awalBola.current, true);
+      awalBola.current = null;
+      return;
+    }
+    const b = bulanRef.current;
+    awalBola.current = { tahun: b.tahun, bulan: b.bulan };
+    lompat(b.bulan === 12 ? { tahun: b.tahun + 1, bulan: 1 } : { tahun: b.tahun, bulan: b.bulan + 1 }, true);
+  };
 
   const buka = useCallback((tg: Tanggal) => {
     setPilih(tg);
@@ -270,14 +288,13 @@ export default function HalamanBulan() {
   const akhirBulan = hitungHari({ ...bulan, hari: jumlahHariBulan(bulan.tahun, bulan.bulan) }).sasih;
   const bulanIni = bulan.tahun === hariIni.tahun && bulan.bulan === hariIni.bulan;
 
-  // Simbol ↩ di bawah tombol + (pemilik 19 Des): menyala bila melihat bulan lain ATAU tanggal lain dipilih.
+  // Simbol ↩ di dock (pemilik 20 Des): menyala bila melihat bulan lain ATAU tanggal lain dipilih.
   const tombolHariIni = {
     lain: !bulanIni || !samaTanggal(pilih, hariIni),
     kembali: () => {
       setPilih(hariIni);
       lompat({ tahun: hariIni.tahun, bulan: hariIni.bulan }, true);
     },
-    angkat: !popout,
   };
 
   const kepala = (
@@ -327,7 +344,12 @@ export default function HalamanBulan() {
   const grid = (
     <View style={{ width: lebarGrid, alignSelf: 'center' }}>
       {kepalaHari}
-      <View style={{ height: tBaris * 6 }}>
+      <View
+        ref={sasaranGrid}
+        collapsable={false}
+        style={{ height: tBaris * 6 }}
+        onStartShouldSetResponderCapture={() => ((sentuhGrid.current = Date.now()), false)}
+      >
         {tinggi > 0 && (
           <FlatList
             ref={daftar}

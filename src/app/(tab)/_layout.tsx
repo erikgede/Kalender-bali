@@ -12,7 +12,8 @@ import { GerakPutar } from '@/komponen/GerakPutar';
 import { TINGGI_DOCK_MENDATAR, useTataLetak } from '@/tata-letak';
 import { useTema } from '@/tema';
 import { KonteksPanel } from '@/komponen/ui';
-import { TINGGI_ATAS } from '@/komponen/BilahAtas';
+import { TINGGI_ATAS, useTombolHariIniDock } from '@/komponen/BilahAtas';
+import { LapisBola, hentikanBola } from '@/komponen/BolaPeraga';
 import { tr } from '@/bahasa';
 
 export default function TataLetakTab() {
@@ -31,7 +32,7 @@ export default function TataLetakTab() {
   const kiriPanel = (L - lebarPanel) / 2;
   const lebarDock = Math.min(L - 20, 640);
   const kiriDock = (L - lebarDock) / 2 + 1;
-  const tengahTab = (i: number) => kiriDock + ((lebarDock - 2) * (2 * i + 1)) / 6 - kiriPanel;
+  const tengahTab = (i: number) => kiriDock + ((lebarDock - 2) * (2 * i + 1)) / 8 - kiriPanel;
   const xTambah = L - 14 - 24 - kiriPanel;
   const redup = (tutup: () => void) =>
     !mendatar && (
@@ -42,8 +43,14 @@ export default function TataLetakTab() {
         accessibilityRole="button"
       />
     );
+  const tombolHariIni = useTombolHariIniDock();
   return (
-    <View style={[gaya.akar, { backgroundColor: w.bg }]}>
+    <View
+      style={[gaya.akar, { backgroundColor: w.bg }]}
+      // Ketukan/geseran pengguna di mana saja menghentikan bola peraga (tanpa menangkap sentuhannya).
+      onStartShouldSetResponderCapture={() => (hentikanBola(), false)}
+      onMoveShouldSetResponderCapture={() => (hentikanBola(), false)}
+    >
       <View style={gaya.akar}>
         <Tabs style={gaya.akar}>
           <View style={gaya.akar}>
@@ -58,7 +65,7 @@ export default function TataLetakTab() {
                 pointerEvents="box-none"
               >
                 <View style={gaya.panelLebar} pointerEvents="box-none">
-                  <KonteksPanel.Provider value={mendatar ? {} : { x: tengahTab(panel === 'cari' ? 0 : 2) }}>
+                  <KonteksPanel.Provider value={mendatar ? {} : { x: tengahTab(panel === 'cari' ? 1 : 3) }}>
                     {panel === 'cari' ? <PanelCari tutup={() => setPanel(null)} /> : <PanelPengaturan tutup={() => setPanel(null)} />}
                   </KonteksPanel.Provider>
                 </View>
@@ -89,14 +96,8 @@ export default function TataLetakTab() {
             <View>
               <Dock />
               {/* Pop-out tanggal terbuka: dock & area garis home ikut redup seperti layar di atasnya; ketuk = tutup. */}
-              {tutupPopout ? (
-                <Pressable
-                  style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.62)' }]}
-                  onPress={tutupPopout}
-                  accessibilityLabel={tr('Tutup')}
-                  accessibilityRole="button"
-                />
-              ) : (
+              {/* Mockup 20 Des: dock = navigasi, tetap aktif saat pop-out terbuka (tidak diredupkan). */}
+              {tutupPopout ? null : (
                 // Panel Cari / Pengaturan / + terbuka (HP tegak): dock & area garis home ikut redup sama dengan layar
                 // di atasnya, tapi tab dock tetap bisa diketuk (pindah Cari <-> Pengaturan, Kalender = pulang).
                 !mendatar &&
@@ -108,6 +109,8 @@ export default function TataLetakTab() {
           </GerakPutar>
         </Tabs>
       </View>
+      {/* Bola peraga petunjuk gerakan (pemilik 20 Des): di atas beranda/mode bulan dan dock. */}
+      <LapisBola lain={!!tombolHariIni?.lain} />
       {menu && <MenuSamping />}
     </View>
   );
