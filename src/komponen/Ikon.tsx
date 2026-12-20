@@ -1,4 +1,4 @@
-import Svg, { Circle, Path, Rect } from 'react-native-svg';
+import Svg, { Circle, Path, Rect, Text as SvgText } from 'react-native-svg';
 
 type P = { warna: string; ukuran?: number };
 
@@ -81,17 +81,18 @@ export function IkonTambah({ warna }: P) {
 }
 
 /** Panah balik ↩ (kembali ke hari ini). */
-export function IkonKembaliHariIni({ warna, ukuran = 24 }: P) {
+/**
+ * Kembali ke hari ini (pemilik 20 Des, opsi A): kalender kecil berisi tanggal hari ini.
+ * Menggantikan ↩, yang terbaca sebagai tombol Back Android (letak Back berbeda per merek HP).
+ */
+export function IkonKembaliHariIni({ warna, ukuran = 24, tanggal }: P & { tanggal: number }) {
   return (
     <Svg width={ukuran} height={ukuran} viewBox="0 0 24 24">
-      <Path
-        d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"
-        stroke={warna}
-        strokeWidth={2.2}
-        fill="none"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+      <Rect x={3.5} y={5} width={17} height={15.5} rx={3} stroke={warna} strokeWidth={2} fill="none" />
+      <Path d="M3.5 9.5h17M8 3v4M16 3v4" stroke={warna} strokeWidth={2} strokeLinecap="round" />
+      <SvgText x={12} y={18.2} fontSize={8.6} fontWeight="700" fill={warna} textAnchor="middle">
+        {String(tanggal)}
+      </SvgText>
     </Svg>
   );
 }

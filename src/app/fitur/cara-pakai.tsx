@@ -3,7 +3,7 @@ import { Baris, JudulBagian, Kelompok } from '@/komponen/ui';
 
 const ISI: [string, [string, string][]][] = [
   ['Dock (bawah)', [
-    ['↩ Kembali ke hari ini', 'Paling kiri; samar saat melihat hari ini, bulatan kuning saat tanggal atau bulan lain'],
+    ['Simbol kalender: Kembali ke hari ini', 'Paling kiri, berisi tanggal hari ini; samar saat melihat hari ini, bulatan kuning saat tanggal atau bulan lain'],
     ['Kaca pembesar = Cari', 'Cari rahinan, wewaran, otonan dan piodalan'],
     ['Sakelar Ring | Kalender', 'Kenop kiri = mode ring, kanan = mode bulan; ikon mode lain tampil samar'],
     ['Garis geser = Pengaturan', 'Pengingat, tampilan, bahasa dan data'],
@@ -13,7 +13,7 @@ const ISI: [string, [string, string][]][] = [
     ['Geser jari ke kiri', 'Hari berikutnya, sama dengan ›'],
     ['Geser jari ke kanan', 'Hari sebelumnya, sama dengan ‹'],
     ['Ketuk ‹ atau ›', 'Di kiri dan kanan tanggal'],
-    ['Simbol ↩ di dock', 'Menyala kuning saat melihat hari atau bulan lain; ketuk untuk kembali ke hari ini'],
+    ['Simbol kalender di dock', 'Menyala kuning saat melihat hari atau bulan lain; ketuk untuk kembali ke hari ini'],
   ]],
   ['Mode ring', [
     ['Ketuk ring', 'Detail hari ala kalender cetak; geser kiri/kanan = hari lain; ✕ atau ketuk di mana saja = kembali'],
