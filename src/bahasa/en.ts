@@ -52,6 +52,7 @@ export const EN: Record<string, string> = {
   'Kalender, mode {n} ring': 'Calendar, {n}-ring view',
   'Kalender, mode bulan': 'Calendar, month view',
   'Geser untuk ganti hari': 'Swipe to change the day',
+  'Kembali\nke hari ini': 'Back\nto today',
   'Kembali ke hari ini': 'Back to today',
   'Ketuk untuk detail wewaran': 'Tap for wewaran details',
   'Ketuk untuk detail wewaran, geser untuk ganti hari': 'Tap for wewaran details, swipe to change the day',

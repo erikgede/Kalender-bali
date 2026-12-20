@@ -1,6 +1,6 @@
 import { router, usePathname } from 'expo-router';
 import { useEffect, useRef } from 'react';
-import { Animated, Easing, PanResponder, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, Easing, PanResponder, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useKalender } from '@/state/kalender';
 import { useMendatar } from '@/tata-letak';
@@ -11,6 +11,15 @@ import { tr } from '@/bahasa';
 import { KembaliHariIni, useTombolHariIniDock } from './BilahAtas';
 
 type Kunci = 'kal' | 'cari' | 'atur' | 'kembali';
+
+/**
+ * Skala dock menurut lebar layar (pemilik 20 Des): ukuran dirancang di iPhone lebar 390. Di HP Android yang
+ * sempit (~360) atau dengan zoom tampilan besar, ikon tetap ukuran tetap sehingga terlihat terlalu besar; kini
+ * ikut mengecil/membesar sebanding, dengan batas supaya tetap mudah diketuk dan tidak raksasa di tablet.
+ */
+export function skalaDock(lebar: number) {
+  return Math.min(1.1, Math.max(0.82, lebar / 390));
+}
 const TAB: { k: Kunci; label: string }[] = [
   { k: 'kembali', label: 'Kembali ke hari ini' },
   { k: 'cari', label: 'Cari' },
@@ -37,6 +46,9 @@ export function Dock() {
   const w = t.w;
   const gaya = useGaya(buatGaya);
   const mendatar = useMendatar();
+  const { width: lebar } = useWindowDimensions();
+  // Mendatar: dock di kolom kanan, ukuran kecilnya sendiri (tidak diskala).
+  const k = mendatar ? 1 : skalaDock(Math.min(lebar, 640 + 20));
 
   // Mode kalender terakhir yang dibuka, supaya tab Kalender pulang ke sana.
   const modeKal = useRef<'ring' | 'bulan'>('ring');
@@ -112,7 +124,10 @@ export function Dock() {
 
   return (
     <View style={[gaya.luar, { paddingBottom: Math.max(bawah, mendatar ? 4 : 10) }]}>
-      <View style={[gaya.dock, mendatar && gaya.dockMendatar]} accessibilityRole="tablist">
+      <View
+        style={[gaya.dock, !mendatar && { paddingVertical: 8 * k, borderRadius: 30 * k }, mendatar && gaya.dockMendatar]}
+        accessibilityRole="tablist"
+      >
         {TAB.map((tab) => {
           const aktif = aktifKunci === tab.k;
           // Label mode Kalender (sakelar di kanan) memakai warna teks biasa, bukan kuning.
@@ -124,8 +139,8 @@ export function Dock() {
                 <KembaliHariIni
                   lain={diKal && !!tombolHariIni?.lain}
                   kembali={() => tombolHariIni?.kembali()}
-                  ukuran={mendatar ? 36 : 46}
-                  ikon={mendatar ? 24 : 28}
+                  ukuran={mendatar ? 36 : Math.round(46 * k)}
+                  ikon={mendatar ? 24 : Math.round(28 * k)}
                 />
               </View>
             );
@@ -143,14 +158,19 @@ export function Dock() {
                       : tr('Kalender, mode {n} ring', { n: ring })
                     : tr(tab.label)
                 }
-                style={({ pressed }) => [gaya.tab, mendatar && gaya.tabMendatar, pressed && { opacity: 0.6 }]}
+                style={({ pressed }) => [
+                  gaya.tab,
+                  !mendatar && { minHeight: Math.round(48 * k) },
+                  mendatar && gaya.tabMendatar,
+                  pressed && { opacity: 0.6 },
+                ]}
                 hitSlop={4}
               >
                 {tab.k === 'kal' && (
-                  <SakelarKalender bulan={ikonBulan} aktif={aktif} pantul={pantul} geser={geser} kecil={mendatar} />
+                  <SakelarKalender bulan={ikonBulan} aktif={aktif} pantul={pantul} geser={geser} kecil={mendatar} skala={k} />
                 )}
-                {tab.k === 'cari' && <IkonCari warna={c} ukuran={mendatar ? 24 : 28} />}
-                {tab.k === 'atur' && <IkonPengaturan warna={c} ukuran={mendatar ? 24 : 28} />}
+                {tab.k === 'cari' && <IkonCari warna={c} ukuran={mendatar ? 24 : Math.round(28 * k)} />}
+                {tab.k === 'atur' && <IkonPengaturan warna={c} ukuran={mendatar ? 24 : Math.round(28 * k)} />}
               </Pressable>
             </View>
           );
@@ -167,6 +187,7 @@ function SakelarKalender({
   pantul,
   geser,
   kecil,
+  skala = 1,
 }: {
   bulan: boolean;
   aktif: boolean;
@@ -175,6 +196,8 @@ function SakelarKalender({
   geser: Animated.Value;
   /** Mendatar: dock lebih rapat, sakelar diperkecil supaya tidak menyentuh tepi dock. */
   kecil: boolean;
+  /** Skala dock menurut lebar layar (lihat skalaDock). */
+  skala?: number;
 }) {
   const t = useTema();
   const w = t.w;
@@ -197,7 +220,13 @@ function SakelarKalender({
   const hantu = !aktif ? w.abuGelap : bulan && t.terang ? 'rgba(245,241,232,0.28)' : 'rgba(0,0,0,0.2)';
   const ikon = !aktif ? w.abuGelap : bulan ? (t.terang ? '#000000' : ivory) : '#000000';
   return (
-    <Animated.View style={[gayaSakelar.jalur, kecil && gayaSakelar.kecil, { backgroundColor: jalur }]}>
+    <Animated.View
+      style={[
+        gayaSakelar.jalur,
+        kecil ? gayaSakelar.kecil : { transform: [{ scale: 1.15 * skala }] },
+        { backgroundColor: jalur },
+      ]}
+    >
       {/* Ikon mode yang tidak dipilih, samar di sisi kosong jalur (pemilik 20 Des). */}
       <View pointerEvents="none" style={[gayaSakelar.hantu, { left: 2 }]}>
         <IkonHariIni warna={hantu} ukuran={14} sepuluh={false} />

@@ -150,10 +150,9 @@ function PemicuBola({ lain }: { lain: boolean }) {
     if (!bebas || aktif || (popout && !lain)) return;
     let jenis: JenisBola | undefined;
     let jeda = 2500;
-    if (lain) {
-      jenis = 'kembali';
-      jeda = 4000;
-    } else if (path === '/bulan') jenis = 'bulan';
+    // Di tanggal lain: tidak ada bola; simbol kalender di dock sendiri yang berdenyut (pemilik 20 Des).
+    if (lain) return;
+    else if (path === '/bulan') jenis = 'bulan';
     else if (geser === 0) jenis = URUTAN_BERANDA.find(perlu);
     if (!jenis || !perlu(jenis)) return;
     const kunci = jenis === 'kembali' ? 'kembali' : path;
