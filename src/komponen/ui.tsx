@@ -19,6 +19,7 @@ import { useMendatar } from '@/tata-letak';
 import { usePapanKetikWeb } from '@/papan-ketik-web';
 import { useGaya, useTema, type Tema } from '@/tema';
 import { tr } from '@/bahasa';
+import { useGetar } from '@/getar';
 import { TombolX } from './TombolX';
 import Svg, { Path, Rect } from 'react-native-svg';
 
@@ -101,6 +102,7 @@ export function Segmen<T extends string>({
   ringkas?: boolean;
 }) {
   const g = useGaya(gayaUi);
+  const getar = useGetar();
   return (
     <View style={[g.segmen, ringkas && { flexShrink: 0 }]} accessibilityRole="tablist">
       {pilihan.map((p) => {
@@ -108,7 +110,10 @@ export function Segmen<T extends string>({
         return (
           <Pressable
             key={p}
-            onPress={() => ubah(p)}
+            onPress={() => {
+              if (p !== nilai) getar('tik');
+              ubah(p);
+            }}
             accessibilityRole="tab"
             accessibilityState={{ selected: aktif }}
             style={[g.segmenItem, ringkas ? g.segmenItemRingkas : g.segmenItemPenuh, aktif && g.segmenAktif]}
@@ -138,9 +143,13 @@ export function Chip({
   redup?: boolean;
 }) {
   const g = useGaya(gayaUi);
+  const getar = useGetar();
   return (
     <Pressable
-      onPress={onPress}
+      onPress={() => {
+        getar('tik');
+        onPress();
+      }}
       accessibilityRole="button"
       accessibilityState={{ selected: !!aktif }}
       style={({ pressed }) => [
@@ -168,9 +177,24 @@ export function BarisChip({ children, gulir }: { children: ReactNode; gulir?: bo
   return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{children}</View>;
 }
 
+/** Kenop sakelar memantul saat diketuk (sama dengan simbol ↩): mengecil lalu kembali dengan pegas. */
+export function usePantulKenop() {
+  const t = useTema();
+  const getar = useGetar();
+  const pantul = useRef(new Animated.Value(1)).current;
+  const picu = () => {
+    getar('ketuk');
+    if (!t.gerak) return;
+    pantul.setValue(0.8);
+    Animated.spring(pantul, { toValue: 1, friction: 4, tension: 180, useNativeDriver: false }).start();
+  };
+  return { pantul, picu };
+}
+
 export function Saklar({ nyala, ubah, label }: { nyala: boolean; ubah: (b: boolean) => void; label: string }) {
   const t = useTema();
   const x = useRef(new Animated.Value(nyala ? 1 : 0)).current;
+  const { pantul, picu } = usePantulKenop();
   useEffect(() => {
     Animated.timing(x, {
       toValue: nyala ? 1 : 0,
@@ -181,7 +205,10 @@ export function Saklar({ nyala, ubah, label }: { nyala: boolean; ubah: (b: boole
   }, [nyala, t.gerak, x]);
   return (
     <Pressable
-      onPress={() => ubah(!nyala)}
+      onPress={() => {
+        picu();
+        ubah(!nyala);
+      }}
       accessibilityRole="switch"
       accessibilityState={{ checked: nyala }}
       accessibilityLabel={tr(label)}
@@ -202,7 +229,7 @@ export function Saklar({ nyala, ubah, label }: { nyala: boolean; ubah: (b: boole
             height: 27,
             borderRadius: 14,
             backgroundColor: '#F5F1E8',
-            transform: [{ translateX: x.interpolate({ inputRange: [0, 1], outputRange: [0, 20] }) }],
+            transform: [{ translateX: x.interpolate({ inputRange: [0, 1], outputRange: [0, 20] }) }, { scale: pantul }],
           }}
         />
       </Animated.View>

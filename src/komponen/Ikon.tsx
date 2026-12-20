@@ -2,7 +2,7 @@ import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 type P = { warna: string; ukuran?: number };
 
-/** Ikon tab Kalender (mode ring): titik = mode 3 ring, tiga lingkaran = mode 10 ring. */
+/** Ikon mode ring (di kenop sakelar dock): lingkaran bertitik. */
 export function IkonHariIni({ warna, ukuran = 24, sepuluh }: P & { sepuluh: boolean }) {
   return (
     <Svg width={ukuran} height={ukuran} viewBox="0 0 24 24">
