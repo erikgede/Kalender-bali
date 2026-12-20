@@ -89,6 +89,7 @@ export function KembaliHariIni({ lain, kembali, ukuran = UKURAN_HARI_INI, ikon =
   const t = useTema();
   const w = t.w;
   const getar = useGetar();
+  const { hariIni } = useKalender();
   const nyala = useRef(new Animated.Value(lain ? 1 : 0)).current;
   const pantul = useRef(new Animated.Value(1)).current;
   const gelang = useRef(new Animated.Value(0)).current;
@@ -143,10 +144,10 @@ export function KembaliHariIni({ lain, kembali, ukuran = UKURAN_HARI_INI, ikon =
         <Animated.View style={[[gaya.bulat, { borderRadius: ukuran / 2 }], { backgroundColor: w.kuning, opacity: nyala }]} />
         {/* Dua ikon ditumpuk: samar (hari ini) dan gelap di atas kuning (hari lain), ditukar dengan pudar. */}
         <Animated.View style={[gaya.ikon, { opacity: nyala.interpolate({ inputRange: [0, 1], outputRange: [0.6, 0] }) }]}>
-          <IkonKembaliHariIni warna={w.fg} ukuran={ikon} />
+          <IkonKembaliHariIni warna={w.fg} ukuran={ikon} tanggal={hariIni.hari} />
         </Animated.View>
         <Animated.View style={[gaya.ikon, { opacity: nyala }]}>
-          <IkonKembaliHariIni warna={w.gelapTeks} ukuran={ikon} />
+          <IkonKembaliHariIni warna={w.gelapTeks} ukuran={ikon} tanggal={hariIni.hari} />
         </Animated.View>
       </Animated.View>
     </Pressable>
