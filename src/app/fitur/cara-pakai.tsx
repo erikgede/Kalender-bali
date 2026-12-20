@@ -14,7 +14,7 @@ const ISI: [string, [string, string][]][] = [
     ['HP dimiringkan', 'Ring di kiri; kartu rahinan, menu dan dock di kanan'],
   ]],
   ['Mode bulan', [
-    ['Tab Kalender', 'Ganti mode ring dan bulan; ikonnya ikut mode'],
+    ['Sakelar Ring | Kalender di tengah dock', 'Kenop kiri = mode ring, kanan = mode bulan; labelnya ikut mode'],
     ['Gulir naik atau turun', 'Bulan berikutnya atau sebelumnya, menyambung; berhenti pas di awal bulan'],
     ['Ketuk nama bulan atau tahun', 'Pilih dari 12 bulan atau dari roller tahun'],
     ['Ketuk tanggal', 'Pop-out ala kalender cetak; geser kiri/kanan = hari lain; ✕ atau ketuk di luar = tutup'],

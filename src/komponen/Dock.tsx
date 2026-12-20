@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useKalender } from '@/state/kalender';
 import { useMendatar } from '@/tata-letak';
 import { useGaya, useTema, type Tema } from '@/tema';
+import { usePantulKenop } from './ui';
 import { IkonBulan, IkonCari, IkonHariIni, IkonPengaturan } from './Ikon';
 import { tr } from '@/bahasa';
 
@@ -41,7 +42,11 @@ export function Dock() {
 
   const aktifKunci: Kunci = panel === 'cari' ? 'cari' : panel === 'atur' ? 'atur' : 'kal';
 
+  // Ketukan tab Kalender: getar ringan + kenop sakelar memantul.
+  const { pantul, picu } = usePantulKenop();
+
   const tekan = (k: Kunci) => {
+    if (k === 'kal') picu();
     setMenu(false);
     setTambah(false);
     if (k === 'cari' || k === 'atur') {
@@ -92,7 +97,7 @@ export function Dock() {
               style={({ pressed }) => [gaya.tab, mendatar && gaya.tabMendatar, pressed && { opacity: 0.6 }]}
               hitSlop={4}
             >
-              {tab.k === 'kal' && <SakelarKalender bulan={ikonBulan} aktif={aktif} />}
+              {tab.k === 'kal' && <SakelarKalender bulan={ikonBulan} aktif={aktif} pantul={pantul} kecil={mendatar} />}
               {tab.k === 'cari' && <IkonCari warna={c} />}
               {tab.k === 'atur' && <IkonPengaturan warna={c} />}
               <Text
@@ -112,7 +117,18 @@ export function Dock() {
 }
 
 /** Sakelar Ring <-> Kalender di tengah dock; ukuran & gerak sama dengan Saklar di Pengaturan. */
-function SakelarKalender({ bulan, aktif }: { bulan: boolean; aktif: boolean }) {
+function SakelarKalender({
+  bulan,
+  aktif,
+  pantul,
+  kecil,
+}: {
+  bulan: boolean;
+  aktif: boolean;
+  pantul: Animated.Value;
+  /** Mendatar: dock lebih rapat, sakelar diperkecil supaya tidak menyentuh tepi dock. */
+  kecil: boolean;
+}) {
   const t = useTema();
   const w = t.w;
   const x = useRef(new Animated.Value(bulan ? 1 : 0)).current;
@@ -132,13 +148,13 @@ function SakelarKalender({ bulan, aktif }: { bulan: boolean; aktif: boolean }) {
   const kenop = aktif ? x.interpolate({ inputRange: [0, 1], outputRange: [ivory, kenopKal] }) : ivory;
   const ikon = !aktif ? w.abuGelap : bulan ? (t.terang ? '#000000' : ivory) : '#000000';
   return (
-    <Animated.View style={[gayaSakelar.jalur, { backgroundColor: jalur }]}>
+    <Animated.View style={[gayaSakelar.jalur, kecil && gayaSakelar.kecil, { backgroundColor: jalur }]}>
       <Animated.View
         style={[
           gayaSakelar.kenop,
           {
             backgroundColor: kenop,
-            transform: [{ translateX: x.interpolate({ inputRange: [0, 1], outputRange: [0, 20] }) }],
+            transform: [{ translateX: x.interpolate({ inputRange: [0, 1], outputRange: [0, 20] }) }, { scale: pantul }],
           },
         ]}
       >
@@ -151,6 +167,7 @@ function SakelarKalender({ bulan, aktif }: { bulan: boolean; aktif: boolean }) {
 const gayaSakelar = StyleSheet.create({
   // 31 px (ikon tab lain 24 px): margin negatif supaya label sejajar dengan Cari & Pengaturan.
   jalur: { width: 51, height: 31, borderRadius: 16, padding: 2, marginTop: -4, marginBottom: -3 },
+  kecil: { marginTop: -5, marginBottom: -4, transform: [{ scale: 0.8 }] },
   kenop: {
     width: 27,
     height: 27,
