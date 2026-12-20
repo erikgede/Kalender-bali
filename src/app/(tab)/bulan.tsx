@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
-import { FlatList, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { FlatList, PanResponder, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { IkonGaris, PATH } from '@/komponen/Ikon';
 import { PemilihBulan, RollerTahun, TAHUN_MAX, TAHUN_MIN } from '@/komponen/PemilihBulan';
@@ -17,6 +17,7 @@ import {
 import { BilahAtas, TINGGI_ATAS } from '@/komponen/BilahAtas';
 import { aksiBola, catatDicoba, useSasaranBola } from '@/komponen/BolaPeraga';
 import { BarisTitik } from '@/komponen/BarisTitik';
+import { getarkan } from '@/getar';
 import { KartuRahinan } from '@/komponen/KartuRahinan';
 import { PopoutTanggal } from '@/komponen/PopoutTanggal';
 import { Simbol } from '@/komponen/Simbol';
@@ -32,6 +33,7 @@ import { bahasaAktif, namaBulan, namaHariPendek, tr } from '@/bahasa';
  * - ganti bulan = gulir naik/turun menyambung, baris nama hari diam, tanggal bulan lain redup, berhenti di awal bulan;
  * - area tanggal selalu 6 minggu; baris yang seluruhnya milik bulan berikutnya hanya ruang kosong saat diam;
  * - hitung mundur 2 hari raya besar terdekat (ketuk = buka tanggalnya);
+ * - geser kiri/kanan = tanggal terpilih pindah sehari (arah sama dengan ring), tanpa pop-out;
  * - ketuk tanggal = pop-out ala kalender cetak + kartu rahinan yang sama dengan beranda di bawahnya.
  */
 type Bulan = { tahun: number; bulan: number };
@@ -269,6 +271,34 @@ export default function HalamanBulan() {
     setPopout(true);
   }, []);
   const gantiHariPopout = (d: number) => setPilih((p) => dariNomorHari(nomorHari(p) + d));
+
+  // Geser mendatar di grid (pemilik 20 Des, arah sama dengan mode ring): jari ke KIRI = hari berikutnya,
+  // ke KANAN = hari sebelumnya. Tanpa pop-out: hanya lingkaran penanda tanggal terpilih yang pindah, "tik" getar,
+  // dan kalender ikut bergulir bila tanggal baru di bulan lain. Gulir naik/turun (ganti bulan) tetap.
+  const pilihRef = useRef(pilih);
+  pilihRef.current = pilih;
+  const geserHari = useCallback(
+    (d: number) => {
+      const n = nomorHari(pilihRef.current) + d;
+      if (n < nomorHari({ tahun: TAHUN_MIN, bulan: 1, hari: 1 }) || n > AKHIR) return;
+      const tg = dariNomorHari(n);
+      setPilih(tg);
+      getarkan('tik');
+      const b = bulanRef.current;
+      if (b.tahun !== tg.tahun || b.bulan !== tg.bulan) lompat({ tahun: tg.tahun, bulan: tg.bulan }, true);
+    },
+    [lompat],
+  );
+  const panGrid = useMemo(() => {
+    const mendatarGeser = (g: { dx: number; dy: number }) => Math.abs(g.dx) > 12 && Math.abs(g.dx) > Math.abs(g.dy) * 1.2;
+    return PanResponder.create({
+      onMoveShouldSetPanResponderCapture: (_, g) => mendatarGeser(g),
+      onPanResponderRelease: (_, g) => {
+        if (Math.abs(g.dx) > 40 && Math.abs(g.dx) > Math.abs(g.dy) * 1.2) geserHari(g.dx < 0 ? 1 : -1);
+      },
+      onPanResponderTerminationRequest: () => true,
+    });
+  }, [geserHari]);
   const hp = hitungHari(pilih);
 
   // Hitung mundur 2 hari raya besar terdekat dari hari ini (nama berbeda), maks. 400 hari ke depan.
@@ -342,7 +372,7 @@ export default function HalamanBulan() {
   );
 
   const grid = (
-    <View style={{ width: lebarGrid, alignSelf: 'center' }}>
+    <View style={{ width: lebarGrid, alignSelf: 'center' }} {...panGrid.panHandlers}>
       {kepalaHari}
       <View
         ref={sasaranGrid}
