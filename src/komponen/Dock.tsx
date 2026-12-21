@@ -38,8 +38,8 @@ const TAB: { k: Kunci; label: string }[] = [
  * Kalender: dari layar/panel lain = pulang ke mode kalender terakhir (ring atau bulan);
  * sudah di kalender = ganti ring <-> bulan; tanggal pilihan tetap.
  * Tab Kalender berbentuk sakelar (sama dengan Saklar di Pengaturan): kenop kiri = Ring, kanan = mode bulan, ikon di
- * dalam kenop, ikon mode lain samar di sisi kosong jalur. Jalur kuning (Ring) atau ivory/hitam (Kalender);
- * abu-abu saat Cari/Pengaturan terbuka.
+ * dalam kenop, ikon mode lain samar di sisi kosong jalur. Jalur kuning (Ring) atau ivory/hitam (Kalender),
+ * juga saat Cari/Pengaturan terbuka (pemilik 21 Des; dulu abu-abu).
  * Cari & Pengaturan membuka panel mengambang di atas dock (ketuk lagi untuk menutup).
  */
 export function Dock() {
@@ -178,7 +178,8 @@ export function Dock() {
                 hitSlop={4}
               >
                 {tab.k === 'kal' && (
-                  <SakelarKalender bulan={ikonBulan} aktif={aktif} pantul={pantul} geser={geser} kecil={mendatar} skala={k} />
+                  // Pemilik 21 Des: sakelar tetap berwarna walau Cari/Pengaturan terbuka (dock selalu terang).
+                  <SakelarKalender bulan={ikonBulan} aktif pantul={pantul} geser={geser} kecil={mendatar} skala={k} />
                 )}
                 {tab.k === 'cari' && <IkonCari warna={c} ukuran={mendatar ? 24 : Math.round(28 * k)} />}
                 {tab.k === 'atur' && <IkonPengaturan warna={c} ukuran={mendatar ? 24 : Math.round(28 * k)} />}
