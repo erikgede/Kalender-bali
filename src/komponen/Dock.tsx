@@ -123,7 +123,7 @@ export function Dock() {
   ).current;
 
   return (
-    <View style={[gaya.luar, { paddingBottom: Math.max(bawah, mendatar ? 4 : 10) }]}>
+    <View pointerEvents="box-none" style={[gaya.luar, { paddingBottom: Math.max(bawah, mendatar ? 4 : 10) }]}>
       <View
         style={[gaya.dock, !mendatar && { paddingVertical: 8 * k, borderRadius: 30 * k }, mendatar && gaya.dockMendatar]}
         accessibilityRole="tablist"

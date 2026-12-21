@@ -498,6 +498,9 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
   // tapi mengecil dan menumpuk 2 lapis tipis di bawah kartu terakhir yang utuh, lalu terbuka penuh saat digulir.
   // Nilai `gulir` berjalan di JS, jadi transform ini dipasang di View dalam (bukan di View `gerakButir` yang native).
   const BATAS_TUMPUK = 30; // ruang di bawah kartu utuh terakhir untuk 2 lapis yang mengintip
+  // Saat daftar ditarik ke bawah untuk menutup, kartu yang sampai di bawah ikut menyelip ke tumpukan (seperti saat
+  // digulir), bukan terpotong lurus di atas dock (pemilik 21 Des).
+  const gulirTumpuk = Animated.subtract(gulir, tarik);
   const tumpuk = (i: number) => {
     const l = letakButir[i];
     if (!l) return null;
@@ -507,16 +510,16 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
     const g0 = y - P; // gulir saat butir tepat menyentuh batas
     const masukan = [g0 - 2 * h - 10000, g0 - 2 * h, g0 - h, g0];
     return {
-      opacity: gulir.interpolate({ inputRange: [g0 - 2 * h, g0 - h, g0], outputRange: [0, 0.9, 1], extrapolate: 'clamp' }),
+      opacity: gulirTumpuk.interpolate({ inputRange: [g0 - 2 * h, g0 - h, g0], outputRange: [0, 0.9, 1], extrapolate: 'clamp' }),
       transform: [
         {
-          translateY: gulir.interpolate({
+          translateY: gulirTumpuk.interpolate({
             inputRange: masukan,
             outputRange: [-(2 * h + 10000) + 22, -2 * h + 22, -h + 12, 0],
             extrapolateRight: 'clamp',
           }),
         },
-        { scale: gulir.interpolate({ inputRange: [g0 - 2 * h, g0 - h, g0], outputRange: [0.88, 0.94, 1], extrapolate: 'clamp' }) },
+        { scale: gulirTumpuk.interpolate({ inputRange: [g0 - 2 * h, g0 - h, g0], outputRange: [0.88, 0.94, 1], extrapolate: 'clamp' }) },
       ],
     };
   };
@@ -600,6 +603,10 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
         {/* Latar memudar rata di seluruh layar (bilah atas, ring, dock), hanya kartu yang terlihat (pemilik 19 Des).
             Dua lapis: `pudar` (tutup) dan `kembang` (buka), keduanya native. */}
         <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: pudar }]}>
+          {/* Lapis terpisah untuk `tarik` (JS) supaya tidak bercampur dengan nilai native di satu View. */}
+          <Animated.View
+            style={[StyleSheet.absoluteFill, { opacity: tarik.interpolate({ inputRange: [0, 260], outputRange: [1, 0.4], extrapolate: 'clamp' }) }]}
+          >
           <Animated.View
             style={[
               StyleSheet.absoluteFill,
@@ -607,6 +614,7 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
               { backgroundColor: '#000000', opacity: kembang.interpolate({ inputRange: [0, 1], outputRange: [0, 0.57] }) },
             ]}
           />
+          </Animated.View>
         </Animated.View>
         <Pressable
           style={StyleSheet.absoluteFill}
@@ -633,7 +641,10 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
         >
           <Animated.View
             {...pan.panHandlers}
-            style={[StyleSheet.absoluteFill, { transform: [{ translateY: tarik }] }]}
+            style={[
+              StyleSheet.absoluteFill,
+              { opacity: tarik.interpolate({ inputRange: [0, 260], outputRange: [1, 0.35], extrapolate: 'clamp' }), transform: [{ translateY: tarik }] },
+            ]}
           >
           <Animated.ScrollView
             ref={gulirRef as never}
