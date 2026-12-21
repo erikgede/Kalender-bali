@@ -86,7 +86,7 @@ export function BarisTanggal({ tanggal, judul, sub, kanan, bawahAngka, lencana, 
         <View
           style={[gaya.lencana, { borderColor: lencana.garis ?? lencana.warna }, lencana.isi && { backgroundColor: lencana.warna }]}
         >
-          <Text style={[gaya.lencanaTeks, { color: lencana.teksWarna ?? (lencana.isi ? '#FFFFFF' : lencana.warna) }]}>{tr(lencana.teks)}</Text>
+          <Text style={[gaya.lencanaTeks, { color: lencana.teksWarna ?? (lencana.isi ? '#F5F1E8' : lencana.warna) }]}>{tr(lencana.teks)}</Text>
         </View>
       ) : (
         <Text style={gaya.kanan}>{kanan ?? kapan(sisa)}</Text>

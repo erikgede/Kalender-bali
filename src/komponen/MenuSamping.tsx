@@ -107,7 +107,7 @@ export function MenuSamping() {
       }),
     [x, tutupGeser],
   );
-  const warnaIkon = { merah: '#FF453A', kuning: w.kuning, biru: '#9AA6C4', amber: w.amber };
+  const warnaIkon = { merah: w.merah, kuning: w.kuning, biru: w.fg2, amber: w.amber };
 
   return (
     <View style={StyleSheet.absoluteFill} {...pan.panHandlers}>

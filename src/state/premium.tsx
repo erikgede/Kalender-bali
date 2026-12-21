@@ -43,8 +43,8 @@ interface Nilai {
 }
 
 const Ctx = createContext<Nilai | null>(null);
-/** Warna slot hadiah iklan. */
-const EMAS = '#FFD66B';
+/** Warna slot hadiah iklan = emas palet (#C5A15B). */
+const EMAS = '#C5A15B';
 const K_PREMIUM = KUNCI_SIMPAN.premium;
 const K_SLOT = KUNCI_SIMPAN.slot;
 
@@ -454,7 +454,7 @@ function Hadiah({ selesai }: { selesai: () => void }) {
             <Text style={{ color: t.w.gelapTeks, fontSize: 32, fontWeight: '800' }}>+1</Text>
           </Animated.View>
           <Text style={{ color: '#F5F1E8', fontSize: t.fs(21), fontWeight: '800', marginTop: 20 }}>{tr('Slot baru terbuka!')}</Text>
-          <Text style={{ color: '#A1A1A6', fontSize: t.fs(14), marginTop: 6, textAlign: 'center' }}>
+          <Text style={{ color: '#8C877B', fontSize: t.fs(14), marginTop: 6, textAlign: 'center' }}>
             {tr('Slot ini milik Anda selamanya.')}
           </Text>
         </Animated.View>
