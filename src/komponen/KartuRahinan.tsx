@@ -24,6 +24,8 @@ import { useMilik, type ItemMilik } from "@/state/milik";
 import { LembarRahinan } from "./LembarRahinan";
 import { Simbol, simbolLibur, type JenisSimbol } from "./Simbol";
 import { RuangSponsor } from "./RuangSponsor";
+import { kotakDock } from "./Dock";
+import Svg, { Path } from "react-native-svg";
 import { useGetar } from "@/getar";
 import { kunciPenjelasan } from "@/penjelasan/isi";
 import { SEMUA_ORIENTASI, TINGGI_DOCK_MENDATAR, useTataLetak } from "@/tata-letak";
@@ -489,6 +491,17 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
   const kiriBidang = mendatar ? kiri : 0;
   const tinggiBidang = Math.max(200, tinggiLayar - atasBidang - bawahBidang);
   // Kolom kartu = tepat di posisi kartu tertutup (tanpa padding 16 di kiri-kanan tumpukan).
+  // Layar redup daftar: persegi penuh dengan lubang seukuran dock (evenodd) supaya dock tetap terang.
+  const kd = buka ? kotakDock() : null;
+  const jalurRedup =
+    `M0 0H${lebarLayar}V${tinggiLayar + 200}H0Z` +
+    (kd
+      ? (() => {
+          const r = Math.min(kd.r, kd.h / 2, kd.w / 2);
+          const { x, y, w: lw, h: lh } = kd;
+          return `M${x + r} ${y}H${x + lw - r}A${r} ${r} 0 0 1 ${x + lw} ${y + r}V${y + lh - r}A${r} ${r} 0 0 1 ${x + lw - r} ${y + lh}H${x + r}A${r} ${r} 0 0 1 ${x} ${y + lh - r}V${y + r}A${r} ${r} 0 0 1 ${x + r} ${y}Z`;
+        })()
+      : "");
   const lebarKolom = posisi ? posisi.w - 32 : Math.min(528, lebarLayar - kiriBidang - 32);
   const kiriKolom = posisi ? posisi.x + 16 - kiriBidang : Math.max(16, (lebarLayar - kiriBidang - lebarKolom) / 2);
   const yKartu = posisi ? posisi.y : tinggiLayar - bawahBidang - 100;
@@ -611,9 +624,14 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
             style={[
               StyleSheet.absoluteFill,
               // Redup hitam di kedua tema (terang tidak jadi layar putih penuh); maks 57% (pemilik 19 Des: 94% terlalu pekat).
-              { backgroundColor: '#000000', opacity: kembang.interpolate({ inputRange: [0, 1], outputRange: [0, 0.57] }) },
+              { opacity: kembang.interpolate({ inputRange: [0, 1], outputRange: [0, 0.57] }) },
             ]}
-          />
+          >
+            {/* Dock tetap terang (pemilik 21 Des): redup berlubang seukuran dock, bukan kotak penuh. */}
+            <Svg width={lebarLayar} height={tinggiLayar + 200}>
+              <Path d={jalurRedup} fill="#000000" fillRule="evenodd" />
+            </Svg>
+          </Animated.View>
           </Animated.View>
         </Animated.View>
         <Pressable

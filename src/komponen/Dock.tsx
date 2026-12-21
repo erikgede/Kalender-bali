@@ -1,6 +1,6 @@
 import { router, usePathname } from 'expo-router';
 import { useEffect, useRef } from 'react';
-import { Animated, Easing, PanResponder, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Animated, Easing, PanResponder, Pressable, StyleSheet, View, useWindowDimensions, type HostInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useKalender } from '@/state/kalender';
 import { useMendatar } from '@/tata-letak';
@@ -17,6 +17,10 @@ type Kunci = 'kal' | 'cari' | 'atur' | 'kembali';
  * sempit (~360) atau dengan zoom tampilan besar, ikon tetap ukuran tetap sehingga terlihat terlalu besar; kini
  * ikut mengecil/membesar sebanding, dengan batas supaya tetap mudah diketuk dan tidak raksasa di tablet.
  */
+/** Kotak dock di layar (koordinat jendela), untuk lubang terang di layar redup daftar kartu rahinan (pemilik 21 Des). */
+let kotak: { x: number; y: number; w: number; h: number; r: number } | null = null;
+export const kotakDock = () => kotak;
+
 export function skalaDock(lebar: number) {
   return Math.min(1.1, Math.max(0.82, lebar / 390));
 }
@@ -122,9 +126,16 @@ export function Dock() {
     }),
   ).current;
 
+  const acuanDock = useRef<HostInstance>(null);
   return (
     <View pointerEvents="box-none" style={[gaya.luar, { paddingBottom: Math.max(bawah, mendatar ? 4 : 10) }]}>
       <View
+        ref={acuanDock}
+        onLayout={() =>
+          acuanDock.current?.measureInWindow((x, y, lw, lh) => {
+            if (lw > 0) kotak = { x, y, w: lw, h: lh, r: mendatar ? 30 : 30 * k };
+          })
+        }
         style={[gaya.dock, !mendatar && { paddingVertical: 8 * k, borderRadius: 30 * k }, mendatar && gaya.dockMendatar]}
         accessibilityRole="tablist"
       >
