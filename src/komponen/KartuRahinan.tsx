@@ -24,6 +24,8 @@ import { useMilik, type ItemMilik } from "@/state/milik";
 import { LembarRahinan } from "./LembarRahinan";
 import { Simbol, simbolLibur, type JenisSimbol } from "./Simbol";
 import { RuangSponsor } from "./RuangSponsor";
+import { kotakDock } from "./Dock";
+import Svg, { Path } from "react-native-svg";
 import { useGetar } from "@/getar";
 import { kunciPenjelasan } from "@/penjelasan/isi";
 import { SEMUA_ORIENTASI, TINGGI_DOCK_MENDATAR, useTataLetak } from "@/tata-letak";
@@ -489,6 +491,17 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
   const kiriBidang = mendatar ? kiri : 0;
   const tinggiBidang = Math.max(200, tinggiLayar - atasBidang - bawahBidang);
   // Kolom kartu = tepat di posisi kartu tertutup (tanpa padding 16 di kiri-kanan tumpukan).
+  // Layar redup daftar: persegi penuh dengan lubang seukuran dock (evenodd) supaya dock tetap terang.
+  const kd = buka ? kotakDock() : null;
+  const jalurRedup =
+    `M0 0H${lebarLayar}V${tinggiLayar + 200}H0Z` +
+    (kd
+      ? (() => {
+          const r = Math.min(kd.r, kd.h / 2, kd.w / 2);
+          const { x, y, w: lw, h: lh } = kd;
+          return `M${x + r} ${y}H${x + lw - r}A${r} ${r} 0 0 1 ${x + lw} ${y + r}V${y + lh - r}A${r} ${r} 0 0 1 ${x + lw - r} ${y + lh}H${x + r}A${r} ${r} 0 0 1 ${x} ${y + lh - r}V${y + r}A${r} ${r} 0 0 1 ${x + r} ${y}Z`;
+        })()
+      : "");
   const lebarKolom = posisi ? posisi.w - 32 : Math.min(528, lebarLayar - kiriBidang - 32);
   const kiriKolom = posisi ? posisi.x + 16 - kiriBidang : Math.max(16, (lebarLayar - kiriBidang - lebarKolom) / 2);
   const yKartu = posisi ? posisi.y : tinggiLayar - bawahBidang - 100;
@@ -498,6 +511,9 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
   // tapi mengecil dan menumpuk 2 lapis tipis di bawah kartu terakhir yang utuh, lalu terbuka penuh saat digulir.
   // Nilai `gulir` berjalan di JS, jadi transform ini dipasang di View dalam (bukan di View `gerakButir` yang native).
   const BATAS_TUMPUK = 30; // ruang di bawah kartu utuh terakhir untuk 2 lapis yang mengintip
+  // Saat daftar ditarik ke bawah untuk menutup, kartu yang sampai di bawah ikut menyelip ke tumpukan (seperti saat
+  // digulir), bukan terpotong lurus di atas dock (pemilik 21 Des).
+  const gulirTumpuk = Animated.subtract(gulir, tarik);
   const tumpuk = (i: number) => {
     const l = letakButir[i];
     if (!l) return null;
@@ -507,16 +523,16 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
     const g0 = y - P; // gulir saat butir tepat menyentuh batas
     const masukan = [g0 - 2 * h - 10000, g0 - 2 * h, g0 - h, g0];
     return {
-      opacity: gulir.interpolate({ inputRange: [g0 - 2 * h, g0 - h, g0], outputRange: [0, 0.9, 1], extrapolate: 'clamp' }),
+      opacity: gulirTumpuk.interpolate({ inputRange: [g0 - 2 * h, g0 - h, g0], outputRange: [0, 0.9, 1], extrapolate: 'clamp' }),
       transform: [
         {
-          translateY: gulir.interpolate({
+          translateY: gulirTumpuk.interpolate({
             inputRange: masukan,
             outputRange: [-(2 * h + 10000) + 22, -2 * h + 22, -h + 12, 0],
             extrapolateRight: 'clamp',
           }),
         },
-        { scale: gulir.interpolate({ inputRange: [g0 - 2 * h, g0 - h, g0], outputRange: [0.88, 0.94, 1], extrapolate: 'clamp' }) },
+        { scale: gulirTumpuk.interpolate({ inputRange: [g0 - 2 * h, g0 - h, g0], outputRange: [0.88, 0.94, 1], extrapolate: 'clamp' }) },
       ],
     };
   };
@@ -600,13 +616,23 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
         {/* Latar memudar rata di seluruh layar (bilah atas, ring, dock), hanya kartu yang terlihat (pemilik 19 Des).
             Dua lapis: `pudar` (tutup) dan `kembang` (buka), keduanya native. */}
         <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: pudar }]}>
+          {/* Lapis terpisah untuk `tarik` (JS) supaya tidak bercampur dengan nilai native di satu View. */}
+          <Animated.View
+            style={[StyleSheet.absoluteFill, { opacity: tarik.interpolate({ inputRange: [0, 260], outputRange: [1, 0.4], extrapolate: 'clamp' }) }]}
+          >
           <Animated.View
             style={[
               StyleSheet.absoluteFill,
               // Redup hitam di kedua tema (terang tidak jadi layar putih penuh); maks 57% (pemilik 19 Des: 94% terlalu pekat).
-              { backgroundColor: '#000000', opacity: kembang.interpolate({ inputRange: [0, 1], outputRange: [0, 0.57] }) },
+              { opacity: kembang.interpolate({ inputRange: [0, 1], outputRange: [0, 0.57] }) },
             ]}
-          />
+          >
+            {/* Dock tetap terang (pemilik 21 Des): redup berlubang seukuran dock, bukan kotak penuh. */}
+            <Svg width={lebarLayar} height={tinggiLayar + 200}>
+              <Path d={jalurRedup} fill="#000000" fillRule="evenodd" />
+            </Svg>
+          </Animated.View>
+          </Animated.View>
         </Animated.View>
         <Pressable
           style={StyleSheet.absoluteFill}
@@ -633,7 +659,10 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
         >
           <Animated.View
             {...pan.panHandlers}
-            style={[StyleSheet.absoluteFill, { transform: [{ translateY: tarik }] }]}
+            style={[
+              StyleSheet.absoluteFill,
+              { opacity: tarik.interpolate({ inputRange: [0, 260], outputRange: [1, 0.35], extrapolate: 'clamp' }), transform: [{ translateY: tarik }] },
+            ]}
           >
           <Animated.ScrollView
             ref={gulirRef as never}

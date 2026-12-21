@@ -17,7 +17,7 @@ import { LapisBola, hentikanBola } from '@/komponen/BolaPeraga';
 import { tr } from '@/bahasa';
 
 export default function TataLetakTab() {
-  const { panel, setPanel, menu, tambah, setTambah, tutupPopout } = useKalender();
+  const { panel, setPanel, menu, tambah, setTambah } = useKalender();
   const { w } = useTema();
   const { top: atas, bottom: bawah } = useSafeAreaInsets();
   const { mendatar, kiri, tepiKanan } = useTataLetak();
@@ -37,7 +37,8 @@ export default function TataLetakTab() {
   const redup = (tutup: () => void) =>
     !mendatar && (
       <Pressable
-        style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.6)' }]}
+        // Warna redup digambar oleh panel (Lembar) supaya memudar bersamanya; ini hanya area ketuk untuk menutup.
+        style={StyleSheet.absoluteFill}
         onPress={tutup}
         accessibilityLabel={tr('Tutup')}
         accessibilityRole="button"
@@ -93,18 +94,10 @@ export default function TataLetakTab() {
           </TabList>
           {/* Dock selalu di dalam pembungkus yang sama (hanya gayanya berganti), supaya tidak dibuat ulang saat diputar. */}
           <GerakPutar mendatar={mendatar} style={mendatar ? [gaya.dockMendatar, { left: kiri, right: tepiKanan - 10 }] : undefined}>
-            <View>
+            {/* Dock selalu paling atas & tidak diredupkan (pemilik 21 Des): panel yang ditutup ke bawah lewat di
+                belakangnya, layar redup menerus sampai bawah tanpa garis potong. Sisi kosong di samping dock tembus ketuk. */}
+            <View pointerEvents="box-none">
               <Dock />
-              {/* Pop-out tanggal terbuka: dock & area garis home ikut redup seperti layar di atasnya; ketuk = tutup. */}
-              {/* Mockup 20 Des: dock = navigasi, tetap aktif saat pop-out terbuka (tidak diredupkan). */}
-              {tutupPopout ? null : (
-                // Panel Cari / Pengaturan / + terbuka (HP tegak): dock & area garis home ikut redup sama dengan layar
-                // di atasnya, tapi tab dock tetap bisa diketuk (pindah Cari <-> Pengaturan, Kalender = pulang).
-                !mendatar &&
-                (panel || tambah) && (
-                  <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.6)' }]} />
-                )
-              )}
             </View>
           </GerakPutar>
         </Tabs>

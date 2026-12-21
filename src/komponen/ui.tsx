@@ -571,6 +571,8 @@ export function Lembar({
       }),
     [tarik, tutup, arah],
   );
+  // Layar redup memudar mengikuti jari saat panel ditarik menutup; panel sendiri tetap pekat & lewat di belakang dock.
+  const tampak = Animated.multiply(naik, tarik.interpolate({ inputRange: [-420, 0, 420], outputRange: [0, 1, 0], extrapolate: 'clamp' }));
   const gerak = {
     opacity: naik,
     transform: [{ translateY: Animated.add(naik.interpolate({ inputRange: [0, 1], outputRange: [40 * arah, 0] }), tarik) }],
@@ -580,6 +582,11 @@ export function Lembar({
   const tombolX = <TombolX onPress={tutupHalus} />;
   return (
     <>
+      {mengambang && !mendatar && (
+        // Layar redup ikut memudar bersama panel (dulu hilang mendadak). Menutup seluruh layar sampai bawah;
+        // dock digambar di atasnya sehingga tetap terang & tidak ada garis potong lurus di area dock.
+        <Animated.View pointerEvents="none" style={[g.redupPanel, { opacity: tampak }]} />
+      )}
       <Animated.View
         ref={kotak as never}
         accessibilityViewIsModal
@@ -720,6 +727,7 @@ export function gayaUi(t: Tema) {
       paddingTop: 8,
       overflow: 'hidden',
     },
+    redupPanel: { position: 'absolute', top: -2000, bottom: -2000, left: -2000, right: -2000, backgroundColor: 'rgba(0,0,0,0.6)' },
     // Panel setinggi isi, menempel di atas dock (panel +).
     panelRingkas: { top: 'auto', maxHeight: '100%' },
     lembar: {
