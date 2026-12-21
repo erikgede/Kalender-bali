@@ -70,7 +70,7 @@ export function Simbol({ jenis, ukuran = 18 }: { jenis: JenisSimbol; ukuran?: nu
     case 'agama':
       return (
         <Svg width={ukuran} height={ukuran} viewBox="0 0 24 24">
-          <Path d={BINTANG} fill="#9AA6C4" />
+          <Path d={BINTANG} fill={w.fg2} />
         </Svg>
       );
   }

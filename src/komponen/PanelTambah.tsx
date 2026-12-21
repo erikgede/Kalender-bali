@@ -30,7 +30,7 @@ export function PanelTambah({ tutup }: { tutup: () => void }) {
   const { bukaFitur } = useKalender();
   const t = useTema();
   const gaya = useGaya(buatGaya);
-  const warna = { fg: t.w.fg, merah: '#FF6B60', kuning: t.w.kuning };
+  const warna = { fg: t.w.fg, merah: t.w.merah, kuning: t.w.kuning };
   return (
     <Lembar judul="Tambah" tutup={tutup} mengambang ringkas>
       <View style={{ paddingBottom: 6 }}>
