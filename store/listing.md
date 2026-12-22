@@ -61,7 +61,7 @@ RAHINAN DAN HARI RAYA
 • Hari libur nasional Indonesia.
 
 KALENDER BULAN
-• Tampilan sebulan lengkap dengan wuku, titik rahinan, Purnama, dan Tilem.
+• Tampilan sebulan dengan titik rahinan, Purnama, Tilem, dan hari libur.
 • Pindah ke bulan atau tahun mana pun dengan cepat.
 
 CARI
@@ -123,7 +123,7 @@ HOLY DAYS AND CEREMONIES
 • Indonesian public holidays.
 
 MONTH VIEW
-• A full month with wuku, holy-day dots, full moon and new moon.
+• A full month with markers for holy days, full moon, new moon and public holidays.
 • Jump to any month or year quickly.
 
 SEARCH
