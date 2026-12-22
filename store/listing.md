@@ -2,6 +2,7 @@
 
 Draf untuk Google Play Console dan App Store Connect. Batas karakter dicek oleh `node scripts/cek-listing.mjs`.
 Kebijakan privasi: https://erikgede.github.io/Kalender-bali/privasi.html
+Halaman bantuan (Support URL): https://erikgede.github.io/Kalender-bali/dukungan.html
 Kontak dukungan: blibaliblog@gmail.com
 
 ## Aset
@@ -9,15 +10,13 @@ Kontak dukungan: blibaliblog@gmail.com
 |---|---|---|
 | Play: ikon | `store/play-icon-512.png` | 512 × 512 |
 | Play: feature graphic | `store/feature-graphic-1024x500.png` | 1024 × 500 |
-| Play: screenshot HP | `store/screenshot/play-hp/` | 1080 × 2160 (6 buah) |
-| App Store: iPhone 6,9" | `store/screenshot/ios-6.9/` | 1320 × 2868 |
-| App Store: iPhone 6,5" | `store/screenshot/ios-6.5/` | 1242 × 2688 |
-| App Store: iPhone 6,1" | `store/screenshot/ios-6.1/` | 1179 × 2556 |
-| App Store: iPad 13" | `store/screenshot/ipad-13/` | 2064 × 2752 |
+| Play: screenshot HP | `store/screenshot/play-hp/id` dan `/en` | 1080 × 2160 (6 buah per bahasa) |
+| App Store: iPhone 6,9" | `store/screenshot/ios-6.9/id` dan `/en` | 1320 × 2868 |
+| App Store: iPhone 6,1" | `store/screenshot/ios-6.1/id` dan `/en` | 1179 × 2556 |
 | App Store: ikon | `assets/icon.png` (Expo memasang otomatis) | 1024 × 1024, tanpa transparansi |
 
-Urutan screenshot: 1 beranda 3 ring, 2 sepuluh ring wewaran, 3 kalender bulan, 4 penjelasan rahinan, 5 rahinan setahun, 6 cari.
-Buat ulang: `npm run web:pages`, sajikan `docs/`, lalu jalankan skrip screenshot (lihat deskripsi PR).
+Urutan screenshot: 1 beranda, 2 detail hari, 3 kalender bulan, 4 penjelasan rahinan, 5 rahinan setahun, 6 cari.
+Buat ulang: `npm run web:pages`, lalu `node scripts/buat-screenshot-toko.mjs`. iPad tidak perlu (app khusus iPhone).
 
 ---
 
@@ -41,7 +40,7 @@ Lihat rahinan, wewaran, dan wuku hari ini dalam sekali lirik. Gratis, tanpa akun
 
 <!-- kata-kunci -->
 ### Kata kunci App Store (maks 100, dipisah koma)
-kalender,bali,hindu,rahinan,wewaran,pawukon,wuku,otonan,odalan,purnama,tilem,galungan,saka,dewasa
+hindu,pawukon,wuku,odalan,piodalan,purnama,tilem,galungan,kuningan,nyepi,saka,sasih,tumpek,sandya
 
 <!-- panjang -->
 ### Deskripsi panjang (Play & App Store, maks 4000)
@@ -51,7 +50,7 @@ Cocok untuk umat Hindu Bali di mana pun, di Bali, di luar Bali, maupun di luar n
 
 HARI INI DALAM SEKALI LIRIK
 • Tiga ring berwarna menunjukkan Triwara, Pancawara, dan Saptawara hari ini.
-• Ketuk ring untuk melihat 10 wewaran lengkap, dari Ekawara sampai Dasawara.
+• Ketuk ring untuk melihat detail hari ala kalender cetak: semua wewaran, urip, sasih, dan tahun Saka.
 • Wuku tampil di beranda; sasih dan tahun Saka di kalender bulan.
 • Geser ke kiri atau kanan untuk berpindah hari.
 
@@ -103,7 +102,7 @@ See today's Balinese holy days, wewaran and wuku at a glance, wherever you are. 
 
 <!-- kata-kunci -->
 ### App Store keywords (max 100, comma separated)
-balinese,calendar,bali,hindu,pawukon,wuku,otonan,odalan,galungan,nyepi,full moon,saka,ceremony
+hindu,pawukon,wuku,wewaran,otonan,odalan,galungan,kuningan,nyepi,full moon,saka,ceremony,temple
 
 <!-- panjang -->
 ### Full description (Play & App Store, max 4000)
@@ -113,7 +112,7 @@ Made for Balinese Hindus wherever they live, in Bali, elsewhere in Indonesia or 
 
 TODAY AT A GLANCE
 • Three colored rings show today's Triwara, Pancawara and Saptawara.
-• Tap the rings to see all 10 wewaran, from Ekawara to Dasawara.
+• Tap the rings for a printed-calendar style day view: all the wewaran, urip, sasih and Saka year.
 • Wuku on the home screen; sasih and Saka year in the month view.
 • Swipe left or right to move between days.
 

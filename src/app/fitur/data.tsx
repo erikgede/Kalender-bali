@@ -131,7 +131,9 @@ export default function DataSaya() {
       <Catatan>
         {web
           ? 'Satu file .json. Bisa dibuka lagi di aplikasi Kalender Bali di iPhone, Android, atau web.'
-          : 'Satu file .json lewat lembar Bagikan: simpan ke Google Drive, iCloud Drive, WhatsApp, atau email. Bisa dibuka di iPhone maupun Android.'}
+          : Platform.OS === 'ios'
+            ? 'Satu file .json lewat lembar Bagikan: simpan ke iCloud Drive, Google Drive, WhatsApp, atau email. Bisa dibuka lagi kapan saja.'
+            : 'Satu file .json lewat lembar Bagikan: simpan ke Google Drive, iCloud Drive, WhatsApp, atau email. Bisa dibuka di iPhone maupun Android.'}
       </Catatan>
 
       <JudulBagian>Impor</JudulBagian>

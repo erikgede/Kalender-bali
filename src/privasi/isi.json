@@ -1,15 +1,15 @@
 {
   "berlaku": {
-    "id": "Berlaku sejak 12 Desember 2026",
-    "en": "Effective 12 December 2026"
+    "id": "Berlaku sejak 22 Desember 2026",
+    "en": "Effective 22 December 2026"
   },
   "judul": {
     "id": "Kebijakan Privasi",
     "en": "Privacy Policy"
   },
   "pembuka": {
-    "id": "Kalender Bali dibuat oleh Bli Bali. Singkatnya: aplikasi ini tidak meminta akun, tidak mengumpulkan data pribadi Anda, dan tidak memakai pelacak atau jaringan iklan.",
-    "en": "Kalender Bali is made by Bli Bali. In short: the app needs no account, does not collect your personal data, and uses no trackers or ad networks."
+    "id": "Kalender Bali dibuat oleh Bli Bali. Singkatnya: aplikasi ini tidak meminta akun, tidak mengirim nama, tanggal lahir, atau catatan Anda ke kami, dan tidak memakai pelacak atau jaringan iklan. Satu-satunya data teknis yang dikirim otomatis adalah pemeriksaan pembaruan aplikasi, dijelaskan di bawah.",
+    "en": "Kalender Bali is made by Bli Bali. In short: the app needs no account, never sends us the names, birth dates or notes you enter, and uses no trackers or ad networks. The only technical data sent automatically is the app update check, explained below."
   },
   "bagian": [
     {
@@ -40,6 +40,16 @@
       "en": [
         "Calendar calculations",
         "All calculations of wewaran, wuku, holy days, full moons and new moons happen on your phone and work offline."
+      ]
+    },
+    {
+      "id": [
+        "Pembaruan aplikasi",
+        "Saat dibuka, aplikasi di HP memeriksa pembaruan kecil lewat layanan EAS Update milik Expo (expo.dev). Untuk itu dikirim nomor acak pemasangan aplikasi, jenis sistem HP, versi aplikasi, dan, bila pembaruan gagal dibuka, catatan kegagalannya. Nomor acak itu tidak berisi nama, email, atau nomor HP Anda, tidak kami kaitkan dengan identitas Anda, dan tidak dipakai untuk pelacakan atau iklan. Data ini diproses Expo sesuai kebijakan privasinya di expo.dev/privacy."
+      ],
+      "en": [
+        "App updates",
+        "When opened, the phone app checks for small updates through Expo's EAS Update service (expo.dev). To do this it sends a random installation number, your phone's operating system, the app version and, if an update fails to open, a record of that failure. The random number does not contain your name, email or phone number, is not linked to your identity, and is not used for tracking or advertising. Expo processes this data under its privacy policy at expo.dev/privacy."
       ]
     },
     {

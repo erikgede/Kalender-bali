@@ -233,7 +233,9 @@ export default function TriSandya() {
       </Kelompok>
       <Catatan>
         {jadwalTersedia
-          ? 'Volume notifikasi mengikuti volume HP. Batas bunyi notifikasi diatur Android dan iPhone, bukan oleh Kalender Bali.'
+          ? Platform.OS === 'ios'
+            ? 'Volume notifikasi mengikuti volume HP. Batas bunyi notifikasi diatur iPhone, bukan oleh Kalender Bali.'
+            : 'Volume notifikasi mengikuti volume HP. Batas bunyi notifikasi diatur Android dan iPhone, bukan oleh Kalender Bali.'
           : 'Pilihan ini sudah disimpan. Alarm akan berbunyi setelah aplikasi dipasang dari Play Store/App Store (versi web ini hanya bisa memutar di halaman).'}
       </Catatan>
     </LayarFitur>
