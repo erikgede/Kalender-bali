@@ -757,6 +757,13 @@ export const EN: Record<string, string> = {
   'Pengingat rahinan, otonan, dan libur': 'Holy day, otonan and holiday reminders',
   'Besok: {nama}': 'Tomorrow: {nama}',
   'Hari ini: {nama}': 'Today: {nama}',
+  'Juga: {nama}': 'Also: {nama}',
+  'Cuti bersama {nama}': 'Collective leave: {nama}',
+  'Otonan ke-{n}.': 'Otonan no. {n}.',
+  'Otonan datang setiap 210 hari. Keluarga umumnya menyiapkan banten otonan dan bersembahyang di rumah, sesuai kebiasaan setempat.':
+    'An otonan comes every 210 days. Families usually prepare otonan offerings and pray at home, following local custom.',
+  'Piodalan datang setiap 210 hari. Umat menghaturkan banten dan bersembahyang di pura, sesuai kebiasaan setempat.':
+    'A piodalan comes every 210 days. Devotees bring offerings and pray at the temple, following local custom.',
   'Belum ada rahinan dipilih': 'No holy days chosen',
   'Belum ada yang disimpan': 'Nothing saved yet',
   'Notifikasi dimatikan di HP': 'Notifications are off on this phone',
