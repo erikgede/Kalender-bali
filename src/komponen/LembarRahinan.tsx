@@ -12,6 +12,7 @@ import { bahasaAktif, namaBulanPendek, namaHari, tr } from '@/bahasa';
 import { useBukaTanggal, kapan } from './BarisTanggal';
 import { IkonGaris, PATH } from './Ikon';
 import { IkonX } from './TombolX';
+import { SPONSOR_TAMPIL } from '@/toko';
 import { RuangSponsor } from './RuangSponsor';
 
 function labelPanjang(t: Tanggal) {
@@ -200,9 +201,11 @@ export function LembarRahinan({ diDaftar }: { diDaftar?: boolean } = {}) {
               <Text style={gaya.tombolTeks}>{tr(lembar.lihatRing ? 'Lihat ring' : 'Lihat di kalender')}</Text>
             </Pressable>
           )}
-          <View style={{ marginTop: 12 }}>
-            <RuangSponsor />
-          </View>
+          {SPONSOR_TAMPIL && (
+            <View style={{ marginTop: 12 }}>
+              <RuangSponsor />
+            </View>
+          )}
         </ScrollView>
       </Animated.View>
     </View>

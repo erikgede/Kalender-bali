@@ -29,63 +29,72 @@ const server = http
   .listen(8765);
 const B = 'http://localhost:8765/Kalender-bali/app';
 
+// Nama folder, lebar, tinggi, skala, ruang aman atas/bawah (Dynamic Island & garis home di iPhone).
 const PERANGKAT = [
-  ['play-hp', 360, 720, 3],
-  ['ios-6.9', 440, 956, 3],
-  ['ios-6.5', 414, 896, 3],
-  ['ios-6.1', 393, 852, 3],
-  ['ipad-13', 1032, 1376, 2],
+  ['play-hp', 360, 720, 3, 0, 0],
+  ['ios-6.9', 440, 956, 3, 62, 34],
+  ['ios-6.1', 393, 852, 3, 59, 34],
 ];
+const BAHASA = ['id', 'en'];
+/** "Hari ini" di screenshot: Galungan, 13 Januari 2027 pukul 10.09 WITA. */
+const SAAT = new Date('2027-01-13T10:09:36+08:00');
 
 const browser = await chromium.launch();
-for (const [nama, w, h, dsf] of PERANGKAT) {
-  const out = `store/screenshot/${nama}`;
+
+async function potret([nama, w, h, dsf, atas, bawah], bahasa) {
+  const out = `store/screenshot/${nama}/${bahasa}`;
   mkdirSync(out, { recursive: true });
-  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dsf, isMobile: w < 900, hasTouch: true });
-  // Khusus screenshot: sembunyikan ruang sponsor. App sendiri tidak berubah.
+  const ctx = await browser.newContext({
+    viewport: { width: w, height: h },
+    deviceScaleFactor: dsf,
+    isMobile: true,
+    hasTouch: true,
+    timezoneId: 'Asia/Makassar',
+    locale: bahasa === 'id' ? 'id-ID' : 'en-US',
+  });
+  // Khusus screenshot: sembunyikan ruang sponsor dan petunjuk pertama kali. App sendiri tidak berubah.
   await ctx.addInitScript(() => {
+    localStorage.setItem('kb-hint-bola2', JSON.stringify({ hari: 9, ring: 9, kartu: 9, bulan: 9, kembali: 9 }));
     const css = '[aria-label="Ruang sponsor"]{display:none!important}';
     const pasang = () => document.head && document.head.appendChild(Object.assign(document.createElement('style'), { textContent: css }));
     if (document.head) pasang();
     else document.addEventListener('DOMContentLoaded', pasang);
   });
   const p = await ctx.newPage();
+  await p.clock.install({ time: SAAT });
+  const cdp = await ctx.newCDPSession(p);
+  await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: atas, bottom: bawah } });
   const shot = async (f) => {
-    await p.waitForTimeout(2200);
-    const png = `${out}/${nama}-${f}.png`;
+    await p.waitForTimeout(1800);
+    const png = `${out}/${f}.png`;
     await p.screenshot({ path: png });
-    execSync(`convert "${png}" -quality 90 "${png.replace(/png$/, 'jpg')}"`);
+    execSync(`convert "${png}" -quality 92 "${png.replace(/png$/, 'jpg')}"`);
     unlinkSync(png);
   };
-  await p.goto(B + '/');
-  // Lewati petunjuk pertama kali supaya tidak menutupi layar.
-  await p.evaluate((n) => {
-    localStorage.setItem('kb-hint-geser', String(n + 1e9));
-    localStorage.setItem('kb-hint-tahan', JSON.stringify({ n: 9, last: n }));
-    localStorage.setItem('kb-ring', '3');
-  }, Date.now());
-  await p.goto(B + '/');
+  const buka = async (jalur) => {
+    await p.goto(B + jalur);
+    await p.waitForTimeout(1500);
+  };
+  await buka('/');
   await shot('1-beranda');
-  await p.evaluate(() => localStorage.setItem('kb-ring', '10'));
-  await p.goto(B + '/');
-  await shot('2-sepuluh-ring');
-  await p.evaluate(() => localStorage.setItem('kb-ring', '3'));
-  await p.goto(B + '/bulan');
+  await p.mouse.click(w / 2, atas + w * 0.62); // ketuk ring: pop-out detail hari
+  await shot('2-detail-hari');
+  await buka('/bulan');
   await shot('3-bulan');
-  await p.goto(B + '/');
-  await p.waitForTimeout(1500);
-  await p.locator('text=RAHINAN').first().click(); // buka tumpukan kartu, lalu kartu pertama
+  await buka('/');
+  await p.getByText('Galungan', { exact: true }).last().click(); // buka tumpukan kartu
   await p.waitForTimeout(1200);
-  await p.locator('text=RAHINAN').last().click();
+  await p.getByText('Galungan', { exact: true }).last().click(); // lalu penjelasan kartu pertama
   await shot('4-penjelasan');
-  await p.goto(B + '/fitur/rahinan');
+  await buka('/fitur/rahinan');
   await shot('5-rahinan-setahun');
-  await p.goto(B + '/');
-  await p.waitForTimeout(1500);
-  await p.getByText('Cari', { exact: true }).last().click();
+  await buka('/');
+  await p.getByRole('tab').first().click();
   await shot('6-cari');
   await ctx.close();
   console.log('✓', out);
 }
+
+for (const d of PERANGKAT) await Promise.all(BAHASA.map((b) => potret(d, b)));
 await browser.close();
 server.close();

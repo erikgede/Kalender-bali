@@ -23,6 +23,7 @@ import { useKalender } from "@/state/kalender";
 import { useMilik, type ItemMilik } from "@/state/milik";
 import { LembarRahinan } from "./LembarRahinan";
 import { Simbol, simbolLibur, type JenisSimbol } from "./Simbol";
+import { SPONSOR_TAMPIL } from "@/toko";
 import { RuangSponsor } from "./RuangSponsor";
 import { kotakDock } from "./Dock";
 import Svg, { Path } from "react-native-svg";
@@ -162,7 +163,7 @@ type Butir =
 /**
  * Daftar kartu (maks 13): rahinan/libur mulai hari itu (atau yang berikutnya). Sponsor pertama setelah semua kartu
  * hari itu (bila hari itu ada rahinan/libur) atau di urutan 2 (bila tidak); sponsor kedua di urutan terakhir.
- * Ruang sponsor tetap ada walau kosong, supaya jumlah kartu & tata letak tidak berubah.
+ * Ruang sponsor tetap ada walau kosong, supaya jumlah kartu & tata letak tidak berubah (kecuali di iPhone, lihat src/toko.ts).
  */
 export function daftarKartu(
   hari: HariBali,
@@ -183,6 +184,7 @@ export function daftarKartu(
       acara.push({ jenis: "acara", x, j, kapan });
     }
   }
+  if (!SPONSOR_TAMPIL) return acara;
   // Ada rahinan/libur pada hari itu: semua kartu hari itu dulu (1-4), baru sponsor. Tidak ada: sponsor di urutan 2.
   const depan = awal.k === 0 ? Math.min(awal.isi.length, MAKS_ACARA) : 1;
   return [

@@ -4,6 +4,7 @@ import { Animated, Easing, PanResponder, Pressable, ScrollView, StyleSheet, Text
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useKalender } from '@/state/kalender';
 import { useGaya, useTema, type Tema } from '@/tema';
+import { DUKUNG_TAMPIL } from '@/toko';
 import { IkonGaris, PATH } from './Ikon';
 import { IkonX } from './TombolX';
 import { tr } from '@/bahasa';
@@ -66,7 +67,9 @@ const KELOMPOK: { judul: string; item: Item[] }[] = [
       ...(MONETISASI_AKTIF
         ? [{ judul: 'Bebas iklan', sub: 'Beli sekali atau langganan', ikon: PATH.hati, warna: 'amber' as const, ke: '/fitur/premium' as Href }]
         : []),
-      { judul: 'Dukung Bli Bali', sub: 'Bantu pengembangan, sukarela', ikon: PATH.hati, warna: 'amber', ke: '/fitur/dukung' },
+      ...(DUKUNG_TAMPIL
+        ? [{ judul: 'Dukung Bli Bali', sub: 'Bantu pengembangan, sukarela', ikon: PATH.hati, warna: 'amber' as const, ke: '/fitur/dukung' as Href }]
+        : []),
       { judul: 'Tentang aplikasi', sub: 'Kontak dan beri nilai', ikon: PATH.info, warna: 'biru', ke: '/fitur/tentang' },
     ],
   },

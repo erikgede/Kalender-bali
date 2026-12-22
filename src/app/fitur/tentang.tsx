@@ -6,6 +6,7 @@ import { useKalender } from '@/state/kalender';
 import { useTema } from '@/tema';
 import { tr } from '@/bahasa';
 import { SOSIAL } from '@/sosial';
+import { DUKUNG_TAMPIL, SPONSOR_TAMPIL } from '@/toko';
 import { VERSI } from '@/versi';
 import { LogoBliBali } from '@/komponen/Logo';
 
@@ -36,7 +37,9 @@ export default function Tentang() {
           chevron
           onPress={() => bukaFitur('/fitur/cara-pakai', null)}
         />
-        <Baris judul="Dukung Bli Bali" sub="Sukarela" chevron onPress={() => bukaFitur('/fitur/dukung', null)} />
+        {DUKUNG_TAMPIL && (
+          <Baris judul="Dukung Bli Bali" sub="Sukarela" chevron onPress={() => bukaFitur('/fitur/dukung', null)} />
+        )}
         <Baris
           judul="Kebijakan Privasi"
           sub="Data Anda tetap di HP"
@@ -66,8 +69,12 @@ export default function Tentang() {
           />
         ) : null}
       </Kelompok>
-      <JudulBagian>Didukung oleh</JudulBagian>
-      <RuangSponsor radius={14} />
+      {SPONSOR_TAMPIL && (
+        <>
+          <JudulBagian>Didukung oleh</JudulBagian>
+          <RuangSponsor radius={14} />
+        </>
+      )}
     </LayarFitur>
   );
 }
