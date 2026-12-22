@@ -6,11 +6,12 @@
  * aplikasi dibuka dan setiap pengaturan atau daftar otonan berubah. Semua acara pada satu tanggal digabung
  * jadi satu notifikasi per jam pengingat.
  */
-import { namaBulan, namaHari, tr } from '../bahasa';
+import { bahasaAktif, namaBulanPendek, namaHari, tr } from '../bahasa';
 import { tanggalBerikutnya } from '../mesin/cari';
 import { hitungHari } from '../mesin/hari';
 import type { Rahinan } from '../mesin/rahinan';
-import { dariNomorHari, hariDalamMinggu, keKunci, nomorHari, type Tanggal } from '../mesin/tanggal';
+import { dariKunci, dariNomorHari, hariDalamMinggu, keKunci, nomorHari, type Tanggal } from '../mesin/tanggal';
+import { KET_CUTI, PENJELASAN, kunciPenjelasan } from '../penjelasan/isi';
 import type { JenisPengingat, Pengaturan } from '../state/pengaturan-dasar';
 import type { ItemMilik } from '../state/milik';
 
@@ -21,6 +22,10 @@ export interface AcaraPengingat {
   nama: string;
   /** Libur: 'Libur nasional' | 'Cuti bersama'. */
   label?: string;
+  /** Kalimat rinci di isi notifikasi: yang umumnya dilakukan, atau maknanya. */
+  rinci?: string;
+  /** Kunci penjelasan, supaya acara yang sama (mis. Nyepi & libur Nyepi) tidak disebut dua kali. */
+  kunci?: string;
 }
 
 export interface RencanaPengingat {
@@ -59,6 +64,20 @@ export function adaKategoriNyala(p: PengaturanPengingat): boolean {
   return (p.notifikasi && p.pengingat.length > 0) || p.notifOtonan || p.notifLibur;
 }
 
+function acaraRahinan(r: Rahinan, eja: (s: string) => string): AcaraPengingat {
+  const kunci = kunciPenjelasan(r.nama);
+  const p = PENJELASAN[kunci];
+  return { kategori: 'rahinan', nama: eja(r.nama), rinci: eja(tr(p.umum ?? p.makna)), kunci };
+}
+
+function rinciMilik(x: ItemMilik, t: Tanggal): string {
+  if (x.jenis === 'odalan') return tr('Piodalan datang setiap 210 hari. Umat menghaturkan banten dan bersembahyang di pura, sesuai kebiasaan setempat.');
+  const lahir = x.lahir ? dariKunci(x.lahir) : null;
+  const ke = lahir ? Math.round((nomorHari(t) - nomorHari(lahir)) / 210) : 0;
+  const umum = tr('Otonan datang setiap 210 hari. Keluarga umumnya menyiapkan banten otonan dan bersembahyang di rumah, sesuai kebiasaan setempat.');
+  return ke > 0 ? `${tr('Otonan ke-{n}.', { n: ke })} ${umum}` : umum;
+}
+
 /** Acara yang diingatkan pada satu tanggal, sesuai sakelar kategori. */
 export function acaraPada(
   t: Tanggal,
@@ -69,34 +88,63 @@ export function acaraPada(
   const h = hitungHari(t);
   const out: AcaraPengingat[] = [];
   if (p.notifikasi)
-    for (const r of h.rahinan) if (cocokRahinan(r, p.pengingat)) out.push({ kategori: 'rahinan', nama: eja(r.nama) });
+    for (const r of h.rahinan) if (cocokRahinan(r, p.pengingat)) out.push(acaraRahinan(r, eja));
   if (p.notifOtonan)
     for (const x of milik)
       if (nomorHari(tanggalBerikutnya(t, x.indeks, 1)[0]) === nomorHari(t))
-        out.push({ kategori: 'otonan', nama: `${tr(x.jenis === 'otonan' ? 'Otonan' : 'Piodalan')} ${x.nama}` });
+        out.push({ kategori: 'otonan', nama: `${tr(x.jenis === 'otonan' ? 'Otonan' : 'Piodalan')} ${x.nama}`, rinci: rinciMilik(x, t) });
   if (p.notifLibur) {
     const sudah = new Set<string>();
     // Libur nasional menang atas cuti bersama bila namanya sama pada hari yang sama.
     for (const l of [...h.libur].sort((a, b) => Number(a.cutiBersama) - Number(b.cutiBersama))) {
       if (sudah.has(l.nama)) continue;
       sudah.add(l.nama);
-      out.push({ kategori: 'libur', nama: tr(l.nama), label: l.cutiBersama ? 'Cuti bersama' : 'Libur nasional' });
+      const kunci = kunciPenjelasan(l.nama, true);
+      out.push(
+        l.cutiBersama
+          ? { kategori: 'libur', nama: tr('Cuti bersama {nama}', { nama: tr(l.nama) }), label: 'Cuti bersama', rinci: tr(KET_CUTI) }
+          : { kategori: 'libur', nama: tr(l.nama), label: 'Libur nasional', rinci: tr(PENJELASAN[kunci].makna), kunci },
+      );
     }
   }
   return out;
 }
 
-/** 'Kamis, 17 Desember 2026' */
+/** 'Kamis, 17 Des 2026' */
 export function teksTanggal(t: Tanggal): string {
-  return `${namaHari(hariDalamMinggu(t))}, ${t.hari} ${namaBulan(t.bulan - 1)} ${t.tahun}`;
+  const h = namaHari(hariDalamMinggu(t));
+  const b = namaBulanPendek(t.bulan - 1);
+  return bahasaAktif() === 'en' ? `${h}, ${b} ${t.hari}, ${t.tahun}` : `${h}, ${t.hari} ${b} ${t.tahun}`;
 }
 
-export function teksNotifikasi(t: Tanggal, besok: boolean, acara: AcaraPengingat[]): { judul: string; isi: string } {
-  const nama = acara.map((a) => a.nama).join(' · ');
-  const judul = tr(besok ? 'Besok: {nama}' : 'Hari ini: {nama}', { nama });
-  const label = acara.find((a) => a.kategori === 'libur' && a.label === 'Libur nasional')?.label ?? acara.find((a) => a.label)?.label;
-  const isi = label ? `${teksTanggal(t)} · ${tr(label)}` : teksTanggal(t);
-  return { judul, isi };
+/**
+ * Judul = acara utama saja (iOS memotong judul panjang). Isi, baris per baris:
+ * 1. 'Juga: …' acara lain pada tanggal itu, termasuk rahinan yang jenisnya tidak dipilih di Pengingat;
+ * 2. tanggal, wewaran, wuku (dan 'Libur nasional');
+ * 3. yang umumnya dilakukan, untuk acara utama dan otonan/piodalan yang bersamaan.
+ */
+export function teksNotifikasi(
+  t: Tanggal,
+  besok: boolean,
+  acara: AcaraPengingat[],
+  eja: (s: string) => string = (s) => s,
+): { judul: string; isi: string } {
+  const h = hitungHari(t);
+  const utama = acara[0];
+  const lain = acara.slice(1).filter((a) => !a.kunci || a.kunci !== utama.kunci);
+  const disebut = new Set([utama, ...lain].map((a) => a.nama));
+  // Rahinan yang tidak dipilih tetap disebut, asalkan kategori rahinan ikut dalam notifikasi ini.
+  const takDipilih = acara.some((a) => a.kategori === 'rahinan')
+    ? h.rahinan.map((r) => eja(r.nama)).filter((n) => !disebut.has(n))
+    : [];
+  const juga = [...lain.map((a) => a.nama), ...takDipilih];
+  const baris: string[] = [];
+  if (juga.length) baris.push(tr('Juga: {nama}', { nama: juga.join(', ') }));
+  const libur = acara.some((a) => a.label === 'Libur nasional') ? ` · ${tr('Libur nasional')}` : '';
+  baris.push(`${teksTanggal(t)} · ${eja(`${h.wewaran[6]} ${h.wewaran[4]}`)}, wuku ${h.wuku}${libur}`);
+  if (utama.rinci) baris.push(utama.rinci);
+  for (const a of lain) if (a.kategori === 'otonan' && a.rinci) baris.push(`${a.nama}: ${a.rinci}`);
+  return { judul: tr(besok ? 'Besok: {nama}' : 'Hari ini: {nama}', { nama: utama.nama }), isi: baris.join('\n') };
 }
 
 function jamWaktu(w: Pengaturan['waktuPengingat']): { geser: number; jam: number; besok: boolean }[] {
@@ -131,7 +179,7 @@ export function rencanaPengingat(
       const waktu = new Date(tn.tahun, tn.bulan - 1, tn.hari, s.jam, 0, 0, 0);
       if (waktu.getTime() <= sekarang.getTime()) continue;
       if (hasil.length >= maks) break;
-      const { judul, isi } = teksNotifikasi(t, s.besok, acara);
+      const { judul, isi } = teksNotifikasi(t, s.besok, acara, eja);
       hasil.push({ id: `${keKunci(tn)}@${String(s.jam).padStart(2, '0')}:00`, tanggal: t, waktu, besok: s.besok, acara, judul, isi });
     }
   }
