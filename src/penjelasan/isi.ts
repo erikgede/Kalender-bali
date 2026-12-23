@@ -50,7 +50,7 @@ export const PENJELASAN: Record<string, Penjelasan> = {
     nama: 'Kajeng Kliwon',
     jenis: 'Rahinan',
     makna:
-      'Jatuh setiap 15 hari, saat triwara Kajeng bertemu pancawara Kliwon. Diyakini sebagai hari ketika kekuatan niskala sedang kuat, sehingga umat memohon perlindungan.',
+      'Jatuh setiap 15 hari, saat triwara Kajeng bertemu pancawara Kliwon. Diyakini sebagai hari ketika kekuatan niskala sedang kuat, sehingga umat memohon perlindungan. Disebut Enyitan bila jatuh sesudah Tilem (penanggal) dan Uwudan bila sesudah Purnama (pangelong).',
     umum: 'Segehan dihaturkan di depan pintu masuk pekarangan dan canang di sanggah atau merajan.',
   },
   kuningan: {
@@ -295,6 +295,69 @@ export const PENJELASAN: Record<string, Penjelasan> = {
       'Jatuh pada Soma Paing wuku Warigadean. Hari pemujaan Bhatara Brahma, manifestasi Tuhan sebagai pencipta.',
     umum: 'Banten dihaturkan di merajan atau sanggah kemulan, sesuai kebiasaan setempat.',
   },
+  'kajeng-kliwon-pamelastali': {
+    nama: 'Kajeng Kliwon Pamelastali',
+    jenis: 'Rahinan',
+    makna:
+      'Kajeng Kliwon pada Redite wuku Watugunung, datang setiap 210 hari dan disebut juga Watugunung Runtuh. Mengawali minggu terakhir pawukon, enam hari sebelum Saraswati.',
+    umum: 'Segehan dihaturkan di depan pintu masuk pekarangan dan canang di sanggah atau merajan, seperti Kajeng Kliwon lainnya.',
+  },
+  'buda-kliwon': {
+    nama: 'Buda Kliwon',
+    jenis: 'Rahinan',
+    makna:
+      'Jatuh setiap 35 hari, saat Buda (Rabu) bertemu Kliwon. Dikenal sebagai hari baik untuk penyucian diri dan memohon keselamatan. Tiga di antaranya punya nama sendiri: Pagerwesi, Galungan, dan Pegatwakan.',
+    umum: 'Umat menghaturkan canang dan bersembahyang di sanggah atau merajan, sesuai kebiasaan setempat.',
+  },
+  'ulihan': {
+    nama: 'Ulihan',
+    jenis: 'Rahinan',
+    makna:
+      'Jatuh pada Redite Wage wuku Kuningan, empat hari sesudah Galungan. Ulihan berarti kembali: para dewata dan leluhur diyakini kembali ke kahyangan.',
+    umum: 'Umat menghaturkan canang di sanggah atau merajan, sesuai kebiasaan setempat.',
+  },
+  'pemacekan-agung': {
+    nama: 'Pemacekan Agung',
+    jenis: 'Rahinan',
+    makna:
+      'Jatuh pada Soma Kliwon wuku Kuningan, lima hari sesudah Galungan. Hari untuk meneguhkan tekad dan keyakinan sesudah kemenangan dharma.',
+    umum: 'Umat menghaturkan canang dan segehan di rumah, sesuai kebiasaan setempat.',
+  },
+  'hari-bhatari-sri': {
+    nama: 'Hari Bhatari Sri',
+    jenis: 'Rahinan',
+    makna:
+      'Jatuh setiap 35 hari, saat Sukra (Jumat) bertemu Umanis. Hari untuk mensyukuri padi dan pangan sebagai anugerah Bhatari Sri. Yang jatuh pada wuku Warigadean disebut Pujawali Bhatari Sri.',
+    umum: 'Canang atau banten dihaturkan di lumbung atau tempat menyimpan beras, sesuai kebiasaan setempat.',
+  },
+  'pemujaan-bhatara-brahma': {
+    nama: 'Pemujaan Bhatara Brahma',
+    jenis: 'Rahinan',
+    makna:
+      'Jatuh pada Anggara Paing wuku Medangkungan. Hari memuja Tuhan dalam manifestasi-Nya sebagai Bhatara Brahma. Sebagian kalender mencantumkan hari ini, sebagian lagi Soma Paing wuku Warigadean.',
+    umum: 'Umat bersembahyang di merajan atau merajan kawitan, sesuai kebiasaan setempat.',
+  },
+  'soma-umanis-tolu': {
+    nama: 'Soma Umanis Tolu',
+    jenis: 'Rahinan',
+    makna:
+      'Jatuh pada Soma Umanis wuku Tolu, setiap 210 hari. Hari pemujaan Bhatara-Bhatari yang berstana di merajan keluarga.',
+    umum: 'Umat menghaturkan canang atau banten di sanggah atau merajan, sesuai kebiasaan setempat.',
+  },
+  'melasti': {
+    nama: 'Melasti',
+    jenis: 'Rahinan',
+    makna:
+      'Upacara penyucian menjelang Nyepi, disebut juga Melis. Di sini dicantumkan tiga hari sebelum Nyepi, tetapi harinya bisa berbeda menurut desa adat.',
+    umum: 'Pratima dan sarana suci pura diarak ke laut, danau, atau mata air untuk disucikan. Ikuti jadwal desa adat masing-masing.',
+  },
+  'nangluk-merana': {
+    nama: 'Nangluk Merana',
+    jenis: 'Rahinan',
+    makna:
+      'Upacara memohon agar terhindar dari hama, penyakit, dan bencana, serta menjaga keseimbangan alam. Umumnya digelar sekitar Tilem Kanem, saat pergantian musim.',
+    umum: 'Banten dihaturkan di pantai, sawah, atau perempatan desa. Waktu dan tata caranya mengikuti desa adat masing-masing.',
+  },
   libur: {
     nama: 'Libur nasional',
     jenis: 'Libur',
@@ -444,6 +507,8 @@ export function kunciPenjelasan(nama: string, libur?: boolean): string {
   if (libur) return kunciLibur(nama);
   if (n.startsWith('purnama')) return 'purnama';
   if (n.startsWith('tilem')) return 'tilem';
+  if (n.startsWith('buda kliwon')) return 'buda-kliwon';
+  if (n.startsWith('kajeng kliwon')) return n.endsWith('pamelastali') ? 'kajeng-kliwon-pamelastali' : 'kajeng-kliwon';
   if (n.startsWith('buda cemeng')) return n.endsWith('klawu') ? 'buda-cemeng-klawu' : 'buda-cemeng';
   if (n.startsWith('anggara kasih')) return 'anggara-kasih';
   if (n.startsWith('tumpek')) {
@@ -467,6 +532,7 @@ export function cocokKamus(kunci: string, nama: string): boolean {
   const n = nama.toLowerCase();
   if (kunci === 'tumpek') return n.startsWith('tumpek');
   if (kunci === 'buda-cemeng') return n.startsWith('buda cemeng');
+  if (kunci === 'kajeng-kliwon') return n.startsWith('kajeng kliwon');
   if (kunci === 'anggara-kasih') return n.startsWith('anggara kasih');
   return kunciPenjelasan(nama) === kunci;
 }

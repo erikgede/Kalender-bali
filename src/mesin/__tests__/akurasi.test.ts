@@ -173,8 +173,8 @@ describe('rahinan 2026 vs detik.com (Jadwal hari raya Hindu 2026)', () => {
     ['2026-06-16', 'Penampahan Galungan'], ['2026-06-17', 'Galungan'], ['2026-06-18', 'Umanis Galungan'],
     ['2026-06-20', 'Pemaridan Guru'], ['2026-06-26', 'Penampahan Kuningan'], ['2026-06-27', 'Kuningan'],
     ['2026-07-22', 'Pegatwakan'], ['2026-10-31', 'Saraswati'], ['2026-11-04', 'Pagerwesi'],
-    ['2026-01-13', 'Anggara Kasih Tambir'], ['2026-01-07', 'Buda Cemeng Merakih'], ['2026-01-13', 'Kajeng Kliwon'],
-    ['2026-01-28', 'Kajeng Kliwon'], ['2026-12-09', 'Tilem Kanem'], ['2026-12-23', 'Purnama Kapitu'],
+    ['2026-01-13', 'Anggara Kasih Tambir'], ['2026-01-07', 'Buda Cemeng Merakih'], ['2026-01-13', 'Kajeng Kliwon Uwudan'],
+    ['2026-01-28', 'Kajeng Kliwon Enyitan'], ['2026-12-09', 'Tilem Kanem'], ['2026-12-23', 'Purnama Kapitu'],
   ])('%s %s', (tgl, r) => {
     expect(nama(tgl)).toContain(r);
   });

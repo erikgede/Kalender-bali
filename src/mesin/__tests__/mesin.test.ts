@@ -68,7 +68,7 @@ describe('pawukon', () => {
     let n = 0;
     const awal = T('2026-01-01');
     for (let k = 0; k < 210; k++) {
-      if (hitungHari(tambahHari(awal, k)).rahinan.some((r) => r.nama === 'Kajeng Kliwon')) n++;
+      if (hitungHari(tambahHari(awal, k)).rahinan.some((r) => r.nama.startsWith('Kajeng Kliwon'))) n++;
     }
     expect(n).toBe(14);
   });

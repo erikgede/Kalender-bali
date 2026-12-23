@@ -34,6 +34,9 @@ export function hariRahinan(awal: Tanggal, jumlahHari: number): HariBali[] {
 const SEBUTAN: [RegExp, string][] = [
   [/\b(uduh|bubuh|pengarah|pengatag)\b/g, 'wariga'],
   [/\bkandang\b/g, 'uye'],
+  [/\btulu\b/g, 'tolu'],
+  [/\bshri\b/g, 'sri'],
+  [/\b(pemelastali|watu ?gunung runtuh)\b/g, 'pamelastali'],
 ];
 
 export function cariRahinan(

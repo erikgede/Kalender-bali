@@ -482,8 +482,8 @@ export const EN: Record<string, string> = {
     'Celebrates the victory of dharma (good) over adharma. Falls every 210 days on Buda Kliwon of wuku Dungulan. The ancestors are believed to come down to visit their families.',
   'Umat bersembahyang di sanggah atau merajan dan di pura. Penjor dipasang di depan rumah sehari sebelumnya, pada Penampahan Galungan.':
     'People pray at the family shrine and at temples. Penjor poles are put up in front of houses the day before, on Penampahan Galungan.',
-  'Jatuh setiap 15 hari, saat triwara Kajeng bertemu pancawara Kliwon. Diyakini sebagai hari ketika kekuatan niskala sedang kuat, sehingga umat memohon perlindungan.':
-    'Falls every 15 days, when triwara Kajeng meets pancawara Kliwon. Believed to be a day when unseen (niskala) forces are strong, so people pray for protection.',
+  'Jatuh setiap 15 hari, saat triwara Kajeng bertemu pancawara Kliwon. Diyakini sebagai hari ketika kekuatan niskala sedang kuat, sehingga umat memohon perlindungan. Disebut Enyitan bila jatuh sesudah Tilem (penanggal) dan Uwudan bila sesudah Purnama (pangelong).':
+    'Falls every 15 days, when triwara Kajeng meets pancawara Kliwon. Believed to be a day when unseen (niskala) forces are strong, so people pray for protection. Called Enyitan when it falls after Tilem (waxing moon) and Uwudan when it falls after Purnama (waning moon).',
   'Segehan dihaturkan di depan pintu masuk pekarangan dan canang di sanggah atau merajan.':
     'Segehan offerings are placed at the entrance of the house compound, and canang at the family shrine.',
   'Hari raya sepuluh hari sesudah Galungan, pada Saniscara Kliwon wuku Kuningan. Diyakini sebagai saat para dewata dan leluhur kembali ke kahyangan sesudah memberi berkah.':
@@ -700,6 +700,38 @@ export const EN: Record<string, string> = {
     'Falls on Soma Paing of wuku Warigadean. A day to worship Bhatara Brahma, the manifestation of God as creator.',
   'Banten dihaturkan di merajan atau sanggah kemulan, sesuai kebiasaan setempat.':
     'Offerings are made at the family shrine (merajan or sanggah kemulan), following local custom.',
+  "Kajeng Kliwon pada Redite wuku Watugunung, datang setiap 210 hari dan disebut juga Watugunung Runtuh. Mengawali minggu terakhir pawukon, enam hari sebelum Saraswati.":
+    "Kajeng Kliwon on Redite of wuku Watugunung, coming every 210 days and also called Watugunung Runtuh. It opens the last week of the pawukon cycle, six days before Saraswati.",
+  "Segehan dihaturkan di depan pintu masuk pekarangan dan canang di sanggah atau merajan, seperti Kajeng Kliwon lainnya.":
+    "Segehan is offered at the entrance of the compound and canang at the family shrine, as on other Kajeng Kliwon days.",
+  "Jatuh setiap 35 hari, saat Buda (Rabu) bertemu Kliwon. Dikenal sebagai hari baik untuk penyucian diri dan memohon keselamatan. Tiga di antaranya punya nama sendiri: Pagerwesi, Galungan, dan Pegatwakan.":
+    "Falls every 35 days, when Buda (Wednesday) meets Kliwon. Known as a good day for self-purification and praying for safety. Three of them have their own names: Pagerwesi, Galungan, and Pegatwakan.",
+  "Jatuh pada Redite Wage wuku Kuningan, empat hari sesudah Galungan. Ulihan berarti kembali: para dewata dan leluhur diyakini kembali ke kahyangan.":
+    "Falls on Redite Wage of wuku Kuningan, four days after Galungan. Ulihan means returning: the deities and ancestors are believed to go back to the heavens.",
+  "Jatuh pada Soma Kliwon wuku Kuningan, lima hari sesudah Galungan. Hari untuk meneguhkan tekad dan keyakinan sesudah kemenangan dharma.":
+    "Falls on Soma Kliwon of wuku Kuningan, five days after Galungan. A day to strengthen resolve and faith after the victory of dharma.",
+  "Umat menghaturkan canang dan segehan di rumah, sesuai kebiasaan setempat.":
+    "Canang and segehan are offered at home, following local custom.",
+  "Jatuh setiap 35 hari, saat Sukra (Jumat) bertemu Umanis. Hari untuk mensyukuri padi dan pangan sebagai anugerah Bhatari Sri. Yang jatuh pada wuku Warigadean disebut Pujawali Bhatari Sri.":
+    "Falls every 35 days, when Sukra (Friday) meets Umanis. A day to give thanks for rice and food as gifts of Bhatari Sri. The one in wuku Warigadean is called Pujawali Bhatari Sri.",
+  "Canang atau banten dihaturkan di lumbung atau tempat menyimpan beras, sesuai kebiasaan setempat.":
+    "Canang or offerings are placed at the rice barn or where rice is stored, following local custom.",
+  "Jatuh pada Anggara Paing wuku Medangkungan. Hari memuja Tuhan dalam manifestasi-Nya sebagai Bhatara Brahma. Sebagian kalender mencantumkan hari ini, sebagian lagi Soma Paing wuku Warigadean.":
+    "Falls on Anggara Paing of wuku Medangkungan. A day to worship God in the manifestation of Bhatara Brahma. Some calendars list this day, others Soma Paing of wuku Warigadean.",
+  "Umat bersembahyang di merajan atau merajan kawitan, sesuai kebiasaan setempat.":
+    "People pray at the family shrine or the ancestral clan shrine, following local custom.",
+  "Jatuh pada Soma Umanis wuku Tolu, setiap 210 hari. Hari pemujaan Bhatara-Bhatari yang berstana di merajan keluarga.":
+    "Falls on Soma Umanis of wuku Tolu, every 210 days. A day to worship the deities enshrined at the family merajan.",
+  "Umat menghaturkan canang atau banten di sanggah atau merajan, sesuai kebiasaan setempat.":
+    "Canang or offerings are made at the family shrine, following local custom.",
+  "Upacara penyucian menjelang Nyepi, disebut juga Melis. Di sini dicantumkan tiga hari sebelum Nyepi, tetapi harinya bisa berbeda menurut desa adat.":
+    "A purification ceremony ahead of Nyepi, also called Melis. It is listed here three days before Nyepi, but the day can differ between customary villages.",
+  "Pratima dan sarana suci pura diarak ke laut, danau, atau mata air untuk disucikan. Ikuti jadwal desa adat masing-masing.":
+    "Sacred objects from the temples are carried in procession to the sea, a lake, or a spring to be purified. Follow the schedule of your own village.",
+  "Upacara memohon agar terhindar dari hama, penyakit, dan bencana, serta menjaga keseimbangan alam. Umumnya digelar sekitar Tilem Kanem, saat pergantian musim.":
+    "A ceremony asking to be spared from pests, disease, and disaster, and to keep nature in balance. Usually held around Tilem Kanem, at the change of seasons.",
+  "Banten dihaturkan di pantai, sawah, atau perempatan desa. Waktu dan tata caranya mengikuti desa adat masing-masing.":
+    "Offerings are made at the beach, rice fields, or village crossroads. The time and manner follow each customary village.",
   // Dukung
   Kontak: 'Contact',
   'Salin nomor rekening': 'Copy account number',

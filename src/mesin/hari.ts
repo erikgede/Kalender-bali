@@ -42,6 +42,7 @@ export function hitungHari(t: Tanggal): HariBali {
       s,
       hitungSasih(dariNomorHari(nomorHari(t) + 1)),
       hitungSasih(dariNomorHari(nomorHari(t) - 1)),
+      hitungSasih(dariNomorHari(nomorHari(t) + 3)),
     ),
     libur: liburPerTanggal.get(k) ?? [],
   };
