@@ -50,7 +50,7 @@ export const HARI_KE_DEPAN = 120;
 export function cocokRahinan(r: Rahinan, on: JenisPengingat[]): boolean {
   const n = r.nama;
   return (
-    (on.includes('Kajeng Kliwon') && n === 'Kajeng Kliwon') ||
+    (on.includes('Kajeng Kliwon') && n.startsWith('Kajeng Kliwon')) ||
     (on.includes('Purnama') && n.startsWith('Purnama')) ||
     (on.includes('Tilem') && n.startsWith('Tilem')) ||
     (on.includes('Tumpek') && n.startsWith('Tumpek')) ||

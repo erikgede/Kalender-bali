@@ -19,7 +19,7 @@ function cocok(r: Rahinan, s: Saring) {
   if (s === 'Purnama & Tilem') return r.jenis === 'bulan';
   if (s === 'Kajeng Kliwon') return r.jenis === 'kajeng-kliwon';
   if (s === 'Tumpek') return r.jenis === 'tumpek';
-  return r.jenis === 'buda-cemeng' || r.jenis === 'anggara-kasih' || r.jenis === 'pujawali';
+  return ['buda-cemeng', 'buda-kliwon', 'anggara-kasih', 'pujawali', 'upacara'].includes(r.jenis);
 }
 
 export default function RahinanSetahun() {

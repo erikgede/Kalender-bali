@@ -20,6 +20,14 @@ describe('pencarian', () => {
     }
     expect(cariRahinan('Tumpek Kandang', T('2026-12-07'), 1)[0]?.nama).toBe('Tumpek Uye');
   });
+  it('ejaan kalender cetak dan rahinan baru ikut ketemu', () => {
+    const c = (k: string) => cariRahinan(k, T('2026-12-23'), 2).map((x) => `${keKunci(x.hari.tanggal)} ${x.nama}`);
+    expect(c('Soma Umanis Tulu')[0]).toBe('2027-06-28 Soma Umanis Tolu');
+    expect(c('Bhatari Shri')).toEqual(['2026-12-25 Pujawali Bhatari Sri', '2027-01-29 Hari Bhatari Sri']);
+    expect(c('Watugunung Runtuh')[0]).toBe('2027-05-23 Kajeng Kliwon Pamelastali');
+    expect(c('Kajeng Kliwon')[0]).toBe('2026-12-24 Kajeng Kliwon Uwudan');
+    expect(c('melasti')[0]).toBe('2027-03-05 Melasti');
+  });
   it('otonan: tanggal berikutnya punya wewaran yang sama dengan tanggal lahir', () => {
     const lahir = hitungHari(T('1995-08-17'));
     const hasil = tanggalBerikutnya(T('2026-12-07'), lahir.pawukon.indeks, 3);
@@ -47,7 +55,7 @@ describe('pencarian', () => {
     const d = hariRahinan(T('2026-12-01'), 31).map(
       (h) => `${h.tanggal.hari}:${h.rahinan.map((r) => r.nama).join('+')}`,
     );
-    expect(d).toContain('9:Tilem Kanem+Kajeng Kliwon');
+    expect(d).toContain('9:Tilem Kanem+Nangluk Merana+Buda Kliwon Gumbreg+Kajeng Kliwon Uwudan');
     expect(d).toContain('23:Purnama Kapitu+Buda Cemeng Warigadean');
   });
 });
