@@ -5,6 +5,7 @@ import { useGaya, useTema, type Tema } from '@/tema';
 import { IkonGaris, PATH } from './Ikon';
 import { Lembar } from './ui';
 import { tr } from '@/bahasa';
+import { SANDYA_TAMPIL } from '@/toko';
 
 const ITEM: { judul: string; sub: string; ikon: string; warna: 'fg' | 'merah' | 'kuning'; ke: Href }[] = [
   {
@@ -25,6 +26,8 @@ const ITEM: { judul: string; sub: string; ikon: string; warna: 'fg' | 'merah' | 
   { judul: 'Piodalan pura', sub: 'Ikut wuku (tiap 210 hari)', ikon: PATH.pura, warna: 'kuning', ke: '/fitur/piodalan' },
 ];
 
+const DAFTAR = ITEM.filter((it) => SANDYA_TAMPIL || it.ke !== '/fitur/tri-sandya');
+
 /** Lembar tombol +: pengingat, otonan, piodalan. */
 export function PanelTambah({ tutup }: { tutup: () => void }) {
   const { bukaFitur } = useKalender();
@@ -34,12 +37,12 @@ export function PanelTambah({ tutup }: { tutup: () => void }) {
   return (
     <Lembar judul="Tambah" tutup={tutup} mengambang ringkas>
       <View style={{ paddingBottom: 6 }}>
-        {ITEM.map((it, i) => (
+        {DAFTAR.map((it, i) => (
           <Pressable
             key={it.judul}
             onPress={() => bukaFitur(it.ke, 'tambah')}
             accessibilityRole="button"
-            style={({ pressed }) => [gaya.item, i < ITEM.length - 1 && gaya.garis, pressed && { opacity: 0.6 }]}
+            style={({ pressed }) => [gaya.item, i < DAFTAR.length - 1 && gaya.garis, pressed && { opacity: 0.6 }]}
           >
             <View style={gaya.kotakIkon}>
               <IkonGaris d={it.ikon} warna={warna[it.warna]} />

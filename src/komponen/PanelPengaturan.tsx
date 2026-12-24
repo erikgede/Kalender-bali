@@ -3,6 +3,7 @@ import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { usePengaturan } from '@/state/pengaturan';
 import { useTema } from '@/tema';
 import { tr } from '@/bahasa';
+import { SANDYA_TAMPIL } from '@/toko';
 import { SEMUA_SESI, type PengaturanSandya } from '@/sandya/rencana';
 import { Baris, JudulBagian, Kelompok, Lembar, Saklar, Segmen } from './ui';
 import { VERSI } from '@/versi';
@@ -23,12 +24,14 @@ export function PanelPengaturan({ tutup }: { tutup: () => void }) {
       <ScrollView contentContainerStyle={{ paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
         <JudulBagian>Pengingat</JudulBagian>
         <Kelompok>
-          <Baris
-            judul="Alarm Tri Sandya"
-            sub={ringkasSandya(p.triSandya)}
-            chevron
-            onPress={() => bukaFitur('/fitur/tri-sandya', 'atur')}
-          />
+          {SANDYA_TAMPIL && (
+            <Baris
+              judul="Alarm Tri Sandya"
+              sub={ringkasSandya(p.triSandya)}
+              chevron
+              onPress={() => bukaFitur('/fitur/tri-sandya', 'atur')}
+            />
+          )}
           <SakelarKategori />
           <Baris
             judul="Pilih rahinan & waktu"

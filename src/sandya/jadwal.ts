@@ -1,6 +1,7 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 import { tr } from '@/bahasa';
+import { SANDYA_TAMPIL } from '@/toko';
 import { FILE_SUARA, NAMA_SESI, rencanaNotifikasi, type KanalSandya, type PengaturanSandya } from './rencana';
 
 /** Penanda data notifikasi Tri Sandya, supaya hanya jadwal ini yang dihapus saat diatur ulang. */
@@ -67,6 +68,8 @@ export async function aturJadwalSandya(s: PengaturanSandya): Promise<void> {
       .filter((n) => n.content.data?.jenis === JENIS)
       .map((n) => Notifications.cancelScheduledNotificationAsync(n.identifier)),
   );
+  // Alarm dari versi uji lama sudah dihapus di atas, dan tidak dijadwalkan lagi.
+  if (!SANDYA_TAMPIL) return;
   const rencana = rencanaNotifikasi(s, Platform.OS === 'android' ? 'android' : 'ios');
   if (!rencana.length) return;
   if (!(await Notifications.getPermissionsAsync()).granted) return;

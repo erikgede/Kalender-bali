@@ -1,5 +1,5 @@
 import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
-import { useLocalSearchParams } from 'expo-router';
+import { Redirect, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
@@ -9,23 +9,23 @@ import { LayarFitur } from '@/komponen/LayarFitur';
 import { Baris, Catatan, JudulBagian, Kelompok, Penggeser, Saklar, Segmen } from '@/komponen/ui';
 import { jadwalTersedia, mintaIzin } from '@/sandya/jadwal';
 import { GAYATRI_AKHIR, GAYATRI_MULAI, NAMA_SESI, SEMUA_SESI, geserJam, type PengaturanSandya, type SesiSandya } from '@/sandya/rencana';
+import { GAYATRI, REKAMAN } from '@/sandya/rekaman';
 import { useKalender } from '@/state/kalender';
 import { usePengaturan } from '@/state/pengaturan';
 import { useGaya, useTema, type Tema } from '@/tema';
-
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const REKAMAN = require('../../../assets/audio/tri-sandya.m4a');
-/** Potongan bait Gayatri saja (detik 15-66 rekaman, berkas sendiri), supaya berhenti tepat walau layar mati. */
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const GAYATRI = require('../../../assets/audio/gayatri.m4a');
+import { SANDYA_TAMPIL } from '@/toko';
 
 const mmss = (d: number) => {
   const s = Math.max(0, Math.floor(d));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
 
-/** Pemutar Puja Tri Sandya dan pengaturan alarm pagi/siang/sore. */
 export default function TriSandya() {
+  return SANDYA_TAMPIL ? <Pemutar /> : <Redirect href="/" />;
+}
+
+/** Pemutar Puja Tri Sandya dan pengaturan alarm pagi/siang/sore. */
+function Pemutar() {
   const p = usePengaturan();
   const { bukaFitur } = useKalender();
   const s = p.triSandya;
