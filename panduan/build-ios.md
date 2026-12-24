@@ -74,10 +74,8 @@ Set up all required credentials (login Apple + kode 2FA).
 - Penguji memasang app **TestFlight** dari App Store, lalu menerima undangan.
 
 ## Catatan khusus iOS
-- Alarm Tri Sandya: suara notifikasi iOS maks 30 detik, jadi dipakai potongan Gayatri 29,5 detik
-  (`tri_sandya_*.wav`). Notifikasi lokal tidak butuh izin khusus selain izin notifikasi biasa.
-- Pemutaran latar (expo-audio `enableBackgroundPlayback`) menambah mode latar "audio";
-  saat review App Store, jelaskan bahwa ini untuk pemutar doa Puja Tri Sandya.
+- Puja Tri Sandya disembunyikan sejak 24 Des 2026 (menunggu rekaman berizin, lihat `src/sandya/rekaman.ts`), jadi
+  app tidak lagi memakai mode latar "audio". Saat kembali: suara notifikasi iOS maks 30 detik.
 - Khusus iPhone sejak 0.2.0 (`supportsTablet: false`, keputusan pemilik 16 Des): App Store tidak meminta
   screenshot iPad. Di iPad app tetap bisa dipasang dalam mode kompatibilitas iPhone.
 - Nomor build iOS naik otomatis di Expo (sama seperti versionCode Android).

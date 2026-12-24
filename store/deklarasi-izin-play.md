@@ -6,10 +6,10 @@ Dasar: manifest APK `android-uji-18` (0.2.0, build 24, targetSdk 36) dibedah 16 
 
 | Izin | Dipakai untuk | Status |
 |---|---|---|
-| POST_NOTIFICATIONS | Pengingat rahinan/otonan/libur, alarm Tri Sandya | tetap |
+| POST_NOTIFICATIONS | Pengingat rahinan/otonan/libur | tetap |
 | RECEIVE_BOOT_COMPLETED | Menjadwalkan ulang notifikasi setelah HP dinyalakan ulang | tetap |
 | **SCHEDULE_EXACT_ALARM** | Notifikasi datang tepat jam (tanpa ini Android 12+ boleh menunda beberapa menit) | **baru**, pengguna yang mengizinkan di layar "Agar pengingat tidak telat" |
-| FOREGROUND_SERVICE, FOREGROUND_SERVICE_MEDIA_PLAYBACK | Puja Tri Sandya tetap diputar saat HP dikunci (kontrol di layar kunci) | tetap, **perlu deklarasi** (di bawah) |
+| FOREGROUND_SERVICE_MEDIA_PLAYBACK | Dulu untuk Puja Tri Sandya saat HP dikunci | **dilepas sejak build 24 Des 2026** (`enableBackgroundPlayback: false`), jadi deklarasi dan video tidak perlu |
 | VIBRATE, WAKE_LOCK, MODIFY_AUDIO_SETTINGS | Getar notifikasi, pemutar suara | tetap |
 | INTERNET, ACCESS_NETWORK_STATE | Update OTA, Saran & Laporan | tetap |
 | SYSTEM_ALERT_WINDOW | Bawaan Expo, tidak dipakai | **diblokir** |
@@ -22,6 +22,8 @@ Izin lencana peluncur (Samsung/Huawei/OPPO badge) dan Firebase bawaan expo-notif
 Kebijakan Play hanya meminta deklarasi untuk **USE_EXACT_ALARM** (diberikan otomatis, khusus app alarm/kalender). Kita sengaja memakai **SCHEDULE_EXACT_ALARM**: pengguna sendiri yang mengizinkan, jadi tidak ada formulir. Sumber: [kebijakan izin Play](https://support.google.com/googleplay/android-developer/answer/9888170), [Android 14: alarm tepat ditolak secara bawaan](https://developer.android.com/about/versions/14/changes/schedule-exact-alarms).
 
 ## Deklarasi layanan latar depan (FOREGROUND_SERVICE_MEDIA_PLAYBACK)
+
+> **Tidak dipakai sejak 24 Des 2026.** Puja Tri Sandya disembunyikan sampai ada rekaman berizin. Teks di bawah disimpan untuk saat fitur itu kembali.
 
 Play Console > Pantau dan tingkatkan kualitas > **Konten aplikasi** > **Layanan latar depan** ([panduan Google](https://support.google.com/googleplay/android-developer/answer/13392821)).
 
@@ -44,7 +46,6 @@ Catatan: pemutaran harus dimulai oleh pengguna (ketuk Putar / ketuk notifikasi).
 | Perubahan | OTA (0.2.0 yang sudah terpasang) | Build baru |
 |---|---|---|
 | Layar "Agar pengingat tidak telat" + tombol baterai/info aplikasi + notifikasi uji | ya | - |
-| Tri Sandya tetap berbunyi saat HP dikunci (kontrol layar kunci) | ya (layanannya sudah ada di build 0.2.0) | - |
 | Penyimpanan aman saat app baru dibuka (perbaikan balapan muat/simpan) | ya | - |
 | Izin alarm tepat waktu (baris "Alarm & pengingat tepat waktu" + Tri Sandya jenis alarm) | baris tersembunyi sampai build baru | **ya** (PR lanjutan: `android.permissions` di app.json) |
 | Blokir SYSTEM_ALERT_WINDOW & storage | - | **ya** (PR lanjutan: `android.blockedPermissions`) |

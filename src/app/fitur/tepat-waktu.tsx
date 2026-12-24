@@ -49,7 +49,7 @@ export default function TepatWaktu() {
   if (!tepatWaktuTersedia)
     return (
       <LayarFitur judul="Agar pengingat tidak telat" sub="Izin notifikasi dan baterai">
-        <Catatan>Pengingat dan alarm Tri Sandya hanya berjalan di aplikasi Android dan iPhone. Buka layar ini di aplikasi untuk memeriksa pengaturan HP Anda.</Catatan>
+        <Catatan>Pengingat hanya berjalan di aplikasi Android dan iPhone. Buka layar ini di aplikasi untuk memeriksa pengaturan HP Anda.</Catatan>
       </LayarFitur>
     );
 
@@ -60,7 +60,7 @@ export default function TepatWaktu() {
       <Text style={g.pembuka}>
         {tr(
           Platform.OS === 'android'
-            ? 'Banyak HP Android menunda atau mematikan notifikasi untuk menghemat baterai. Periksa tiga hal ini supaya pengingat rahinan dan alarm Tri Sandya datang tepat waktu.'
+            ? 'Banyak HP Android menunda atau mematikan notifikasi untuk menghemat baterai. Periksa tiga hal ini supaya pengingat rahinan datang tepat waktu.'
             : 'Di iPhone cukup izinkan notifikasi. Pastikan juga Fokus atau Jangan Ganggu tidak menyembunyikan notifikasi Kalender Bali.',
         )}
       </Text>

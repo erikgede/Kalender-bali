@@ -16,6 +16,7 @@ import {
 import { useKalender } from '@/state/kalender';
 import { useMilik } from '@/state/milik';
 import { usePengaturan } from '@/state/pengaturan';
+import { SANDYA_TAMPIL } from '@/toko';
 import { useTema } from '@/tema';
 import { namaBulanPendek, tr } from '@/bahasa';
 
@@ -121,7 +122,7 @@ export default function DataSaya() {
             {tr('{a} otonan · {b} odalan', { a: otonan, b: daftar.length - otonan })}
           </Text>
           <Text style={{ color: t.w.abu, fontSize: t.fs(13) }}>
-            {tr('Beserta pengaturan: tampilan, pengingat, dan alarm Tri Sandya.')}
+            {tr(SANDYA_TAMPIL ? 'Beserta pengaturan: tampilan, pengingat, dan alarm Tri Sandya.' : 'Beserta pengaturan tampilan dan pengingat.')}
           </Text>
         </View>
       </Kelompok>

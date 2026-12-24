@@ -1,5 +1,6 @@
 import { LayarFitur } from '@/komponen/LayarFitur';
 import { Baris, JudulBagian, Kelompok } from '@/komponen/ui';
+import { SANDYA_TAMPIL } from '@/toko';
 
 const ISI: [string, [string, string][]][] = [
   ['Dock (bawah)', [
@@ -39,7 +40,9 @@ const ISI: [string, [string, string][]][] = [
     ['Geser garis ke bawah', 'Tutup daftar atau penjelasan; bisa juga ketuk area redup, atau ✕ di penjelasan'],
   ]],
   ['Lainnya', [
-    ['Tombol +', 'Panel turun dari tombol +: pengingat, Tri Sandya, otonan, piodalan; geser ke atas atau ✕ untuk menutup'],
+    ['Tombol +', SANDYA_TAMPIL
+      ? 'Panel turun dari tombol +: pengingat, Tri Sandya, otonan, piodalan; geser ke atas atau ✕ untuk menutup'
+      : 'Panel turun dari tombol +: pengingat, otonan, piodalan; geser ke atas atau ✕ untuk menutup'],
     ['Cari dan Pengaturan', 'Panel di atas tab dengan segitiga ke tab asalnya; tutup dengan geser ke bawah, ✕, ketuk area redup, atau ketuk tab lagi'],
     ['Logo Bli Bali', 'Buka Tentang aplikasi'],
     ['Tombol Kembali', 'Selalu kembali ke layar sebelumnya'],

@@ -9,3 +9,5 @@ import { Platform } from 'react-native';
  */
 export const SPONSOR_TAMPIL = Platform.OS !== 'ios';
 export const DUKUNG_TAMPIL = Platform.OS !== 'ios';
+/** Pemutar & alarm Puja Tri Sandya: disembunyikan di semua platform sampai ada rekaman berizin (src/sandya/rekaman.ts). */
+export const SANDYA_TAMPIL: boolean = false;
