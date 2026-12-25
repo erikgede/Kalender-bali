@@ -17,19 +17,8 @@ interface Nilai extends Pengaturan {
 const Ctx = createContext<Nilai | null>(null);
 const KUNCI = KUNCI_SIMPAN.pengaturan;
 
-/** Bahasa awal mengikuti perangkat: Indonesia bila HP berbahasa Indonesia, selain itu Inggris
- *  (pengguna di luar negeri). Setelah pengguna memilih di Pengaturan, pilihannya yang dipakai. */
-function bahasaPerangkat(): Pengaturan['bahasa'] {
-  try {
-    const l = Intl.DateTimeFormat().resolvedOptions().locale.toLowerCase();
-    return l.startsWith('id') || l.startsWith('in') ? 'id' : 'en';
-  } catch {
-    return BAWAAN.bahasa;
-  }
-}
-
 export function PenyediaPengaturan({ children }: { children: ReactNode }) {
-  const [p, setP] = useState<Pengaturan>(() => ({ ...BAWAAN, bahasa: bahasaPerangkat() }));
+  const [p, setP] = useState<Pengaturan>(BAWAAN);
   const [siap, setSiap] = useState(false);
   const [kurangiGerak, setKurangiGerak] = useState(false);
 
@@ -42,7 +31,7 @@ export function PenyediaPengaturan({ children }: { children: ReactNode }) {
       .then((v) => {
         dimuat.current = true;
         setP(() => {
-          const g = gabungPengaturan({ ...BAWAAN, bahasa: bahasaPerangkat() }, v, ubahanAwal.current);
+          const g = gabungPengaturan(BAWAAN, v, ubahanAwal.current);
           if (Object.keys(ubahanAwal.current).length) AsyncStorage.setItem(KUNCI, JSON.stringify(g)).catch(() => {});
           return g;
         });

@@ -15,6 +15,7 @@ import { KonteksPanel } from '@/komponen/ui';
 import { TINGGI_ATAS, useTombolHariIniDock } from '@/komponen/BilahAtas';
 import { LapisBola, hentikanBola } from '@/komponen/BolaPeraga';
 import { tr } from '@/bahasa';
+import { AjakanIzin, useAjakanIzin } from '@/pengingat/AjakanIzin';
 
 export default function TataLetakTab() {
   const { panel, setPanel, menu, tambah, setTambah } = useKalender();
@@ -45,6 +46,7 @@ export default function TataLetakTab() {
       />
     );
   const tombolHariIni = useTombolHariIniDock();
+  const ajakan = useAjakanIzin();
   return (
     <View
       style={[gaya.akar, { backgroundColor: w.bg }]}
@@ -103,8 +105,9 @@ export default function TataLetakTab() {
         </Tabs>
       </View>
       {/* Bola peraga petunjuk gerakan (pemilik 20 Des): di atas beranda/mode bulan dan dock. */}
-      <LapisBola lain={!!tombolHariIni?.lain} />
+      <LapisBola lain={!!tombolHariIni?.lain} tahan={ajakan.tampil} />
       {menu && <MenuSamping />}
+      {ajakan.tampil && <AjakanIzin tutup={ajakan.tutup} />}
     </View>
   );
 }

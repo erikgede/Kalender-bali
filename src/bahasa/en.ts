@@ -770,6 +770,10 @@ export const EN: Record<string, string> = {
   'Izinkan notifikasi': 'Allow notifications',
   'Supaya pengingat bisa muncul': 'So reminders can appear',
   'Izinkan': 'Allow',
+  'Lanjutkan': 'Continue',
+  'Supaya rahinan tidak terlewat': 'Never miss a rahinan',
+  'Izinkan notifikasi agar pengingat rahinan, otonan, dan libur nasional sampai di HP Anda. Jenis dan waktunya bisa diubah di Pengaturan.':
+    'Allow notifications so reminders for rahinan, otonan, and public holidays reach your phone. You can change which ones and when in Settings.',
   'Otonan & piodalan': 'Otonan & piodalan',
   'Notifikasi otonan & piodalan': 'Otonan & piodalan notifications',
   'Notifikasi libur nasional': 'Public holiday notifications',

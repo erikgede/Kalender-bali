@@ -44,7 +44,7 @@ const MILIK_019: ItemMilik[] = [
 
 declare const __dirname: string;
 
-const AWAL: Pengaturan = { ...BAWAAN, bahasa: 'en' }; // HP berbahasa Inggris: bawaan bahasa ikut perangkat
+const AWAL: Pengaturan = BAWAAN;
 
 // Pilihan panjang (Gayatri saja/Lengkap) dihapus di 0.3.0: field lama dibuang, sisanya tetap.
 const { panjang: _panjang, ...SANDYA_030 } = PENGATURAN_019.triSandya;
@@ -106,6 +106,11 @@ describe('update 0.1.9 -> 0.2.x: pengaturan', () => {
     expect(p.notifLibur).toBe(true);
     // Otonan dulu ada di daftar pengingat -> sakelar kategori otonan menyala.
     expect(p.notifOtonan).toBe(true);
+  });
+
+  it('bahasa: pasang baru Indonesia, pilihan English yang tersimpan tetap', () => {
+    expect(gabungPengaturan(AWAL, null).bahasa).toBe('id');
+    expect(gabungPengaturan(AWAL, JSON.stringify({ ...PENGATURAN_019, bahasa: 'en' })).bahasa).toBe('en');
   });
 
   it('otonan dulu dimatikan -> sakelar otonan tetap mati', () => {
