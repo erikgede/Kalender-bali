@@ -20,8 +20,8 @@ export function pantauBerbunyiDiDepan(f: () => void): () => void {
 Notifications.setNotificationHandler({
   handleNotification: async (n) => {
     const d = n.request.content.data;
-    // Aplikasi sedang terbuka saat alarm Tri Sandya: pemutar di aplikasi langsung memutar (Gayatri utuh / Lengkap
-    // sampai habis), jadi suara notifikasi yang terpotong tidak ikut berbunyi bersamaan.
+    // Aplikasi sedang terbuka saat alarm Tri Sandya: pemutar di aplikasi langsung memutar mantram
+    // lengkap, jadi suara notifikasi yang terpotong tidak ikut berbunyi bersamaan.
     const putarSendiri = d?.jenis === JENIS && !!saatBerbunyiDiDepan && d?.bunyi !== false;
     if (putarSendiri) saatBerbunyiDiDepan?.();
     return {
@@ -78,10 +78,10 @@ export async function aturJadwalSandya(s: PengaturanSandya): Promise<void> {
     await Notifications.scheduleNotificationAsync({
       content: {
         title: tr('Puja Tri Sandya {sesi}', { sesi: tr(NAMA_SESI[r.sesi]) }),
-        body: r.putar ? tr('Ketuk untuk memutar Puja Tri Sandya lengkap') : tr('Saatnya Puja Tri Sandya'),
+        body: tr('Ketuk untuk memutar Puja Tri Sandya lengkap'),
         sound: r.suara ?? false,
         vibrate: GETAR,
-        data: { jenis: JENIS, putar: r.putar, bunyi: !!r.suara },
+        data: { jenis: JENIS, bunyi: !!r.suara },
       },
       // alarmClock: Android tidak menggeser jam alarm ini walau mode hemat baterai (butuh izin alarm tepat waktu;
       // tanpa izin itu otomatis kembali ke jadwal biasa). iOS mengabaikannya.
@@ -92,7 +92,7 @@ export async function aturJadwalSandya(s: PengaturanSandya): Promise<void> {
 const sudahDitangani = new Set<string>();
 
 /** Pantau ketukan notifikasi Tri Sandya (termasuk yang membuka aplikasi dari keadaan tertutup). */
-export function pantauKetukan(buka: (putar: boolean) => void): () => void {
+export function pantauKetukan(buka: () => void): () => void {
   const tangani = (r: Notifications.NotificationResponse | null) => {
     if (!r) return;
     // Notifikasi yang sama tidak dibuka dua kali (mis. getLastNotificationResponseAsync saat layar dipasang ulang).
@@ -100,7 +100,7 @@ export function pantauKetukan(buka: (putar: boolean) => void): () => void {
     if (sudahDitangani.has(id)) return;
     sudahDitangani.add(id);
     const d = r.notification.request.content.data;
-    if (d?.jenis === JENIS) buka(!!d.putar);
+    if (d?.jenis === JENIS) buka();
   };
   Notifications.getLastNotificationResponseAsync().then(tangani).catch(() => {});
   const sub = Notifications.addNotificationResponseReceivedListener(tangani);

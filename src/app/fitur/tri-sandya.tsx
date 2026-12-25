@@ -8,8 +8,8 @@ import { IkonGaris, PATH } from '@/komponen/Ikon';
 import { LayarFitur } from '@/komponen/LayarFitur';
 import { Baris, Catatan, JudulBagian, Kelompok, Penggeser, Saklar, Segmen } from '@/komponen/ui';
 import { jadwalTersedia, mintaIzin } from '@/sandya/jadwal';
-import { GAYATRI_DURASI, NAMA_SESI, SEMUA_SESI, geserJam, type PengaturanSandya, type SesiSandya } from '@/sandya/rencana';
-import { GAYATRI, PELANTUN, REKAMAN } from '@/sandya/rekaman';
+import { NAMA_SESI, SEMUA_SESI, geserJam, type PengaturanSandya, type SesiSandya } from '@/sandya/rencana';
+import { PELANTUN, REKAMAN } from '@/sandya/rekaman';
 import { useKalender } from '@/state/kalender';
 import { usePengaturan } from '@/state/pengaturan';
 import { useGaya, useTema, type Tema } from '@/tema';
@@ -34,17 +34,14 @@ function Pemutar() {
   const { putar: putarParam } = useLocalSearchParams<{ putar?: string }>();
   const ubah = (d: Partial<PengaturanSandya>) => p.ubah({ triSandya: { ...s, ...d } });
 
-  // "Gayatri saja" memutar berkas potongan sendiri: tidak bergantung pada pemantauan waktu di JS,
-  // yang berhenti saat aplikasi di latar belakang/layar mati (dulu berlanjut ke versi lengkap).
-  const gayatri = s.panjang === 'Gayatri saja';
-  const pemutar = useAudioPlayer(gayatri ? GAYATRI : REKAMAN, { updateInterval: 250 });
+  const pemutar = useAudioPlayer(REKAMAN, { updateInterval: 250 });
   const st = useAudioPlayerStatus(pemutar);
   const [volume, setVolume] = useState(s.volume);
   const [geser, setGeser] = useState<number | null>(null);
   const [buka, setBuka] = useState<SesiSandya | null>(null);
   const [ditolak, setDitolak] = useState(false);
 
-  const durasi = st.duration || (gayatri ? GAYATRI_DURASI : 0);
+  const durasi = st.duration || 0;
   const kini = Math.max(0, Math.min(st.currentTime, durasi || st.currentTime));
   const posisi = geser != null ? geser * durasi : kini;
 
@@ -89,7 +86,7 @@ function Pemutar() {
     if (st.didJustFinish) pemutar.seekTo(0);
   }, [st.didJustFinish, pemutar]);
 
-  // Dibuka dari notifikasi: langsung putar (Gayatri saja atau Lengkap, sesuai pilihan).
+  // Dibuka dari notifikasi: langsung putar.
   const sudahOtomatis = useRef(false);
   useEffect(() => {
     if (putarParam === '1' && st.isLoaded && !sudahOtomatis.current) {
@@ -128,7 +125,7 @@ function Pemutar() {
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={g.judulPemutar}>{tr('Puja Tri Sandya')}</Text>
             <Text style={g.subPemutar}>
-              {tr(gayatri ? 'Gayatri saja' : 'Lengkap')} · {mmss(durasi)}
+              {tr('Lengkap')} · {mmss(durasi)}
             </Text>
             <Text style={g.subPemutar}>{tr('Dilantunkan oleh {nama}', { nama: PELANTUN })}</Text>
           </View>
@@ -191,25 +188,16 @@ function Pemutar() {
         </Kelompok>
       )}
 
-      <JudulBagian>Panjang</JudulBagian>
-      <Segmen pilihan={['Gayatri saja', 'Lengkap'] as const} nilai={s.panjang} ubah={(panjang) => ubah({ panjang })} />
-      {/* Keterangan dibagi dua keadaan: pemilik mengira layar terkunci & terbuka sama-sama memutar sesuai pilihan (16 Des). */}
+      <JudulBagian>Saat alarm berbunyi</JudulBagian>
+      {/* Dua keadaan dipisah: pemilik pernah mengira layar terkunci & terbuka sama-sama memutar lengkap (16 Des). */}
       <View style={g.keadaan}>
         <Text style={g.ket}>
           <Text style={g.ketJudul}>{tr('HP terkunci / aplikasi tertutup:')}</Text>{' '}
-          {tr(
-            s.panjang === 'Lengkap'
-              ? 'notifikasi hanya berbunyi beberapa detik. Ketuk notifikasi untuk membuka Kalender Bali, lalu Puja Tri Sandya lengkap diputar sampai habis.'
-              : 'notifikasi hanya berbunyi beberapa detik. Ketuk notifikasi untuk membuka Kalender Bali, lalu bait Gayatri diputar sampai habis.',
-          )}
+          {tr('notifikasi membunyikan "Om, Om, Om" sekitar 11 detik. Ketuk notifikasi untuk memutar Puja Tri Sandya lengkap.')}
         </Text>
         <Text style={g.ket}>
           <Text style={g.ketJudul}>{tr('Kalender Bali sedang terbuka:')}</Text>{' '}
-          {tr(
-            s.panjang === 'Lengkap'
-              ? 'Puja Tri Sandya lengkap langsung diputar sampai habis.'
-              : 'bait Gayatri langsung diputar sampai habis.',
-          )}
+          {tr('Puja Tri Sandya lengkap langsung diputar sampai habis.')}
         </Text>
       </View>
 
