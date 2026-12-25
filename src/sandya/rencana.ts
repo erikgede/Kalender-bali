@@ -15,7 +15,6 @@ export interface PengaturanSandya {
   pagi: JadwalSesi;
   siang: JadwalSesi;
   sore: JadwalSesi;
-  panjang: 'Gayatri saja' | 'Lengkap';
   /** Suara notifikasi (file berbeda; volume notifikasi tetap mengikuti volume sistem HP). */
   suara: 'Pelan' | 'Normal';
   /** Hanya getar dan notifikasi, tanpa suara. */
@@ -28,14 +27,10 @@ export const SANDYA_BAWAAN: PengaturanSandya = {
   pagi: { nyala: false, jam: '06:00' },
   siang: { nyala: false, jam: '12:00' },
   sore: { nyala: false, jam: '18:00' },
-  panjang: 'Gayatri saja',
   suara: 'Normal',
   senyap: false,
   volume: 0.8,
 };
-
-/** Panjang assets/audio/gayatri.m4a (detik), dipakai sebelum berkasnya selesai dimuat. */
-export const GAYATRI_DURASI = 45.3;
 
 /** Batas suara notifikasi iOS (lebih panjang dari ini, iOS memakai suara bawaan). */
 export const BATAS_SUARA_IOS = 30;
@@ -62,8 +57,7 @@ export type KanalSandya = 'sandya-normal' | 'sandya-pelan' | 'sandya-senyap';
 
 /**
  * Suara notifikasi (scripts/potong-sandya.sh):
- * - iOS: WAV 26 dtk (dua baris pertama Gayatri, berhenti di jeda antarbaris), karena iOS menolak suara notifikasi > 30 dtk.
- * - Android: OGG berisi Gayatri penuh (45 dtk).
+ * "Om, Om, Om" di awal mantram, 11,6 detik (iOS: WAV, Android: OGG). iOS menolak suara notifikasi > 30 dtk.
  * Pelan = -10 dB dari Normal.
  */
 export const FILE_SUARA: Record<'ios' | 'android', Record<'Pelan' | 'Normal', string>> = {
@@ -78,8 +72,6 @@ export interface RencanaNotifikasi {
   kanal: KanalSandya;
   /** Nama file suara notifikasi, atau null untuk senyap (getar saja). */
   suara: string | null;
-  /** Ketuk notifikasi membuka pemutar yang langsung memutar sampai habis. */
-  putar: boolean;
 }
 
 export function rencanaNotifikasi(s: PengaturanSandya, os: 'ios' | 'android' = 'ios'): RencanaNotifikasi[] {
@@ -91,7 +83,6 @@ export function rencanaNotifikasi(s: PengaturanSandya, os: 'ios' | 'android' = '
       menit,
       kanal: s.senyap ? 'sandya-senyap' : s.suara === 'Pelan' ? 'sandya-pelan' : 'sandya-normal',
       suara: s.senyap ? null : FILE_SUARA[os][s.suara],
-      putar: s.panjang === 'Lengkap',
     };
   });
 }
@@ -111,7 +102,6 @@ export function rapikanSandya(v: unknown): PengaturanSandya {
     pagi: sesi('pagi'),
     siang: sesi('siang'),
     sore: sesi('sore'),
-    panjang: o.panjang === 'Lengkap' ? 'Lengkap' : 'Gayatri saja',
     suara: o.suara === 'Pelan' ? 'Pelan' : 'Normal',
     senyap: !!o.senyap,
     volume: vol,

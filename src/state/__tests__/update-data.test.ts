@@ -46,6 +46,9 @@ declare const __dirname: string;
 
 const AWAL: Pengaturan = { ...BAWAAN, bahasa: 'en' }; // HP berbahasa Inggris: bawaan bahasa ikut perangkat
 
+// Pilihan panjang (Gayatri saja/Lengkap) dihapus di 0.3.0: field lama dibuang, sisanya tetap.
+const { panjang: _panjang, ...SANDYA_030 } = PENGATURAN_019.triSandya;
+
 describe('update 0.1.9 -> 0.2.x: kunci penyimpanan', () => {
   it('nama kunci sama dengan 0.1.x (ganti nama = data lama tidak terbaca)', () => {
     expect(KUNCI_SIMPAN).toEqual({
@@ -96,7 +99,7 @@ describe('update 0.1.9 -> 0.2.x: pengaturan', () => {
       indikatorLibur: false,
       ejaan: 'Keliwon',
       waktuPengingat: 'Keduanya',
-      triSandya: PENGATURAN_019.triSandya,
+      triSandya: SANDYA_030,
     });
     expect(p.efekSuara).toBe(true);
     expect(p.getarHalus).toBe(true);
@@ -161,6 +164,6 @@ describe('update 0.1.9 -> 0.2.x: file cadangan', () => {
     expect(h.file.data.milik).toEqual(MILIK_019);
     expect(h.file.data.ring).toBe('10');
     expect(h.file.data.pengaturan.notifOtonan).toBe(true);
-    expect(h.file.data.pengaturan.triSandya).toEqual(PENGATURAN_019.triSandya);
+    expect(h.file.data.pengaturan.triSandya).toEqual(SANDYA_030);
   });
 });

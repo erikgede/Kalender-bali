@@ -10,11 +10,11 @@ describe('Tri Sandya', () => {
   it('hanya sesi yang menyala dijadwalkan, dengan kanal & suara sesuai pilihan', () => {
     const s = { ...SANDYA_BAWAAN, pagi: { nyala: true, jam: '05:30' }, sore: { nyala: true, jam: '18:15' } };
     expect(rencanaNotifikasi(s)).toEqual([
-      { sesi: 'pagi', jam: 5, menit: 30, kanal: 'sandya-normal', suara: 'tri_sandya_normal.wav', putar: false },
-      { sesi: 'sore', jam: 18, menit: 15, kanal: 'sandya-normal', suara: 'tri_sandya_normal.wav', putar: false },
+      { sesi: 'pagi', jam: 5, menit: 30, kanal: 'sandya-normal', suara: 'tri_sandya_normal.wav' },
+      { sesi: 'sore', jam: 18, menit: 15, kanal: 'sandya-normal', suara: 'tri_sandya_normal.wav' },
     ]);
-    const pelan = rencanaNotifikasi({ ...s, suara: 'Pelan', panjang: 'Lengkap' })[0];
-    expect(pelan).toMatchObject({ kanal: 'sandya-pelan', suara: 'tri_sandya_pelan.wav', putar: true });
+    const pelan = rencanaNotifikasi({ ...s, suara: 'Pelan' })[0];
+    expect(pelan).toMatchObject({ kanal: 'sandya-pelan', suara: 'tri_sandya_pelan.wav' });
     const senyap = rencanaNotifikasi({ ...s, senyap: true })[0];
     expect(senyap).toMatchObject({ kanal: 'sandya-senyap', suara: null });
     expect(rencanaNotifikasi(s, 'android')[0].suara).toBe('tri_sandya_normal_android.ogg');
