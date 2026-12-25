@@ -11,3 +11,4 @@ Hasilnya muncul di GitHub Releases dengan tag `android-play-<nomor>`, lalu diung
 | 14 Des 2026 | 0.1.9 | Uji tertutup (iklan & pembayaran dikeluarkan sementara; app bisa dibuka lagi) |
 | 16 Des 2026 | 0.2.0 | Uji tertutup (dock 3 tab, roller wewaran, efek suara & getar halus, kartu rahinan melayang, OTA) |
 | 24 Des 2026 | 0.2.0 | Uji tertutup, calon rilis 1 Jan (redesain, notifikasi per kategori, tanpa Puja Tri Sandya dan tanpa layanan latar pemutaran media) |
+| 26 Des 2026 | 0.3.0 | Calon rilis pertama (Puja Tri Sandya berlisensi, notifikasi "Om Om Om", ajakan izin notifikasi, ikon lebih besar, Dukung disembunyikan) |
