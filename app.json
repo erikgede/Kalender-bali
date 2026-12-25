@@ -3,7 +3,7 @@
     "name": "Kalender Bali",
     "slug": "kalender-bali",
     "owner": "bli-bali",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "runtimeVersion": {
       "policy": "appVersion"
     },
@@ -63,14 +63,20 @@
         {
           "microphonePermission": false,
           "recordAudioAndroid": false,
-          "enableBackgroundPlayback": false
+          "enableBackgroundPlayback": true
         }
       ],
       [
         "expo-notifications",
         {
           "icon": "./assets/notification-icon.png",
-          "color": "#F5B83D"
+          "color": "#F5B83D",
+          "sounds": [
+            "./assets/audio/tri_sandya_normal.wav",
+            "./assets/audio/tri_sandya_pelan.wav",
+            "./assets/audio/tri_sandya_normal_android.ogg",
+            "./assets/audio/tri_sandya_pelan_android.ogg"
+          ]
         }
       ],
       [

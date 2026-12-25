@@ -1,7 +1,8 @@
-import { useMemo, useRef, type ReactNode } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { Animated, Easing, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useMasukLayar } from '@/gerak-layar';
 import { usePapanKetik } from '@/papan-ketik';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useKalender } from '@/state/kalender';
 import { useMendatar } from '@/tata-letak';
@@ -12,10 +13,13 @@ import { tr } from '@/bahasa';
 /**
  * Bingkai layar fitur dari menu ☰ / tombol +: Kembali di kiri atas (selalu mundur satu langkah),
  * judul besar, isi bergulir, dan bilah Beranda di bawah.
+ * `tepiHalus`: isi lewat di belakang bilah Beranda dan memudar di tepi atas & bawah, tanpa potongan lurus (seperti
+ * panel Cari/Pengaturan/Tambah terhadap dock).
  */
-export function LayarFitur({ judul, sub, children }: { judul: string; sub?: string; children: ReactNode }) {
+export function LayarFitur({ judul, sub, children, tepiHalus }: { judul: string; sub?: string; children: ReactNode; tepiHalus?: boolean }) {
   const gaya = useGaya(buatGaya);
   const { w } = useTema();
+  const [tinggiBawah, setTinggiBawah] = useState(0);
   const { top, bottom } = useSafeAreaInsets();
   const { kembali, keBeranda } = useKalender();
   const mendatar = useMendatar();
@@ -37,8 +41,9 @@ export function LayarFitur({ judul, sub, children }: { judul: string; sub?: stri
         <IkonGaris d={PATH.kembali} warna={w.amber} ukuran={22} />
         <Text style={gaya.kembaliTeks}>{tr('Kembali')}</Text>
       </Pressable>
+      <View style={{ flex: 1 }}>
       <ScrollView
-        contentContainerStyle={[gaya.isi, papan > 0 && Platform.OS !== 'ios' && { paddingBottom: 32 + papan }]}
+        contentContainerStyle={[gaya.isi, tepiHalus && { paddingTop: TEPI_ATAS, paddingBottom: 32 + tinggiBawah }, papan > 0 && Platform.OS !== 'ios' && { paddingBottom: 32 + papan }]}
         keyboardShouldPersistTaps="handled"
         // Ketuk di luar isian atau tarik isi ke bawah = papan ketik tertutup.
         keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
@@ -51,7 +56,12 @@ export function LayarFitur({ judul, sub, children }: { judul: string; sub?: stri
         {sub ? <Text style={gaya.sub}>{tr(sub)}</Text> : null}
         {children}
       </ScrollView>
-      <View style={[gaya.bawah, { paddingBottom: Math.max(bottom, mendatar ? 4 : 10) }]}>
+      {tepiHalus && <TepiPudar warna={w.bg} tinggi={TEPI_ATAS} />}
+      </View>
+      {tepiHalus && <TepiPudar warna={w.bg} tinggi={tinggiBawah + 28} bawah />}
+      <View
+        onLayout={tepiHalus ? (e) => setTinggiBawah(e.nativeEvent.layout.height) : undefined}
+        style={[gaya.bawah, tepiHalus && gaya.bawahMelayang, { paddingBottom: Math.max(bottom, mendatar ? 4 : 10) }]}>
         <Pressable onPress={keBeranda} accessibilityRole="button" style={[gaya.beranda, mendatar && gaya.berandaMendatar]}>
           <IkonGaris d={PATH.rumah} warna={w.amber} ukuran={24} />
           <Text style={gaya.berandaTeks}>{tr('Beranda')}</Text>
@@ -59,6 +69,28 @@ export function LayarFitur({ judul, sub, children }: { judul: string; sub?: stri
       </View>
       </Animated.View>
     </Animated.View>
+  );
+}
+
+/** Tinggi pudaran di bawah tombol Kembali; isi mulai setelahnya sehingga judul tidak ikut pudar saat belum digulir. */
+const TEPI_ATAS = 16;
+
+/** Pudaran dari warna latar ke bening di tepi atas atau bawah isi. Tidak menangkap sentuhan. */
+function TepiPudar({ warna, tinggi, bawah }: { warna: string; tinggi: number; bawah?: boolean }) {
+  const id = bawah ? 'pudar-bawah' : 'pudar-atas';
+  return (
+    <View pointerEvents="none" style={[{ position: 'absolute', left: 0, right: 0, height: tinggi }, bawah ? { bottom: 0 } : { top: 0 }]}>
+      <Svg width="100%" height="100%">
+        <Defs>
+          <LinearGradient id={id} x1="0" y1={bawah ? '1' : '0'} x2="0" y2={bawah ? '0' : '1'}>
+            <Stop offset="0" stopColor={warna} stopOpacity={1} />
+            <Stop offset="0.35" stopColor={warna} stopOpacity={bawah ? 0.9 : 0.65} />
+            <Stop offset="1" stopColor={warna} stopOpacity={0} />
+          </LinearGradient>
+        </Defs>
+        <Rect width="100%" height="100%" fill={`url(#${id})`} />
+      </Svg>
+    </View>
   );
 }
 
@@ -123,6 +155,7 @@ const buatGaya = (t: Tema) => {
     judul: { color: w.fg, fontSize: t.fs(28), fontWeight: '700', marginTop: 4 },
     sub: { color: w.abu, fontSize: t.fs(13.5), marginTop: 2, marginBottom: 6 },
     bawah: { paddingHorizontal: 10, paddingTop: 4 },
+    bawahMelayang: { position: 'absolute', left: 0, right: 0, bottom: 0 },
     beranda: {
       width: '100%',
       maxWidth: 640,

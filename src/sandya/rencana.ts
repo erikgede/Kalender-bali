@@ -34,9 +34,8 @@ export const SANDYA_BAWAAN: PengaturanSandya = {
   volume: 0.8,
 };
 
-/** Bait Gayatri di assets/audio/tri-sandya.m4a (detik, dari pemilik): mulai 0:15, selesai 1:06. */
-export const GAYATRI_MULAI = 15;
-export const GAYATRI_AKHIR = 66;
+/** Panjang assets/audio/gayatri.m4a (detik), dipakai sebelum berkasnya selesai dimuat. */
+export const GAYATRI_DURASI = 45.3;
 
 /** Batas suara notifikasi iOS (lebih panjang dari ini, iOS memakai suara bawaan). */
 export const BATAS_SUARA_IOS = 30;
@@ -62,9 +61,9 @@ export function geserJam(jam: string, menit: number): string {
 export type KanalSandya = 'sandya-normal' | 'sandya-pelan' | 'sandya-senyap';
 
 /**
- * Suara notifikasi (dibuat dari MP3 pemilik):
- * - iOS: WAV 29,5 dtk (awal Gayatri, memudar), karena iOS menolak suara notifikasi > 30 dtk.
- * - Android: OGG berisi Gayatri penuh (51 dtk).
+ * Suara notifikasi (scripts/potong-sandya.sh):
+ * - iOS: WAV 26 dtk (dua baris pertama Gayatri, berhenti di jeda antarbaris), karena iOS menolak suara notifikasi > 30 dtk.
+ * - Android: OGG berisi Gayatri penuh (45 dtk).
  * Pelan = -10 dB dari Normal.
  */
 export const FILE_SUARA: Record<'ios' | 'android', Record<'Pelan' | 'Normal', string>> = {

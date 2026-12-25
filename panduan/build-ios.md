@@ -74,8 +74,10 @@ Set up all required credentials (login Apple + kode 2FA).
 - Penguji memasang app **TestFlight** dari App Store, lalu menerima undangan.
 
 ## Catatan khusus iOS
-- Puja Tri Sandya disembunyikan sejak 24 Des 2026 (menunggu rekaman berizin, lihat `src/sandya/rekaman.ts`), jadi
-  app tidak lagi memakai mode latar "audio". Saat kembali: suara notifikasi iOS maks 30 detik.
+- Puja Tri Sandya memakai rekaman berlisensi Dwi Setyawan (`src/sandya/rekaman.ts`). Suara notifikasi iOS maks 30 detik,
+  jadi dipakai dua baris pertama Gayatri, 26 detik (`tri_sandya_*.wav`).
+- Pemutaran latar (expo-audio `enableBackgroundPlayback`) menambah mode latar "audio"; saat review App Store, jelaskan
+  bahwa ini untuk pemutar doa Puja Tri Sandya, dan lampirkan perjanjian lisensinya dengan data pribadi ditutup.
 - Khusus iPhone sejak 0.2.0 (`supportsTablet: false`, keputusan pemilik 16 Des): App Store tidak meminta
   screenshot iPad. Di iPad app tetap bisa dipasang dalam mode kompatibilitas iPhone.
 - Nomor build iOS naik otomatis di Expo (sama seperti versionCode Android).
