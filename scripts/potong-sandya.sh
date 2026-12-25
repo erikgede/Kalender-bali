@@ -6,7 +6,7 @@ set -euo pipefail
 SUMBER=$1
 KE="$(dirname "$0")/../assets/audio"
 # Detik di MP3 asli. Semua batas jatuh di jeda hening antarbaris.
-LENGKAP_MULAI=10.3   LENGKAP_AKHIR=311.6   # tanpa hening kosong di awal & akhir berkas
+LENGKAP_MULAI=74.3  LENGKAP_AKHIR=311.6   # pemilik: mantram mulai 1:13 (sebelumnya pembukaan); suara pertama di 1:14,5
 GAYATRI_MULAI=74.3   GAYATRI_AKHIR=119.6
 IOS_AKHIR=100.4                            # dua baris pertama Gayatri; iOS menolak suara notifikasi > 30 dtk
 NORMAL=-3dB                                # puncak MP3 asli +0,6 dBTP

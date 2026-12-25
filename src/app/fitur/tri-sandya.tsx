@@ -48,7 +48,7 @@ function Pemutar() {
   const kini = Math.max(0, Math.min(st.currentTime, durasi || st.currentTime));
   const posisi = geser != null ? geser * durasi : kini;
 
-  // Lengkap = 5 menit. Android menghentikan suara latar setelah ~3 menit kecuali pemutar tampil
+  // Lengkap = 4 menit. Android menghentikan suara latar setelah ~3 menit kecuali pemutar tampil
   // di layar kunci (layanan latar depan "pemutaran media"), jadi selama diputar kontrolnya dipasang di layar kunci.
   const siapkanSuara = () =>
     Platform.OS === 'web'

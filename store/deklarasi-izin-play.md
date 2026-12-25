@@ -28,7 +28,7 @@ Play Console > Pantau dan tingkatkan kualitas > **Konten aplikasi** > **Layanan 
 - **Jenis:** Pemutaran media (Media playback)
 - **Kasus penggunaan:** "Melanjutkan pemutaran audio atau video dari latar belakang" / *Continue audio or video playback from the background, including streaming*
 - **Deskripsi fungsi (EN, salin):**
-  > The app plays the Puja Tri Sandya prayer audio (about 5 minutes) when the user taps Play on the Tri Sandya screen or taps the Tri Sandya reminder notification. A media playback foreground service keeps the prayer playing, with lock screen controls, when the user locks the phone or switches apps.
+  > The app plays the Puja Tri Sandya prayer audio (about 4 minutes) when the user taps Play on the Tri Sandya screen or taps the Tri Sandya reminder notification. A media playback foreground service keeps the prayer playing, with lock screen controls, when the user locks the phone or switches apps.
 - **Dampak bila ditunda/dihentikan sistem (EN, salin):**
   > The prayer audio stops in the middle (Android stops background audio after about 3 minutes), so the user cannot finish the prayer with the phone locked.
 - **Video (YouTube, tidak publik / unlisted), 20-30 detik, rekam layar HP:**
