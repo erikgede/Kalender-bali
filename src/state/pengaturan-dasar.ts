@@ -27,6 +27,7 @@ export const SEMUA_PENGINGAT: JenisPengingat[] = [
 export const PENGINGAT_RAHINAN = SEMUA_PENGINGAT.filter((j) => j !== 'Otonan dan odalan saya');
 
 export interface Pengaturan {
+  /** Pasang baru selalu Indonesia, tidak mengikuti bahasa HP (pemilik 25 Des); English dipilih di Pengaturan. */
   bahasa: Bahasa;
   tema: 'Gelap' | 'Terang';
   huruf: 'A' | 'A+' | 'A++';

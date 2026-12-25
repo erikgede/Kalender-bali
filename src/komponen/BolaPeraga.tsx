@@ -134,8 +134,8 @@ function ukur(nama: Sasaran): Promise<Kotak | null> {
 
 // ---------- Pemicu ----------
 
-/** Menentukan kapan bola tampil. `lain` = sedang melihat tanggal/bulan lain (simbol ↩ menyala). */
-function PemicuBola({ lain }: { lain: boolean }) {
+/** Menentukan kapan bola tampil. `lain` = sedang melihat tanggal/bulan lain (simbol ↩ menyala); `tahan` = tertutup ajakan izin. */
+function PemicuBola({ lain, tahan }: { lain: boolean; tahan: boolean }) {
   const path = usePathname();
   const { panel, menu, tambah, lembar, tutupPopout, geser } = useKalender();
   const t = useTema();
@@ -144,7 +144,7 @@ function PemicuBola({ lain }: { lain: boolean }) {
     muat().then(() => setSiap(true));
   }, []);
   // Pop-out tanggal terbuka: hanya peragaan ↩ yang boleh (dock tetap aktif di atas pop-out).
-  const bebas = siap && t.gerak && (path === '/' || path === '/bulan') && !panel && !menu && !tambah && !lembar;
+  const bebas = siap && t.gerak && (path === '/' || path === '/bulan') && !panel && !menu && !tambah && !lembar && !tahan;
   const popout = !!tutupPopout;
   useEffect(() => {
     if (!bebas || aktif || (popout && !lain)) return;
@@ -177,7 +177,7 @@ const keluar = Easing.bezier(0.2, 0.8, 0.2, 1);
 const halus = Easing.inOut(Easing.cubic);
 
 /** Lapisan bola di atas beranda/mode bulan dan dock (tidak menangkap ketukan). */
-export function LapisBola({ lain }: { lain: boolean }) {
+export function LapisBola({ lain, tahan }: { lain: boolean; tahan: boolean }) {
   const a = useAktif();
   const asal = useRef<HostInstance>(null);
   const [origin, setOrigin] = useState<{ x: number; y: number } | null>(null);
@@ -185,7 +185,7 @@ export function LapisBola({ lain }: { lain: boolean }) {
     asal.current?.measureInWindow?.((x, y) => setOrigin({ x: Number.isFinite(x) ? x : 0, y: Number.isFinite(y) ? y : 0 }));
   return (
     <>
-      <PemicuBola lain={lain} />
+      <PemicuBola lain={lain} tahan={tahan} />
       <View ref={asal} onLayout={ukurAsal} pointerEvents="none" style={StyleSheet.absoluteFill}>
         {a && origin && <Peragaan key={a.n} jenis={a.jenis} origin={origin} />}
       </View>
