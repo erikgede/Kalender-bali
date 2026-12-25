@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable, Text, TextInput, View } from 'react-native';
 import { cariRahinan, hitungHari, keKunci, tanggalBerikutnya, type PilihanWewaran, type Tanggal } from '@/mesin';
 import { useKalender } from '@/state/kalender';
 import { useMilik } from '@/state/milik';
@@ -9,6 +9,7 @@ import { useTema } from '@/tema';
 import { BarisTanggal, PilihDiTempat } from './BarisTanggal';
 import { HasilWewaran, OtonanDariWewaran, PemilihWewaran, PilihDasarOtonan, queryWewaran } from './PemilihWewaran';
 import { BarisChip, Catatan, Chip, IsianTanggal, JudulBagian, Kelompok, Lembar, Tombol } from './ui';
+import { GulirPudar } from './TepiPudar';
 import { tr } from '@/bahasa';
 
 type Tab = 'Tanggal' | 'Rahinan' | 'Wewaran' | 'Otonan';
@@ -26,6 +27,7 @@ const SARAN_RAHINAN = [
 
 /** Panel Cari: tanggal, rahinan, wewaran ke tanggal, otonan. */
 export function PanelCari({ tutup }: { tutup: () => void }) {
+  const t = useTema();
   const [tab, setTab] = useState<Tab>('Rahinan');
   return (
     <Lembar judul="Cari" tutup={tutup} mengambang>
@@ -37,16 +39,12 @@ export function PanelCari({ tutup }: { tutup: () => void }) {
         ))}
       </View>
       <PilihDiTempat>
-      <ScrollView
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingBottom: 24 }}
-        showsVerticalScrollIndicator={false}
-      >
+      <GulirPudar warna={t.w.bg} keyboardShouldPersistTaps="handled">
         {tab === 'Tanggal' && <CariTanggal />}
         {tab === 'Rahinan' && <CariRahinan />}
         {tab === 'Wewaran' && <CariWewaran />}
         {tab === 'Otonan' && <CariOtonan />}
-      </ScrollView>
+      </GulirPudar>
       </PilihDiTempat>
     </Lembar>
   );
