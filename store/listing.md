@@ -32,7 +32,7 @@ Rahinan, wewaran & otonan
 
 <!-- singkat -->
 ### Deskripsi singkat Play (maks 80)
-Kalender Bali lengkap: rahinan, wewaran, Purnama-Tilem, otonan, dan piodalan.
+Kalender Bali lengkap: rahinan, wewaran, Purnama-Tilem, otonan, dan Tri Sandya.
 
 <!-- promo -->
 ### Teks promosi App Store (maks 170)
@@ -40,7 +40,7 @@ Lihat rahinan, wewaran, dan wuku hari ini dalam sekali lirik. Gratis, tanpa akun
 
 <!-- kata-kunci -->
 ### Kata kunci App Store (maks 100, dipisah koma)
-hindu,pawukon,wuku,odalan,piodalan,purnama,tilem,galungan,kuningan,nyepi,saka,sasih,tumpek,libur
+hindu,pawukon,wuku,odalan,piodalan,purnama,tilem,galungan,kuningan,nyepi,saka,sasih,tumpek,sandya
 
 <!-- panjang -->
 ### Deskripsi panjang (Play & App Store, maks 4000)
@@ -71,6 +71,7 @@ CARI
 MILIK SAYA
 • Simpan otonan keluarga dan odalan pura, lalu dapatkan pengingat sebelum harinya tiba.
 • Pengingat rahinan, otonan, piodalan, dan hari libur, bisa diatur per kategori.
+• Alarm Puja Tri Sandya pagi, siang, dan sore, dengan mantram lengkap.
 
 NYAMAN DIPAKAI
 • Tema gelap dan terang, ukuran huruf yang bisa diperbesar.
@@ -94,7 +95,7 @@ Balinese calendar & holy days
 
 <!-- singkat -->
 ### Play short description (max 80)
-Balinese calendar: holy days, wewaran, full & new moon, otonan and odalan.
+Balinese calendar: holy days, wewaran, full & new moon, otonan and Tri Sandya.
 
 <!-- promo -->
 ### App Store promotional text (max 170)
@@ -133,10 +134,11 @@ SEARCH
 MINE
 • Save your family's otonan and your temple's odalan, and get a reminder before the day.
 • Reminders for holy days, otonan, odalan and public holidays, set per category.
+• Puja Tri Sandya alarms for morning, midday and evening, with the full mantra recording.
 
 EASY TO USE
 • Dark and light themes, adjustable text size.
-• Indonesian and English.
+• Indonesian and English. The app opens in Indonesian; switch to English in Settings (Pengaturan > Bahasa).
 • Works offline.
 • No account, no trackers. Your data stays on your phone.
 
