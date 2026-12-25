@@ -2,12 +2,12 @@ import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { Animated, Easing, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useMasukLayar } from '@/gerak-layar';
 import { usePapanKetik } from '@/papan-ketik';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useKalender } from '@/state/kalender';
 import { useMendatar } from '@/tata-letak';
 import { useGaya, useTema, type Tema } from '@/tema';
 import { IkonGaris, PATH } from './Ikon';
+import { TepiPudar } from './TepiPudar';
 import { tr } from '@/bahasa';
 
 /**
@@ -74,25 +74,6 @@ export function LayarFitur({ judul, sub, children, tepiHalus }: { judul: string;
 
 /** Tinggi pudaran di bawah tombol Kembali; isi mulai setelahnya sehingga judul tidak ikut pudar saat belum digulir. */
 const TEPI_ATAS = 16;
-
-/** Pudaran dari warna latar ke bening di tepi atas atau bawah isi. Tidak menangkap sentuhan. */
-function TepiPudar({ warna, tinggi, bawah }: { warna: string; tinggi: number; bawah?: boolean }) {
-  const id = bawah ? 'pudar-bawah' : 'pudar-atas';
-  return (
-    <View pointerEvents="none" style={[{ position: 'absolute', left: 0, right: 0, height: tinggi }, bawah ? { bottom: 0 } : { top: 0 }]}>
-      <Svg width="100%" height="100%">
-        <Defs>
-          <LinearGradient id={id} x1="0" y1={bawah ? '1' : '0'} x2="0" y2={bawah ? '0' : '1'}>
-            <Stop offset="0" stopColor={warna} stopOpacity={1} />
-            <Stop offset="0.35" stopColor={warna} stopOpacity={bawah ? 0.9 : 0.65} />
-            <Stop offset="1" stopColor={warna} stopOpacity={0} />
-          </LinearGradient>
-        </Defs>
-        <Rect width="100%" height="100%" fill={`url(#${id})`} />
-      </Svg>
-    </View>
-  );
-}
 
 /** Lebar area tepi kiri tempat geser kembali boleh dimulai (seperti app iOS). */
 const TEPI = 28;

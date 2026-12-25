@@ -1,11 +1,12 @@
 import { useKalender } from '@/state/kalender';
-import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { Platform, Pressable, Text, View } from 'react-native';
 import { usePengaturan } from '@/state/pengaturan';
 import { useTema } from '@/tema';
 import { tr } from '@/bahasa';
 import { SANDYA_TAMPIL } from '@/toko';
 import { SEMUA_SESI, type PengaturanSandya } from '@/sandya/rencana';
 import { Baris, JudulBagian, Kelompok, Lembar, Saklar, Segmen } from './ui';
+import { GulirPudar } from './TepiPudar';
 import { VERSI } from '@/versi';
 import { SakelarKategori } from '@/pengingat/Kategori';
 
@@ -21,7 +22,7 @@ export function PanelPengaturan({ tutup }: { tutup: () => void }) {
   const t = useTema();
   return (
     <Lembar judul="Pengaturan" tutup={tutup} mengambang>
-      <ScrollView contentContainerStyle={{ paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
+      <GulirPudar warna={t.w.bg}>
         <JudulBagian>Pengingat</JudulBagian>
         <Kelompok>
           {SANDYA_TAMPIL && (
@@ -155,7 +156,7 @@ export function PanelPengaturan({ tutup }: { tutup: () => void }) {
         <Text style={{ marginTop: 14, marginHorizontal: 28, color: t.w.abu, fontSize: t.fs(12) }}>
           Bli Bali · Kalender Bali {tr('Versi')} {VERSI}{process.env.EXPO_PUBLIC_BUILD ? ` · build ${process.env.EXPO_PUBLIC_BUILD}` : ''}
         </Text>
-      </ScrollView>
+      </GulirPudar>
     </Lembar>
   );
 }
