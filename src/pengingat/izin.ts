@@ -1,5 +1,5 @@
 import * as Notifications from 'expo-notifications';
-import { Linking, Platform } from 'react-native';
+import { AppState, Linking, Platform } from 'react-native';
 import { tr } from '@/bahasa';
 import { kenaliMerek, type Merek } from './tepat-waktu';
 
@@ -32,6 +32,7 @@ export async function izinkanNotifikasi(): Promise<void> {
   if (s.granted) return;
   if (s.canAskAgain) {
     await Notifications.requestPermissionsAsync();
+    await cekIzinBerubah();
     return;
   }
   await bukaInfoAplikasi();
@@ -47,6 +48,32 @@ export async function statusAlarmTepat(): Promise<StatusAlarmTepat> {
   } catch {
     return 'tidak-perlu';
   }
+}
+
+const saatIzinBerubah = new Set<() => void>();
+let izinTerakhir: string | null = null;
+
+/**
+ * Izin notifikasi, izin alarm tepat, atau zona waktu berubah = semua jadwal dipasang ulang. Tanpa ini alarm yang
+ * dinyalakan sebelum izin diberikan tidak pernah terpasang sampai aplikasi dibuka ulang (temuan uji 25 Des).
+ */
+export async function cekIzinBerubah(): Promise<void> {
+  const kini = `${await statusNotifikasi()}|${await statusAlarmTepat()}|${new Date().getTimezoneOffset()}`;
+  const berubah = izinTerakhir !== null && izinTerakhir !== kini;
+  izinTerakhir = kini;
+  if (berubah) saatIzinBerubah.forEach((f) => f());
+}
+
+/** Panggil `f` bila izin berubah, termasuk yang diubah lewat pengaturan HP lalu kembali ke aplikasi. */
+export function pantauIzin(f: () => void): () => void {
+  const cek = () => void cekIzinBerubah().catch(() => {});
+  saatIzinBerubah.add(f);
+  cek();
+  const sub = AppState.addEventListener('change', (s) => s === 'active' && cek());
+  return () => {
+    saatIzinBerubah.delete(f);
+    sub.remove();
+  };
 }
 
 /** Buka halaman sistem "Alarm & pengingat" untuk Kalender Bali. Kembali saat pengguna kembali ke app. */

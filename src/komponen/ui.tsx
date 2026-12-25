@@ -118,7 +118,7 @@ export function Segmen<T extends string>({
             accessibilityState={{ selected: aktif }}
             style={[g.segmenItem, ringkas ? g.segmenItemRingkas : g.segmenItemPenuh, aktif && g.segmenAktif]}
           >
-            <Text style={[g.segmenTeks, aktif && g.segmenTeksAktif]} numberOfLines={1}>
+            <Text style={[g.segmenTeks, aktif && g.segmenTeksAktif]} numberOfLines={ringkas ? 1 : 2}>
               {label ? label(p) : tr(p)}
             </Text>
           </Pressable>
@@ -686,13 +686,14 @@ export function gayaUi(t: Tema) {
     areaTarik: { userSelect: 'none' } as object,
     barisSub: { color: w.abu, fontSize: t.fs(12.5) },
     segmen: { flexDirection: 'row', backgroundColor: w.garis2, borderRadius: 9, padding: 2 },
-    segmenItem: { paddingVertical: 7, paddingHorizontal: 8, borderRadius: 7, alignItems: 'center' },
+    segmenItem: { paddingVertical: 7, paddingHorizontal: 8, borderRadius: 7, alignItems: 'center', justifyContent: 'center' },
     // Jangan pakai `flex: 1` di sini: di Android (Yoga) flex > 0 membuat flexBasis 0 walau flexBasis 'auto',
     // sehingga pilihan ringkas menyusut jadi kotak kosong tanpa teks.
     segmenItemPenuh: { flexGrow: 1, flexShrink: 1, flexBasis: 0 },
     segmenItemRingkas: { paddingHorizontal: 12 },
     segmenAktif: { backgroundColor: t.terang ? '#F5F1E8' : '#3A3A3A' },
-    segmenTeks: { color: w.fg, fontSize: t.fs(13) },
+    // Lebar tiap pilihan tetap: huruf A++ dibatasi dan boleh dua baris, supaya tidak terpotong "Mendata…".
+    segmenTeks: { color: w.fg, fontSize: Math.min(t.fs(13), 15), textAlign: 'center' },
     segmenTeksAktif: { fontWeight: '700' },
     chip: { paddingHorizontal: 13, paddingVertical: 7, borderRadius: 99, borderWidth: 1, borderColor: w.garis3 },
     chipPenuh: { paddingHorizontal: 4, alignItems: 'center' },
