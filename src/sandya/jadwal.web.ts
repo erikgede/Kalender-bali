@@ -9,7 +9,7 @@ export async function mintaIzin(): Promise<boolean> {
   return false;
 }
 export async function aturJadwalSandya(_s: PengaturanSandya): Promise<void> {}
-export function pantauKetukan(_buka: (putar: boolean) => void): () => void {
+export function pantauKetukan(_buka: () => void): () => void {
   return () => {};
 }
 export function pantauBerbunyiDiDepan(_f: () => void): () => void {

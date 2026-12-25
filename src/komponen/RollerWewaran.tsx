@@ -61,6 +61,10 @@ export function KolomRoller({
   const tujuan = useRef<number | null>(null); // baris yang sedang dituju oleh gulir dari kode
   const diam = useRef<ReturnType<typeof setTimeout> | null>(null);
   const siap = useRef(false);
+  const [lebarKolom, setLebarKolom] = useState(0);
+  // Nama panjang (Saniscara, 20. Medangkungan) mengecil seperlunya supaya tetap terbaca utuh di kolomnya.
+  const muat = (teks: string, ukuran: number, titik: boolean) =>
+    lebarKolom ? Math.max(9, Math.min(ukuran, (lebarKolom - 6 - (titik ? 10 : 0)) / (teks.length * 0.61))) : ukuran;
   // Baris terakhir yang sudah berbunyi klik. Klik berbunyi tiap kali baris tengah berganti,
   // baik digulir jari maupun diputar sendiri oleh app (mis. pancawara menyesuaikan wuku).
   const barisBunyi = useRef(target);
@@ -172,7 +176,7 @@ export function KolomRoller({
   };
 
   return (
-    <View style={[g.kolom, { flex: lebar }]}>
+    <View style={[g.kolom, { flex: lebar }]} onLayout={(e) => setLebarKolom(e.nativeEvent.layout.width)}>
       <ScrollView
         ref={gulir}
         style={{ height: TINGGI_BARIS * TERLIHAT }}
@@ -208,6 +212,7 @@ export function KolomRoller({
                   style={[
                     aktif ? g.aktif : g.teks,
                     cocok && !aktif && g.cocok,
+                    { fontSize: muat(teks, t.fs(aktif ? 16.5 : 15), cocok && !aktif) },
                     !aktif && { opacity: mati ? 0.2 : cocok ? 1 : jarak === 1 ? 0.85 : 0.45 },
                   ]}
                 >

@@ -5,13 +5,8 @@ import { useKalender } from '@/state/kalender';
 import { useMilik } from '@/state/milik';
 import { useEja, usePengaturan } from '@/state/pengaturan';
 import { aturJadwalPengingat, pantauKetukanPengingat } from './jadwal';
+import { pantauIzin } from './izin';
 import { rencanaPengingat } from './rencana';
-
-let paksa: (() => void) | null = null;
-/** Jadwalkan ulang sekarang (mis. setelah izin notifikasi baru diberikan). */
-export function jadwalkanUlangPengingat() {
-  paksa?.();
-}
 
 /**
  * Menjaga jendela notifikasi pengingat (rahinan, otonan/piodalan, libur) tetap terisi: dihitung ulang saat
@@ -36,13 +31,13 @@ export function SinkronPengingat() {
   }, [kunci]);
 
   useEffect(() => {
-    paksa = () => atur.current();
+    const lepasIzin = pantauIzin(() => atur.current());
     const sub = AppState.addEventListener('change', (s) => {
       // Hari berganti sejak penjadwalan terakhir: geser jendela ke depan.
       if (s === 'active' && !terakhir.current.endsWith(`|${keKunci(hariIni())}`)) atur.current();
     });
     return () => {
-      paksa = null;
+      lepasIzin();
       sub.remove();
     };
   }, []);

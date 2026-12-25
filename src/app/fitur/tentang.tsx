@@ -6,7 +6,8 @@ import { useKalender } from '@/state/kalender';
 import { useTema } from '@/tema';
 import { tr } from '@/bahasa';
 import { SOSIAL } from '@/sosial';
-import { DUKUNG_TAMPIL, SPONSOR_TAMPIL } from '@/toko';
+import { PELANTUN } from '@/sandya/rekaman';
+import { DUKUNG_TAMPIL, SANDYA_TAMPIL, SPONSOR_TAMPIL } from '@/toko';
 import { VERSI } from '@/versi';
 import { LogoBliBali } from '@/komponen/Logo';
 
@@ -74,6 +75,11 @@ export default function Tentang() {
           <JudulBagian>Didukung oleh</JudulBagian>
           <RuangSponsor radius={14} />
         </>
+      )}
+      {SANDYA_TAMPIL && (
+        <Text style={{ color: t.w.abu, fontSize: t.fs(12), marginTop: 20, marginLeft: 4 }}>
+          {tr('Puja Tri Sandya dilantunkan oleh {nama}', { nama: PELANTUN })}
+        </Text>
       )}
     </LayarFitur>
   );

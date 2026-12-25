@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { aksiBola, catatDicoba, useSasaranBola } from "./BolaPeraga";
+import { usePathname } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   useWindowDimensions,
@@ -216,6 +217,9 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
   const { indikatorLibur, petunjukUlang } = usePengaturan();
   const { lembar, setLembar, bukaFitur } = useKalender();
   const { daftar: milik } = useMilik();
+  // Layar lain terbuka (mis. alarm Tri Sandya): daftar ini Modal di atas semua layar, jadi harus ikut tertutup.
+  const jalur = usePathname();
+  useEffect(() => setBuka(false), [jalur]);
   const acuan = useRef<HostInstance>(null);
   const kembang = useRef(new Animated.Value(0)).current;
   const gulir = useRef(new Animated.Value(0)).current;

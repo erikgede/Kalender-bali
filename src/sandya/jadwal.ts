@@ -1,6 +1,7 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 import { tr } from '@/bahasa';
+import { cekIzinBerubah } from '@/pengingat/izin';
 import { SANDYA_TAMPIL } from '@/toko';
 import { FILE_SUARA, NAMA_SESI, rencanaNotifikasi, type KanalSandya, type PengaturanSandya } from './rencana';
 
@@ -57,11 +58,22 @@ export async function mintaIzin(): Promise<boolean> {
   if (ada.granted) return true;
   if (!ada.canAskAgain) return false;
   const baru = await Notifications.requestPermissionsAsync();
+  // Jadwal yang tadi dilewati karena belum diizinkan dipasang sekarang.
+  await cekIzinBerubah();
   return baru.granted;
 }
 
-/** Hapus semua jadwal Tri Sandya lalu jadwalkan ulang sesuai pengaturan (harian, di HP sendiri). */
-export async function aturJadwalSandya(s: PengaturanSandya): Promise<void> {
+let antrean: Promise<void> = Promise.resolve();
+/**
+ * Hapus semua jadwal Tri Sandya lalu jadwalkan ulang sesuai pengaturan (harian, di HP sendiri).
+ * Berurutan: jam yang diubah dengan ketukan cepat tidak meninggalkan alarm ganda.
+ */
+export function aturJadwalSandya(s: PengaturanSandya): Promise<void> {
+  antrean = antrean.catch(() => {}).then(() => atur(s));
+  return antrean;
+}
+
+async function atur(s: PengaturanSandya): Promise<void> {
   const lama = await Notifications.getAllScheduledNotificationsAsync();
   await Promise.all(
     lama
@@ -76,6 +88,7 @@ export async function aturJadwalSandya(s: PengaturanSandya): Promise<void> {
   await siapkanKanal();
   for (const r of rencana)
     await Notifications.scheduleNotificationAsync({
+      identifier: `${JENIS}-${r.sesi}`,
       content: {
         title: tr('Puja Tri Sandya {sesi}', { sesi: tr(NAMA_SESI[r.sesi]) }),
         body: tr('Ketuk untuk memutar Puja Tri Sandya lengkap'),

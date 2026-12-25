@@ -9,7 +9,8 @@ import { LayarFitur } from '@/komponen/LayarFitur';
 import { Baris, Catatan, JudulBagian, Kelompok, Penggeser, Saklar, Segmen } from '@/komponen/ui';
 import { jadwalTersedia, mintaIzin } from '@/sandya/jadwal';
 import { NAMA_SESI, SEMUA_SESI, geserJam, type PengaturanSandya, type SesiSandya } from '@/sandya/rencana';
-import { PELANTUN, REKAMAN } from '@/sandya/rekaman';
+import { daftarkanPemutar } from '@/sandya/pemutar-aktif';
+import { REKAMAN } from '@/sandya/rekaman';
 import { useKalender } from '@/state/kalender';
 import { usePengaturan } from '@/state/pengaturan';
 import { useGaya, useTema, type Tema } from '@/tema';
@@ -51,7 +52,13 @@ function Pemutar() {
     Platform.OS === 'web'
       ? Promise.resolve()
       : setAudioModeAsync({ playsInSilentMode: true, shouldPlayInBackground: true, interruptionMode: 'doNotMix' }).catch(() => {});
-  const mainkan = () => (Platform.OS === 'web' ? pemutar.play() : void siapkanSuara().then(() => pemutar.play()));
+  const mainkan = () => {
+    if (Platform.OS === 'web') return pemutar.play();
+    // Layar bisa sudah ditutup saat mode suara siap; pemutarnya sudah dilepas.
+    siapkanSuara()
+      .then(() => pemutar.play())
+      .catch(() => {});
+  };
   useEffect(() => {
     siapkanSuara();
     return () => {
@@ -63,7 +70,7 @@ function Pemutar() {
   useEffect(() => {
     if (Platform.OS === 'web') return;
     try {
-      pemutar.setActiveForLockScreen(st.playing, { title: tr('Puja Tri Sandya'), artist: PELANTUN });
+      pemutar.setActiveForLockScreen(st.playing, { title: tr('Puja Tri Sandya'), artist: 'Kalender Bali' });
     } catch {
       // Build tanpa layanan pemutaran latar: tetap putar seperti biasa.
     }
@@ -96,6 +103,15 @@ function Pemutar() {
     }
   }, [putarParam, st.isLoaded, pemutar]);
 
+  // Alarm berbunyi / notifikasi diketuk saat layar ini sudah terbuka: putar dari awal, kecuali memang sedang diputar.
+  const putarDariAlarm = useRef(() => {});
+  putarDariAlarm.current = () => {
+    if (pemutar.playing) return;
+    pemutar.seekTo(0);
+    mainkan();
+  };
+  useEffect(() => daftarkanPemutar(() => putarDariAlarm.current()), []);
+
   const tekanPutar = () => {
     if (st.playing) return pemutar.pause();
     if (durasi && st.currentTime >= durasi - 0.5) pemutar.seekTo(0);
@@ -127,7 +143,6 @@ function Pemutar() {
             <Text style={g.subPemutar}>
               {tr('Lengkap')} · {mmss(durasi)}
             </Text>
-            <Text style={g.subPemutar}>{tr('Dilantunkan oleh {nama}', { nama: PELANTUN })}</Text>
           </View>
         </View>
         <Penggeser

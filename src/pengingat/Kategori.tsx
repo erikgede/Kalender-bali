@@ -8,7 +8,6 @@ import { useEja, usePengaturan, type Pengaturan } from '@/state/pengaturan';
 import { useTema } from '@/tema';
 import { pengingatTersedia, statusIzin } from './jadwal';
 import { adaKategoriNyala } from './rencana';
-import { jadwalkanUlangPengingat } from './Sinkron';
 
 /** Izin notifikasi HP, diperiksa ulang setiap aplikasi kembali ke depan (mis. setelah dari pengaturan HP). */
 export function useIzinNotifikasi() {
@@ -30,7 +29,6 @@ export function useIzinNotifikasi() {
     }
     await mintaIzin();
     cek();
-    jadwalkanUlangPengingat();
   }, [cek]);
   return { izin, minta };
 }
