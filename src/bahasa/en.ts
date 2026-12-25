@@ -421,6 +421,7 @@ export const EN: Record<string, string> = {
   "Puja Tri Sandya": "Puja Tri Sandya",
   "Alarm pagi, siang, dan sore": "Morning, noon and evening alarms",
   "Alarm Tri Sandya": "Tri Sandya alarm",
+  "Dilantunkan oleh {nama}": "Chanted by {nama}",
   "Mati": "Off",
   "Jeda": "Pause",
   "Putar": "Play",

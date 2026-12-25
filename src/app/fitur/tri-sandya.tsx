@@ -8,8 +8,8 @@ import { IkonGaris, PATH } from '@/komponen/Ikon';
 import { LayarFitur } from '@/komponen/LayarFitur';
 import { Baris, Catatan, JudulBagian, Kelompok, Penggeser, Saklar, Segmen } from '@/komponen/ui';
 import { jadwalTersedia, mintaIzin } from '@/sandya/jadwal';
-import { GAYATRI_AKHIR, GAYATRI_MULAI, NAMA_SESI, SEMUA_SESI, geserJam, type PengaturanSandya, type SesiSandya } from '@/sandya/rencana';
-import { GAYATRI, REKAMAN } from '@/sandya/rekaman';
+import { GAYATRI_DURASI, NAMA_SESI, SEMUA_SESI, geserJam, type PengaturanSandya, type SesiSandya } from '@/sandya/rencana';
+import { GAYATRI, PELANTUN, REKAMAN } from '@/sandya/rekaman';
 import { useKalender } from '@/state/kalender';
 import { usePengaturan } from '@/state/pengaturan';
 import { useGaya, useTema, type Tema } from '@/tema';
@@ -44,11 +44,11 @@ function Pemutar() {
   const [buka, setBuka] = useState<SesiSandya | null>(null);
   const [ditolak, setDitolak] = useState(false);
 
-  const durasi = st.duration || (gayatri ? GAYATRI_AKHIR - GAYATRI_MULAI : 0);
+  const durasi = st.duration || (gayatri ? GAYATRI_DURASI : 0);
   const kini = Math.max(0, Math.min(st.currentTime, durasi || st.currentTime));
   const posisi = geser != null ? geser * durasi : kini;
 
-  // Lengkap = 5 menit 15 detik. Android menghentikan suara latar setelah ~3 menit kecuali pemutar tampil
+  // Lengkap = 5 menit. Android menghentikan suara latar setelah ~3 menit kecuali pemutar tampil
   // di layar kunci (layanan latar depan "pemutaran media"), jadi selama diputar kontrolnya dipasang di layar kunci.
   const siapkanSuara = () =>
     Platform.OS === 'web'
@@ -66,7 +66,7 @@ function Pemutar() {
   useEffect(() => {
     if (Platform.OS === 'web') return;
     try {
-      pemutar.setActiveForLockScreen(st.playing, { title: tr('Puja Tri Sandya'), artist: 'Kalender Bali' });
+      pemutar.setActiveForLockScreen(st.playing, { title: tr('Puja Tri Sandya'), artist: PELANTUN });
     } catch {
       // Build tanpa layanan pemutaran latar: tetap putar seperti biasa.
     }
@@ -111,7 +111,7 @@ function Pemutar() {
   };
 
   return (
-    <LayarFitur judul="Puja Tri Sandya" sub="Alarm pagi, siang, dan sore">
+    <LayarFitur judul="Puja Tri Sandya" sub="Alarm pagi, siang, dan sore" tepiHalus>
       <View style={g.pemutar}>
         <View style={g.atas}>
           <Pressable
@@ -130,6 +130,7 @@ function Pemutar() {
             <Text style={g.subPemutar}>
               {tr(gayatri ? 'Gayatri saja' : 'Lengkap')} · {mmss(durasi)}
             </Text>
+            <Text style={g.subPemutar}>{tr('Dilantunkan oleh {nama}', { nama: PELANTUN })}</Text>
           </View>
         </View>
         <Penggeser
