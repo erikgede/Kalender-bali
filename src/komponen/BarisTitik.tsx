@@ -34,7 +34,7 @@ export function BarisTitik({
               width: ukuran,
               height: ukuran,
               textAlign: "center",
-              color: w.amber,
+              color: w.aksenTeks,
               fontSize: ukuran * 1.9,
               lineHeight: ukuran,
               fontWeight: "700",

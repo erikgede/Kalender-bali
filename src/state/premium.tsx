@@ -281,7 +281,7 @@ export function MeterSlot() {
       <View style={{ backgroundColor: t.w.kartu, borderRadius: 16, padding: 14 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
           <Text style={{ color: t.w.fg, fontSize: t.fs(15), fontWeight: '700' }}>{tr('Slot keluarga')}</Text>
-          <Text style={{ color: t.w.amber, fontSize: t.fs(15), fontWeight: '700' }}>
+          <Text style={{ color: t.w.aksenTeks, fontSize: t.fs(15), fontWeight: '700' }}>
             {Math.min(slot.dipakai.length, total)} / {total}
           </Text>
         </View>
@@ -313,13 +313,13 @@ export function MeterSlot() {
             <Text style={{ color: t.w.gelapTeks, fontSize: 15 }}>▶</Text>
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={{ color: t.w.amber, fontSize: t.fs(15), fontWeight: '700' }}>{tr('Buka slot ke-{n}', { n: total + 1 })}</Text>
+            <Text style={{ color: t.w.aksenTeks, fontSize: t.fs(15), fontWeight: '700' }}>{tr('Buka slot ke-{n}', { n: total + 1 })}</Text>
             <Text style={{ color: t.w.abu, fontSize: t.fs(12.5), marginTop: 2 }}>{tr('Tonton iklan singkat, slotnya milik Anda selamanya')}</Text>
           </View>
         </Pressable>
       )}
       <Pressable onPress={() => bukaFitur('/fitur/premium', null)} hitSlop={6} accessibilityRole="button">
-        <Text style={{ color: t.w.amber, fontSize: t.fs(13), textAlign: 'center' }}>{tr('Bebas iklan, slot tanpa batas ›')}</Text>
+        <Text style={{ color: t.w.aksenTeks, fontSize: t.fs(13), textAlign: 'center' }}>{tr('Bebas iklan, slot tanpa batas ›')}</Text>
       </Pressable>
     </View>
   );

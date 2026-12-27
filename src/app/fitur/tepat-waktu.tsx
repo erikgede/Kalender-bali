@@ -183,12 +183,12 @@ const buatGaya = (t: Tema) => {
     tandaBeres: { backgroundColor: w.amber, color: w.gelapTeks },
     tandaBelum: { backgroundColor: w.garis3, color: w.fg },
     aksi: { borderRadius: 99, borderWidth: 1, borderColor: w.amber, paddingHorizontal: 14, paddingVertical: 6 },
-    aksiTeks: { color: w.amber, fontSize: t.fs(14), fontWeight: '600' },
+    aksiTeks: { color: w.aksenTeks, fontSize: t.fs(14), fontWeight: '600' },
     langkah: { flexDirection: 'row', gap: 12, paddingHorizontal: 14, paddingVertical: 11 },
     garis: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: w.garis3 },
-    nomor: { color: w.amber, fontSize: t.fs(15), fontWeight: '700', width: 16 },
+    nomor: { color: w.aksenTeks, fontSize: t.fs(15), fontWeight: '700', width: 16 },
     langkahTeks: { flex: 1, color: w.fg, fontSize: t.fs(14.5), lineHeight: t.fs(20) },
     lain: { paddingVertical: 12, alignItems: 'center' },
-    lainTeks: { color: w.amber, fontSize: t.fs(14) },
+    lainTeks: { color: w.aksenTeks, fontSize: t.fs(14) },
   });
 };

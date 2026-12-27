@@ -236,7 +236,7 @@ const buatGaya = (t: Tema) => {
     isiBaris: { flexDirection: 'row', alignItems: 'center', gap: 5, maxWidth: '100%' },
     titik: { width: 5, height: 5, borderRadius: 3, backgroundColor: w.kuning },
     cocok: { fontWeight: '700' },
-    aktif: { color: w.amber, fontSize: t.fs(16.5), fontWeight: '700' },
+    aktif: { color: w.aksenTeks, fontSize: t.fs(16.5), fontWeight: '700' },
   });
 };
 

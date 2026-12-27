@@ -296,7 +296,7 @@ const buatGaya = (t: Tema) => {
       alignItems: 'center',
       justifyContent: 'center',
     },
-    tombolKecilTeks: { color: w.amber, fontSize: 20, fontWeight: '600', lineHeight: 22 },
+    tombolKecilTeks: { color: w.aksenTeks, fontSize: 20, fontWeight: '600', lineHeight: 22 },
     ket: { color: w.abu, fontSize: t.fs(12.5), marginTop: 6, marginLeft: 4 },
     ketJudul: { color: w.fg, fontWeight: '600' },
     keadaan: { gap: 2 },

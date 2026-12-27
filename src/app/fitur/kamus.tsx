@@ -44,7 +44,7 @@ export default function KamusRahinan() {
                 akhir={i === g.isi.length - 1}
                 chevron
                 aksesLabel={`${eja(x.nama)}, ${tr(x.jenis)}${x.sisa !== undefined ? `, ${kapan(x.sisa)}` : ''}`}
-                kanan={x.sisa !== undefined ? <Text style={{ color: w.amber, fontSize: fs(12.5) }}>{kapan(x.sisa)}</Text> : undefined}
+                kanan={x.sisa !== undefined ? <Text style={{ color: w.aksenTeks, fontSize: fs(12.5) }}>{kapan(x.sisa)}</Text> : undefined}
                 onPress={() => setLembar({ nama: x.nama, kunci: x.kunci })}
               />
             ))}

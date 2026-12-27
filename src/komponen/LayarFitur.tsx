@@ -38,7 +38,7 @@ export function LayarFitur({ judul, sub, children, tepiHalus }: { judul: string;
         accessibilityLabel={tr('Kembali')}
         style={gaya.kembali}
       >
-        <IkonGaris d={PATH.kembali} warna={w.amber} ukuran={22} />
+        <IkonGaris d={PATH.kembali} warna={w.aksenTeks} ukuran={22} />
         <Text style={gaya.kembaliTeks}>{tr('Kembali')}</Text>
       </Pressable>
       <View style={{ flex: 1 }}>
@@ -63,7 +63,7 @@ export function LayarFitur({ judul, sub, children, tepiHalus }: { judul: string;
         onLayout={tepiHalus ? (e) => setTinggiBawah(e.nativeEvent.layout.height) : undefined}
         style={[gaya.bawah, tepiHalus && gaya.bawahMelayang, { paddingBottom: Math.max(bottom, mendatar ? 4 : 10) }]}>
         <Pressable onPress={keBeranda} accessibilityRole="button" style={[gaya.beranda, mendatar && gaya.berandaMendatar]}>
-          <IkonGaris d={PATH.rumah} warna={w.amber} ukuran={24} />
+          <IkonGaris d={PATH.rumah} warna={w.aksenTeks} ukuran={24} />
           <Text style={gaya.berandaTeks}>{tr('Beranda')}</Text>
         </Pressable>
       </View>
@@ -131,7 +131,7 @@ const buatGaya = (t: Tema) => {
   return StyleSheet.create({
     akar: { flex: 1, backgroundColor: w.bg },
     kembali: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingHorizontal: 8, height: 44, alignSelf: 'flex-start' },
-    kembaliTeks: { color: w.amber, fontSize: t.fs(16) },
+    kembaliTeks: { color: w.aksenTeks, fontSize: t.fs(16) },
     isi: { paddingHorizontal: 16, paddingBottom: 32, width: '100%', maxWidth: 720, alignSelf: 'center' },
     judul: { color: w.fg, fontSize: t.fs(28), fontWeight: '700', marginTop: 4 },
     sub: { color: w.abu, fontSize: t.fs(13.5), marginTop: 2, marginBottom: 6 },
@@ -150,6 +150,6 @@ const buatGaya = (t: Tema) => {
       gap: 2,
     },
     berandaMendatar: { gap: 1, paddingVertical: 4 },
-    berandaTeks: { color: w.amber, fontSize: t.fs(12), fontWeight: '500' },
+    berandaTeks: { color: w.aksenTeks, fontSize: t.fs(12), fontWeight: '500' },
   });
 };
