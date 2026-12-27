@@ -9,7 +9,7 @@ import { usePengaturan } from '@/state/pengaturan';
  * Bisa dimatikan di Pengaturan (Getar halus); di HP juga ikut sakelar getar sentuh sistem.
  * Modul native baru aktif setelah build APK/AAB berikutnya; sebelum itu (dan di web) panggilan ini diam.
  */
-export type JenisGetar = 'tik' | 'ketuk';
+export type JenisGetar = 'tik' | 'ketuk' | 'hapus';
 
 const JEDA_TIK = 45; // ms; gulir cepat tidak jadi dengung
 let tikTerakhir = 0;
@@ -22,6 +22,9 @@ export function getarkan(j: JenisGetar) {
       if (n - tikTerakhir < JEDA_TIK) return;
       tikTerakhir = n;
       Haptics.selectionAsync().catch(() => {});
+    } else if (j === 'hapus') {
+      // Lebih tegas dari ketukan biasa: ada data yang hilang.
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
     } else {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     }

@@ -1,7 +1,11 @@
-import { Fragment, useState } from 'react';
+import { Fragment, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { BarisDihapus } from '@/komponen/BarisDihapus';
 import { BarisTanggal } from '@/komponen/BarisTanggal';
 import { LayarFitur } from '@/komponen/LayarFitur';
+import { Muncul } from '@/komponen/Muncul';
+import { useBunyi } from '@/suara';
+import { useGetar } from '@/getar';
 import { Baris, JudulBagian, Kelompok } from '@/komponen/ui';
 import { hitungHari, tanggalBerikutnya } from '@/mesin';
 import { useKalender } from '@/state/kalender';
@@ -26,24 +30,34 @@ export default function MilikSaya() {
     judul: { flex: 1, color: t.w.fg, fontSize: t.fs(16), fontWeight: '600' as const },
     panah: { color: t.w.abuGelap, fontSize: 22 },
   };
+  // Umpan balik (pemilik 28 Des): hapus = getar + klik + baris menciut; urungkan = getar + genta + baris masuk lagi.
+  const getar = useGetar();
+  const bunyi = useBunyi();
+  const tinggi = useRef<Record<string, number>>({});
+  const [kembaliId, setKembaliId] = useState<string | null>(null);
+  const hapusItem = (item: ItemMilik, posisi: number) => {
+    getar('hapus');
+    bunyi('klik');
+    setKembaliId(null);
+    setDihapus({ item, posisi });
+    setBuka((b) => b.filter((i) => i !== item.id));
+    hapus(item.id);
+  };
   const barisUrungkan = (akhir: boolean) =>
     dihapus && (
-      <View style={[gaya.kepala, !akhir && gaya.garis]} accessibilityLiveRegion="polite">
-        <Text style={{ flex: 1, color: t.w.abu, fontSize: t.fs(14) }} numberOfLines={2}>
-          {tr('{nama} dihapus', { nama: namaItem(dihapus.item) })}
-        </Text>
-        <Pressable
-          onPress={() => {
-            kembalikan(dihapus.item, dihapus.posisi);
-            setDihapus(null);
-          }}
-          style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: 4 }}
-          accessibilityRole="button"
-          accessibilityLabel={`${tr('Urungkan')}: ${namaItem(dihapus.item)}`}
-        >
-          <Text style={{ color: t.w.aksenTeks, fontSize: t.fs(15), fontWeight: '600' }}>{tr('Urungkan')}</Text>
-        </Pressable>
-      </View>
+      <BarisDihapus
+        key={`hapus-${dihapus.item.id}`}
+        nama={namaItem(dihapus.item)}
+        tinggiAwal={tinggi.current[dihapus.item.id] ?? 0}
+        akhir={akhir}
+        urungkan={() => {
+          getar('ketuk');
+          bunyi('selesai');
+          setKembaliId(dihapus.item.id);
+          kembalikan(dihapus.item, dihapus.posisi);
+          setDihapus(null);
+        }}
+      />
     );
   return (
     <LayarFitur judul="Otonan dan odalan saya" sub="Yang disimpan lewat tombol +">
@@ -59,12 +73,14 @@ export default function MilikSaya() {
             const terbuka = buka.includes(x.id);
             const akhir = n === daftar.length - 1 && !(dihapus && dihapus.posisi >= daftar.length);
             const judul = namaItem(x);
+            const Bungkus = x.id === kembaliId ? Muncul : Fragment;
             const tgl = terbuka ? tanggalBerikutnya(hariIni, x.indeks, 3) : [];
             const h = terbuka ? hitungHari(tgl[0]) : null;
             return (
               <Fragment key={x.id}>
               {dihapus?.posisi === n && barisUrungkan(false)}
-              <View style={!akhir && gaya.garis}>
+              <Bungkus>
+              <View style={!akhir && gaya.garis} onLayout={(e) => (tinggi.current[x.id] = e.nativeEvent.layout.height)}>
                 {/* Dilipat: hanya nama/pura. Ketuk untuk melihat 3 tanggal berikutnya dan tombol Hapus. */}
                 <Pressable
                   onPress={() => setBuka((b) => (terbuka ? b.filter((i) => i !== x.id) : [...b, x.id]))}
@@ -91,10 +107,7 @@ export default function MilikSaya() {
                       ))}
                     </Kelompok>
                     <Pressable
-                      onPress={() => {
-                        setDihapus({ item: x, posisi: n });
-                        hapus(x.id);
-                      }}
+                      onPress={() => hapusItem(x, n)}
                       hitSlop={8}
                       style={{ alignSelf: 'flex-end', paddingHorizontal: 4 }}
                       accessibilityRole="button"
@@ -105,6 +118,7 @@ export default function MilikSaya() {
                   </View>
                 )}
               </View>
+              </Bungkus>
               </Fragment>
             );
           })}
