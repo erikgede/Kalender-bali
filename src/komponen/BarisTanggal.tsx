@@ -110,7 +110,7 @@ const buatGaya = (t: Tema) => {
     kecil: { color: w.abu, fontSize: t.fs(11) },
     judul: { color: w.fg, fontSize: t.fs(15), fontWeight: '600' },
     sub: { color: w.abu, fontSize: t.fs(12.5) },
-    kanan: { color: w.amber, fontSize: t.fs(12.5) },
+    kanan: { color: w.aksenTeks, fontSize: t.fs(12.5) },
     lencana: { borderWidth: 1, borderRadius: 99, paddingHorizontal: 8, paddingVertical: 2 },
     lencanaTeks: { fontSize: t.fs(11), fontWeight: '600' },
   });

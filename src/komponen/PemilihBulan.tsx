@@ -130,7 +130,7 @@ export function PemilihBulan({
         </Pressable>
         <Pressable accessibilityLabel={tr('Pilih tahun')} accessibilityRole="button" onPress={() => setRol(true)} style={g.tahun}>
           <Text style={g.tahunTeks}>{th}</Text>
-          <IkonGaris d="M4 8l8 8 8-8" warna={w.amber} ukuran={13} />
+          <IkonGaris d="M4 8l8 8 8-8" warna={w.aksenTeks} ukuran={13} />
         </Pressable>
         <Pressable
           accessibilityLabel={tr('Tahun berikutnya')}
@@ -158,7 +158,7 @@ export function PemilihBulan({
                 style={({ pressed }) => [g.bulan, { width: `${100 / kolom}%` }, pressed && { opacity: 0.6 }]}
               >
                 <View style={[g.bulanDalam, aktif && { backgroundColor: w.kartu }]}>
-                  <Text style={[g.namaBulan, { color: aktif ? w.amber : sekarang ? w.merah : w.fg }]}>{namaBulanPendek(bi)}</Text>
+                  <Text style={[g.namaBulan, { color: aktif ? w.aksenTeks : sekarang ? w.merah : w.fg }]}>{namaBulanPendek(bi)}</Text>
                   <View style={g.hari}>
                     {sel.map((c, i) => (
                       <View key={i} style={g.selWadah}>
@@ -183,7 +183,7 @@ export function PemilihBulan({
                                   : c.fasa === 'T'
                                     ? { color: '#F5F1E8' }
                                     : c.kini
-                                      ? { color: w.amber, fontWeight: '800' }
+                                      ? { color: w.aksenTeks, fontWeight: '800' }
                                       : c.minggu
                                         ? { color: w.minggu }
                                         : null,
@@ -261,7 +261,7 @@ export function RollerTahun({ awal, pilih, tutup }: { awal: number; pilih: (th: 
           </View>
           <Text style={g.rolJudul}>{tr('Pilih tahun')}</Text>
           <Pressable onPress={() => pilih(th)} style={g.rolTombol} accessibilityRole="button">
-            <Text style={[g.rolAksi, { color: t.w.amber, fontWeight: '700' }]}>{tr('Pilih')}</Text>
+            <Text style={[g.rolAksi, { color: t.w.aksenTeks, fontWeight: '700' }]}>{tr('Pilih')}</Text>
           </Pressable>
         </View>
         <View style={g.rolWadah}>

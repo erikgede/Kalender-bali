@@ -68,7 +68,7 @@ export default function Premium() {
           <View style={{ marginTop: 10, gap: 6 }}>
             {MANFAAT.map((m) => (
               <Text key={m} style={{ color: t.w.fg, fontSize: t.fs(14.5) }}>
-                <Text style={{ color: t.w.amber, fontWeight: '800' }}>✓ </Text>
+                <Text style={{ color: t.w.aksenTeks, fontWeight: '800' }}>✓ </Text>
                 {tr(m)}
               </Text>
             ))}

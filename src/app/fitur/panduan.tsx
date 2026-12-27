@@ -104,7 +104,7 @@ function BarisIsi({ r, akhir }: { r: BarisPanduan; akhir: boolean }) {
     >
       <Text style={{ color: w.fg, fontSize: fs(15.5), fontWeight: '600' }}>{eja(r.nama)}</Text>
       {r.detail ? (
-        <Text style={{ color: w.amber, fontSize: fs(13), lineHeight: fs(18) }}>{eja(r.detail)}</Text>
+        <Text style={{ color: w.aksenTeks, fontSize: fs(13), lineHeight: fs(18) }}>{eja(r.detail)}</Text>
       ) : null}
       {r.rahinan ? <Text style={{ color: w.fg2, fontSize: fs(13), lineHeight: fs(18) }}>{eja(r.rahinan)}</Text> : null}
       {r.isi ? <Text style={{ color: w.abu, fontSize: fs(13), lineHeight: fs(18.5) }}>{tr(r.isi)}</Text> : null}

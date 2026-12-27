@@ -869,6 +869,6 @@ const buatGaya = (t: Tema) => {
       borderColor: w.amber,
       backgroundColor: w.bg,
     },
-    tombolSetahunTeks: { color: w.amber, fontSize: t.fs(14), fontWeight: "600" },
+    tombolSetahunTeks: { color: w.aksenTeks, fontSize: t.fs(14), fontWeight: "600" },
   });
 };

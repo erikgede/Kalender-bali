@@ -167,7 +167,7 @@ export default function DataSaya() {
             accessibilityRole="button"
             style={{ alignSelf: 'center', padding: 4 }}
           >
-            <Text style={{ color: t.w.amber, fontSize: t.fs(15), fontWeight: '600' }}>{tr('Batal')}</Text>
+            <Text style={{ color: t.w.aksenTeks, fontSize: t.fs(15), fontWeight: '600' }}>{tr('Batal')}</Text>
           </Pressable>
         </View>
       ) : null}

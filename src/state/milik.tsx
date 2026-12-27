@@ -17,6 +17,8 @@ interface Nilai {
   daftar: ItemMilik[];
   tambah: (i: Omit<ItemMilik, 'id'>) => void;
   hapus: (id: string) => void;
+  /** Urungkan hapus: item kembali ke urutan semula. */
+  kembalikan: (i: ItemMilik, posisi: number) => void;
   /** Ganti seluruh daftar (impor cadangan). */
   ganti: (d: ItemMilik[]) => void;
 }
@@ -59,6 +61,8 @@ export function PenyediaMilik({ children }: { children: ReactNode }) {
       daftar,
       tambah: (i) => simpan((d) => [...d, { ...i, id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}` }]),
       hapus: (id) => simpan((d) => d.filter((x) => x.id !== id)),
+      kembalikan: (i, posisi) =>
+        simpan((d) => (d.some((x) => x.id === i.id) ? d : [...d.slice(0, posisi), i, ...d.slice(posisi)])),
       ganti: (baru) => simpan(() => baru),
     }),
     [daftar, simpan],

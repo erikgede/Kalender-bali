@@ -9,6 +9,7 @@ import { useTema } from '@/tema';
 import { BarisTanggal, PilihDiTempat } from './BarisTanggal';
 import { HasilWewaran, OtonanDariWewaran, PemilihWewaran, PilihDasarOtonan, queryWewaran } from './PemilihWewaran';
 import { BarisChip, Catatan, Chip, IsianTanggal, JudulBagian, Kelompok, Lembar, Tombol } from './ui';
+import { TombolX } from './TombolX';
 import { GulirPudar } from './TepiPudar';
 import { tr } from '@/bahasa';
 
@@ -82,11 +83,12 @@ function CariRahinan() {
   const { hariIni } = useKalender();
   const t = useTema();
   const eja = useEja();
-  const [q, setQ] = useState('Galungan');
+  const [q, setQ] = useState('');
   const hasil = useMemo(() => cariRahinan(q.replace(/Keliwon/gi, 'Kliwon'), hariIni, 6), [q, hariIni]);
   return (
     <>
       <JudulBagian>Nama rahinan</JudulBagian>
+      <View style={{ justifyContent: 'center', marginBottom: 10 }}>
       <TextInput
         value={q}
         onChangeText={setQ}
@@ -99,12 +101,14 @@ function CariRahinan() {
           borderRadius: 12,
           borderWidth: 1,
           borderColor: t.w.garis3,
-          paddingHorizontal: 14,
+          paddingLeft: 14,
+          paddingRight: 48,
           paddingVertical: 12,
           fontSize: Math.max(16, t.fs(16)),
-          marginBottom: 10,
         }}
       />
+      {q ? <TombolX label="Kosongkan pencarian" ukuran={26} onPress={() => setQ('')} style={{ position: 'absolute', right: 10 }} /> : null}
+      </View>
       <BarisChip>
         {SARAN_RAHINAN.map((x) => (
           <Chip key={x} teks={eja(x)} aktif={q === x} onPress={() => setQ(x)} />
@@ -243,7 +247,7 @@ function CariOtonan() {
       >
         <JudulBagian>Otonan dan odalan saya</JudulBagian>
         <Pressable onPress={() => bukaFitur('/fitur/saya', 'cari')} hitSlop={8} style={{ marginTop: 12 }}>
-          <Text style={{ color: t.w.amber, fontSize: t.fs(14) }}>{tr('+ Tambah')}</Text>
+          <Text style={{ color: t.w.aksenTeks, fontSize: t.fs(14) }}>{tr('+ Tambah')}</Text>
         </Pressable>
       </View>
       {daftar.length ? (

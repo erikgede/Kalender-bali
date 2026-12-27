@@ -65,7 +65,7 @@ export function SakelarKategori({ akhir }: { akhir?: boolean }) {
           judul={izin === 'tolak' ? 'Notifikasi dimatikan di HP' : 'Izinkan notifikasi'}
           sub={izin === 'tolak' ? 'Ketuk untuk membuka pengaturan HP' : 'Supaya pengingat bisa muncul'}
           kiri={<View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: t.w.tilem, marginRight: 4 }} />}
-          kanan={<Text style={{ color: t.w.amber, fontSize: t.fs(15), fontWeight: '600' }}>{tr(izin === 'tolak' ? 'Buka' : 'Izinkan')}</Text>}
+          kanan={<Text style={{ color: t.w.aksenTeks, fontSize: t.fs(15), fontWeight: '600' }}>{tr(izin === 'tolak' ? 'Buka' : 'Izinkan')}</Text>}
           onPress={minta}
         />
       ) : null}

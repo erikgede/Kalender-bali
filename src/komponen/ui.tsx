@@ -449,11 +449,18 @@ export function IsianTanggal({
     if (nilai && (!kini || keKunci(kini) !== keKunci(nilai))) setTeks(keTeks(nilai));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nilai]);
-  const salah = teks.replace(/\D/g, '').length === 8 && !nilai;
+  const digit = teks.replace(/\D/g, '');
+  const salah = digit.length === 8 && !nilai;
+  // Tanggalnya ada tapi di luar rentang mesin, atau memang tidak ada (mis. 31/02).
+  const pesanSalah =
+    salah && dariKunci(`${digit.slice(4)}-${digit.slice(2, 4)}-${digit.slice(0, 2)}`)
+      ? 'Tahun harus antara 1900 dan 2100.'
+      : 'Tanggal ini tidak ada. Periksa hari dan bulannya.';
   // Tanggal lengkap & sah: papan ketik tertutup sendiri (hasil dan tombol Simpan langsung terlihat).
   const tutupNanti = useTutupPapanKetik(teks, () => !!nilai);
   return (
-    <View style={[g.baris, !akhir && g.barisGaris]}>
+    <View style={!akhir && g.barisGaris}>
+    <View style={g.baris}>
       <Text style={[g.barisJudul, { flexShrink: 0 }]}>{tr(label)}</Text>
       <TextInput
         value={teks}
@@ -480,6 +487,12 @@ export function IsianTanggal({
         returnKeyType="done"
         submitBehavior="blurAndSubmit"
       />
+    </View>
+    {salah && (
+      <Text style={g.pesanSalah} accessibilityRole="alert" accessibilityLiveRegion="polite">
+        {tr(pesanSalah)}
+      </Text>
+    )}
     </View>
   );
 }
@@ -697,6 +710,7 @@ export function gayaUi(t: Tema) {
     segmenTeksAktif: { fontWeight: '700' },
     chip: { paddingHorizontal: 13, paddingVertical: 7, borderRadius: 99, borderWidth: 1, borderColor: w.garis3 },
     chipPenuh: { paddingHorizontal: 4, alignItems: 'center' },
+    pesanSalah: { color: w.fg, fontSize: t.fs(13), paddingHorizontal: 14, paddingBottom: 12 },
     chipAktif: { backgroundColor: w.amber, borderColor: w.amber },
     chipTeks: { color: w.fg, fontSize: t.fs(13.5) },
     chipTeksAktif: { color: w.gelapTeks, fontWeight: '600' },

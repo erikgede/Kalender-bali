@@ -337,7 +337,7 @@ export default function HalamanBulan() {
           </Pressable>
           <Pressable onPress={() => setPemilih('tahun')} accessibilityLabel={tr('Pilih tahun')} accessibilityRole="button" style={gaya.tahunTombol}>
             <Text style={[gaya.judul, mendatar && gaya.judulMendatar]}>{bulan.tahun}</Text>
-            <IkonGaris d="M4 8l8 8 8-8" warna={w.amber} ukuran={13} />
+            <IkonGaris d="M4 8l8 8 8-8" warna={w.aksenTeks} ukuran={13} />
           </Pressable>
         </View>
         <Text style={gaya.sub} numberOfLines={1}>
@@ -420,7 +420,7 @@ export default function HalamanBulan() {
               {eja(x.nama)}
             </Text>
             <Text style={gaya.mundurSub} numberOfLines={1}>
-              <Text style={{ color: w.kuning, fontWeight: '600' }}>{tr('{n} hari lagi', { n: x.n })}</Text>
+              <Text style={{ color: w.aksenTeks, fontWeight: '600' }}>{tr('{n} hari lagi', { n: x.n })}</Text>
               {' · '}
               {bahasaAktif() === 'en'
                 ? `${namaBulan(x.tg.bulan - 1).slice(0, 3)} ${x.tg.hari}`
@@ -634,7 +634,7 @@ const buatGaya = (t: Tema) => {
     namaHari: { color: w.abu, fontSize: 12.5, fontWeight: '600', textAlign: 'center' },
     baris: { flexDirection: 'row', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: w.garis2 },
     sel: { alignItems: 'center', justifyContent: 'center' },
-    labelBulan: { position: 'absolute', top: 1, fontSize: 9, fontWeight: '700', letterSpacing: 0.6, color: w.kuning },
+    labelBulan: { position: 'absolute', top: 1, fontSize: 9, fontWeight: '700', letterSpacing: 0.6, color: w.aksenTeks },
     angkaWadah: { alignItems: 'center', justifyContent: 'center' },
     dipilih: { borderWidth: 2, borderColor: w.kuning },
     angka: { color: w.fg, fontSize: 19, fontVariant: ['tabular-nums'] },

@@ -19,6 +19,8 @@ export interface Palet {
   tilem: string;
   minggu: string;
   amber: string;
+  /** Teks & ikon kecil beraksen: kuning di gelap, hitam di terang (kuning di ivory hanya 1,9:1, tidak terbaca). */
+  aksenTeks: string;
   /** Emas logo #C5A15B, sama di semua mode. */
   emas: string;
   purnama: string;
@@ -54,6 +56,7 @@ export const GELAP: Palet = {
   // 21 Des (pemilik): merah libur/Minggu = Heritage Red palet, bukan merah muda.
   minggu: '#A92732',
   amber: '#D1AF38',
+  aksenTeks: '#D1AF38',
   emas: '#C5A15B',
   purnama: '#FFFFFF',
   gelapTeks: '#000000',
@@ -77,6 +80,7 @@ export const TERANG: Palet = {
   teksRingTengah: '#F5F1E8',
   minggu: '#A92732',
   amber: '#D1AF38',
+  aksenTeks: '#000000',
   // 19 Des (saran penguji, pemilik): Purnama putih tak terlihat di latar ivory -> kuning di tema terang.
   purnama: '#D1AF38',
   label10: '#000000',
