@@ -158,7 +158,7 @@ export function PemilihBulan({
                 style={({ pressed }) => [g.bulan, { width: `${100 / kolom}%` }, pressed && { opacity: 0.6 }]}
               >
                 <View style={[g.bulanDalam, aktif && { backgroundColor: w.kartu }]}>
-                  <Text style={[g.namaBulan, { color: aktif ? w.aksenTeks : sekarang ? w.merah : w.fg }]}>{namaBulanPendek(bi)}</Text>
+                  <Text style={[g.namaBulan, { color: aktif ? w.aksenTeks : sekarang ? w.minggu : w.fg }]}>{namaBulanPendek(bi)}</Text>
                   <View style={g.hari}>
                     {sel.map((c, i) => (
                       <View key={i} style={g.selWadah}>

@@ -53,8 +53,9 @@ export const GELAP: Palet = {
   kuning: '#D1AF38',
   merah: '#A92732',
   tilem: '#A92732',
-  // 21 Des (pemilik): merah libur/Minggu = Heritage Red palet, bukan merah muda.
-  minggu: '#A92732',
+  // Teks merah (Minggu, libur, Hapus, isian salah). 28 Des (pemilik memilih "merah tengah"): #A92732 di latar hitam
+  // hanya 3,0:1; #D0404C 4,5:1. Ring, titik, ikon & label berisi tetap merah palet.
+  minggu: '#D0404C',
   amber: '#D1AF38',
   aksenTeks: '#D1AF38',
   emas: '#C5A15B',

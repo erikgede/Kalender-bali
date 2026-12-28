@@ -153,7 +153,7 @@ export default function DataSaya() {
             {tr('Otonan/odalan dari file ditambahkan tanpa duplikat. Pengaturan di HP ini tetap.')}
           </Text>
           <Tombol teks={yakinGanti ? 'Ya, ganti semua' : 'Ganti semua'} onPress={gantiSemua} />
-          <Text style={{ color: yakinGanti ? t.w.tilem : t.w.abu, fontSize: t.fs(12.5) }}>
+          <Text style={{ color: yakinGanti ? t.w.minggu : t.w.abu, fontSize: t.fs(12.5) }}>
             {yakinGanti
               ? tr('Otonan/odalan dan pengaturan di HP ini akan dihapus dan diganti isi file. Ketuk sekali lagi untuk yakin.')
               : tr('Otonan/odalan dan pengaturan di HP ini diganti dengan isi file.')}

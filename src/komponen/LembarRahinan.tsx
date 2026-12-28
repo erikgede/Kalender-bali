@@ -243,7 +243,7 @@ const buatGaya = (t: Tema) => {
     },
     label: { fontSize: t.fs(11.5), letterSpacing: 0.7, color: w.abu },
     tagLibur: { paddingHorizontal: 6, paddingVertical: 1, borderRadius: 6, borderWidth: 1, borderColor: w.tilem },
-    tagLiburTeks: { fontSize: t.fs(10.5), fontWeight: '600', color: w.tilem },
+    tagLiburTeks: { fontSize: t.fs(10.5), fontWeight: '600', color: w.minggu },
     // Pusat ✕ (30px) = pusat garis pegangan (17 + 2,5 = 19,5).
     tutup: { position: 'absolute', top: 4.5, right: 14 },
     pilihan: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 12 },

@@ -113,7 +113,7 @@ export default function MilikSaya() {
                       accessibilityRole="button"
                       accessibilityLabel={`${tr('Hapus')} ${x.nama}`}
                     >
-                      <Text style={{ color: t.w.tilem, fontSize: t.fs(14) }}>{tr('Hapus')}</Text>
+                      <Text style={{ color: t.w.minggu, fontSize: t.fs(14) }}>{tr('Hapus')}</Text>
                     </Pressable>
                   </View>
                 )}

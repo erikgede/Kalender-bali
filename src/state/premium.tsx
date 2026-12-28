@@ -386,7 +386,7 @@ function GerbangIklan({ alasan, tutup }: { alasan: Alasan; tutup: (boleh: boolea
           <Text style={{ color: t.w.abu, fontSize: t.fs(14), lineHeight: t.fs(20), textAlign: 'center', marginBottom: 6 }}>
             {tr(PESAN[alasan])}
           </Text>
-          {info ? <Text style={{ color: t.w.tilem, fontSize: t.fs(13), textAlign: 'center' }}>{info}</Text> : null}
+          {info ? <Text style={{ color: t.w.minggu, fontSize: t.fs(13), textAlign: 'center' }}>{info}</Text> : null}
           {tombol(
             '▶  Tonton iklan, buka slot',
             async () => {
