@@ -456,7 +456,7 @@ export default function HalamanBulan() {
       {contoh('Purnama', { bulat: w.purnama })}
       {contoh('Tilem', { bulat: w.tilem })}
       {indikatorRahinan && contoh(tr('Rahinan'), { titik: w.amber })}
-      {indikatorLibur && contoh(tr('Libur'), { titik: w.minggu, merah: true })}
+      {indikatorLibur && contoh(tr('Libur'), { titik: w.tilem, merah: true })}
     </View>
   );
 

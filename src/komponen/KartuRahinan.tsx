@@ -818,7 +818,7 @@ const buatGaya = (t: Tema) => {
       borderWidth: 1,
       borderColor: w.tilem,
     },
-    tagLiburTeks: { fontSize: t.fs(10.5), fontWeight: "600", color: w.tilem },
+    tagLiburTeks: { fontSize: t.fs(10.5), fontWeight: "600", color: w.minggu },
     judul: { fontSize: t.fs(15), fontWeight: "600", color: w.fg, marginTop: 1 },
     sub: { fontSize: t.fs(13), color: w.abu, marginTop: 1 },
     lainnya: {

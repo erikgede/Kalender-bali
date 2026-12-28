@@ -483,7 +483,7 @@ export function IsianTanggal({
         keyboardType={PAPAN_ANGKA}
         maxLength={10}
         accessibilityLabel={tr('{label}, format hari bulan tahun', { label: tr(label) })}
-        style={[g.isian, salah && { color: t.w.tilem }]}
+        style={[g.isian, salah && { color: t.w.minggu }]}
         returnKeyType="done"
         submitBehavior="blurAndSubmit"
       />

@@ -17,8 +17,8 @@ const KALENDER = 'M3 5h18v16H3zM3 10h18M8 2v5M16 2v5M8 15h3';
 const BINTANG = 'M12 1.5C12.9 8 16 11.1 22.5 12 16 12.9 12.9 16 12 22.5 11.1 16 8 12.9 1.5 12 8 11.1 11.1 8 12 1.5z';
 
 export function Simbol({ jenis, ukuran = 18 }: { jenis: JenisSimbol; ukuran?: number }) {
-  const { w, terang } = useTema();
-  const merahTeks = terang ? w.merah : w.minggu;
+  const { w } = useTema();
+  const merahTeks = w.merah;
   switch (jenis) {
     case 'purnama':
       return (
