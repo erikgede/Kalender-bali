@@ -1,5 +1,6 @@
 import Svg, { Circle, Path } from 'react-native-svg';
 import { useTema } from '@/tema';
+import { tebalIkon } from './Ikon';
 
 /**
  * 8 simbol kartu rahinan & notifikasi (keputusan pemilik 18 Des):
@@ -41,16 +42,16 @@ export function Simbol({ jenis, ukuran = 18 }: { jenis: JenisSimbol; ukuran?: nu
     case 'hari-raya':
       return (
         <Svg width={ukuran} height={ukuran} viewBox="0 0 24 24" fill="none">
-          <Path d="M12 1.6v2.2" stroke={w.amber} strokeWidth={1.6} strokeLinecap="round" />
+          <Path d="M12 1.6v2.2" stroke={w.amber} strokeWidth={tebalIkon(ukuran)} strokeLinecap="round" />
           <Path d="M12 3.8c-1.3 0-2 1.1-2 2.2h4c0-1.1-.7-2.2-2-2.2z" fill={w.amber} stroke={w.amber} strokeWidth={1.2} />
           <Path
             d="M9.6 6h4.8l1.1 3.4H8.5zM8.5 9.4h7l1.1 3.4H7.4zM7.4 12.8h9.2l.9 3H6.5z"
             stroke={w.amber}
-            strokeWidth={1.6}
+            strokeWidth={tebalIkon(ukuran)}
             strokeLinejoin="round"
           />
           <Path d="M5.5 15.8h13c0 1.7-2.9 2.6-6.5 2.6s-6.5-.9-6.5-2.6z" fill={w.amber} />
-          <Path d="M10.2 18.4l-.8 2.8h5.2l-.8-2.8M8 21.2h8" stroke={w.amber} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" />
+          <Path d="M10.2 18.4l-.8 2.8h5.2l-.8-2.8M8 21.2h8" stroke={w.amber} strokeWidth={tebalIkon(ukuran)} strokeLinecap="round" strokeLinejoin="round" />
         </Svg>
       );
     case 'otonan':
@@ -61,7 +62,7 @@ export function Simbol({ jenis, ukuran = 18 }: { jenis: JenisSimbol; ukuran?: nu
           <Path
             d={jenis === 'otonan' ? KUE : jenis === 'piodalan' ? PURA : KALENDER}
             stroke={jenis === 'piodalan' ? w.amber : merahTeks}
-            strokeWidth={1.8}
+            strokeWidth={tebalIkon(ukuran)}
             strokeLinecap="round"
             strokeLinejoin="round"
           />

@@ -23,7 +23,7 @@ export function IkonX({ ukuran = 30 }: { ukuran?: number }) {
       }}
     >
       <Svg width={s} height={s} viewBox="0 0 24 24">
-        <Path d="M5 5l14 14M19 5L5 19" stroke={w.abu} strokeWidth={3} fill="none" strokeLinecap="round" />
+        <Path d="M5 5l14 14M19 5L5 19" stroke={w.abu} strokeWidth={(2 * 24) / s} fill="none" strokeLinecap="round" />
       </Svg>
     </View>
   );

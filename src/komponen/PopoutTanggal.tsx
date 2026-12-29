@@ -67,7 +67,7 @@ export function PopoutTanggal({ hari, tutup, gantiHari }: { hari: HariBali; tutu
     [geserX],
   );
 
-  const kecil = { color: fg, fontSize: 14, fontWeight: '500' as const, lineHeight: 25 };
+  const kecil = { color: fg, fontSize: 14, fontWeight: '600' as const, lineHeight: 25 };
   const judulTgl =
     bahasaAktif() === 'en' ? `${namaBulan(t.bulan - 1)} ${t.hari}, ${t.tahun}` : `${t.hari} ${namaBulan(t.bulan - 1)} ${t.tahun}`;
   const kiri: [string, string][] = [
@@ -112,7 +112,7 @@ export function PopoutTanggal({ hari, tutup, gantiHari }: { hari: HariBali; tutu
           style={[gaya.x, { backgroundColor: terang ? '#2A2A2A' : '#ECE7DC' }]}
         >
           <Svg width={12} height={12} viewBox="0 0 12 12">
-            <Path d="M2 2l8 8M10 2l-8 8" stroke={terang ? '#C9C1AF' : '#6E685C'} strokeWidth={1.8} strokeLinecap="round" />
+            <Path d="M2 2l8 8M10 2l-8 8" stroke={terang ? '#C9C1AF' : '#6E685C'} strokeWidth={2} strokeLinecap="round" />
           </Svg>
         </Pressable>
       </View>
@@ -123,22 +123,33 @@ export function PopoutTanggal({ hari, tutup, gantiHari }: { hari: HariBali; tutu
         <Text style={[kecil, { fontWeight: '600', fontSize: 13 }]}>{hari.wuku}</Text>
       </View>
       <View style={gaya.baris}>
-        <Text style={{ color: fg, fontSize: 25, fontWeight: '800' }}>{ww[2]}</Text>
-        <Text style={{ color: fg, fontSize: 25, fontWeight: '800' }}>{ww[4]}</Text>
+        <Text style={{ color: fg, fontSize: 25, fontWeight: '700' }}>{ww[2]}</Text>
+        <Text style={{ color: fg, fontSize: 25, fontWeight: '700' }}>{ww[4]}</Text>
       </View>
       <View style={gaya.tengah}>
-        <View>
+        <View style={{ flex: 1 }}>
           {kiri.map(([l, v]) => (
             <Text key={l} style={kecil} accessibilityLabel={`${l} ${v}`}>
               {v}
             </Text>
           ))}
         </View>
-        <View style={{ alignItems: 'center', justifyContent: 'center', flex: 1 }}>
-          <View>
-            <Text allowFontScaling={false} style={{ color: fg, fontSize: 96, lineHeight: 104, fontFamily: SERIF, fontWeight: '700' }}>
-              {t.hari}
-            </Text>
+        {/* Kolom kiri & kanan sama lebar (flex 1), jadi angka tepat di tengah kartu (pemilik 29 Des). */}
+        <View style={gaya.wadahAngka}>
+          <View style={{ flexDirection: 'row' }}>
+            {/* Dua digit dirapatkan 6 px. Tiap digit Text sendiri: letterSpacing menambah ruang di ujung (beda tiap OS)
+                sehingga angka tidak lagi di tengah. */}
+            {String(t.hari)
+              .split('')
+              .map((d, i) => (
+                <Text
+                  key={i}
+                  allowFontScaling={false}
+                  style={{ color: fg, fontSize: 96, lineHeight: 104, fontFamily: SERIF, fontWeight: '700', marginLeft: i ? -6 : 0 }}
+                >
+                  {d}
+                </Text>
+              ))}
             {(s.purnama || s.tilem) && (
               <View
                 style={[
@@ -151,10 +162,10 @@ export function PopoutTanggal({ hari, tutup, gantiHari }: { hari: HariBali; tutu
             )}
           </View>
           {(s.purnama || s.tilem) && (
-            <Text style={{ color: abu, fontSize: 11, letterSpacing: 1.4, marginTop: 2 }}>{s.purnama ? 'PURNAMA' : 'TILEM'}</Text>
+            <Text style={[gaya.namaBulat, { color: abu }]}>{s.purnama ? 'PURNAMA' : 'TILEM'}</Text>
           )}
         </View>
-        <View style={{ alignItems: 'flex-end' }}>
+        <View style={{ flex: 1, alignItems: 'flex-end' }}>
           {kanan.map(([l, v, m]) => (
             <Text key={l} style={[kecil, m && { color: merah, fontWeight: '700' }]} accessibilityLabel={`${l} ${v}`}>
               {v}
@@ -163,7 +174,7 @@ export function PopoutTanggal({ hari, tutup, gantiHari }: { hari: HariBali; tutu
         </View>
       </View>
       <View style={[gaya.baris, { alignItems: 'flex-end', marginTop: 6 }]}>
-        <Text style={{ color: merah, fontSize: 24, fontWeight: '800' }}>
+        <Text style={{ color: merah, fontSize: 24, fontWeight: '700' }}>
           {s.sasih}
           {s.nampih ? <Text style={{ fontSize: 12 }}> (nampih)</Text> : null}
         </Text>
@@ -203,5 +214,8 @@ const gaya = StyleSheet.create({
   },
   baris: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   tengah: { flexDirection: 'row', alignItems: 'center', marginTop: 2 },
+  wadahAngka: { alignItems: 'center', justifyContent: 'center' },
+  // Di luar alur, supaya angka tidak terdorong naik saat Purnama/Tilem.
+  namaBulat: { position: 'absolute', bottom: -12, left: -20, right: -20, textAlign: 'center', fontSize: 11, letterSpacing: 1.4 },
   bulat: { position: 'absolute', right: -14, top: 8, width: 20, height: 20, borderRadius: 10, borderWidth: 1.5 },
 });

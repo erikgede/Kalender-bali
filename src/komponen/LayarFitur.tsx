@@ -150,6 +150,6 @@ const buatGaya = (t: Tema) => {
       gap: 2,
     },
     berandaMendatar: { gap: 1, paddingVertical: 4 },
-    berandaTeks: { color: w.aksenTeks, fontSize: t.fs(12), fontWeight: '500' },
+    berandaTeks: { color: w.aksenTeks, fontSize: t.fs(12), fontWeight: '600' },
   });
 };

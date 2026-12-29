@@ -5,7 +5,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useKalender } from '@/state/kalender';
 import { useMendatar } from '@/tata-letak';
 import { useGaya, useTema, type Tema } from '@/tema';
-import { usePantulKenop } from './ui';
+import { useGetar } from '@/getar';
+import { LAMA_PEGAS_SAKELAR, LAMA_PIPIH, PIPIH, pegas } from '@/gerak';
 import { IkonBulan, IkonCari, IkonHariIni, IkonPengaturan } from './Ikon';
 import { tr } from '@/bahasa';
 import { KembaliHariIni, useTombolHariIniDock } from './BilahAtas';
@@ -42,6 +43,8 @@ const TAB: { k: Kunci; label: string }[] = [
  * juga saat Cari/Pengaturan terbuka (pemilik 21 Des; dulu abu-abu).
  * Cari & Pengaturan membuka panel mengambang di atas dock (ketuk lagi untuk menutup).
  */
+const PEGAS_SAKELAR = pegas(0.35, 0.3);
+
 export function Dock() {
   const path = usePathname();
   const { ring, panel, setPanel, setMenu, setTambah, tutupPopout } = useKalender();
@@ -62,13 +65,38 @@ export function Dock() {
 
   const aktifKunci: Kunci = panel === 'cari' ? 'cari' : panel === 'atur' ? 'atur' : 'kal';
 
-  // Ketukan tab Kalender: getar ringan + kenop sakelar memantul.
-  const { pantul, picu } = usePantulKenop();
+  // Ketukan sakelar (pemilik 29 Des): sakelar memipih ke 95%, mode & ikon langsung berganti di titik itu,
+  // lalu sakelar kembali seperti pegas 800 ms. Kenop tidak lagi meluncur.
+  const getar = useGetar();
+  const pipih = useRef(new Animated.Value(1)).current;
+  const tunda = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (tunda.current) clearTimeout(tunda.current);
+    },
+    [],
+  );
+  const picu = (sesudah?: () => void) => {
+    if (tunda.current) clearTimeout(tunda.current);
+    tunda.current = null;
+    getar('ketuk');
+    if (!t.gerak) return sesudah?.();
+    Animated.sequence([
+      Animated.timing(pipih, { toValue: PIPIH, duration: LAMA_PIPIH, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+      Animated.timing(pipih, { toValue: 1, duration: LAMA_PEGAS_SAKELAR, easing: PEGAS_SAKELAR, useNativeDriver: true }),
+    ]).start();
+    tunda.current = setTimeout(() => {
+      tunda.current = null;
+      sesudah?.();
+    }, LAMA_PIPIH);
+  };
 
   const tombolHariIni = useTombolHariIniDock();
   const tekan = (k: Kunci) => {
     if (k === 'kembali') return;
-    if (k === 'kal') picu();
+    // Ketukan lain membatalkan pindah mode yang belum sempat jalan.
+    if (tunda.current) clearTimeout(tunda.current);
+    tunda.current = null;
     tutupPopout?.();
     setMenu(false);
     setTambah(false);
@@ -82,47 +110,36 @@ export function Dock() {
     if (!diKalender) {
       // Dari layar lain: pulang ke mode terakhir.
       // Tanggal pilihan dipertahankan; kembali ke hari ini lewat simbol ↩ di bawah tombol +.
-      router.navigate(modeKal.current === 'bulan' ? '/bulan' : '/');
+      picu(() => router.navigate(modeKal.current === 'bulan' ? '/bulan' : '/'));
       return;
     }
-    if (adaPanel) return; // panel Cari/Pengaturan cukup ditutup
+    if (adaPanel) return picu(); // panel Cari/Pengaturan cukup ditutup
     if (path === '/') {
       // Ring ke mode bulan membuka bulan dari tanggal yang sedang dilihat (bukan reset ke hari ini).
-      router.navigate('/bulan');
+      picu(() => router.navigate('/bulan'));
       return;
     }
     // Dari mode bulan: ring membuka tanggal yang sedang dipilih di bulan (bukan kembali ke hari ini).
-    router.navigate('/');
+    picu(() => router.navigate('/'));
   };
 
-  // Kenop sakelar bisa digeser jari: ke kanan = mode bulan, ke kiri = mode ring. Kenop ikut jari selama digeser.
-  const geser = useRef(new Animated.Value(0)).current;
+  // Geser jari di sakelar tetap bisa: ke kanan = mode bulan, ke kiri = mode ring (gerakannya sama dengan ketuk).
   const keMode = (m: 'ring' | 'bulan') => {
-    picu();
     tutupPopout?.();
     setMenu(false);
     setTambah(false);
     setPanel(null);
-    router.navigate(m === 'bulan' ? '/bulan' : '/');
+    picu(() => router.navigate(m === 'bulan' ? '/bulan' : '/'));
   };
   const keModeRef = useRef(keMode);
   keModeRef.current = keMode;
-  const lepas = () =>
-    Animated.spring(geser, {
-      toValue: 0,
-      friction: 6,
-      useNativeDriver: false,
-    }).start();
   const pan = useRef(
     PanResponder.create({
       onMoveShouldSetPanResponderCapture: (_, g) => Math.abs(g.dx) > 6 && Math.abs(g.dx) > Math.abs(g.dy),
-      onPanResponderMove: (_, g) => geser.setValue(Math.max(-20, Math.min(20, g.dx))),
       onPanResponderRelease: (_, g) => {
-        geser.setValue(0);
         if (g.dx > 10) keModeRef.current('bulan');
         else if (g.dx < -10) keModeRef.current('ring');
       },
-      onPanResponderTerminate: lepas,
     }),
   ).current;
 
@@ -179,7 +196,7 @@ export function Dock() {
               >
                 {tab.k === 'kal' && (
                   // Pemilik 21 Des: sakelar tetap berwarna walau Cari/Pengaturan terbuka (dock selalu terang).
-                  <SakelarKalender bulan={ikonBulan} aktif pantul={pantul} geser={geser} kecil={mendatar} skala={k} />
+                  <SakelarKalender bulan={ikonBulan} pipih={pipih} kecil={mendatar} skala={k} />
                 )}
                 {tab.k === 'cari' && <IkonCari warna={c} ukuran={mendatar ? 24 : Math.round(28 * k)} />}
                 {tab.k === 'atur' && <IkonPengaturan warna={c} ukuran={mendatar ? 24 : Math.round(28 * k)} />}
@@ -192,20 +209,15 @@ export function Dock() {
   );
 }
 
-/** Sakelar Ring <-> Kalender di tengah dock; ukuran & gerak sama dengan Saklar di Pengaturan. */
+/** Sakelar Ring <-> Kalender di tengah dock. Kenop pindah sisi seketika (tanpa meluncur); geraknya hanya pipih + pegas. */
 function SakelarKalender({
   bulan,
-  aktif,
-  pantul,
-  geser,
+  pipih,
   kecil,
   skala = 1,
 }: {
   bulan: boolean;
-  aktif: boolean;
-  pantul: Animated.Value;
-  /** Jarak geser jari (px, -20..20) selama kenop diseret. */
-  geser: Animated.Value;
+  pipih: Animated.Value;
   /** Mendatar: dock lebih rapat, sakelar diperkecil supaya tidak menyentuh tepi dock. */
   kecil: boolean;
   /** Skala dock menurut lebar layar (lihat skalaDock). */
@@ -213,62 +225,24 @@ function SakelarKalender({
 }) {
   const t = useTema();
   const w = t.w;
-  const x = useRef(new Animated.Value(bulan ? 1 : 0)).current;
-  useEffect(() => {
-    Animated.timing(x, {
-      toValue: bulan ? 1 : 0,
-      duration: t.gerak ? 160 : 0,
-      easing: Easing.out(Easing.quad),
-      useNativeDriver: false,
-    }).start();
-  }, [bulan, t.gerak, x]);
   const ivory = '#F5F1E8';
   // Mode Kalender: jalur ivory + kenop hitam di tema gelap, jalur hitam + kenop ivory di tema terang.
-  const jalurKal = t.terang ? '#000000' : ivory;
-  const kenopKal = t.terang ? ivory : '#000000';
-  const jalur = aktif ? x.interpolate({ inputRange: [0, 1], outputRange: [w.amber, jalurKal] }) : w.garis3;
-  const kenop = aktif ? x.interpolate({ inputRange: [0, 1], outputRange: [ivory, kenopKal] }) : ivory;
+  const jalur = !bulan ? w.amber : t.terang ? '#000000' : ivory;
+  const kenop = !bulan || t.terang ? ivory : '#000000';
   // Di jalur kuning/ivory = hitam samar; di jalur hitam (Kalender, tema terang) = ivory samar.
-  const hantu = !aktif ? w.abuGelap : bulan && t.terang ? 'rgba(245,241,232,0.28)' : 'rgba(0,0,0,0.2)';
-  const ikon = !aktif ? w.abuGelap : bulan ? (t.terang ? '#000000' : ivory) : '#000000';
+  const hantu = bulan && t.terang ? 'rgba(245,241,232,0.28)' : 'rgba(0,0,0,0.2)';
+  const ikon = bulan && !t.terang ? ivory : '#000000';
   return (
     <Animated.View
-      style={[
-        gayaSakelar.jalur,
-        kecil ? gayaSakelar.kecil : { transform: [{ scale: 1.15 * skala }] },
-        { backgroundColor: jalur },
-      ]}
+      style={[gayaSakelar.jalur, { backgroundColor: jalur, transform: [{ scale: kecil ? 0.8 : 1.15 * skala }, { scale: pipih }] }]}
     >
       {/* Ikon mode yang tidak dipilih, samar di sisi kosong jalur (pemilik 20 Des). */}
-      <View pointerEvents="none" style={[gayaSakelar.hantu, { left: 2 }]}>
-        <IkonHariIni warna={hantu} ukuran={14} sepuluh={false} />
+      <View pointerEvents="none" style={[gayaSakelar.hantu, { left: bulan ? 2 : 22 }]}>
+        {bulan ? <IkonHariIni warna={hantu} ukuran={15} sepuluh={false} /> : <IkonBulan warna={hantu} ukuran={15} />}
       </View>
-      <View pointerEvents="none" style={[gayaSakelar.hantu, { left: 22 }]}>
-        <IkonBulan warna={hantu} ukuran={13} />
+      <View style={[gayaSakelar.kenop, { backgroundColor: kenop, marginLeft: bulan ? 20 : 0 }]}>
+        {bulan ? <IkonBulan warna={ikon} ukuran={15} /> : <IkonHariIni warna={ikon} ukuran={15} sepuluh={false} />}
       </View>
-      <Animated.View
-        style={[
-          gayaSakelar.kenop,
-          {
-            backgroundColor: kenop,
-            transform: [
-              {
-                translateX: Animated.add(
-                  x.interpolate({ inputRange: [0, 1], outputRange: [0, 20] }),
-                  geser,
-                ).interpolate({
-                  inputRange: [0, 20],
-                  outputRange: [0, 20],
-                  extrapolate: 'clamp',
-                }),
-              },
-              { scale: pantul },
-            ],
-          },
-        ]}
-      >
-        {bulan ? <IkonBulan warna={ikon} ukuran={15} /> : <IkonHariIni warna={ikon} ukuran={16} sepuluh={false} />}
-      </Animated.View>
     </Animated.View>
   );
 }
@@ -280,9 +254,7 @@ const gayaSakelar = StyleSheet.create({
     height: 31,
     borderRadius: 16,
     padding: 2,
-    transform: [{ scale: 1.15 }],
   },
-  kecil: { transform: [{ scale: 0.8 }] },
   hantu: { position: 'absolute', top: 2, width: 27, height: 27, alignItems: 'center', justifyContent: 'center' },
   kenop: {
     width: 27,

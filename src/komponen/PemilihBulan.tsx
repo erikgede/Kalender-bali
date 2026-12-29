@@ -183,7 +183,7 @@ export function PemilihBulan({
                                   : c.fasa === 'T'
                                     ? { color: '#F5F1E8' }
                                     : c.kini
-                                      ? { color: w.aksenTeks, fontWeight: '800' }
+                                      ? { color: w.aksenTeks, fontWeight: '700' }
                                       : c.minggu
                                         ? { color: w.minggu }
                                         : null,

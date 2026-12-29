@@ -262,5 +262,5 @@ const gaya = StyleSheet.create({
   bulat: { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, borderRadius: UKURAN_HARI_INI / 2 },
   ikon: { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
   keterangan: { position: 'absolute', width: 120, alignItems: 'center' },
-  keteranganTeks: { opacity: 0.55, fontWeight: '500', textAlign: 'center' },
+  keteranganTeks: { opacity: 0.55, fontWeight: '600', textAlign: 'center' },
 });

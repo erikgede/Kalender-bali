@@ -78,8 +78,9 @@ export function PemilihWewaran({
     ubah(baru);
   };
 
-  const kolom = (k: Kolom, judul: string, nama: readonly string[], lebar: number, nomor?: boolean) => (
+  const kolom = (urutan: number, k: Kolom, judul: string, nama: readonly string[], lebar: number, nomor?: boolean) => (
     <KolomRoller
+      urutan={urutan}
       judul={judul}
       lebar={lebar}
       pilihan={nama.map((x, i) => eja(nomor ? `${i + 1}. ${x}` : x))}
@@ -99,9 +100,9 @@ export function PemilihWewaran({
           ['Wuku', 1.35],
         ]}
       >
-        {kolom('sapta', 'Saptawara', SAPTAWARA, 1)}
-        {kolom('panca', 'Pancawara', PANCAWARA, 1)}
-        {kolom('wuku', 'Wuku', WUKU, 1.35, true)}
+        {kolom(0, 'sapta', 'Saptawara', SAPTAWARA, 1)}
+        {kolom(1, 'panca', 'Pancawara', PANCAWARA, 1)}
+        {kolom(2, 'wuku', 'Wuku', WUKU, 1.35, true)}
       </WadahRoller>
       {/* Redesain 18 Des: wuku yang cocok dijajarkan sebagai chip (ketuk = pilih), bila wuku belum dipilih. */}
       {nilai.wuku === null && calon.length > 1 && calon.length <= 6 && (
@@ -348,6 +349,7 @@ export function OtonanDariWewaran({ selesai, awal }: { selesai?: () => void; awa
       <WadahRoller judul={[[calon.length >= 1 && calon.length <= 6 ? 'Tahun · tanggal yang cocok' : 'Tahun', 1]]}>
         <KolomRoller
           judul="Tahun lahir"
+          urutan={3}
           pilihan={barisTahun}
           nilai={tahunIdx}
           ubah={(v) => {

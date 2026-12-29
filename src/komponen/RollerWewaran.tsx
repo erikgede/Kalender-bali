@@ -14,9 +14,12 @@ import { useGaya, useTema, type Tema } from '@/tema';
 import { tr } from '@/bahasa';
 import { useBunyi } from '@/suara';
 import { useGetar } from '@/getar';
+import { JEDA_KOLOM } from '@/gerak';
 
 export const TINGGI_BARIS = 36;
 const TERLIHAT = 4; // 1 baris tengah + 1,5 di atas + 1,5 di bawah (ujung terpotong setengah)
+/** Saat layar dibuka, tiap kolom berputar masuk sejauh ini (baris) lalu berhenti di nilainya. */
+const BARIS_MASUK = 3;
 const JEDA_DIAM = 140; // ms tanpa gulir = roller berhenti
 
 /**
@@ -32,8 +35,11 @@ export function KolomRoller({
   redup,
   pamer = 0,
   pamerKe,
+  urutan = 0,
 }: {
   judul: string;
+  /** Urutan kolom (0 = paling kiri): roller yang berputar sendiri mulai 100 ms sesudah kolom di kirinya (pemilik 29 Des). */
+  urutan?: number;
   /** Naik nilainya = roller berputar sendiri sebentar lalu berhenti di `pamerKe`. */
   pamer?: number;
   /** Indeks pilihan tempat roller berhenti saat pamer. */
@@ -71,17 +77,27 @@ export function KolomRoller({
 
   // Nilai berubah dari luar (mis. ketuk kemungkinan, atau pilihan lain dikosongkan): putar ke sana.
   useEffect(() => {
+    const jeda = t.gerak ? urutan * JEDA_KOLOM : 0;
     if (!siap.current) {
-      const id = setTimeout(() => {
-        gulir.current?.scrollTo({ y: target * TINGGI_BARIS, animated: false });
-        siap.current = true;
-      }, 30);
+      // Masuk: mulai beberapa baris dari nilainya, lalu berputar ke sana, kolom demi kolom. Tanpa bunyi/getar.
+      const dari = target >= BARIS_MASUK ? target - BARIS_MASUK : Math.min(baris.length - 1, target + BARIS_MASUK);
+      const id = [
+        setTimeout(() => {
+          gulir.current?.scrollTo({ y: (t.gerak ? dari : target) * TINGGI_BARIS, animated: false });
+          if (!t.gerak) siap.current = true;
+        }, 30),
+      ];
+      if (t.gerak) {
+        id.push(
+          setTimeout(() => !siap.current && gulir.current?.scrollTo({ y: target * TINGGI_BARIS, animated: true }), 120 + jeda),
+          setTimeout(() => (siap.current = true), 620 + jeda),
+        );
+      }
       setTengah(target);
-      return () => clearTimeout(id);
+      return () => id.forEach(clearTimeout);
     }
     if (tengah === target && tujuan.current === null) return;
-    tuju(target);
-    setTengah(target);
+    tuju(target, jeda);
     // Roller ikut berputar sendiri (mis. pancawara menyesuaikan wuku): klik tiap baris yang dilewati (onScroll),
     // seperti roller yang diputar jari. Cadangan: bila tak ada kejadian gulir, klik sekali.
     const cadangan = setTimeout(() => {
@@ -89,9 +105,15 @@ export function KolomRoller({
         barisBunyi.current = target;
         klik();
       }
-    }, 260);
-    gulir.current?.scrollTo({ y: target * TINGGI_BARIS, animated: true });
-    return () => clearTimeout(cadangan);
+    }, 260 + jeda);
+    const mulai = setTimeout(() => {
+      setTengah(target);
+      gulir.current?.scrollTo({ y: target * TINGGI_BARIS, animated: true });
+    }, jeda);
+    return () => {
+      clearTimeout(mulai);
+      clearTimeout(cadangan);
+    };
   }, [target]);
 
   useEffect(() => {
@@ -140,18 +162,19 @@ export function KolomRoller({
 
   // Tandai gulir dari app; dilepas sendiri bila tidak ada kejadian gulir (posisi sudah sama).
   const lepas = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const tuju = (i: number) => {
+  const tuju = (i: number, jeda = 0) => {
     tujuan.current = i;
     if (lepas.current) clearTimeout(lepas.current);
-    lepas.current = setTimeout(() => (tujuan.current = null), 700);
+    lepas.current = setTimeout(() => (tujuan.current = null), 700 + jeda);
   };
 
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const i = Math.min(baris.length - 1, Math.max(0, Math.round(e.nativeEvent.contentOffset.y / TINGGI_BARIS)));
     if (i !== tengah) setTengah(i);
+    if (!siap.current) return; // gerak masuk, bukan pilihan pengguna
     if (i !== barisBunyi.current) {
       barisBunyi.current = i;
-      if (siap.current) klik();
+      klik();
     }
     if (diam.current) clearTimeout(diam.current);
     diam.current = setTimeout(() => {
@@ -165,6 +188,7 @@ export function KolomRoller({
   };
 
   const pilihBaris = (i: number) => {
+    siap.current = true;
     if (i === tengah) return;
     tuju(i);
     // Klik langsung saat diketuk; baris yang dilewati menuju ke sana ikut berbunyi lewat onScroll.
@@ -185,6 +209,8 @@ export function KolomRoller({
         decelerationRate="fast"
         nestedScrollEnabled
         onScroll={onScroll}
+        // Jari menyentuh roller: gerak masuk berhenti, gulir berikutnya adalah pilihan pengguna.
+        onScrollBeginDrag={() => (siap.current = true)}
         scrollEventThrottle={32}
         contentContainerStyle={{ paddingVertical: TINGGI_BARIS * 1.5 }}
         accessibilityLabel={tr(judul)}

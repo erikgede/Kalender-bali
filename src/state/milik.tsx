@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { KUNCI_SIMPAN, bacaMilik, gabungMilikAwal } from './simpanan';
+import { KUNCI_SIMPAN, bacaMilik, gabungMilikAwal, urutkanMilik } from './simpanan';
 
 /** Otonan (dari tanggal lahir) atau odalan pura (saptawara + wuku). Keduanya berulang tiap 210 hari. */
 export interface ItemMilik {
@@ -19,6 +19,8 @@ interface Nilai {
   hapus: (id: string) => void;
   /** Urungkan hapus: item kembali ke urutan semula. */
   kembalikan: (i: ItemMilik, posisi: number) => void;
+  /** Simpan urutan baru (daftar id lengkap, hasil seret). Item yang tidak disebut tetap ada, di akhir. */
+  urutkan: (id: string[]) => void;
   /** Ganti seluruh daftar (impor cadangan). */
   ganti: (d: ItemMilik[]) => void;
 }
@@ -63,6 +65,7 @@ export function PenyediaMilik({ children }: { children: ReactNode }) {
       hapus: (id) => simpan((d) => d.filter((x) => x.id !== id)),
       kembalikan: (i, posisi) =>
         simpan((d) => (d.some((x) => x.id === i.id) ? d : [...d.slice(0, posisi), i, ...d.slice(posisi)])),
+      urutkan: (id) => simpan((d) => urutkanMilik(d, id)),
       ganti: (baru) => simpan(() => baru),
     }),
     [daftar, simpan],

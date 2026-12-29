@@ -42,11 +42,11 @@ export default function Premium() {
       >
         {j === 'sekali' && (
           <View style={{ position: 'absolute', top: -10, right: 12, backgroundColor: t.w.amber, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3 }}>
-            <Text style={{ color: t.w.gelapTeks, fontSize: 11, fontWeight: '800' }}>{tr('PILIHAN TERBAIK')}</Text>
+            <Text style={{ color: t.w.gelapTeks, fontSize: 11, fontWeight: '700' }}>{tr('PILIHAN TERBAIK')}</Text>
           </View>
         )}
         <Text style={{ color: t.w.fg, fontSize: t.fs(15), fontWeight: '600' }}>{tr(judul)}</Text>
-        <Text style={{ color: t.w.fg, fontSize: t.fs(21), fontWeight: '800', marginTop: 4 }}>
+        <Text style={{ color: t.w.fg, fontSize: t.fs(21), fontWeight: '700', marginTop: 4 }}>
           {nilai ?? '…'} <Text style={{ color: t.w.abu, fontSize: t.fs(13), fontWeight: '400' }}>{tr(ket)}</Text>
         </Text>
       </Pressable>
@@ -68,7 +68,7 @@ export default function Premium() {
           <View style={{ marginTop: 10, gap: 6 }}>
             {MANFAAT.map((m) => (
               <Text key={m} style={{ color: t.w.fg, fontSize: t.fs(14.5) }}>
-                <Text style={{ color: t.w.aksenTeks, fontWeight: '800' }}>✓ </Text>
+                <Text style={{ color: t.w.aksenTeks, fontWeight: '700' }}>✓ </Text>
                 {tr(m)}
               </Text>
             ))}
