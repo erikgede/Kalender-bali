@@ -380,7 +380,7 @@ function GerbangIklan({ alasan, tutup }: { alasan: Alasan; tutup: (boleh: boolea
           }}
         >
           <TitikSlot />
-          <Text style={{ color: t.w.fg, fontSize: t.fs(20), fontWeight: '800', textAlign: 'center', marginTop: 4 }}>
+          <Text style={{ color: t.w.fg, fontSize: t.fs(20), fontWeight: '700', textAlign: 'center', marginTop: 4 }}>
             {tr(alasan === 'slot' ? 'Buka slot baru' : 'Slot keluarga sudah penuh')}
           </Text>
           <Text style={{ color: t.w.abu, fontSize: t.fs(14), lineHeight: t.fs(20), textAlign: 'center', marginBottom: 6 }}>
@@ -451,9 +451,9 @@ function Hadiah({ selesai }: { selesai: () => void }) {
               elevation: 12,
             }}
           >
-            <Text style={{ color: t.w.gelapTeks, fontSize: 32, fontWeight: '800' }}>+1</Text>
+            <Text style={{ color: t.w.gelapTeks, fontSize: 32, fontWeight: '700' }}>+1</Text>
           </Animated.View>
-          <Text style={{ color: '#F5F1E8', fontSize: t.fs(21), fontWeight: '800', marginTop: 20 }}>{tr('Slot baru terbuka!')}</Text>
+          <Text style={{ color: '#F5F1E8', fontSize: t.fs(21), fontWeight: '700', marginTop: 20 }}>{tr('Slot baru terbuka!')}</Text>
           <Text style={{ color: '#8C877B', fontSize: t.fs(14), marginTop: 6, textAlign: 'center' }}>
             {tr('Slot ini milik Anda selamanya.')}
           </Text>

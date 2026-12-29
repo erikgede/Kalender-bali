@@ -57,3 +57,9 @@ export function gabungMilikAwal(tersimpan: ItemMilik[], baru: ItemMilik[]): Item
   const ada = new Set(tersimpan.map((x) => x.id));
   return [...tersimpan, ...baru.filter((x) => !ada.has(x.id))];
 }
+
+/** Daftar menurut urutan id baru. Item yang tidak disebut (mis. baru ditambah) tetap ada di akhir; id asing diabaikan. */
+export function urutkanMilik(daftar: ItemMilik[], id: string[]): ItemMilik[] {
+  const urut = [...new Set(id)].map((x) => daftar.find((d) => d.id === x)).filter((x): x is ItemMilik => !!x);
+  return [...urut, ...daftar.filter((d) => !urut.includes(d))];
+}

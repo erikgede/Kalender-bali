@@ -31,6 +31,7 @@ import Svg, { Path } from "react-native-svg";
 import { useGetar } from "@/getar";
 import { kunciPenjelasan } from "@/penjelasan/isi";
 import { SEMUA_ORIENTASI, TINGGI_DOCK_MENDATAR, useTataLetak } from "@/tata-letak";
+import { LAMA_KARTU, LEWAT_KARTU, SNAP_KARTU, pegas } from "@/gerak";
 import { bahasaAktif, namaBulanPendek, namaHari, tr } from "@/bahasa";
 
 export function labelTanggal(h: HariBali) {
@@ -117,8 +118,10 @@ const MAKS_ACARA = MAKS_KARTU - 2;
 const TINGGI_LAPIS = 86;
 /** Perkiraan tinggi satu kartu di daftar (untuk menggulir otomatis sampai ~3,5 kartu terlihat). */
 const TINGGI_KARTU = 82;
-const EASE_OUT = Easing.bezier(0.2, 0.8, 0.2, 1);
-/** Petunjuk "geser ke atas" di daftar kartu: tampil tiap dibuka sampai pengguna menggulir daftar sekali. */
+/** Kartu yang dipasang saat tumpukan mulai mengembang (3,5 terlihat + 2 lapis bawah); sisanya setelah gerak selesai. */
+const KARTU_AWAL = 6;
+/** Kartu teratas saat terbuka punya garis pegangan, jadi isinya 9 px lebih rendah daripada kartu tertutup. */
+const RUANG_PEGANGAN = 9;
 /** Petunjuk "geser garis ke bawah untuk menutup" (pemilik 18 Des): tampil sampai daftar pernah ditutup dengan geser. */
 const KUNCI_TUTUP = "kb-hint-tutup-kartu";
 const KUNCI_HARI_INI = "kb-hint-hari-ini";
@@ -219,9 +222,14 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
   const { daftar: milik } = useMilik();
   // Layar lain terbuka (mis. alarm Tri Sandya): daftar ini Modal di atas semua layar, jadi harus ikut tertutup.
   const jalur = usePathname();
-  useEffect(() => setBuka(false), [jalur]);
+  useEffect(() => tutupLangsung(), [jalur]);
+  // Tertutup tanpa gerak (pindah layar).
+  const tutupLangsung = () => {
+    terbuka.current = false;
+    menutup.current = false;
+    setBuka(false);
+  };
   const acuan = useRef<HostInstance>(null);
-  const kembang = useRef(new Animated.Value(0)).current;
   const gulir = useRef(new Animated.Value(0)).current;
   const [letakButir, setLetakButir] = useState<Record<number, { y: number; h: number }>>({});
   const gulirRef = useRef<{ scrollTo: (o: { y: number; animated?: boolean }) => void } | null>(null);
@@ -231,8 +239,7 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
   const menutup = useRef(false);
   const [pulih, setPulih] = useState(false); // kartu tertutup tampil lagi selama daftar memudar
   const getar = useGetar();
-  // Ajakan geser ke atas: daftar terangkat sedikit lalu turun lagi + titik jari bergerak naik (2 kali).
-  const ajak = useRef(new Animated.Value(0)).current;
+  const [penuh, setPenuh] = useState(false); // semua kartu terpasang (setelah gerak buka selesai)
   // HP diputar saat daftar terbuka (temuan 16 Des, iOS & Android): posisi kartu yang diukur sebelum diputar sudah
   // basi, jadi kartu jatuh di luar layar dan ✕ naik ke atas. Ukur ulang setelah tata letak baru selesai.
   const ukurUlang = () => {
@@ -280,10 +287,31 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
     setPerluTutup(false);
     AsyncStorage.setItem(KUNCI_TUTUP, String(Date.now())).catch(() => {});
   };
-  // Geser ke bawah untuk menutup daftar yang terbuka (seperti Cari/Pengaturan): hanya saat daftar di posisi paling atas,
-  // supaya menggulir daftar tetap biasa. Daftar mengikuti jari; lewat ~70px atau dilempar = tutup.
-  const tarik = useRef(new Animated.Value(0)).current;
+  // Satu nilai untuk seluruh gerak buka/tutup (pemilik 29 Des): `turun` = jarak daftar dari posisi terbukanya.
+  // 0 = terbuka, `rentang.tutup` = kartu teratas tepat di atas kartu tertutup. Jari, buka, dan tutup memakai nilai
+  // yang sama, jadi tumpukan mengikuti jari dan bisa dibalik di tengah jalan. 146 px pertama dari posisi tertutup
+  // membuka lipatan tumpukan; dilepas = memantul 7 px lalu diam. Sepenuhnya di JS (bercampur dengan `gulir`).
+  const turun = useRef(new Animated.Value(0)).current;
+  const rentang = useRef({ tutup: SNAP_KARTU, skala: 1 });
   const posGulir = useRef(0);
+  const terbuka = useRef(false);
+  const keTujuan = (ke: number, selesai?: () => void) => {
+    turun.stopAnimation((dari) => {
+      const jarak = Math.abs(ke - dari);
+      if (jarak < 1) {
+        turun.setValue(ke);
+        return selesai?.();
+      }
+      Animated.timing(turun, {
+        toValue: ke,
+        duration: LAMA_KARTU,
+        easing: pegas(LEWAT_KARTU / Math.max(jarak, LEWAT_KARTU * 4)),
+        useNativeDriver: false,
+      }).start(({ finished }) => finished && selesai?.());
+    });
+  };
+  const keTujuanRef = useRef(keTujuan);
+  keTujuanRef.current = keTujuan;
   const tutupRef = useRef<() => void>(() => {});
   // Bola peraga (pemilik 20 Des): sasaran geser naik kartu di beranda.
   const sasaranKartu = useSasaranBola("kartu", !lihatRing);
@@ -291,34 +319,64 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
     () =>
       PanResponder.create({
         onMoveShouldSetPanResponderCapture: (_, g) =>
-          posGulir.current <= 2 && g.dy > 8 && g.dy > Math.abs(g.dx) * 1.2,
-        onPanResponderMove: (_, g) => tarik.setValue(Math.max(0, g.dy)),
+          !menutup.current && posGulir.current <= 2 && g.dy > 8 && g.dy > Math.abs(g.dx) * 1.2,
+        onPanResponderMove: (_, g) => turun.setValue(Math.max(0, g.dy)),
         onPanResponderRelease: (_, g) => {
           if (g.dy > 70 || g.vy > 0.5) {
             sudahTutupGeser.current();
             tutupRef.current();
           }
-          else Animated.spring(tarik, { toValue: 0, useNativeDriver: false, bounciness: 0 }).start();
+          else keTujuanRef.current(0);
         },
-        onPanResponderTerminate: () =>
-          Animated.spring(tarik, { toValue: 0, useNativeDriver: false, bounciness: 0 }).start(),
+        onPanResponderTerminate: () => keTujuanRef.current(0),
       }),
-    [tarik],
+    [turun],
   );
 
-  // Geser kartu teratas ke ATAS = buka daftar (pemilik 18 Des); ketuk tetap bisa.
-  const bukaRef = useRef<() => void>(() => {});
-  const panBuka = useMemo(
-    () =>
-      PanResponder.create({
-        onMoveShouldSetPanResponder: (_, g) => g.dy < -10 && Math.abs(g.dy) > Math.abs(g.dx) * 1.2,
-        onMoveShouldSetPanResponderCapture: (_, g) => g.dy < -10 && Math.abs(g.dy) > Math.abs(g.dx) * 1.2,
-        onPanResponderRelease: (_, g) => {
-          if (g.dy < -30 || g.vy < -0.3) bukaRef.current();
-        },
-      }),
-    [],
-  );
+  // Geser kartu teratas ke ATAS = tumpukan mengembang mengikuti jari (pemilik 29 Des); ketuk tetap bisa.
+  // Daftar (Modal) baru siap beberapa milidetik setelah jari bergerak: posisi & lepasnya jari dicatat lalu dikejar.
+  const seret = useRef<{ naik: number; lepas: null | "buka" | "tutup"; siap: boolean } | null>(null);
+  const bukaRef = useRef<(seret?: boolean) => void>(() => {});
+  const ikutJari = useRef(() => {});
+  ikutJari.current = () => {
+    const j = seret.current;
+    if (!j?.siap) return;
+    if (j.lepas) {
+      seret.current = null;
+      if (j.lepas === "buka") {
+        getar("ketuk");
+        keTujuan(0, () => setPenuh(true));
+      } else tutupRef.current();
+      return;
+    }
+    const { tutup: t0, skala } = rentang.current;
+    turun.setValue(Math.max(-LEWAT_KARTU, Math.min(t0, t0 - j.naik / Math.max(0.5, skala))));
+  };
+  const panBuka = useMemo(() => {
+    const naik = (_: unknown, g: { dx: number; dy: number }) =>
+      !terbuka.current && g.dy < -10 && Math.abs(g.dy) > Math.abs(g.dx) * 1.2;
+    const lepas = (ke: "buka" | "tutup") => {
+      if (!seret.current) return;
+      seret.current.lepas = ke;
+      ikutJari.current();
+    };
+    return PanResponder.create({
+      onMoveShouldSetPanResponder: naik,
+      onMoveShouldSetPanResponderCapture: naik,
+      onPanResponderGrant: () => {
+        seret.current = { naik: 0, lepas: null, siap: false };
+        bukaRef.current(true);
+      },
+      onPanResponderMove: (_, g) => {
+        if (!seret.current) return;
+        seret.current.naik = -g.dy;
+        ikutJari.current();
+      },
+      // Lewat setengah jarak snap atau dilempar ke atas = buka; dilempar balik ke bawah = tutup.
+      onPanResponderRelease: (_, g) => lepas(g.vy < -0.3 || (g.dy < -SNAP_KARTU / 2 && g.vy < 0.3) ? "buka" : "tutup"),
+      onPanResponderTerminate: () => lepas("buka"),
+    });
+  }, []);
 
   const { judul, kapan, isi, k } = useMemo(() => {
     const ini = acaraHari(
@@ -370,77 +428,79 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
 
   if (!isi.length) return null;
 
+  const selesaiTutup = () => {
+    menutup.current = false;
+    terbuka.current = false;
+    setBuka(false);
+    setPulih(false);
+  };
   const tutup = () => {
     if (menutup.current) return;
     if (lembar?.dariDaftar) setLembar(null);
-    if (!t.gerak) return setBuka(false);
+    if (!t.gerak) return selesaiTutup();
     menutup.current = true;
-    setPulih(true);
-    Animated.timing(pudar, {
-      toValue: 0,
-      duration: 140,
-      easing: Easing.in(Easing.quad),
-      useNativeDriver: Platform.OS !== "web",
-    }).start(() => {
-      menutup.current = false;
-      setBuka(false);
-      setPulih(false);
-    });
+    // Daftar yang sudah digulir: jaraknya ditambah sejauh gulirannya, jadi kartu teratas tetap mendarat di tempatnya.
+    const { tutup: t0, skala } = rentang.current;
+    if (skala < 0.5) gulirRef.current?.scrollTo({ y: 0, animated: true });
+    keTujuan(t0 + (skala < 0.5 ? 0 : posGulir.current / skala), selesaiTutup);
+    // Serah terima ke kartu tertutup di posisi yang sama, memudar di akhir gerak.
+    setTimeout(() => {
+      if (!menutup.current) return;
+      setPulih(true);
+      Animated.timing(pudar, { toValue: 0, duration: 120, easing: Easing.linear, useNativeDriver: Platform.OS !== "web" }).start();
+    }, LAMA_KARTU - 130);
   };
   tutupRef.current = tutup;
-  const bukaDaftar = () => {
+  const bukaDaftar = (denganJari = false) => {
+    if (terbuka.current) return;
+    terbuka.current = true;
     catatDicoba("kartu");
     tandaiHariIni();
-    const mulai = () => {
-      tarik.setValue(0);
+    if (!denganJari) seret.current = null;
+    const mulai = (pos: typeof posisi) => {
+      const l = hitungLetak(pos);
+      rentang.current = l.rentang;
+      turun.setValue(t.gerak || denganJari ? l.rentang.tutup : 0);
       posGulir.current = 0;
-      kembang.setValue(t.gerak ? 0 : 1);
       gulir.setValue(0);
       pudar.setValue(1);
       menutup.current = false;
+      setPosisi(pos);
+      setPenuh(!t.gerak);
+      setPulih(false);
       setBuka(true);
-      getar("ketuk");
-      ajak.setValue(0);
-      if (t.gerak) {
-        const asli = Platform.OS !== "web";
-        const satuAjak = Animated.sequence([
-          Animated.timing(ajak, { toValue: 1, duration: 520, easing: EASE_OUT, useNativeDriver: asli }),
-          Animated.timing(ajak, { toValue: 0, duration: 420, easing: Easing.inOut(Easing.quad), useNativeDriver: asli }),
-          Animated.delay(350),
-        ]);
-        void satuAjak;
-        Animated.timing(kembang, { toValue: 1, duration: 320, easing: EASE_OUT, useNativeDriver: asli }).start();
-      }
-      // Langsung tampilkan ~3,5 kartu (pemilik 18 Des): daftar digulir naik sendiri setelah mengembang.
-      setTimeout(() => {
-        const y = Math.max(0, ruangAtas - (tinggiBidang - 32 - 3.5 * (TINGGI_KARTU + 8)));
-        gulirRef.current?.scrollTo({ y, animated: t.gerak });
-      }, t.gerak ? 340 : 30);
+      if (!denganJari) getar("ketuk");
+      // Gerak dimulai setelah kartu terpasang, supaya bingkai pertamanya tidak terlewat.
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          if (denganJari) {
+            if (seret.current) seret.current.siap = true;
+            ikutJari.current();
+          } else if (t.gerak && !menutup.current) keTujuan(0, () => setPenuh(true));
+        }),
+      );
     };
     if (acuan.current?.measureInWindow)
-      acuan.current.measureInWindow((x, y, lebar) => {
-        setPosisi(Number.isFinite(y) && lebar > 0 ? { x, y, w: lebar } : null);
-        mulai();
-      });
-    else mulai();
+      acuan.current.measureInWindow((x, y, lebar) => mulai(Number.isFinite(y) && lebar > 0 ? { x, y, w: lebar } : null));
+    else mulai(null);
   };
   bukaRef.current = bukaDaftar;
   if (!lihatRing) {
-    aksiBola.bukaDaftar = bukaDaftar;
+    aksiBola.bukaDaftar = () => bukaDaftar();
     aksiBola.tutupDaftar = tutup;
   }
   const bukaLembar = (x: Acara, j: number) => {
     tandaiHariIni();
     // Otonan/piodalan milik pengguna tidak punya lembar penjelasan: buka daftar "Otonan dan odalan saya".
     if (x.jenis === "otonan" || x.jenis === "piodalan") {
-      setBuka(false);
+      tutupLangsung();
       bukaFitur("/fitur/saya", null);
       return;
     }
     // Daftar tetap terbuka di belakang lembar; tutup lembar = kembali ke kartu yang sama (pemilik 18 Des).
     setLembar({
       dariDaftar: true,
-      tutupDaftar: () => setBuka(false),
+      tutupDaftar: tutupLangsung,
       nama: x.nama,
       kunci: x.jenis === "libur" ? kunciPenjelasan(x.nama, true) : undefined,
       tanggal: tambahHari(hari.tanggal as Tanggal, j),
@@ -510,8 +570,25 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
       : "");
   const lebarKolom = posisi ? posisi.w - 32 : Math.min(528, lebarLayar - kiriBidang - 32);
   const kiriKolom = posisi ? posisi.x + 16 - kiriBidang : Math.max(16, (lebarLayar - kiriBidang - lebarKolom) / 2);
-  const yKartu = posisi ? posisi.y : tinggiLayar - bawahBidang - 100;
-  const ruangAtas = Math.max(0, Math.min(tinggiBidang - 120, yKartu - atasBidang));
+  // Posisi istirahat daftar = ~3,5 kartu terlihat (pemilik 18 Des), digambar di gulir 0. Posisi tertutup = daftar
+  // turun sejauh `angkat` px sampai kartu teratas menutupi kartu tertutup.
+  const hitungLetak = (pos: typeof posisi) => {
+    const yKartu = pos ? pos.y : tinggiLayar - bawahBidang - 100;
+    const ruang = Math.max(0, Math.min(tinggiBidang - 120, yKartu - atasBidang));
+    const naik = Math.min(ruang, Math.max(0, ruang - (tinggiBidang - 32 - 3.5 * (TINGGI_KARTU + 8))));
+    const angkat = Math.max(0, naik - RUANG_PEGANGAN);
+    const jarak = Math.max(SNAP_KARTU, angkat);
+    return { ruangAtas: ruang - naik, rentang: { tutup: jarak, skala: angkat / jarak } };
+  };
+  const { ruangAtas, rentang: rentangIni } = hitungLetak(posisi);
+  if (buka) rentang.current = rentangIni;
+  const geserTurun = Animated.multiply(turun, rentangIni.skala);
+  /** 0 = terlipat, 1 = mengembang penuh; selesai dalam 146 px pertama dari posisi tertutup. */
+  const kembang = turun.interpolate({
+    inputRange: [rentangIni.tutup - SNAP_KARTU, rentangIni.tutup],
+    outputRange: [1, 0],
+    extrapolate: "clamp",
+  });
 
   // Tumpukan bawah ala notifikasi iOS (pemilik 19 Des): kartu yang mendekati dock tidak terpotong garis kaku,
   // tapi mengecil dan menumpuk 2 lapis tipis di bawah kartu terakhir yang utuh, lalu terbuka penuh saat digulir.
@@ -519,7 +596,7 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
   const BATAS_TUMPUK = 30; // ruang di bawah kartu utuh terakhir untuk 2 lapis yang mengintip
   // Saat daftar ditarik ke bawah untuk menutup, kartu yang sampai di bawah ikut menyelip ke tumpukan (seperti saat
   // digulir), bukan terpotong lurus di atas dock (pemilik 21 Des).
-  const gulirTumpuk = Animated.subtract(gulir, tarik);
+  const gulirTumpuk = Animated.subtract(gulir, geserTurun);
   const tumpuk = (i: number) => {
     const l = letakButir[i];
     if (!l) return null;
@@ -529,16 +606,29 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
     const g0 = y - P; // gulir saat butir tepat menyentuh batas
     const masukan = [g0 - 2 * h - 10000, g0 - 2 * h, g0 - h, g0];
     return {
-      opacity: gulirTumpuk.interpolate({ inputRange: [g0 - 2 * h, g0 - h, g0], outputRange: [0, 0.9, 1], extrapolate: 'clamp' }),
+      opacity: i < 3 ? 1 : gulirTumpuk.interpolate({ inputRange: [g0 - 2 * h, g0 - h, g0], outputRange: [0, 0.9, 1], extrapolate: 'clamp' }),
       transform: [
         {
-          translateY: gulirTumpuk.interpolate({
-            inputRange: masukan,
-            outputRange: [-(2 * h + 10000) + 22, -2 * h + 22, -h + 12, 0],
-            extrapolateRight: 'clamp',
-          }),
+          // Dua kartu di belakang kartu teratas sudah dilipat oleh `gerakButir`; tanpa pengali ini keduanya terangkat
+          // dua kali dan mengintip di ATAS kartu teratas menjelang tertutup.
+          translateY: Animated.multiply(
+            gulirTumpuk.interpolate({
+              inputRange: masukan,
+              outputRange: [-(2 * h + 10000) + 22, -2 * h + 22, -h + 12, 0],
+              extrapolateRight: 'clamp',
+            }),
+            i < 3 ? kembang : 1,
+          ),
         },
-        { scale: gulirTumpuk.interpolate({ inputRange: [g0 - 2 * h, g0 - h, g0], outputRange: [0.88, 0.94, 1], extrapolate: 'clamp' }) },
+        {
+          scale: Animated.add(
+            1,
+            Animated.multiply(
+              gulirTumpuk.interpolate({ inputRange: [g0 - 2 * h, g0 - h, g0], outputRange: [-0.12, -0.06, 0], extrapolate: 'clamp' }),
+              i < 3 ? kembang : 1,
+            ),
+          ),
+        },
       ],
     };
   };
@@ -548,6 +638,13 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
   };
 
   // Lapisan 1-3 mengembang dari tumpukan; sisanya muncul memudar sedikit setelahnya.
+  // Terlipat: tepi bawah kartu ke-i mengintip i x 9 px di bawah kartu teratas, sama dengan 2 lapis di kartu tertutup.
+  const lipat = (i: number) => {
+    const l = letakButir[i];
+    const l0 = letakButir[0];
+    if (!i || !l || !l0) return -(i * TINGGI_LAPIS) + i * 9;
+    return l0.h + i * 9 - (l.y + l.h) + (l.h * i * 0.05) / 2;
+  };
   const gerakButir = (i: number) =>
     i < 3
       ? {
@@ -556,7 +653,7 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
             {
               translateY: kembang.interpolate({
                 inputRange: [0, 1],
-                outputRange: [-(i * TINGGI_LAPIS) + i * 9, 0],
+                outputRange: [lipat(i), 0],
               }),
             },
             {
@@ -620,12 +717,8 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
         onRequestClose={() => (lembar?.dariDaftar ? setLembar(null) : tutup())}
       >
         {/* Latar memudar rata di seluruh layar (bilah atas, ring, dock), hanya kartu yang terlihat (pemilik 19 Des).
-            Dua lapis: `pudar` (tutup) dan `kembang` (buka), keduanya native. */}
+            Lapis `pudar` (native) terpisah dari `kembang` (JS). */}
         <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: pudar }]}>
-          {/* Lapis terpisah untuk `tarik` (JS) supaya tidak bercampur dengan nilai native di satu View. */}
-          <Animated.View
-            style={[StyleSheet.absoluteFill, { opacity: tarik.interpolate({ inputRange: [0, 260], outputRange: [1, 0.4], extrapolate: 'clamp' }) }]}
-          >
           <Animated.View
             style={[
               StyleSheet.absoluteFill,
@@ -637,7 +730,6 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
             <Svg width={lebarLayar} height={tinggiLayar + 200}>
               <Path d={jalurRedup} fill="#000000" fillRule="evenodd" />
             </Svg>
-          </Animated.View>
           </Animated.View>
         </Animated.View>
         <Pressable
@@ -667,7 +759,7 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
             {...pan.panHandlers}
             style={[
               StyleSheet.absoluteFill,
-              { opacity: tarik.interpolate({ inputRange: [0, 260], outputRange: [1, 0.35], extrapolate: 'clamp' }), transform: [{ translateY: tarik }] },
+              { transform: [{ translateY: geserTurun }] },
             ]}
           >
           <Animated.ScrollView
@@ -692,15 +784,14 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
               onPress={tutup}
               accessible={false}
             />
-            <Animated.View
+            <View
               style={{
                 marginLeft: kiriKolom,
                 width: lebarKolom,
                 gap: 8,
-                transform: [{ translateY: ajak.interpolate({ inputRange: [0, 1], outputRange: [0, -34] }) }],
               }}
             >
-              {daftar.map((b, i) => (
+              {(penuh ? daftar : daftar.slice(0, KARTU_AWAL)).map((b, i) => (
                 <Animated.View
                   key={b.jenis === "sponsor" ? b.kunci : `${b.j}-${b.x.nama}-${i}`}
                   style={[gerakButir(i), { zIndex: 100 - i }]}
@@ -725,11 +816,11 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
                   </Animated.View>
                 </Animated.View>
               ))}
-              <Animated.View style={{ opacity: kembang, alignItems: "center", paddingTop: 6, zIndex: 0 }} onLayout={catatLetak(daftar.length)}>
+              {penuh && <Animated.View style={{ opacity: kembang, alignItems: "center", paddingTop: 6, zIndex: 0 }} onLayout={catatLetak(daftar.length)}>
                 <Animated.View style={tumpuk(daftar.length)}>
                 <Pressable
                   onPress={() => {
-                    setBuka(false);
+                    tutupLangsung();
                     bukaFitur("/fitur/rahinan", null);
                   }}
                   style={gaya.tombolSetahun}
@@ -738,8 +829,8 @@ export function KartuRahinan({ hari, geser, lihatRing }: Props) {
                   <Text style={gaya.tombolSetahunTeks}>{tr("Lihat Rahinan setahun")} ›</Text>
                 </Pressable>
                 </Animated.View>
-              </Animated.View>
-            </Animated.View>
+              </Animated.View>}
+            </View>
           </Animated.ScrollView>
           </Animated.View>
         </Animated.View>

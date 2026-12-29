@@ -36,7 +36,7 @@ function PilTersalin({ pantul }: { pantul: Animated.Value }) {
         transform: [{ scale: pantul }],
       }}
     >
-      <Text style={{ color: t.w.gelapTeks, fontSize: t.fs(14), fontWeight: "800" }}>✓</Text>
+      <Text style={{ color: t.w.gelapTeks, fontSize: t.fs(14), fontWeight: "700" }}>✓</Text>
       <Text style={{ color: t.w.gelapTeks, fontSize: t.fs(14), fontWeight: "700" }}>{tr("Tersalin")}</Text>
     </Animated.View>
   );

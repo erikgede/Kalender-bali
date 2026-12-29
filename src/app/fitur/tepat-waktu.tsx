@@ -179,7 +179,7 @@ const buatGaya = (t: Tema) => {
   const w = t.w;
   return StyleSheet.create({
     pembuka: { color: w.fg2, fontSize: t.fs(14), lineHeight: t.fs(20), marginTop: 8 },
-    tanda: { width: 24, height: 24, borderRadius: 12, textAlign: 'center', lineHeight: 24, fontSize: t.fs(13), fontWeight: '800', overflow: 'hidden' },
+    tanda: { width: 24, height: 24, borderRadius: 12, textAlign: 'center', lineHeight: 24, fontSize: t.fs(13), fontWeight: '700', overflow: 'hidden' },
     tandaBeres: { backgroundColor: w.amber, color: w.gelapTeks },
     tandaBelum: { backgroundColor: w.garis3, color: w.fg },
     aksi: { borderRadius: 99, borderWidth: 1, borderColor: w.amber, paddingHorizontal: 14, paddingVertical: 6 },

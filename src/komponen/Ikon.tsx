@@ -1,5 +1,14 @@
 import Svg, { Circle, Path, Rect, Text as SvgText } from 'react-native-svg';
 
+/**
+ * Tebal garis ikon seragam di layar (pemilik 29 Des), berapa pun ukuran ikonnya: 2 px; ikon kecil (< 20) 1,5 px;
+ * simbol besar kartu (> 32) 2,5 px. Hasilnya dalam satuan viewBox.
+ */
+export function tebalIkon(ukuran: number, viewBox = 24) {
+  const px = ukuran < 20 ? 1.5 : ukuran > 32 ? 2.5 : 2;
+  return Math.round(((px * viewBox) / ukuran) * 100) / 100;
+}
+
 type P = { warna: string; ukuran?: number };
 
 /** Ikon mode ring (di kenop sakelar dock): lingkaran bertitik. */
@@ -9,19 +18,19 @@ export function IkonHariIni({ warna, ukuran = 24, sepuluh }: P & { sepuluh: bool
       {sepuluh ? (
         // Mode bubble: bulatan tengah + 4 bulatan kecil di sudut.
         <>
-          <Circle cx={12} cy={12} r={5.4} stroke={warna} strokeWidth={1.7} fill="none" />
+          <Circle cx={12} cy={12} r={5.4} stroke={warna} strokeWidth={tebalIkon(ukuran)} fill="none" />
           {[
             [4, 4.5],
             [20, 4.5],
             [4, 19.5],
             [20, 19.5],
           ].map(([x, y]) => (
-            <Circle key={`${x}${y}`} cx={x} cy={y} r={2.4} stroke={warna} strokeWidth={1.6} fill="none" />
+            <Circle key={`${x}${y}`} cx={x} cy={y} r={2.4} stroke={warna} strokeWidth={tebalIkon(ukuran)} fill="none" />
           ))}
         </>
       ) : (
         <>
-          <Circle cx={12} cy={12} r={9.5} stroke={warna} strokeWidth={1.8} fill="none" />
+          <Circle cx={12} cy={12} r={9.5} stroke={warna} strokeWidth={tebalIkon(ukuran)} fill="none" />
           <Circle cx={12} cy={12} r={2.8} fill={warna} />
         </>
       )}
@@ -32,8 +41,8 @@ export function IkonHariIni({ warna, ukuran = 24, sepuluh }: P & { sepuluh: bool
 export function IkonBulan({ warna, ukuran = 24 }: P) {
   return (
     <Svg width={ukuran} height={ukuran} viewBox="0 0 24 24">
-      <Rect x={2} y={4} width={20} height={18} rx={3} stroke={warna} strokeWidth={1.8} fill="none" />
-      <Path d="M2 9h20M7 1.5v5M17 1.5v5" stroke={warna} strokeWidth={1.8} />
+      <Rect x={2} y={4} width={20} height={18} rx={3} stroke={warna} strokeWidth={tebalIkon(ukuran)} fill="none" />
+      <Path d="M2 9h20M7 1.5v5M17 1.5v5" stroke={warna} strokeWidth={tebalIkon(ukuran)} />
     </Svg>
   );
 }
@@ -41,8 +50,8 @@ export function IkonBulan({ warna, ukuran = 24 }: P) {
 export function IkonCari({ warna, ukuran = 24 }: P) {
   return (
     <Svg width={ukuran} height={ukuran} viewBox="0 0 24 24">
-      <Circle cx={10} cy={10} r={7} stroke={warna} strokeWidth={1.8} fill="none" />
-      <Path d="M15 15l7 7" stroke={warna} strokeWidth={1.8} />
+      <Circle cx={10} cy={10} r={7} stroke={warna} strokeWidth={tebalIkon(ukuran)} fill="none" />
+      <Path d="M15 15l7 7" stroke={warna} strokeWidth={tebalIkon(ukuran)} />
     </Svg>
   );
 }
@@ -53,13 +62,13 @@ export function IkonPengaturan({ warna, ukuran = 24 }: P) {
       <Path
         d="M3 6h11M18 6h3M3 12h4M11 12h10M3 18h13M20 18h1"
         stroke={warna}
-        strokeWidth={1.8}
+        strokeWidth={tebalIkon(ukuran)}
         strokeLinecap="round"
         fill="none"
       />
-      <Circle cx={16} cy={6} r={2.2} stroke={warna} strokeWidth={1.8} fill="none" />
-      <Circle cx={9} cy={12} r={2.2} stroke={warna} strokeWidth={1.8} fill="none" />
-      <Circle cx={18} cy={18} r={2.2} stroke={warna} strokeWidth={1.8} fill="none" />
+      <Circle cx={16} cy={6} r={2.2} stroke={warna} strokeWidth={tebalIkon(ukuran)} fill="none" />
+      <Circle cx={9} cy={12} r={2.2} stroke={warna} strokeWidth={tebalIkon(ukuran)} fill="none" />
+      <Circle cx={18} cy={18} r={2.2} stroke={warna} strokeWidth={tebalIkon(ukuran)} fill="none" />
     </Svg>
   );
 }
@@ -88,8 +97,8 @@ export function IkonTambah({ warna }: P) {
 export function IkonKembaliHariIni({ warna, ukuran = 24, tanggal }: P & { tanggal: number }) {
   return (
     <Svg width={ukuran} height={ukuran} viewBox="0 0 24 24">
-      <Rect x={3.5} y={5} width={17} height={15.5} rx={3} stroke={warna} strokeWidth={2} fill="none" />
-      <Path d="M3.5 9.5h17M8 3v4M16 3v4" stroke={warna} strokeWidth={2} strokeLinecap="round" />
+      <Rect x={3.5} y={5} width={17} height={15.5} rx={3} stroke={warna} strokeWidth={tebalIkon(ukuran)} fill="none" />
+      <Path d="M3.5 9.5h17M8 3v4M16 3v4" stroke={warna} strokeWidth={tebalIkon(ukuran)} strokeLinecap="round" />
       <SvgText x={12} y={18.2} fontSize={8.6} fontWeight="700" fill={warna} textAnchor="middle">
         {String(tanggal)}
       </SvgText>
@@ -118,7 +127,7 @@ export function IkonLonceng({ warna, ukuran = 12 }: P) {
       <Path
         d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"
         stroke={warna}
-        strokeWidth={2.4}
+        strokeWidth={tebalIkon(ukuran)}
         fill="none"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -131,7 +140,7 @@ export function IkonLonceng({ warna, ukuran = 12 }: P) {
 export function IkonGaris({ d, warna, ukuran = 20 }: P & { d: string }) {
   return (
     <Svg width={ukuran} height={ukuran} viewBox="0 0 24 24">
-      <Path d={d} stroke={warna} strokeWidth={1.8} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <Path d={d} stroke={warna} strokeWidth={tebalIkon(ukuran)} fill="none" strokeLinecap="round" strokeLinejoin="round" />
     </Svg>
   );
 }
@@ -143,7 +152,7 @@ export function IkonTangan({ warna }: { warna: string }) {
       <Path
         d="M7 11V3.5a1.6 1.6 0 0 1 3.2 0V10M10.2 9V8a1.6 1.6 0 0 1 3.2 0v2M13.4 10a1.6 1.6 0 0 1 3.2 0v4.5c0 3.6-2.4 6.5-6 6.5-2.3 0-3.8-1-5-2.8L2.6 13.5a1.5 1.5 0 0 1 2.4-1.8L7 14"
         stroke={warna}
-        strokeWidth={1.6}
+        strokeWidth={2}
         fill="none"
         strokeLinecap="round"
         strokeLinejoin="round"
