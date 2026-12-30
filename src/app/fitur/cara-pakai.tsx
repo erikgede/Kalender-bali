@@ -4,8 +4,8 @@ import { SANDYA_TAMPIL } from '@/toko';
 
 const ISI: [string, [string, string][]][] = [
   ['Dock (bawah)', [
-    ['Simbol kalender: Kembali ke hari ini', 'Paling kiri, berisi tanggal hari ini; samar saat melihat hari ini, bulatan kuning saat tanggal atau bulan lain'],
-    ['Teks "Kembali ke hari ini"', 'Muncul samar di atas simbol saat diketuk di hari ini, atau saat simbol berdenyut setelah 5 detik diam di tanggal lain'],
+    ['Simbol kalender: Kembali ke hari ini', 'Paling kiri, berisi tanggal hari ini; redup saat melihat hari ini, menyala dengan panah saat tanggal atau bulan lain'],
+    ['Teks "Kembali ke hari ini"', 'Muncul samar di atas simbol saat diketuk di hari ini, atau setelah 5 detik diam di tanggal lain'],
     ['Kaca pembesar = Cari', 'Cari rahinan, wewaran, otonan dan piodalan'],
     ['Sakelar Ring | Kalender', 'Ketuk atau geser kenop: kiri = mode ring, kanan = mode bulan; ikon mode lain tampil samar'],
     ['Garis geser = Pengaturan', 'Pengingat, tampilan, bahasa dan data'],
@@ -15,7 +15,7 @@ const ISI: [string, [string, string][]][] = [
     ['Geser jari ke kiri', 'Hari berikutnya, sama dengan ›'],
     ['Geser jari ke kanan', 'Hari sebelumnya, sama dengan ‹'],
     ['Ketuk ‹ atau ›', 'Di kiri dan kanan tanggal'],
-    ['Simbol kalender di dock', 'Menyala kuning saat melihat hari atau bulan lain; ketuk untuk kembali ke hari ini'],
+    ['Simbol kalender di dock', 'Menyala dengan panah saat melihat hari atau bulan lain; ketuk untuk kembali ke hari ini'],
     ['Getar halus', 'Tik ringan tiap hari berganti, lebih terasa di hari ini atau tanggal 1; di ring, mode bulan dan pop-out; bisa dimatikan di Pengaturan'],
   ]],
   ['Mode ring', [

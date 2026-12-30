@@ -32,9 +32,9 @@ const TAB: { k: Kunci; label: string }[] = [
 ];
 
 /**
- * Dock = navigasi, 4 simbol tanpa teks (pemilik 20 Des, simbol +15%): ↩ kembali ke hari ini | Cari | sakelar
+ * Dock = navigasi, 4 simbol tanpa teks (pemilik 20 Des, simbol +15%): kembali ke hari ini | Cari | sakelar
  * Ring/Kalender | Pengaturan. Selalu aktif di semua mode, juga saat pop-out tanggal terbuka (tidak diredupkan).
- * ↩: samar saat melihat hari ini, bulatan kuning saat tanggal/bulan lain (posisi tetap, dock tidak bergeser).
+ * Kembali ke hari ini: redup di hari ini, menyala dengan panah di tanggal/bulan lain (posisi tetap).
  * Kalender: dari layar/panel lain = pulang ke mode kalender terakhir (ring atau bulan);
  * sudah di kalender = ganti ring <-> bulan; tanggal pilihan tetap.
  * Tab Kalender berbentuk sakelar (sama dengan Saklar di Pengaturan): kenop kiri = Ring, kanan = mode bulan, ikon di
@@ -151,7 +151,7 @@ export function Dock() {
                   lain={diKal && !!tombolHariIni?.lain}
                   kembali={() => tombolHariIni?.kembali()}
                   ukuran={mendatar ? 36 : Math.round(46 * k)}
-                  ikon={mendatar ? 24 : Math.round(28 * k)}
+                  ikon={mendatar ? 30 : Math.round(36 * k)}
                 />
               </View>
             );
