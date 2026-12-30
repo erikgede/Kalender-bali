@@ -1,4 +1,8 @@
+import { Animated, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Path, Rect, Text as SvgText } from 'react-native-svg';
+import { BIDANG_PANAH, CELAH, GARIS, KOTAK, PANJANG, PANJANG_GARIS, TITIK } from './jalur-panah';
+
+const PathGerak = Animated.createAnimatedComponent(Path);
 
 type P = { warna: string; ukuran?: number };
 
@@ -80,20 +84,68 @@ export function IkonTambah({ warna }: P) {
   );
 }
 
-/** Panah balik ↩ (kembali ke hari ini). */
 /**
- * Kembali ke hari ini (pemilik 20 Des, opsi A): kalender kecil berisi tanggal hari ini.
- * Menggantikan ↩, yang terbaca sebagai tombol Back Android (letak Back berbeda per merek HP).
+ * Kembali ke hari ini (pemilik 30 Des): kalender kecil berisi tanggal hari ini. Kotak & angka tetap ukurannya di kedua
+ * keadaan. Tanpa `putar` = garis tertutup (sedang di hari ini); dengan `putar` (0..1) = garis kotak menjadi panah yang
+ * memutar sekali, mulai dan berhenti di sisi kiri.
  */
-export function IkonKembaliHariIni({ warna, ukuran = 24, tanggal }: P & { tanggal: number }) {
+export function IkonKembaliHariIni({ warna, ukuran = 36, tanggal, putar }: P & { tanggal: number; putar?: Animated.Value }) {
+  const s = ukuran / BIDANG_PANAH;
+  const ikut = (f: (t: (typeof TITIK)[number]) => number | string) =>
+    putar!.interpolate({ inputRange: TITIK.map((t) => t.s / PANJANG), outputRange: TITIK.map(f) as number[] });
+  const kotak = { x: KOTAK.x, y: KOTAK.y, width: KOTAK.w, height: KOTAK.h, rx: KOTAK.r, stroke: warna, strokeWidth: 2.6, fill: 'none' };
   return (
-    <Svg width={ukuran} height={ukuran} viewBox="0 0 24 24">
-      <Rect x={3.5} y={5} width={17} height={15.5} rx={3} stroke={warna} strokeWidth={2} fill="none" />
-      <Path d="M3.5 9.5h17M8 3v4M16 3v4" stroke={warna} strokeWidth={2} strokeLinecap="round" />
-      <SvgText x={12} y={18.2} fontSize={8.6} fontWeight="700" fill={warna} textAnchor="middle">
-        {String(tanggal)}
-      </SvgText>
-    </Svg>
+    <View style={{ width: ukuran, height: ukuran }}>
+      {putar && (
+        // Jejak samar kotak, hanya selama panah masih berjalan.
+        <Animated.View style={[StyleSheet.absoluteFill, { opacity: putar.interpolate({ inputRange: [0, 0.92, 1], outputRange: [0.22, 0.22, 0] }) }]}>
+          <Svg width={ukuran} height={ukuran} viewBox="0 0 36 36">
+            <Rect {...kotak} />
+          </Svg>
+        </Animated.View>
+      )}
+      <Svg width={ukuran} height={ukuran} viewBox="0 0 36 36">
+        {putar ? (
+          <PathGerak
+            d={GARIS}
+            stroke={warna}
+            strokeWidth={2.6}
+            strokeLinecap="round"
+            fill="none"
+            strokeDasharray={[PANJANG_GARIS, 999]}
+            // +3: ujung bulat garis ikut tersembunyi sebelum panah melewati ekor.
+            strokeDashoffset={putar.interpolate({
+              inputRange: [0, CELAH / PANJANG, CELAH / PANJANG + 0.001, 1],
+              outputRange: [PANJANG_GARIS + 3, PANJANG_GARIS + 3, PANJANG_GARIS, 0],
+            })}
+          />
+        ) : (
+          <Rect {...kotak} />
+        )}
+        <Path d="M12.6 4v5M23.4 4v5" stroke={warna} strokeWidth={2.6} strokeLinecap="round" />
+        <SvgText x={18.8} y={24.4} fontSize={11.3} fontWeight="700" fill={warna} textAnchor="middle">
+          {String(tanggal)}
+        </SvgText>
+      </Svg>
+      {putar && (
+        <Animated.View
+          style={[
+            StyleSheet.absoluteFill,
+            {
+              transform: [
+                { translateX: ikut((t) => (t.x - 18) * s) },
+                { translateY: ikut((t) => (t.y - 18) * s) },
+                { rotate: ikut((t) => `${t.a}deg`) },
+              ],
+            },
+          ]}
+        >
+          <Svg width={ukuran} height={ukuran} viewBox="0 0 36 36">
+            <Path d="M23.8 18 18 14.5v7z" fill={warna} stroke={warna} strokeWidth={1.2} strokeLinejoin="round" />
+          </Svg>
+        </Animated.View>
+      )}
+    </View>
   );
 }
 

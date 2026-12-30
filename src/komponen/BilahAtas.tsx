@@ -34,13 +34,19 @@ let jumlahTekan: number | null = null;
 AsyncStorage.getItem(KUNCI_TEKAN)
   .then((v) => (jumlahTekan = Math.max(jumlahTekan ?? 0, Number(v) || 0)))
   .catch(() => {});
-/** Diam di tanggal/bulan lain selama ini = simbol berdenyut + teks samar (pemilik 20 Des). */
-const JEDA_DENYUT = 5000;
+/** Diam di tanggal/bulan lain selama ini = panah memutar sekali lagi + teks samar. */
+const JEDA_INGATKAN = 5000;
+/** Panah memutar sekian kali saat baru pindah dari hari ini, sampai pengguna terbiasa (batas BATAS_TEKAN). */
+const PUTARAN = 3;
+const LAMA_PUTAR = 1000;
+const JEDA_PUTAR = 400;
+/** Tanggapan ketuk: panah pulang satu putaran cepat, baru tombol meredup. */
+const LAMA_PULANG = 420;
 
 /** Keadaan tombol kembali ke hari ini. Simbolnya kini di paling kiri dock (pemilik 20 Des); halaman beranda &
  *  mode bulan mendaftarkan keadaannya lewat prop `hariIni` di BilahAtas, dock membacanya. */
 export type TombolHariIni = {
-  /** Sedang melihat hari/bulan lain: tombol menyala (bulatan kuning). */
+  /** Sedang melihat hari/bulan lain: tombol menyala dengan panah. */
   lain: boolean;
   kembali: () => void;
 };
@@ -93,17 +99,19 @@ export function BilahAtas({ hariIni }: { hariIni?: TombolHariIni }) {
 }
 
 /**
- * Simbol ↩ di paling kiri dock. Hari ini = ikon samar saja; hari/bulan lain = bulatan kuning menyala.
- * Ketuk = kembali ke hari ini, dengan tanggapan: getar ringan, tombol memantul, dan gelang kuning memudar keluar.
+ * Tombol kembali ke hari ini di paling kiri dock (pemilik 30 Des): garis saja, tanpa bulatan atau pendar.
+ * Hari ini = kalender redup; hari/bulan lain = garis menyala dan menjadi panah yang memutar sampai pengguna terbiasa.
+ * Ketuk = tombol mengecil di bawah jari + getar ringan, panah pulang satu putaran cepat, lalu meredup.
  */
-export function KembaliHariIni({ lain, kembali, ukuran = UKURAN_HARI_INI, ikon = 24 }: TombolHariIni & { ukuran?: number; ikon?: number }) {
+export function KembaliHariIni({ lain, kembali, ukuran = UKURAN_HARI_INI, ikon = 36 }: TombolHariIni & { ukuran?: number; ikon?: number }) {
   const t = useTema();
   const w = t.w;
   const getar = useGetar();
   const { hariIni, geser, tanggal, panel, menu, tambah, tutupPopout } = useKalender();
   const nyala = useRef(new Animated.Value(lain ? 1 : 0)).current;
   const pantul = useRef(new Animated.Value(1)).current;
-  const gelang = useRef(new Animated.Value(0)).current;
+  const putar = useRef(new Animated.Value(1)).current;
+  const pulang = useRef(false);
   // Diketuk saat sudah di hari ini (pemilik 20 Des): teks samar "Kembali ke hari ini" muncul sebentar di atas simbol,
   // supaya pengguna tahu fungsi tombolnya walau tidak ada yang berpindah.
   const keterangan = useRef(new Animated.Value(0)).current;
@@ -121,46 +129,61 @@ export function KembaliHariIni({ lain, kembali, ukuran = UKURAN_HARI_INI, ikon =
       Animated.timing(keterangan, { toValue: 0, duration: 320, easing: Easing.in(Easing.quad), useNativeDriver: true }),
     ]).start();
   };
-  // Diam >5 dtk di tanggal/bulan lain: simbol berdenyut 3x (seakan hanya simbol ini yang perlu diperhatikan) +
-  // teks samar. Sekali per diam; hitungan diam mulai lagi setiap tanggal/layar berubah.
-  const denyut = useRef(new Animated.Value(0)).current;
+  /** Panah memutar n kali; selalu berhenti utuh di sisi kiri. */
+  const putarkan = (n: number) => {
+    putar.stopAnimation();
+    const sekali = [
+      Animated.timing(putar, { toValue: 0, duration: 0, useNativeDriver: false }),
+      Animated.timing(putar, { toValue: 1, duration: LAMA_PUTAR, easing: Easing.inOut(Easing.quad), useNativeDriver: false }),
+    ];
+    Animated.sequence(
+      Array.from({ length: n }, (_, i) => (i ? [Animated.delay(JEDA_PUTAR), ...sekali] : sekali)).flat(),
+    ).start();
+  };
   const terbuka = !!panel || menu || tambah;
   useEffect(() => {
     if (!lain || terbuka) return;
     const j = setTimeout(() => {
       if (masihAjari()) tampilKeterangan(2000);
-      if (!t.gerak) return;
-      denyut.setValue(0);
-      Animated.loop(
-        Animated.sequence([
-          Animated.timing(denyut, { toValue: 1, duration: 380, easing: Easing.out(Easing.quad), useNativeDriver: true }),
-          Animated.timing(denyut, { toValue: 0, duration: 420, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
-        ]),
-        { iterations: 3 },
-      ).start();
-    }, JEDA_DENYUT);
-    return () => {
-      clearTimeout(j);
-      denyut.stopAnimation();
-      denyut.setValue(0);
-    };
+      if (t.gerak && masihAjari()) putarkan(1);
+    }, JEDA_INGATKAN);
+    return () => clearTimeout(j);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lain, terbuka, geser, tanggal, !!tutupPopout, t.gerak]);
   useEffect(() => {
-    if (!t.gerak) return nyala.setValue(lain ? 1 : 0);
-    Animated.timing(nyala, {
+    const ketukan = pulang.current;
+    pulang.current = false;
+    if (!t.gerak) {
+      putar.stopAnimation();
+      putar.setValue(1);
+      nyala.setValue(lain ? 1 : 0);
+      return;
+    }
+    if (lain) {
+      if (masihAjari()) putarkan(PUTARAN);
+      else {
+        putar.stopAnimation();
+        putar.setValue(1);
+      }
+    }
+    const pudar = Animated.timing(nyala, {
       toValue: lain ? 1 : 0,
-      duration: lain ? 200 : 320,
+      duration: lain ? 200 : 260,
       easing: Easing.out(Easing.quad),
       useNativeDriver: true,
-    }).start();
+    });
+    // Baru diketuk: tunggu panah selesai pulang, baru meredup.
+    (ketukan && !lain ? Animated.sequence([Animated.delay(LAMA_PULANG), pudar]) : pudar).start();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lain, t.gerak, nyala]);
-  const animasiTekan = () => {
+  // Tombol mengecil begitu disentuh dan memantul saat dilepas; animasi mati = meredup sebentar (lihat Pressable).
+  const sentuh = () => {
     if (!t.gerak) return;
-    pantul.setValue(0.82);
+    Animated.timing(pantul, { toValue: 0.84, duration: 80, easing: Easing.out(Easing.quad), useNativeDriver: true }).start();
+  };
+  const lepas = () => {
+    if (!t.gerak) return;
     Animated.spring(pantul, { toValue: 1, friction: 4, tension: 180, useNativeDriver: true }).start();
-    gelang.setValue(0);
-    Animated.timing(gelang, { toValue: 1, duration: 480, easing: Easing.out(Easing.quad), useNativeDriver: true }).start();
   };
   const tekan = () => {
     getar('ketuk');
@@ -168,18 +191,29 @@ export function KembaliHariIni({ lain, kembali, ukuran = UKURAN_HARI_INI, ikon =
     if (!lain && masihAjari()) tampilKeterangan();
     jumlahTekan = (jumlahTekan ?? 0) + 1;
     AsyncStorage.setItem(KUNCI_TEKAN, String(jumlahTekan)).catch(() => {});
+    if (lain && t.gerak) {
+      pulang.current = true;
+      putar.stopAnimation();
+      putar.setValue(0);
+      Animated.timing(putar, { toValue: 1, duration: LAMA_PULANG, easing: Easing.inOut(Easing.quad), useNativeDriver: false }).start();
+    }
     kembali();
-    animasiTekan();
   };
   // Bola peraga mengetuk simbol ini: hanya memantul, tanggal pengguna tidak dipindah.
-  aksiBola.pantulKembali = animasiTekan;
+  aksiBola.pantulKembali = () => {
+    if (!t.gerak) return;
+    pantul.setValue(0.84);
+    lepas();
+  };
   const sasaran = useSasaranBola('kembali');
   return (
     <Pressable
       onPress={tekan}
+      onPressIn={sentuh}
+      onPressOut={lepas}
       hitSlop={6}
       ref={sasaran}
-      style={{ width: ukuran, height: ukuran }}
+      style={({ pressed }) => ({ width: ukuran, height: ukuran, opacity: pressed && !t.gerak ? 0.6 : 1 })}
       accessibilityRole="button"
       accessibilityLabel={tr('Kembali ke hari ini')}
       accessibilityState={{ disabled: !lain }}
@@ -201,48 +235,14 @@ export function KembaliHariIni({ lain, kembali, ukuran = UKURAN_HARI_INI, ikon =
           {tr('Kembali\nke hari ini')}
         </Text>
       </Animated.View>
-      <Animated.View
-        pointerEvents="none"
-        style={[
-          [gaya.bulat, { borderRadius: ukuran / 2 }],
-          {
-            borderWidth: 2,
-            borderColor: w.kuning,
-            opacity: gelang.interpolate({ inputRange: [0, 0.15, 1], outputRange: [0, 0.8, 0] }),
-            transform: [{ scale: gelang.interpolate({ inputRange: [0, 1], outputRange: [1, 1.6] }) }],
-          },
-        ]}
-      />
-      {/* Denyut: gelang kuning tipis mengembang dari simbol. */}
-      <Animated.View
-        pointerEvents="none"
-        style={[
-          [gaya.bulat, { borderRadius: ukuran / 2 }],
-          {
-            borderWidth: 2,
-            borderColor: w.kuning,
-            opacity: denyut.interpolate({ inputRange: [0, 1], outputRange: [0, 0.7] }),
-            transform: [{ scale: denyut.interpolate({ inputRange: [0, 1], outputRange: [1, 1.35] }) }],
-          },
-        ]}
-      />
-      <Animated.View
-        style={[
-          [gaya.bulat, { borderRadius: ukuran / 2 }],
-          {
-            transform: [
-              { scale: Animated.multiply(pantul, denyut.interpolate({ inputRange: [0, 1], outputRange: [1, 1.12] })) },
-            ],
-          },
-        ]}
-      >
-        <Animated.View style={[[gaya.bulat, { borderRadius: ukuran / 2 }], { backgroundColor: w.kuning, opacity: nyala }]} />
-        {/* Dua ikon ditumpuk: samar (hari ini) dan gelap di atas kuning (hari lain), ditukar dengan pudar. */}
-        <Animated.View style={[gaya.ikon, { opacity: nyala.interpolate({ inputRange: [0, 1], outputRange: [0.6, 0] }) }]}>
+      <Animated.View style={[gaya.isi, { transform: [{ scale: pantul }] }]}>
+        {/* Dua ikon ditumpuk: redup tertutup (hari ini) dan menyala berpanah (hari lain), ditukar dengan pudar. */}
+        <Animated.View style={[gaya.isi, { opacity: nyala.interpolate({ inputRange: [0, 1], outputRange: [t.terang ? 0.42 : 0.6, 0] }) }]}>
           <IkonKembaliHariIni warna={w.fg} ukuran={ikon} tanggal={hariIni.hari} />
         </Animated.View>
-        <Animated.View style={[gaya.ikon, { opacity: nyala }]}>
-          <IkonKembaliHariIni warna={w.gelapTeks} ukuran={ikon} tanggal={hariIni.hari} />
+        {/* Terang: hitam, karena kuning di latar ivory hanya 1,9:1. */}
+        <Animated.View style={[gaya.isi, { opacity: nyala }]}>
+          <IkonKembaliHariIni warna={w.aksenTeks} ukuran={ikon} tanggal={hariIni.hari} putar={putar} />
         </Animated.View>
       </Animated.View>
     </Pressable>
@@ -259,8 +259,7 @@ const gaya = StyleSheet.create({
   },
   tombol: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   logo: { width: 60, height: 55 },
-  bulat: { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, borderRadius: UKURAN_HARI_INI / 2 },
-  ikon: { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
+  isi: { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
   keterangan: { position: 'absolute', width: 120, alignItems: 'center' },
   keteranganTeks: { opacity: 0.55, fontWeight: '500', textAlign: 'center' },
 });
