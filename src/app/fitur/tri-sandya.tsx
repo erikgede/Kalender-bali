@@ -1,12 +1,13 @@
 import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { Redirect, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { AppState, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { tr } from '@/bahasa';
 import { IkonGaris, PATH } from '@/komponen/Ikon';
 import { LayarFitur } from '@/komponen/LayarFitur';
-import { Baris, Catatan, JudulBagian, Kelompok, Penggeser, Saklar, Segmen } from '@/komponen/ui';
+import { Baris, Catatan, JudulBagian, Kelompok, Penggeser, Saklar, Segmen, Tombol } from '@/komponen/ui';
+import { izinkanAlarmTepat, statusAlarmTepat, type StatusAlarmTepat } from '@/pengingat/izin';
 import { jadwalTersedia, mintaIzin } from '@/sandya/jadwal';
 import { NAMA_SESI, SEMUA_SESI, geserJam, type PengaturanSandya, type SesiSandya } from '@/sandya/rencana';
 import { daftarkanPemutar } from '@/sandya/pemutar-aktif';
@@ -41,6 +42,17 @@ function Pemutar() {
   const [geser, setGeser] = useState<number | null>(null);
   const [buka, setBuka] = useState<SesiSandya | null>(null);
   const [ditolak, setDitolak] = useState(false);
+
+  // Android 14+: izin alarm tepat mati sejak dipasang, dan tanpa izin itu alarm boleh digeser sistem beberapa menit.
+  // Diperiksa ulang saat kembali dari pengaturan HP; jadwalnya dipasang ulang oleh pantauIzin.
+  const [tepat, setTepat] = useState<StatusAlarmTepat>('tidak-perlu');
+  useEffect(() => {
+    const periksa = () => void statusAlarmTepat().then(setTepat);
+    periksa();
+    const sub = AppState.addEventListener('change', (a) => a === 'active' && periksa());
+    return () => sub.remove();
+  }, []);
+  const bisaTelat = tepat === 'belum' && SEMUA_SESI.some((k) => s[k].nyala);
 
   const durasi = st.duration || 0;
   const kini = Math.max(0, Math.min(st.currentTime, durasi || st.currentTime));
@@ -197,6 +209,13 @@ function Pemutar() {
         ))}
       </Kelompok>
       {ditolak && <Catatan>Izin notifikasi ditolak. Nyalakan notifikasi untuk Kalender Bali di pengaturan HP agar alarm berbunyi.</Catatan>}
+      {bisaTelat && (
+        <View style={g.telat}>
+          <Text style={g.telatJudul}>{tr('Alarm bisa telat beberapa menit')}</Text>
+          <Text style={g.telatIsi}>{tr('Android belum mengizinkan alarm tepat waktu. Ketuk Izinkan, lalu nyalakan untuk Kalender Bali.')}</Text>
+          <Tombol utama teks="Izinkan" onPress={() => void izinkanAlarmTepat()} />
+        </View>
+      )}
       {jadwalTersedia && (
         <Kelompok style={{ marginTop: 10 }}>
           <Baris judul="Agar alarm tidak telat" sub="Izin notifikasi dan baterai HP" chevron akhir onPress={() => bukaFitur('/fitur/tepat-waktu', null)} />
@@ -297,6 +316,9 @@ const buatGaya = (t: Tema) => {
       justifyContent: 'center',
     },
     tombolKecilTeks: { color: w.aksenTeks, fontSize: 20, fontWeight: '600', lineHeight: 22 },
+    telat: { backgroundColor: w.kartu, borderRadius: 16, borderWidth: 1, borderColor: w.amber, padding: 14, marginTop: 10, gap: 8 },
+    telatJudul: { color: w.fg, fontSize: t.fs(15), fontWeight: '700' },
+    telatIsi: { color: w.fg2, fontSize: t.fs(14), lineHeight: t.fs(20) },
     ket: { color: w.abu, fontSize: t.fs(12.5), marginTop: 6, marginLeft: 4 },
     ketJudul: { color: w.fg, fontWeight: '600' },
     keadaan: { gap: 2 },

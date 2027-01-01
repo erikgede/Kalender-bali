@@ -796,6 +796,8 @@ export const EN: Record<string, string> = {
   // Agar pengingat tidak telat
   "Agar pengingat tidak telat": "Keep reminders on time",
   "Agar alarm tidak telat": "Keep alarms on time",
+  "Alarm bisa telat beberapa menit": "Alarms may be minutes late",
+  "Android belum mengizinkan alarm tepat waktu. Ketuk Izinkan, lalu nyalakan untuk Kalender Bali.": "Android has not allowed exact alarms yet. Tap Allow, then turn it on for Kalender Bali.",
   "Izin notifikasi dan baterai": "Notification and battery permissions",
   "Izin notifikasi dan baterai HP": "Phone notification and battery permissions",
   "Pengingat hanya berjalan di aplikasi Android dan iPhone. Buka layar ini di aplikasi untuk memeriksa pengaturan HP Anda.": "Reminders only run in the Android and iPhone apps. Open this screen in the app to check your phone settings.",
